@@ -1,0 +1,10 @@
+{
+  "id": "p004",
+  "slug": "moving_counts_grid",
+  "kind": "coding",
+  "title": "Live scooter counts on a map",
+  "topic": "spatial indexing with updates",
+  "difficulty": "medium",
+  "minutes": 40,
+  "one_line": "Hash each position to a square cell, add whole cells by their size, and check single objects only in cells that the rectangle cuts."
+}

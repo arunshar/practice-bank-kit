@@ -1,0 +1,16 @@
+{
+  "name": "practice-bank-kit",
+  "owner": {
+    "name": "Arun Sharma"
+  },
+  "metadata": {
+    "description": "Tools for test-driven practice banks"
+  },
+  "plugins": [
+    {
+      "name": "practice-bank",
+      "source": "./",
+      "description": "Practice coding, design and machine learning questions with an interviewer that gives graded hints and is told to keep the solution closed before an attempt."
+    }
+  ]
+}

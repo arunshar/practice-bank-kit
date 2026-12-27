@@ -1,0 +1,10 @@
+{
+  "id": "p011",
+  "slug": "rare_event_evaluation",
+  "kind": "ml",
+  "title": "Evaluate a rare-event detector with few labels",
+  "topic": "model evaluation",
+  "difficulty": "hard",
+  "minutes": 35,
+  "one_line": "Sample labels by score group with known probabilities, weight them back, and report intervals that admit what the unflagged data hides."
+}

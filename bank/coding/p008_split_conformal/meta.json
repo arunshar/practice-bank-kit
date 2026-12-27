@@ -1,0 +1,10 @@
+{
+  "id": "p008",
+  "slug": "split_conformal",
+  "kind": "coding",
+  "title": "Split conformal intervals for tram arrival times",
+  "topic": "statistics and uncertainty",
+  "difficulty": "medium",
+  "minutes": 35,
+  "one_line": "Sort scaled calibration errors and take the one with exact rank ceil((n + 1)(1 - alpha)), or infinity when that rank exceeds n."
+}

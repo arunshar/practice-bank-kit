@@ -1,0 +1,10 @@
+{
+  "id": "p002",
+  "slug": "gap_site_visit",
+  "kind": "coding",
+  "title": "Could the van have stopped at the site?",
+  "topic": "computational geometry and space-time prisms",
+  "difficulty": "hard",
+  "minutes": 45,
+  "one_line": "Compare the travel budget with the shortest path that touches the disk, found by bisection on the arc that faces both fixes."
+}

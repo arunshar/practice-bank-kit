@@ -1,0 +1,10 @@
+{
+  "name": "practice-bank",
+  "version": "0.1.0",
+  "description": "Practice coding, design and machine learning questions with an interviewer that gives graded hints and is told to keep the solution closed before an attempt.",
+  "author": {
+    "name": "Arun Sharma"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["practice", "education", "code-review", "spaced-repetition"]
+}

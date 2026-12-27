@@ -1,0 +1,10 @@
+{
+  "id": "p012",
+  "slug": "spatial_cv_leakage",
+  "kind": "ml",
+  "title": "Why random cross-validation misleads on spatial data",
+  "topic": "model evaluation",
+  "difficulty": "medium",
+  "minutes": 30,
+  "one_line": "Random folds put each test point beside a training point, so match the test distance to the distance in real use."
+}

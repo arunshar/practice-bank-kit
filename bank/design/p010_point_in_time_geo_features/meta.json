@@ -1,0 +1,10 @@
+{
+  "id": "p010",
+  "slug": "point_in_time_geo_features",
+  "kind": "design",
+  "title": "Point-in-time-correct geospatial feature store",
+  "topic": "machine learning infrastructure",
+  "difficulty": "hard",
+  "minutes": 45,
+  "one_line": "Store event time and availability time for every value, version the map layers, and join each label to the latest value known at its moment."
+}

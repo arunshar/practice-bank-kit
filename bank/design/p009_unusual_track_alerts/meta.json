@@ -1,0 +1,10 @@
+{
+  "id": "p009",
+  "slug": "unusual_track_alerts",
+  "kind": "design",
+  "title": "Alert service for unusual vehicle tracks",
+  "topic": "streaming systems",
+  "difficulty": "hard",
+  "minutes": 45,
+  "one_line": "Partition pings by vehicle, keep short state per vehicle, score in two stages, and budget alerts by operator time."
+}

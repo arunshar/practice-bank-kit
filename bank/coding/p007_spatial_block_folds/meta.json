@@ -1,0 +1,10 @@
+{
+  "id": "p007",
+  "slug": "spatial_block_folds",
+  "kind": "coding",
+  "title": "Spatial block folds with a buffer",
+  "topic": "spatial data and model evaluation",
+  "difficulty": "medium",
+  "minutes": 45,
+  "one_line": "Assign whole blocks to the lightest fold, then use a grid with buffer-sized cells to drop training points near each test fold."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "p006",
+  "slug": "timed_passages",
+  "kind": "coding",
+  "title": "Supply sled through timed ice passages",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "minutes": 40,
+  "one_line": "Turn each window into a range of allowed departure times, then run Dijkstra on arrival times with a binary search per edge."
+}

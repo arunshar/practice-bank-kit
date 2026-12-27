@@ -1,0 +1,10 @@
+{
+  "id": "p001",
+  "slug": "geofence_visits",
+  "kind": "coding",
+  "title": "Depot visits from noisy pings",
+  "topic": "geofencing and state machines",
+  "difficulty": "medium",
+  "minutes": 35,
+  "one_line": "Sort each ping into inner, band or outer, then run a two-state machine with confirmation counts and a silence rule."
+}

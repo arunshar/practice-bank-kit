@@ -1,0 +1,10 @@
+{
+  "id": "p005",
+  "slug": "closest_approach",
+  "kind": "coding",
+  "title": "Closest approach of two courier drones",
+  "topic": "computational geometry",
+  "difficulty": "medium",
+  "minutes": 40,
+  "one_line": "Merge the sample times of both tracks and minimize one quadratic of relative motion on each shared interval."
+}

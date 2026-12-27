@@ -1,0 +1,10 @@
+{
+  "id": "p003",
+  "slug": "live_path_thinning",
+  "kind": "coding",
+  "title": "Live path thinning with a guaranteed error",
+  "topic": "online algorithms and trajectory compression",
+  "difficulty": "hard",
+  "minutes": 45,
+  "one_line": "Keep a box of allowed velocities from the last kept ping, shrink it with every new ping, and keep the previous ping when the new one falls outside."
+}

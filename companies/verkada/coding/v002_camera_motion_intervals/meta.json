@@ -1,0 +1,11 @@
+{
+  "id": "v002",
+  "slug": "camera_motion_intervals",
+  "kind": "coding",
+  "title": "Camera motion intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan each camera once into closed intervals (O(n)), then overlap the camera lists with two pointers, or for many cameras keep one interval each with a min-heap of ends, O(N + T log k)."
+}

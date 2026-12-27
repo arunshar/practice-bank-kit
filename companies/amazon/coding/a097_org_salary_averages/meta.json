@@ -1,0 +1,11 @@
+{
+  "id": "a097",
+  "slug": "org_salary_averages",
+  "kind": "coding",
+  "title": "Salary aggregation over an org chart",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group (total, count) by manager with exact cross-multiplied comparison for Part 1, and sum totals and counts over the subtree in one iterative top-down pass for Part 2, each in O(n) time and O(n) space."
+}

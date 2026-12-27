@@ -1,0 +1,11 @@
+{
+  "id": "i059",
+  "slug": "digit_run_encodings",
+  "kind": "coding",
+  "title": "List every run-length encoding of a digit string",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Precompute equal-digit stretch lengths and backtrack over counts 1 to min(9, remaining) with no dead ends, in output-optimal O(n + nT) time for T encodings."
+}

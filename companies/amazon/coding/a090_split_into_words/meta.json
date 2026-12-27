@@ -1,0 +1,11 @@
+{
+  "id": "a090",
+  "slug": "split_into_words",
+  "kind": "coding",
+  "title": "Split a string into dictionary words",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Prefix dynamic programming that stores one last-word start per prefix: at most n(n+1)/2 isWord calls (nL with longest word L), O(n) memory, O(n^3) worst-case character work from slicing."
+}

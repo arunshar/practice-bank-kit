@@ -1,0 +1,11 @@
+{
+  "id": "a078",
+  "slug": "timed_task_scheduler",
+  "kind": "coding",
+  "title": "Task scheduler with timed execution and cancellation",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Min-heap on (run_at, submission number) plus a dictionary of live ids with lazy deletion of cancelled entries, O(n log n) time and O(n) space."
+}

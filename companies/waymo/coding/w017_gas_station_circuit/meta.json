@@ -1,0 +1,11 @@
+{
+  "id": "w017",
+  "slug": "gas_station_circuit",
+  "kind": "coding",
+  "title": "Gas station circuit start",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One greedy scan jumps the candidate start past each failure point and checks the total surplus, in O(n) time and O(1) extra space."
+}

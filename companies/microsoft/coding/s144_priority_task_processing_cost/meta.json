@@ -1,0 +1,11 @@
+{
+  "id": "s144",
+  "slug": "priority_task_processing_cost",
+  "kind": "coding",
+  "title": "Minimum cost to process tasks when some have priority and groups can be halved",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Halving recursion that stops at groups with no priority task and binary searches the sorted positions: O(k log k + k log n log k) time, O(k + log n) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a061",
+  "slug": "othello_move",
+  "kind": "coding",
+  "title": "Apply one Othello move",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk outward once per direction over opponent pieces, keep a run only if an own piece closes it, then write: O(max(n, m)) scan plus O(nm) to validate and copy the board."
+}

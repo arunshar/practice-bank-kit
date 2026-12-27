@@ -1,0 +1,11 @@
+{
+  "id": "a015",
+  "slug": "lowest_common_manager",
+  "kind": "coding",
+  "title": "Lowest common manager in an org chart",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Pair: store the first employee's path to the top and climb from the second until it meets that path, O(h) time and space. List: count distinct targets per organization bottom-up and return the first full count, O(n + k)."
+}

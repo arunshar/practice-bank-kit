@@ -1,0 +1,11 @@
+{
+  "id": "b035",
+  "slug": "block_deletion",
+  "kind": "coding",
+  "title": "Delete a block of k elements so that even and odd sums match",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Use an alternating prefix sum B and return the first l with B[l] + (-1)^k * (B[n] - B[l+k]) = 0, in O(n) time and O(n) space, or O(1) extra space with a sliding prefix and suffix."
+}

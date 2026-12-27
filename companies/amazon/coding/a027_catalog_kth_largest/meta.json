@@ -1,0 +1,11 @@
+{
+  "id": "a027",
+  "slug": "catalog_kth_largest",
+  "kind": "coding",
+  "title": "Catalog top-K and kth-largest selection",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a min-heap of the k largest values: O(n log k) time, O(log k) per stream update and O(k) memory. Quickselect gives O(n) average time in place."
+}

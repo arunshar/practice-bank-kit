@@ -1,0 +1,11 @@
+{
+  "id": "t033",
+  "slug": "payment_gateway",
+  "kind": "design",
+  "title": "Payment gateway for several card types",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Save intent with a unique key before each processor call, allow one live attempt per payment, resolve unknown outcomes by query or reversal, and keep card differences in adapters plus a capability table (assumed 2,500 payments/s peak, 8 shards)."
+}

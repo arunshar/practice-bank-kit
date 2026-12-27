@@ -1,0 +1,11 @@
+{
+  "id": "b087",
+  "slug": "bagging_scratch",
+  "kind": "coding",
+  "title": "Bagging from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fit one classifier per seeded bootstrap sample and take a majority vote (smallest label on a tie); the default CART tree trains in O(B * D * d * n log n) for depth D, and a tree-ensemble prediction costs O(d + B * D) per row."
+}

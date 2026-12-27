@@ -1,0 +1,11 @@
+{
+  "id": "h048",
+  "slug": "max_concurrent_bookings",
+  "kind": "coding",
+  "title": "Maximum concurrent bookings",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the starts and the ends separately, walk both once, and keep the largest value of starts seen minus ends passed: O(n log n) time and O(n) space."
+}

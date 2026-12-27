@@ -1,0 +1,11 @@
+{
+  "id": "s024",
+  "slug": "alien_dictionary",
+  "kind": "coding",
+  "title": "Alien dictionary: recover a character order from sorted words",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build a precedence graph from the first difference of each neighboring word pair, check the prefix rule, and run Kahn's topological sort: O(C + N) expected time for C characters in N words, and O(V + E) space for V letters and E distinct edges."
+}

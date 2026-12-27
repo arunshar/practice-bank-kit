@@ -1,0 +1,11 @@
+{
+  "id": "f072",
+  "slug": "cron_job_scheduler",
+  "kind": "design",
+  "title": "Job scheduler with cron, pause and resume",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One transaction records a PENDING run keyed by (job_id, fire_time) and advances next_fire_time, a leader-leased dispatcher feeds a queue, and pause skips unstarted runs under the job row lock; one leader covers an assumed 100,000 launches in the worst minute (about 3,300 per second), with indexed due-job scans."
+}

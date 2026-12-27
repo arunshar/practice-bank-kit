@@ -1,0 +1,11 @@
+{
+  "id": "o016",
+  "slug": "fault_tolerant_work_queue",
+  "kind": "coding",
+  "title": "Fault-tolerant work queue with retries and a dead-letter queue",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "A per-job state machine with a ready heap keyed by (enqueue time, job_id) and a numbered timer heap applied on every call, which gives O(log n) amortized reserve_next, O(log T) reserve for T timers, and O(1 + u log n) pass for u dependents."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x012",
+  "slug": "json_path_query",
+  "kind": "coding",
+  "title": "Query nested maps by path with wildcards",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a list of all nodes reached so far, advance it one path segment at a time, and choose the result shape at the end with two separate star checks: O(L + V) expected time, where V <= N is the number of nodes touched."
+}

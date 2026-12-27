@@ -1,0 +1,11 @@
+{
+  "id": "b078",
+  "slug": "reverse_words",
+  "kind": "coding",
+  "title": "Reverse word order and keep the spacing",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan backward for words and forward for gaps in O(n) time with O(1) space beyond the output; in place, two reversals give mirrored gaps in O(n)/O(1), and fixed gaps need O(k) saved lengths (O(n)) or outer-pair swaps (O(1) space, O(nk) time)."
+}

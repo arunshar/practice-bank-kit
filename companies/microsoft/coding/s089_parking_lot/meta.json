@@ -1,0 +1,11 @@
+{
+  "id": "s089",
+  "slug": "parking_lot",
+  "kind": "coding",
+  "title": "Parking lot class design",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One lot class owns all occupancy, with replaceable spot and pricing policies and a min-heap of free spot ids per tier, so park and leave take O(log n) time."
+}

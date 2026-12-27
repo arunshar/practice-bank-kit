@@ -1,0 +1,14 @@
+{
+  "id": "f011",
+  "slug": "dropped_request_times",
+  "kind": "coding",
+  "title": "Rate limiter that reports dropped requests",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep one queue of accepted times per rule, evict expired times, check every rule, and append only on acceptance: O(r n) time and O(sum of limits) extra space.",
+  "keep": [
+    "DEFAULT_RULES"
+  ]
+}

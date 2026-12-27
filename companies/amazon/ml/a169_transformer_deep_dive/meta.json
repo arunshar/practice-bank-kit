@@ -1,0 +1,11 @@
+{
+  "id": "a169",
+  "slug": "transformer_deep_dive",
+  "kind": "ml",
+  "title": "Transformer and attention deep dive",
+  "topic": "Attention and Transformers",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Answer bank for attention, masks, heads, RoPE, KV cache, MHA/MQA/GQA, Flash Attention, optimizers, parallelism and decoding; attention costs O(T^2 d) time, and cached decoding costs O(T d) per step with O(L T g d_k) cache memory."
+}

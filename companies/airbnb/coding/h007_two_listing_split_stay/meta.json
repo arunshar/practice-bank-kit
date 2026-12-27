@@ -1,0 +1,11 @@
+{
+  "id": "h007",
+  "slug": "two_listing_split_stay",
+  "kind": "coding",
+  "title": "Split stay covered by two listings",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Measure each listing's free streak from the first day (head) and back from the last day (tail), sort by tail, and pair listings when head + tail >= n: O(D + L log L + K log L) time."
+}

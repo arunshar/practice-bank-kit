@@ -1,0 +1,11 @@
+{
+  "id": "u025",
+  "slug": "bingo_board",
+  "kind": "coding",
+  "title": "Random 3x9 Bingo board generator",
+  "topic": "Probability and statistics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Place a number in each cell with probability need / cells_left, then draw distinct values per column: O(RC) time and space, and every row layout is equally likely (1/126)."
+}

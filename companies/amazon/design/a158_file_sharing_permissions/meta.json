@@ -1,0 +1,11 @@
+{
+  "id": "a158",
+  "slug": "file_sharing_permissions",
+  "kind": "design",
+  "title": "File-sharing permission control system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One grant row per (user, file), partitioned by user: a check is an O(1) strongly consistent point read, and the home page is an O(page size) range read on a strongly consistent local index, with a deny on any error."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j035",
+  "slug": "fraud_ring_decision",
+  "kind": "coding",
+  "title": "Six degrees of collusion: fraud ring size and block decision",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Union-find joins each user to the first user of each (kind, identifier) key, then an exact sum >= threshold * count check over untrusted members decides the block, in O(n alpha(n)) expected time and O(n) space."
+}

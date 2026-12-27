@@ -1,0 +1,16 @@
+{
+  "id": "u100",
+  "slug": "group_restaurant_listings",
+  "kind": "coding",
+  "title": "Group restaurant listings from delivery apps into real stores",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Block listings by spatial cell plus shared name word and union-find the matches: about O(27nw + Cw + n log n) on average (C = candidate entries read), O(n^2 w) in the worst case.",
+  "keep": [
+    "haversine_meters",
+    "is_same_store",
+    "name_score"
+  ]
+}

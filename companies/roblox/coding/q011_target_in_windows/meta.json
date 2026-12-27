@@ -1,0 +1,11 @@
+{
+  "id": "q011",
+  "slug": "target_in_windows",
+  "kind": "coding",
+  "title": "Fixed-size windows that contain a target, then the window with the most copies",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a running count of the target in a fixed-size sliding window and update the best only on a strict increase: O(n) time, O(1) extra space besides the output."
+}

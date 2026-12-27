@@ -1,0 +1,11 @@
+{
+  "id": "c060",
+  "slug": "sorting_linux_and_tail",
+  "kind": "ml",
+  "title": "Sorting costs, Linux basics and reading the end of a huge file",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Quicksort is O(n log n) expected and O(n^2) worst (introsort bounds it), and tail -n reads aligned blocks backward from the end in O(b + B) time and O(B) memory, where b is the bytes in the last n lines and B is the block size."
+}

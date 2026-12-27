@@ -1,0 +1,11 @@
+{
+  "id": "i033",
+  "slug": "nearest_neighbor_classifier",
+  "kind": "coding",
+  "title": "K-nearest neighbors by hand",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Rank training points by squared distance with a size-k heap keyed on (distance, index), then take a majority vote where the nearest tied label wins: O(nd + n log k) time per query and O(k) extra space."
+}

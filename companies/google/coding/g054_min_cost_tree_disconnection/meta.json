@@ -1,0 +1,14 @@
+{
+  "id": "g054",
+  "slug": "min_cost_tree_disconnection",
+  "kind": "coding",
+  "title": "Minimum-cost tree disconnection (cut the root from every leaf)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Post-order tree DP F(v)=sum_c min(w, F(c)) with F(leaf)=inf, O(n) time and O(h) stack (iterative O(n) space); negative weights need a second state A(v)=sum_c(min(0,w)+A(c)) and F(v)=sum_c min(w+A(c), F(c)).",
+  "keep": [
+    "build_tree"
+  ]
+}

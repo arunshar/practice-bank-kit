@@ -1,0 +1,11 @@
+{
+  "id": "g073",
+  "slug": "visible_people_in_line",
+  "kind": "coding",
+  "title": "Visible people in a line (last person first, then everyone)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Part 1 uses one backward scan with a running max in O(n) time and O(1) space. Part 2 counts toward the front as (i - p) + stackpos(p), where p is the nearest strictly taller person found with a monotonic stack of non-strict suffix maxima. It then repeats the pass on the reversed array, for O(n) time and O(n) space."
+}

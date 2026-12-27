@@ -1,0 +1,11 @@
+{
+  "id": "g092",
+  "slug": "ml_fundamentals_deep_dive",
+  "kind": "ml",
+  "title": "ML fundamentals deep dive (AI/ML and MLE roles)",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "This is an oral ML fundamentals round. Give the standard answer first and defend the mechanism. Five derivations should be ready for the whiteboard: the softmax plus cross-entropy gradient (y_hat minus y), the corners of the L1 ball, gradient flow through a residual block, the attention forward pass, and the ELBO with reparameterization. Each takes about two minutes, and the round ends with a 15-minute project deep dive."
+}

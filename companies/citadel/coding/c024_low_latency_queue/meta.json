@@ -1,0 +1,11 @@
+{
+  "id": "c024",
+  "slug": "low_latency_queue",
+  "kind": "coding",
+  "title": "Fixed-size queue for a latency-sensitive path",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A preallocated power-of-two ring with one single-writer counter per side and acquire/release ordering gives O(1) wait-free push and pop, and the capacity is B + lambda*T_pause + max(0, lambda - mu)*T plus a margin."
+}

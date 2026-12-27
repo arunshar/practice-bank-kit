@@ -1,0 +1,11 @@
+{
+  "id": "a079",
+  "slug": "matrix_multiplication_kernel",
+  "kind": "coding",
+  "title": "Matrix multiplication with tiling and coalesced access",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Tile the row, reduction and column dimensions with clamped ends and use i, k, j order inside a tile: O(MKN) time, O(MN) output, and about MKN/sqrt(S) data transfers for a fast memory of S values."
+}

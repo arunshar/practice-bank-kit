@@ -1,0 +1,11 @@
+{
+  "id": "l009",
+  "slug": "shortest_word_distance",
+  "kind": "coding",
+  "title": "Shortest word distance with repeated queries",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Store the sorted positions of each word once in O(n) time and space, then answer each query with a two-pointer merge in O(k1 + k2) time and O(1) extra space."
+}

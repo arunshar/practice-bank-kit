@@ -1,0 +1,11 @@
+{
+  "id": "w035",
+  "slug": "attention_and_transformer_block",
+  "kind": "coding",
+  "title": "Scaled dot-product attention and a small transformer block",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Vectorized softmax(QK^T/sqrt(d))V with minus-infinity masking and a row-max shift, with heads as a batch axis: O(t^2 d + t d^2) time and O(h t^2) weight memory for self-attention."
+}

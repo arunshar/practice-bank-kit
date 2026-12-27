@@ -1,0 +1,11 @@
+{
+  "id": "d053",
+  "slug": "eligible_order_removal",
+  "kind": "coding",
+  "title": "Remove eligible orders one at a time until none qualifies",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Link each order to its neighbors and walk a cursor that steps back one place after each removal: at most 3n rule calls, O(n) time for a constant-time rule, O(n) space."
+}

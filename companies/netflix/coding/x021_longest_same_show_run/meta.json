@@ -1,0 +1,11 @@
+{
+  "id": "x021",
+  "slug": "longest_same_show_run",
+  "kind": "coding",
+  "title": "Longest run of the same show",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with a counter for the run that ends at the current entry: O(n) time and O(1) extra space."
+}

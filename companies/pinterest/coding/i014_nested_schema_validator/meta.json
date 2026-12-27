@@ -1,0 +1,11 @@
+{
+  "id": "i014",
+  "slug": "nested_schema_validator",
+  "kind": "coding",
+  "title": "Nested JSON schema validator from string input",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A hand-written one-pass JSON parser with explicit stacks, then a depth-first walk over (value, schema node) pairs, takes O(D + S) expected time and space for data and schema texts of lengths D and S."
+}

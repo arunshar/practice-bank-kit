@@ -1,0 +1,11 @@
+{
+  "id": "u053",
+  "slug": "clothing_sizes",
+  "kind": "coding",
+  "title": "Sort clothing sizes",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Counting sort: count S, M and L in one pass and write them back in order, O(n) time and O(1) extra space besides the output. Any size order takes O(n + k) expected time with a rank map."
+}

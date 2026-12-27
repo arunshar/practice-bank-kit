@@ -1,0 +1,11 @@
+{
+  "id": "c015",
+  "slug": "tree_sum_and_leaf_links",
+  "kind": "coding",
+  "title": "Tree sum, then link the leaves in order",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the pending subtrees in a list joined by the nodes' own next fields, replace each internal node by its children, and link each leaf from the previous leaf: O(n) time and O(1) extra space."
+}

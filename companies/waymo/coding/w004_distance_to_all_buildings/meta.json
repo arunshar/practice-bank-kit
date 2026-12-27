@@ -1,0 +1,11 @@
+{
+  "id": "w004",
+  "slug": "distance_to_all_buildings",
+  "kind": "coding",
+  "title": "Smallest total distance to all buildings",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run one BFS from each building over empty land, keep a distance sum and a reach count per cell, and take the smallest sum among cells every building reached: O(B*m*n) time and O(m*n) space."
+}

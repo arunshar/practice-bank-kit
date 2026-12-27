@@ -1,0 +1,11 @@
+{
+  "id": "q017",
+  "slug": "grid_goal_reachable",
+  "kind": "coding",
+  "title": "Can the goal cell be reached on a grid with obstacles",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Iterative depth-first search that marks each free cell when it is pushed, in O(mn) time and O(mn) space."
+}

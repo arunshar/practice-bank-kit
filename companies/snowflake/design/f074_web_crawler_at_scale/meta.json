@@ -1,0 +1,11 @@
+{
+  "id": "f074",
+  "slug": "web_crawler_at_scale",
+  "kind": "design",
+  "title": "Web crawler at scale",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Graph search with a visited set in O(V + E) time and O(V) space, scaled with a durable URL state table, atomic claims with numbered leases, one site-wide rate limit, bounded retries, and links committed in the same transaction that marks a page done."
+}

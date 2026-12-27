@@ -1,0 +1,11 @@
+{
+  "id": "g051",
+  "slug": "maze_unknown_start_sequence",
+  "kind": "coding",
+  "title": "Maze navigation from an unknown start cell (synchronizing command sequence)",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over belief states (bitmask of possible cells, escaped cells drop out, walls merge cells) from all '.' cells to the empty set; O(2^n * 4 * n/8) time, O(2^n) space with n <= 20."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m007",
+  "slug": "near_palindrome",
+  "kind": "coding",
+  "title": "Palindrome after deleting at most one character, then at most k",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Match from both ends and at the first mismatch check both one-character skips, O(n) time and O(1) space; for k deletions use an O(n^2) range table, or keep the furthest progress per left/right deletion split in O(nk) time and O(k) space."
+}

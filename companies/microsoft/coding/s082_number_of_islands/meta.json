@@ -1,0 +1,11 @@
+{
+  "id": "s082",
+  "slug": "number_of_islands",
+  "kind": "coding",
+  "title": "Number of islands",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the grid and run an iterative BFS from each unvisited land cell, counting one island per start: O(mn) time and O(mn) space, with time matching the worst-case lower bound."
+}

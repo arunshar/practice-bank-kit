@@ -1,0 +1,11 @@
+{
+  "id": "q032",
+  "slug": "game_matchmaking",
+  "kind": "design",
+  "title": "Matchmaking for multiplayer games",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Pool by hard keys (game, mode, region group, build) with one in-memory matcher per shard, a skill window that widens with wait, random-hash splits for hot pools, and an epoch-fenced atomic claim before idempotent warm-pool server allocation; about 16k/r seconds to fill a match when a pool with rate r is cut into k parts."
+}

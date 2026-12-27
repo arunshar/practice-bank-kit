@@ -1,0 +1,11 @@
+{
+  "id": "g031",
+  "slug": "shortest_delete_all_distinct",
+  "kind": "coding",
+  "title": "Shortest substring to delete so the remaining characters are all distinct",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a prefix and a suffix. The best suffix start only moves right as the prefix grows, so two forward pointers with sets give O(n) time and O(alphabet) space."
+}

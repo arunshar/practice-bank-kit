@@ -1,0 +1,11 @@
+{
+  "id": "f055",
+  "slug": "valid_brackets",
+  "kind": "coding",
+  "title": "Valid parentheses",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One left-to-right pass with a stack of the closing brackets still needed, in O(n) time and O(n) worst-case space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p104",
+  "slug": "query_image_search",
+  "kind": "coding",
+  "title": "Find the corpus images most similar to a query image",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Embed the corpus once in batches, normalize to unit length, score each query with one matrix product and keep the top k: O(NT + ND) to build, O(T + ND + N log k) per query with a heap."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p039",
+  "slug": "subset_sum",
+  "kind": "coding",
+  "title": "Subset sum: decide, then list every subset",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Decide with a one-row DP over sums updated high to low in O(n*target) time and O(target) space, then list subsets by backtracking in O(2^n) search time plus output copying, with O(n) recursion space."
+}

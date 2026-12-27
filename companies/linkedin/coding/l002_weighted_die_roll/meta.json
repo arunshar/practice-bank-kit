@@ -1,0 +1,11 @@
+{
+  "id": "l002",
+  "slug": "weighted_die_roll",
+  "kind": "coding",
+  "title": "Weighted sampling from a discrete distribution (biased die)",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Normalized prefix sums plus a binary search for the first bound strictly greater than a uniform draw: O(N) setup, O(log N) per draw, O(N) space."
+}

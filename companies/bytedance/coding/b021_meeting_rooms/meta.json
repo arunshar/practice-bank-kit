@@ -1,0 +1,11 @@
+{
+  "id": "b021",
+  "slug": "meeting_rooms",
+  "kind": "coding",
+  "title": "Meeting rooms family: attend all, fewest rooms, busiest room",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort by start, then compare neighbors (part one), keep a min-heap of room end times (part two), or use a free-room heap plus a busy-room heap (part three), in O(n log n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x013",
+  "slug": "phrase_search",
+  "kind": "coding",
+  "title": "Find documents that contain a word or a phrase",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Positional inverted index: keep documents holding every word, then anchor on the rarest word in each and check the other positions by binary search. The build takes expected O(N). A search takes O(Q + d*u + sum over candidates of Q(1 + m log L)), with d documents holding the rarest word, u distinct phrase words and m anchor occurrences."
+}

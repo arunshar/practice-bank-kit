@@ -1,0 +1,11 @@
+{
+  "id": "j016",
+  "slug": "colander_validation_debugging",
+  "kind": "coding",
+  "title": "Colander validation library debugging (BugSquash)",
+  "topic": "Backtracking and recursion",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Trace each named failing test to its root cause: flatten and filter None or empty messages where they are read, merge errors that share a path in asdict(), and treat an empty list as a list of nulls; asdict() runs in O(N + P + M) for N errors, total root-to-leaf path length P and message size M."
+}

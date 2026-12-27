@@ -1,0 +1,11 @@
+{
+  "id": "m053",
+  "slug": "cloud_file_storage",
+  "kind": "coding",
+  "title": "Online assessment: cloud file storage",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each file name links to its owner, and each owner keeps a name-to-size dictionary and a running total: O(1) expected add, lookup and delete, O(F + M log n) ranking, O(K2) merge, O(K) backup, O(K + B) restore."
+}

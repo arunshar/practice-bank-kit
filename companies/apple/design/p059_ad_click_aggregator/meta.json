@@ -1,0 +1,11 @@
+{
+  "id": "p059",
+  "slug": "ad_click_aggregator",
+  "kind": "design",
+  "title": "Ad click aggregation across web, mobile and TV",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Durable raw log keyed by a server-issued impression id, then a stream job with keyed dedupe, two-stage event-time counts and idempotent total upserts for live dashboards, plus a batch recount that closes billing days; about 116k clicks/s at peak and 133 GB of dedupe state under assumed traffic."
+}

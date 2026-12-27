@@ -1,0 +1,11 @@
+{
+  "id": "l049",
+  "slug": "roller_coaster_boarding",
+  "kind": "coding",
+  "title": "AI Coding: roller coaster boarding simulation",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Turn each group into whole rows needed, then fill trains in line order with one free-row counter: O(n) time, O(1) extra space for the ride count and O(n) for the full report."
+}

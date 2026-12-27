@@ -1,0 +1,11 @@
+{
+  "id": "w040",
+  "slug": "ai_chat_frontend",
+  "kind": "design",
+  "title": "Frontend of an AI chat application",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "POST with SSE events over Fetch streaming, numbered events for resume, a separate live store flushed every 50 ms, last-block-only Markdown parsing (about 100x less parsing on a 100,000-character answer), sanitized output and a virtual list."
+}

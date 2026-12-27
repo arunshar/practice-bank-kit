@@ -1,0 +1,11 @@
+{
+  "id": "h031",
+  "slug": "round_robin_streams",
+  "kind": "coding",
+  "title": "Round-robin iterator over several streams",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the live streams in a queue, read from the front and move it to the back, and drop a finished stream once: O(N + k) time for a full pass and O(k) space."
+}

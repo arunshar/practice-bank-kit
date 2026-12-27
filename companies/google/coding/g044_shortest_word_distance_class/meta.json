@@ -1,0 +1,11 @@
+{
+  "id": "g044",
+  "slug": "shortest_word_distance_class",
+  "kind": "coding",
+  "title": "Shortest Word Distance (LC 243) variant with a word-utility class follow-up",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass that tracks the latest index of each target gives O(n) time and O(1) space. The class follow-up stores word-to-positions lists, so each query is an O(k1+k2) two-pointer merge with a pair cache, and the anagram check compares character counts in O(L)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x037",
+  "slug": "audience_targeting",
+  "kind": "design",
+  "title": "Audience targeting with bulk upload",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An asynchronous chunked upload matches and deduplicates rows, loads them under a hidden segment id through Kafka into a Redis account-to-segments index, and goes live with one pointer change, so each ad request needs one key read (about 200 ids, 90 GB per copy)."
+}

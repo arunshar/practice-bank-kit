@@ -1,0 +1,11 @@
+{
+  "id": "m041",
+  "slug": "stock_profit",
+  "kind": "coding",
+  "title": "Best profit from buying and selling a stock",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass keeps the lowest price so far and the best profit against it, in O(n) time and O(1) extra memory. The at-most-k variant uses an O(nk) dynamic program."
+}

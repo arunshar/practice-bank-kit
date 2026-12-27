@@ -1,0 +1,16 @@
+{
+  "id": "g035",
+  "slug": "file_search_ood",
+  "kind": "coding",
+  "title": "File search object-oriented design over a collection of files",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Composite filters behind a single matches(file) interface (size, extension, name leaves, plus And/Or/Not), and a searcher that walks the tree with an iterative DFS. A query costs O(n*q) time, which meets the Omega(n) bound. An extension-hashed, size-sorted index answers repeated range queries in O(e log n + m).",
+  "keep": [
+    "example_tree",
+    "make_dir",
+    "make_file"
+  ]
+}

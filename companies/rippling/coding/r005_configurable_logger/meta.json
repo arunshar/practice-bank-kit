@@ -1,0 +1,11 @@
+{
+  "id": "r005",
+  "slug": "configurable_logger",
+  "kind": "coding",
+  "title": "Configurable logger with handlers and message search",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Strategy handlers run as a pipeline (or independently), with a separate word store whose inverted index is merged across keywords: O(L) expected per write and O(P log k) per search, where P is the total length of the matched position lists."
+}

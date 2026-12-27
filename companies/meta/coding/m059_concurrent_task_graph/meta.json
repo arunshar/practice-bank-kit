@@ -1,0 +1,11 @@
+{
+  "id": "m059",
+  "slug": "concurrent_task_graph",
+  "kind": "coding",
+  "title": "Run dependent tasks concurrently",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a count of unfinished prerequisites per task, check for cycles with a dry run, and let one coordinator feed a bounded thread pool from a ready heap: O(V log V + E) bookkeeping time and O(V + E) memory."
+}

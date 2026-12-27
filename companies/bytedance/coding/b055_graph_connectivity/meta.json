@@ -1,0 +1,11 @@
+{
+  "id": "b055",
+  "slug": "graph_connectivity",
+  "kind": "coding",
+  "title": "Is there a path between two nodes in an undirected graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS from the source over two-way neighbor lists in O(n + m) time and space. Union-find is the alternative, with O(n + m α(n)) time and O(n) space."
+}

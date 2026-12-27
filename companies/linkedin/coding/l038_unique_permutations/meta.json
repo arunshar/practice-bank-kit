@@ -1,0 +1,11 @@
+{
+  "id": "l038",
+  "slug": "unique_permutations",
+  "kind": "coding",
+  "title": "Unique permutations of an array with duplicates",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Backtrack over distinct values with remaining counts, in O(d * n * U) time for U = n! / prod(c_i!) results and d distinct values; the lexicographic iterator reaches the output-size bound O(n * U) after sorting."
+}

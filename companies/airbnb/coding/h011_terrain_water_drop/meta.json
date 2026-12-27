@@ -1,0 +1,11 @@
+{
+  "id": "h011",
+  "slug": "terrain_water_drop",
+  "kind": "coding",
+  "title": "Terrain rendering and water drop simulation",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Render level by level in O(n*H). Drop each unit with one non-rising walk per side in O(W*n), or pour whole layers into a stack of flat steps in O(n) for huge W."
+}

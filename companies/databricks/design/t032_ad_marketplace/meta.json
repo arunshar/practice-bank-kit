@@ -1,0 +1,11 @@
+{
+  "id": "t032",
+  "slug": "ad_marketplace",
+  "kind": "design",
+  "title": "Ad marketplace for publishers and ad providers",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Match in a local in-memory index, call about 10 bidders under a 100 ms deadline, run a first-price auction, then reserve budget per win on one owning shard and settle idempotently from an event log; about 350k requests/s and 377k budget operations/s at peak."
+}

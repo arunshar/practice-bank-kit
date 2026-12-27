@@ -1,0 +1,11 @@
+{
+  "id": "g016",
+  "slug": "matrix_descending_path_prev",
+  "kind": "coding",
+  "title": "2D descending path where the next cell is smaller than the current or previous cell",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Memoized DP over (previous cell, current cell) states, which form a DAG because the key (max(prev,cur), cur) strictly decreases on each step. This runs in O(mn) time and O(mn) space with an explicit stack."
+}

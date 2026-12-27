@@ -1,0 +1,11 @@
+{
+  "id": "s098",
+  "slug": "longest_word_in_dictionary",
+  "kind": "coding",
+  "title": "Longest word in dictionary",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Process words by length and keep only those whose word[:-1] is already buildable, then return the smallest word of the last non-empty level: O(S) expected time and O(S) space for S total characters."
+}

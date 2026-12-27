@@ -1,0 +1,11 @@
+{
+  "id": "a009",
+  "slug": "delivery_center_grid",
+  "kind": "coding",
+  "title": "Smallest worst-case distance after adding one delivery center",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Run one eight-direction multi-source BFS, then return the first limit L where the bounding box of cells farther than L spans at most 2L in rows and columns; O(nm) time and space."
+}

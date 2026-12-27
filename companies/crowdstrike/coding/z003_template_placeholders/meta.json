@@ -1,0 +1,11 @@
+{
+  "id": "z003",
+  "slug": "template_placeholders",
+  "kind": "coding",
+  "title": "Fill template placeholders from a dictionary",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the template once and look up each complete {key} marker (re.sub or a manual scan), which takes O(n + r) time and space for template length n and result length r."
+}

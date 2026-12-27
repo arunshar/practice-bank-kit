@@ -3,13 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
 from practicebank import __version__, gates, index, review
-from practicebank.bank import DIFFICULTIES, KINDS, PLACEHOLDER, TARGETS, Bank, BankError, find_bank
+from practicebank.bank import (
+    DIFFICULTIES,
+    KINDS,
+    PLACEHOLDER,
+    TARGETS,
+    UNKNOWN,
+    Bank,
+    BankError,
+    find_bank,
+    find_banks,
+)
 from practicebank.blank import blank_for
 from practicebank.runner import DEFAULT_TIMEOUT, run_target
 from practicebank.scaffold import init_bank, new_question
@@ -19,6 +30,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run one command. Return 0 for success, 1 for a failed check and 2 for a usage error."""
     args = _parser().parse_args(argv)
     try:
+        if args.all_banks:
+            return _every_bank(args)
         return int(args.run(args))
     except BankError as exc:
         print(f"practicebank: {exc}", file=sys.stderr)
@@ -28,12 +41,29 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="practicebank", description="Test-driven practice banks.")
     parser.add_argument("--version", action="version", version=f"practicebank {__version__}")
-    parser.add_argument("--root", help="the folder that holds bank/ (default: search upward from here)")
+    parser.add_argument(
+        "--root",
+        "--bank",
+        dest="root",
+        metavar="FOLDER",
+        help="the bank to use, such as companies/google (default: search upward from here)",
+    )
+    parser.add_argument(
+        "--all-banks",
+        action="store_true",
+        help="run blank, test, gates or index for the project's own bank and for every bank in companies/",
+    )
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
     init = commands.add_parser("init", help="create a new, empty bank")
     init.add_argument("folder", type=Path)
+    init.add_argument("--flat", action="store_true", help="put coding/, design/ and ml/ next to a bank.json")
+    init.add_argument("--name", default="", help="the name of a flat bank (default: the folder name)")
     init.set_defaults(run=_init)
+
+    banks = commands.add_parser("banks", help="list the banks of this project")
+    banks.add_argument("--json", action="store_true", help="print the folders as a JSON list")
+    banks.set_defaults(run=_banks)
 
     new = commands.add_parser("new", help="add an unfinished question")
     new.add_argument("kind", choices=list(KINDS))
@@ -41,8 +71,8 @@ def _parser() -> argparse.ArgumentParser:
     new.add_argument("--id", help="default: the next free id of this kind")
     new.add_argument("--slug", help="default: made from the title")
     new.add_argument("--topic", default=PLACEHOLDER)
-    new.add_argument("--difficulty", choices=DIFFICULTIES, default="medium")
-    new.add_argument("--minutes", type=_positive_int, default=30)
+    new.add_argument("--difficulty", choices=(*DIFFICULTIES, UNKNOWN), default="medium")
+    new.add_argument("--minutes", type=_minutes, default=30, help=f'a whole number, or "{UNKNOWN}"')
     new.add_argument("--with-review", action="store_true", help="also add the files of a review drill")
     new.set_defaults(run=_new)
 
@@ -61,6 +91,9 @@ def _parser() -> argparse.ArgumentParser:
     gate = commands.add_parser("gates", help="check that every question is complete and testable")
     gate.add_argument("ids", nargs="*", metavar="id", help="default: the whole bank")
     gate.add_argument("--timeout", type=_positive_float, default=DEFAULT_TIMEOUT, metavar="SECONDS")
+    gate.add_argument(
+        "--jobs", type=_positive_int, help="questions to check at one time (default: one per processor)"
+    )
     gate.set_defaults(run=_gates)
 
     idx = commands.add_parser("index", help="write INDEX.md from the meta.json files")
@@ -89,6 +122,10 @@ def _positive_int(text: str) -> int:
     return int(text)
 
 
+def _minutes(text: str) -> int | str:
+    return UNKNOWN if text == UNKNOWN else _positive_int(text)
+
+
 def _positive_float(text: str) -> float:
     try:
         value = float(text)
@@ -110,8 +147,57 @@ def _relative(bank: Bank, path: Path) -> str:
     return path.relative_to(bank.root).as_posix()
 
 
+_EVERY_BANK = ("_blank", "_test", "_gates", "_index")
+
+
+def _every_bank(args: argparse.Namespace) -> int:
+    """Run one command for each bank of the project, and fail when any bank fails."""
+    if args.run.__name__ not in _EVERY_BANK:
+        raise BankError("--all-banks works with blank, test, gates and index")
+    banks = find_banks(args.root)
+    base = banks[0].root if len(banks) == 1 else Path(*_common(banks))
+    failed = []
+    for bank in banks:
+        label = bank.root.relative_to(base).as_posix() if bank.root != base else "."
+        print(f"== {label}")
+        args.root = str(bank.root)
+        try:
+            code = int(args.run(args))
+        except BankError as exc:
+            print(f"practicebank: {exc}")
+            code = 2
+        if code:
+            failed.append(label)
+    print(f"== {len(banks) - len(failed)} of {len(banks)} banks pass")
+    if failed:
+        print(f"== failed: {', '.join(failed)}")
+    return 1 if failed else 0
+
+
+def _common(banks: list[Bank]) -> tuple[str, ...]:
+    """The parts of the path that every bank shares."""
+    parts = [bank.root.parts for bank in banks]
+    shared = 0
+    while all(len(p) > shared and p[shared] == parts[0][shared] for p in parts):
+        shared += 1
+    return parts[0][:shared]
+
+
+def _banks(args: argparse.Namespace) -> int:
+    banks = find_banks(args.root)
+    base = Path(*_common(banks)) if len(banks) > 1 else banks[0].root
+    labels = [bank.root.relative_to(base).as_posix() if bank.root != base else "." for bank in banks]
+    if args.json:
+        print(json.dumps(labels))
+        return 0
+    for bank, label in zip(banks, labels):
+        counts = ", ".join(f"{kind} {len(bank.questions(kind))}" for kind in KINDS)
+        print(f"{label}  {bank.name or '-'}  ({counts})")
+    return 0
+
+
 def _init(args: argparse.Namespace) -> int:
-    init_bank(args.folder)
+    init_bank(args.folder, flat=args.flat, name=args.name)
     print(f"created an empty bank in {args.folder}")
     print(f'next: cd {args.folder} && practicebank new coding "Your first question"')
     return 0
@@ -185,7 +271,7 @@ def _test(args: argparse.Namespace) -> int:
 def _gates(args: argparse.Namespace) -> int:
     bank = find_bank(args.root)
     chosen = [bank.get(question_id) for question_id in args.ids] if args.ids else None
-    report = gates.check(bank, chosen, args.timeout)
+    report = gates.check(bank, chosen, args.timeout, args.jobs)
     for text in report.warnings:
         print(f"WARN  {text}")
     for text in report.problems:

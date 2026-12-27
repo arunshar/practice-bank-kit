@@ -1,0 +1,11 @@
+{
+  "id": "n033",
+  "slug": "gpu_matmul_cost_model",
+  "kind": "design",
+  "title": "Model the cost of matrix multiplications on one GPU, then across layers",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Compare each shape's intensity, (2/s)/(1/m+1/k+1/n), with the A100 balance of about 201 FLOPs/byte, take max(compute, memory) per layer, sum over the 72 layers, then add collectives on the critical path; the arithmetic is O(1) per row and O(layers) per plan."
+}

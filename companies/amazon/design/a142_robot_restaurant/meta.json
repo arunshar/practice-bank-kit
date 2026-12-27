@@ -1,0 +1,11 @@
+{
+  "id": "a142",
+  "slug": "robot_restaurant",
+  "kind": "design",
+  "title": "Restaurant run by a robot fleet",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "On-site event-driven design with atomic task-and-robot claims, leases and fences, floor-segment grants that never expire on a timer, and capped one-way loops that prevent deadlock; about 0.22 tasks/s and 80 robots per site, so floor space is the limit."
+}

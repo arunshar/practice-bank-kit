@@ -1,0 +1,11 @@
+{
+  "id": "b062",
+  "slug": "stream_intervals",
+  "kind": "coding",
+  "title": "Number stream summarized as disjoint intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep only the sorted disjoint intervals and find the two neighbours by binary search: O(log k) comparisons per add (plus an O(k) list shift in Python, or O(log k) time with a balanced tree), O(k) per query, and O(k) space."
+}

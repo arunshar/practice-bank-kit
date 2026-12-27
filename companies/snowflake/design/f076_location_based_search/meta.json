@@ -1,0 +1,11 @@
+{
+  "id": "f076",
+  "slug": "location_based_search",
+  "kind": "design",
+  "title": "Location-based search",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Cover the circle with geohash cells, search each cell's quality-sorted list best-first with an upper bound, and check exact distance: O(C + E log C) per search for C covered cells and E examined entries, on load-split geographic buckets replicated in memory."
+}

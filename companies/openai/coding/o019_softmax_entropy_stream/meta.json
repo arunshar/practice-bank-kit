@@ -1,0 +1,11 @@
+{
+  "id": "o019",
+  "slug": "softmax_entropy_stream",
+  "kind": "coding",
+  "title": "Numerically stable softmax entropy, then streaming",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Shift by the running maximum and keep (max, sum of the other weights, weighted gap sum), so H = log1p(R) + D/(1+R); this takes O(n) time in one pass, with O(1) time and memory per streamed logit."
+}

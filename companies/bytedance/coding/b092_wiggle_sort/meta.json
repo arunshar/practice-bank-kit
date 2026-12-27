@@ -1,0 +1,11 @@
+{
+  "id": "b092",
+  "slug": "wiggle_sort",
+  "kind": "coding",
+  "title": "Wiggle sort",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One greedy pass swaps each adjacent pair that breaks the rule, in O(n) time and O(1) space. The strict variant uses the median plus a three-way partition over virtual indices, in expected O(n) time and O(1) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q009",
+  "slug": "centered_block_obstacles",
+  "kind": "coding",
+  "title": "Obstacle checks for centered blocks on a number line",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search a sorted list for the first obstacle at or after x-(size-1) and check that it lies past x+(size-1): O(log n) per question with an O(n) insert shift; ranked coordinates plus a Fenwick tree give O(log n) per operation when all operations are known first."
+}

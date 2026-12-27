@@ -1,0 +1,11 @@
+{
+  "id": "p006",
+  "slug": "dependency_order",
+  "kind": "coding",
+  "title": "Topological order of a directed graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Kahn's algorithm with a min-heap gives the lexicographically smallest order (empty on a cycle) in O(E + V log V) time and O(V + E) space."
+}

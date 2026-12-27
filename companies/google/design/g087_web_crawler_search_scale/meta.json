@@ -1,0 +1,11 @@
+{
+  "id": "g087",
+  "slug": "web_crawler_search_scale",
+  "kind": "design",
+  "title": "Web crawler at search scale",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Host-sharded crawl loop: a two-level frontier (3 priority front queues, per-host back queues on a next-fetch min-heap), robots and DNS caches as host state, a Bloom filter with an exact fallback, checksum plus 4-table SimHash dedup, and checkpointed state; a 24h recrawl of 20B pages needs about 231k pages/s and about 46 Gbit/s."
+}

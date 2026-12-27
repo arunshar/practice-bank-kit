@@ -1,0 +1,11 @@
+{
+  "id": "a047",
+  "slug": "numbered_button_popovers",
+  "kind": "coding",
+  "title": "Three numbered buttons with data popovers",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one active panel and give every opening or retry its own request identity, so late answers are dropped; O(1) expected time per event and O(panels) state."
+}

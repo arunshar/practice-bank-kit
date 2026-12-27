@@ -1,0 +1,11 @@
+{
+  "id": "d043",
+  "slug": "ml_knowledge_round",
+  "kind": "ml",
+  "title": "ML knowledge and discussion round",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Give each concept a plain answer, a delivery example, the math and the next follow-up: two heads plus lambda for ranking, switchbacks for shared supply, and a stepwise replay-shadow-online check for metric gaps (spoken round, so no complexity applies)."
+}

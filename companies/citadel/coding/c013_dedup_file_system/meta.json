@@ -1,0 +1,11 @@
+{
+  "id": "c013",
+  "slug": "dedup_file_system",
+  "kind": "coding",
+  "title": "File system that stores equal contents once",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Look up by size, then hash, then confirm contents, with hashing deferred until two copies share a size and a reference-counted pool for deletion: expected O(L) per write with few collisions (O(L + k) with the reported list index), O(1) per read."
+}

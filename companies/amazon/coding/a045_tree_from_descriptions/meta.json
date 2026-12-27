@@ -1,0 +1,11 @@
+{
+  "id": "a045",
+  "slug": "tree_from_descriptions",
+  "kind": "coding",
+  "title": "Build a binary tree from parent-child descriptions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a value-to-node hashmap plus a set of child values, then return the only node that is never a child: expected O(n) time and O(n) space, against O(n^2) with linear searches."
+}

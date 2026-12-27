@@ -1,0 +1,11 @@
+{
+  "id": "u071",
+  "slug": "rider_driver_matching",
+  "kind": "design",
+  "title": "Rider to driver matching and the core ride system",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Stream 2M positions/s through a market-and-zone partitioned log into an in-memory H3 index that only suggests drivers, then reserve one driver with a conditional update in a relational database sharded by market; a search reads 7 cells and ranks at most 20 drivers."
+}

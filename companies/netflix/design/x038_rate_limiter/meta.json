@@ -1,0 +1,11 @@
+{
+  "id": "x038",
+  "slug": "rate_limiter",
+  "kind": "design",
+  "title": "Rate limiter for an ads service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Token bucket per caller in sharded Redis, updated by one atomic Lua script (O(1) time and two numbers per key), with token leases for the hot service key, Kafka only for policies and summaries, and an empty ad break on a refused ad request."
+}

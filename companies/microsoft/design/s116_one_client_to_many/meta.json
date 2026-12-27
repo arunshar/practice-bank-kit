@@ -1,0 +1,11 @@
+{
+  "id": "s116",
+  "slug": "one_client_to_many",
+  "kind": "design",
+  "title": "Scale a design from one client to many",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Grow a shared task list in four stages (one box, balanced stateless servers, cache and replicas, then 64 shards keyed by tenant through 4,096 fixed buckets), adding each part only when a stated number requires it."
+}

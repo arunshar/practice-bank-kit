@@ -1,0 +1,11 @@
+{
+  "id": "j056",
+  "slug": "account_takeover_risk",
+  "kind": "design",
+  "title": "Design an account takeover prediction system",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Score each login and sensitive action with a calibrated gradient-boosted tree over point-in-time features, then let an expected-cost policy choose allow, step-up, hold or revoke; about 410 decisions per second at normal peak with login p99 under 100 ms (assumed scale)."
+}

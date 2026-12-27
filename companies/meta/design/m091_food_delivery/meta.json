@@ -1,0 +1,11 @@
+{
+  "id": "m091",
+  "slug": "food_delivery",
+  "kind": "design",
+  "title": "Food ordering and delivery platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Durable versioned cart, sharded transactional orders with an idempotent event log and outbox, and an in-memory latest driver location with a cell index and server-sent events (planned for about 1,700 orders/s and 210K location writes/s)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o053",
+  "slug": "multi_tenant_ci_cd",
+  "kind": "design",
+  "title": "Multi-tenant CI/CD workflow system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Per-tenant cells keep one database row per job; claims use compare-and-swap with leases and epochs, so each job has one accepted result, and dependency release costs O(V + E) per run."
+}

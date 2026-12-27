@@ -1,0 +1,11 @@
+{
+  "id": "c034",
+  "slug": "top_k_per_window",
+  "kind": "coding",
+  "title": "Largest K elements of every window",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the window in an ordered multiset (erase one, insert one, walk the top K): O(n log W + nK) expected time and O(W) memory; a block-based second method takes O(nK)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m013",
+  "slug": "lowest_common_ancestor",
+  "kind": "coding",
+  "title": "Lowest common ancestor in binary, search and N-ary trees",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One post-order search where each subtree reports the targets it holds, O(n) time and O(h) space; O(h) walk by value for a search tree; two pointers with O(1) space for parent links."
+}

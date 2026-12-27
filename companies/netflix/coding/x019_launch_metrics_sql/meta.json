@@ -1,0 +1,11 @@
+{
+  "id": "x019",
+  "slug": "launch_metrics_sql",
+  "kind": "coding",
+  "title": "Tables, metrics and SQL for a new movie launch",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reduce each table to one row per counted thing before joining (UNION ALL funnel, first-start CTE, distinct active days); O(N log N) time with sorting, O(N) space, with facts partitioned by event date."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i029",
+  "slug": "center_peak_windows",
+  "kind": "coding",
+  "title": "Windows that are monotonic from the center",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Precompute the strict fall-away run length on each side of every position; a window passes when both runs at its middle are at least (k-1)/2, in O(n) time for any k and O(n) extra space (O(1) in the streaming form)."
+}

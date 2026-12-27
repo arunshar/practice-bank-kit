@@ -1,0 +1,11 @@
+{
+  "id": "u064",
+  "slug": "calculator_four_operators",
+  "kind": "coding",
+  "title": "Evaluate an expression with four operators",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Make one left-to-right pass that keeps the sum of finished terms and the current signed term, in O(n) time and O(1) extra space for fixed-width integers."
+}

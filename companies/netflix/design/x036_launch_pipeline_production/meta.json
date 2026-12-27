@@ -1,0 +1,11 @@
+{
+  "id": "x036",
+  "slug": "launch_pipeline_production",
+  "kind": "design",
+  "title": "Take the movie launch pipeline to production",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge events by event_id into an event_date-partitioned, movie-sorted Iceberg fact table, check on a branch before publishing, rebuild touched dates for 7 days, and pre-aggregate by user and movie to remove skew (about 10 GB per normal day)."
+}

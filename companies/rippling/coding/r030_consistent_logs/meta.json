@@ -1,0 +1,11 @@
+{
+  "id": "r030",
+  "slug": "consistent_logs",
+  "kind": "coding",
+  "title": "Longest stretch of logs limited by the rarest value's count",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the whole array to get the rarest count g, then slide a window that keeps every value at most g times (same longest length as \"exactly g\"), in O(n) expected time and O(d) space."
+}

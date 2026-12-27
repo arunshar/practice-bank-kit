@@ -1,0 +1,11 @@
+{
+  "id": "h002",
+  "slug": "code_review_pull_requests",
+  "kind": "coding",
+  "title": "Code review of several pull requests",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Review each pull request in two passes: a context summary with the worst failure first, then the risky lines, with comments labeled by severity. Reading is O(L) for L lines, and the corrected code keeps hold state in a database under a unique (listing, night) key."
+}

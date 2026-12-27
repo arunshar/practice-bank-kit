@@ -1,0 +1,11 @@
+{
+  "id": "g107",
+  "slug": "flower_placement_houses",
+  "kind": "coding",
+  "title": "Flower placement on a grid with house adjacency rules",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Row-by-row backtracking that checks each house row once the next row is chosen; caching (row, used columns, last two flower columns) gives O(2^N N^3) for exactly-one and O(2^N N^4) for at-most-one, plus O(S N^2) to list S answers."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "k008",
+  "slug": "random_nft_generator",
+  "kind": "coding",
+  "title": "Generate random NFTs without duplicates",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Number the combinations, pick count distinct numbers with Floyd's method and decode each by repeated divmod, in O(count * A) expected time for A attributes. The weighted variant walks prefixes with issued-weight counts in O(sum of value-list sizes) per mint."
+}

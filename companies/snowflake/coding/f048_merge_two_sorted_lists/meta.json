@@ -1,0 +1,11 @@
+{
+  "id": "f048",
+  "slug": "merge_two_sorted_lists",
+  "kind": "coding",
+  "title": "Merge two sorted lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare the two heads, splice the smaller node after a tail pointer behind a dummy node, and attach the leftover list whole: O(n+m) time and O(1) extra memory."
+}

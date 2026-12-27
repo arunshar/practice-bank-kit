@@ -1,0 +1,11 @@
+{
+  "id": "b110",
+  "slug": "content_moderation",
+  "kind": "design",
+  "title": "Content moderation for short video, live and shopping",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Three planes (ingestion, decision, review): a sub-second cheap-model cascade with a view cap until the full scan, an LLM on the unclear 2%, then people; idempotent results feed one order-independent reducer; about 1,571 GPUs at an assumed 5,000 uploads/s peak."
+}

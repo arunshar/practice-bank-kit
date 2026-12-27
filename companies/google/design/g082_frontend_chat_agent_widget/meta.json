@@ -1,0 +1,11 @@
+{
+  "id": "g082",
+  "slug": "frontend_chat_agent_widget",
+  "kind": "design",
+  "title": "Frontend chat-agent widget and streaming interface design",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The panel runs in a cross-origin iframe opened by a 5 KB loader, and replies stream as SSE read through fetch over HTTP/2. Client message ids make sends idempotent, and per-event sequence numbers let a stream resume without duplicates. Tokens are batched once per frame with incremental markdown, and the list is virtualized with variable row heights. Peak load is about 1,750 concurrent streams (175/s x 10 s), so client rendering and reliability are the hard parts."
+}

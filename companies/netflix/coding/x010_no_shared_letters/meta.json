@@ -1,0 +1,11 @@
+{
+  "id": "x010",
+  "slug": "no_shared_letters",
+  "kind": "coding",
+  "title": "Count pairs of names that share no letters",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Turn each name into a 26-bit letter mask, group equal masks and multiply the sizes of groups whose AND is 0, in O(S + D^2) time for S total letters and D distinct masks. A sum-over-subsets table gives O(S + k*2^k) for a fixed alphabet of k letters."
+}

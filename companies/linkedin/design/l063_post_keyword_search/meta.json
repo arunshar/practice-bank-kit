@@ -1,0 +1,11 @@
+{
+  "id": "l063",
+  "slug": "post_keyword_search",
+  "kind": "design",
+  "title": "Post search with required and excluded keywords",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Inverted index of (post_id, count) sharded by post ID: intersect required lists, probe excluded lists, keep a top-K heap with block-max skipping. Worst case is linear in the postings read, plus O(log K) per heap update."
+}

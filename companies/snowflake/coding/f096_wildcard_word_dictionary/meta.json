@@ -1,0 +1,11 @@
+{
+  "id": "f096",
+  "slug": "wildcard_word_dictionary",
+  "kind": "coding",
+  "title": "Dictionary with repeated words, deletion and one-letter wildcards",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Trie with a copy count per node, bottom-up pruning on delete and ordered DFS for '?': add and delete O(L), match O(visited nodes + copies returned) for lowercase letters."
+}

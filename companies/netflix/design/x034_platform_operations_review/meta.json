@@ -1,0 +1,11 @@
+{
+  "id": "x034",
+  "slug": "platform_operations_review",
+  "kind": "design",
+  "title": "Operations review of a data platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Review hop by hop, comparing demand with each limit: the log and live tables buffer through faults, the scheduler and catalog use consistent epoch-fenced state, and tiers plus catch-up capacity (4.2 GB/s against a 2.5 GB/s peak) drive the fixes. Algorithmic complexity does not apply."
+}

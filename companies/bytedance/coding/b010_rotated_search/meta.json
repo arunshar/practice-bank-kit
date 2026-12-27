@@ -1,0 +1,11 @@
+{
+  "id": "b010",
+  "slug": "rotated_search",
+  "kind": "coding",
+  "title": "Find a target in a rotated sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run one binary search that finds the sorted half at each step and checks whether the target lies between its ends, in O(log n) time and O(1) space. With duplicates, shrink both ends when all three probes are equal, which is O(n) in the worst case."
+}

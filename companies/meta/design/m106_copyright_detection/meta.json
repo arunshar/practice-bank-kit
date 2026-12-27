@@ -1,0 +1,11 @@
+{
+  "id": "m106",
+  "slug": "copyright_detection",
+  "kind": "design",
+  "title": "Image and video copyright detection",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Hash lookup, then a copy-tuned contrastive embedding with sharded IVF-PQ ANN search over about 1.6B vectors, then region or time-alignment verification, then a separate rights rule layer (about 1M shard queries per second at peak under the stated assumptions)."
+}

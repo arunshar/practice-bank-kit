@@ -1,0 +1,11 @@
+{
+  "id": "a062",
+  "slug": "package_status_ledger",
+  "kind": "coding",
+  "title": "Package tracking and delivery status ledger",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep only the latest scan and the earliest delivery scan per package, then sort by tracking ID: O(n + p log p) expected time and O(p) memory for n events and p shipments."
+}

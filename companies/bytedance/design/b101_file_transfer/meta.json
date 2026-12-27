@@ -1,0 +1,11 @@
+{
+  "id": "b101",
+  "slug": "file_transfer",
+  "kind": "design",
+  "title": "File upload and download service for companies",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Clients send parts directly to object storage with signed URLs, each version is an immutable object, and one sharded-SQL transaction makes it visible; downloads use short-lived signed CDN URLs. Completing a file of p parts costs O(p), at most 1,491 parts for 100 GB."
+}

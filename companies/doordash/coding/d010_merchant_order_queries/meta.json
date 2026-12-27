@@ -1,0 +1,11 @@
+{
+  "id": "d010",
+  "slug": "merchant_order_queries",
+  "kind": "coding",
+  "title": "SQL screen on merchants, menus, orders and dashers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Reduce to one row per order or merchant before any join, then label, rank or count; linear expected time with hash aggregation plus output sorting, and O(log n + r) index range scans for time filters."
+}

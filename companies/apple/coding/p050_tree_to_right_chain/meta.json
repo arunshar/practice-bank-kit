@@ -1,0 +1,11 @@
+{
+  "id": "p050",
+  "slug": "tree_to_right_chain",
+  "kind": "coding",
+  "title": "Flatten a binary tree into a right-only chain (LC 114)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hang each right subtree under the rightmost node of the left subtree, then move the left subtree to the right: O(n) time and O(1) extra memory (the base version uses a stack with O(h) memory)."
+}

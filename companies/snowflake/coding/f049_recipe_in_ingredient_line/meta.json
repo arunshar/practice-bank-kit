@@ -1,0 +1,11 @@
+{
+  "id": "f049",
+  "slug": "recipe_in_ingredient_line",
+  "kind": "coding",
+  "title": "Recipe as a contiguous ingredient run",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Put all recipes in one trie with fallback links (Aho-Corasick) and read the ingredient list once, in O(n + M) expected time and O(M) space. KMP is the single-recipe step."
+}

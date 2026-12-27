@@ -1,0 +1,11 @@
+{
+  "id": "a022",
+  "slug": "shipment_window_sort",
+  "kind": "coding",
+  "title": "Largest order after sorting one window",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep the list if a sorted window exists; otherwise only the last window and the window at the start of the ascending run just before it can win, so check both and sort one in O(n + k log k) time."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s014",
+  "slug": "suffix_max_frequency",
+  "kind": "coding",
+  "title": "Count of the maximum value in each queried suffix",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Scan right to left, keep the current maximum and its count, and store the count per position: O(n) preprocessing and space, O(1) per query, O(n + q) total."
+}

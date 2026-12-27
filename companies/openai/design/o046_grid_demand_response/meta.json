@@ -1,0 +1,11 @@
+{
+  "id": "o046",
+  "slug": "grid_demand_response",
+  "kind": "design",
+  "title": "Grid demand response: monitor and control device power use",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Keep one versioned, expiring desired state per device and separate it from an idempotent, event-time telemetry path. At 10M devices this is about 167K readings per second, and charts read only 1,000 rollup series."
+}

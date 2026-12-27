@@ -1,0 +1,11 @@
+{
+  "id": "i030",
+  "slug": "bagged_trees",
+  "kind": "coding",
+  "title": "Bootstrap sampling and vote aggregation for bagged trees",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Draw one list of n positions with replacement per tree to index rows and labels together, then transpose the T by N predictions and count votes per row with a stated tie rule: O(n) per resample and O(NT) expected for voting."
+}

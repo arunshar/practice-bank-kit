@@ -1,0 +1,11 @@
+{
+  "id": "h015",
+  "slug": "chain_booking",
+  "kind": "coding",
+  "title": "Chain booking with the most cascading reservations",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Build a directed graph from each listing's radius and run BFS from every start in O(V(V+E)); the faster follow-up condenses SCCs and ORs bitset reach sets over the DAG in O(V^2 + (V+E_c)V/w)."
+}

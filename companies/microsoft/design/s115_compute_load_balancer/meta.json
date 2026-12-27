@@ -1,0 +1,11 @@
+{
+  "id": "s115",
+  "slug": "compute_load_balancer",
+  "kind": "design",
+  "title": "Load balancer for a compute layer",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Regional L4 balancer: BGP VIP with resilient ECMP over 21 nodes (200 Gbps in, 50M packets/s, one zone lost), Maglev-style slot table with O(1) lookup per packet, previous-owner forwarding, direct server return, and a versioned control plane off the packet path."
+}

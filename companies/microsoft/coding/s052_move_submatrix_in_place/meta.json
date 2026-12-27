@@ -1,0 +1,11 @@
+{
+  "id": "s052",
+  "slug": "move_submatrix_in_place",
+  "kind": "coding",
+  "title": "Move a sub-matrix to a new position in place",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy cell by cell, starting from the side the block moves toward (bottom-up if down, right-to-left if right), then fill the vacated cells: O(h*w) time and O(1) extra space."
+}

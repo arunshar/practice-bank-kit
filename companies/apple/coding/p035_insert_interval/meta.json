@@ -1,0 +1,11 @@
+{
+  "id": "p035",
+  "slug": "insert_interval",
+  "kind": "coding",
+  "title": "Insert an interval into a sorted list",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass copies the left entries, absorbs the overlapping block with min and max, and copies the rest, in O(n) time and O(1) extra space besides the output."
+}

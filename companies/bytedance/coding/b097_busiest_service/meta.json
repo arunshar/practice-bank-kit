@@ -1,0 +1,11 @@
+{
+  "id": "b097",
+  "slug": "busiest_service",
+  "kind": "coding",
+  "title": "Busiest service in a rolling time window",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A time-ordered queue, a count dictionary and a lazy max-heap of (level, service) entries give O(log n) amortized time per call and O(n) window memory, and buckets by count give O(1) amortized when any tied winner is fine."
+}

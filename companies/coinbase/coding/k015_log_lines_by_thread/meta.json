@@ -1,0 +1,11 @@
+{
+  "id": "k015",
+  "slug": "log_lines_by_thread",
+  "kind": "coding",
+  "title": "Parse a log file and group entries by thread",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse each line with one strict pattern, sort once by time with a stable sort, then append entries to per-thread lists in an insertion-ordered dictionary: O(L + n log n) time and O(L) space."
+}

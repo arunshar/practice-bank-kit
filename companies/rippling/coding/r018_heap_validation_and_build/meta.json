@@ -1,0 +1,11 @@
+{
+  "id": "r018",
+  "slug": "heap_validation_and_build",
+  "kind": "coding",
+  "title": "Check whether an array is a heap, and turn an array into one",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check each child against its parent and build by sifting down from the last parent (both O(n)); the added visit-order check simulates a DFS stack with unvisited-neighbor counts in O(n+m)."
+}

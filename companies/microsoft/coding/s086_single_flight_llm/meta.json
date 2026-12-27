@@ -1,0 +1,11 @@
+{
+  "id": "s086",
+  "slug": "single_flight_llm",
+  "kind": "coding",
+  "title": "SingleFlight component in front of an LLM service",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One lock guards a dictionary of running calls so equal requests share one call, and an ordered queue with worker threads sends a batch when it is full or its oldest request is due; O(1) per request, and a tight burst of d distinct requests takes ceil(d/B) upstream calls."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a066",
+  "slug": "latest_timestamp_store",
+  "kind": "coding",
+  "title": "Key-value store that returns the latest timestamp's value",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one (largest timestamp, value) pair per key in a hash map and ignore older writes: expected O(1) set and get, O(K) space for K keys."
+}

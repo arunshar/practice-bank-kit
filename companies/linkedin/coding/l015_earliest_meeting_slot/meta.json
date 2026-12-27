@@ -1,0 +1,11 @@
+{
+  "id": "l015",
+  "slug": "earliest_meeting_slot",
+  "kind": "coding",
+  "title": "Earliest free slot for a new meeting",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep disjoint busy blocks in a treap that stores the largest gap per subtree, giving expected O(log n) add and find (the one-off list form is a sort and one sweep, O(n log n))."
+}

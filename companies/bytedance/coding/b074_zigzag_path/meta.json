@@ -1,0 +1,11 @@
+{
+  "id": "b074",
+  "slug": "zigzag_path",
+  "kind": "coding",
+  "title": "Longest zigzag path in a grid",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split unequal neighbor pairs by chessboard color into two graphs (tree diameter plus bounded backtracking): exact, exponential worst case, O(mn) only for the right/down variant."
+}

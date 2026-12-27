@@ -1,0 +1,11 @@
+{
+  "id": "l057",
+  "slug": "metrics_platform",
+  "kind": "design",
+  "title": "Metrics and monitoring platform",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Push agents write to a replicated log read by sharded time-series nodes, with blocks in object storage, 5-minute and 1-hour rollups by a compactor, a planner that picks the coarsest valid resolution, and a strict label cardinality cap. Reads cost O(matching series x steps), and top-K uses mergeable Space-Saving panes with error at most N/m."
+}

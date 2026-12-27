@@ -1,0 +1,11 @@
+{
+  "id": "f001",
+  "slug": "tree_height_after_deletions",
+  "kind": "coding",
+  "title": "Tree height after deleting nodes, then minimum deletions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Height is one bottom-up pass where deleted nodes add 0; the fewest deletions are exactly the nodes whose original subtree height exceeds the limit (limit - 1 below a kept root), both O(n); the deepest-set follow-up is a node-by-budget table in O(n * min(k, H))."
+}

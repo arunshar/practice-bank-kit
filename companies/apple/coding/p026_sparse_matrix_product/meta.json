@@ -1,0 +1,11 @@
+{
+  "id": "p026",
+  "slug": "sparse_matrix_product",
+  "kind": "coding",
+  "title": "Sparse matrix multiplication",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the nonzero (column, value) pairs of each row of b and add scaled b rows into the output for each nonzero a[i][t]: O(mk + kn + mn + F) time, where F is the number of nonzero pairs that meet."
+}

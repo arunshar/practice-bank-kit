@@ -1,0 +1,11 @@
+{
+  "id": "a127",
+  "slug": "treasure_island",
+  "kind": "coding",
+  "title": "Treasure Island: shortest path to treasure in a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search from the top-left cell, layer by layer, returns the fewest steps in O(RC) time and O(RC) memory."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s021",
+  "slug": "palindrome_number_and_next",
+  "kind": "coding",
+  "title": "Palindrome number, then the next greater palindrome",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Part 1 reverses only the back half of the digits; part 2 mirrors the first half and, if the result is not greater, adds 1 to the half and mirrors again (all nines gives x + 2). Both take O(log x) time and O(1) space on machine integers."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s069",
+  "slug": "equal_arrays_by_merging",
+  "kind": "coding",
+  "title": "Longest identical arrays after merging contiguous segments",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the prefix sums that both arrays share by using two pointers that extend the smaller running sum, and return -1 when the totals differ, in O(n + m) time and O(1) extra space."
+}

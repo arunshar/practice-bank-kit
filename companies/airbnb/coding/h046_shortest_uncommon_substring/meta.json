@@ -1,0 +1,11 @@
+{
+  "id": "h046",
+  "slug": "shortest_uncommon_substring",
+  "kind": "coding",
+  "title": "Shortest uncommon substring",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Record a single owner or a shared mark for every substring in a dictionary, then take the minimum by (length, text) per word: O(n L^3) time. For long words, a suffix array with LCP sweeps takes O(N log^2 N)."
+}

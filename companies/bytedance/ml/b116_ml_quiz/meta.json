@@ -1,0 +1,11 @@
+{
+  "id": "b116",
+  "slug": "ml_quiz",
+  "kind": "ml",
+  "title": "Spoken machine learning fundamentals quiz",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 14,
+  "one_line": "This is a quiz with no algorithm: answer each concept with a definition, formula, reason and limit in under a minute, and for the written form apply the rule behind each multiple-choice item and compute the forward pass layer by layer (linear in the number of weights)."
+}

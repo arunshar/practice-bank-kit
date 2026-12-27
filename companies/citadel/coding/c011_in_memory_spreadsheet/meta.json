@@ -1,0 +1,11 @@
+{
+  "id": "c011",
+  "slug": "in_memory_spreadsheet",
+  "kind": "coding",
+  "title": "Spreadsheet cells with values and formulas",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat the sheet as a dependency graph: an iterative depth-first read with per-read results and an on-path cycle check costs O(P) for the reachable formulas, and reverse edges give either O(1) reads (compute on set) or writes that evaluate nothing (stale marking)."
+}

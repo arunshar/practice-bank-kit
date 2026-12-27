@@ -1,0 +1,11 @@
+{
+  "id": "g112",
+  "slug": "swap_adjacent_lr_string",
+  "kind": "coding",
+  "title": "Swap Adjacent in LR String (LC 777)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Remove X, pair the k-th L/R pieces, and require the same letter with L never moving right and R never moving left: O(n) time, O(1) extra space with two indices (solution.py stores positions, O(n))."
+}

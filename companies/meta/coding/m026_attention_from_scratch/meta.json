@@ -1,0 +1,11 @@
+{
+  "id": "m026",
+  "slug": "attention_from_scratch",
+  "kind": "coding",
+  "title": "Implement attention, then discuss FlashAttention and linear attention",
+  "topic": "Attention and Transformers",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Batched scaled dot-product attention with heads as an extra batch axis and a stable masked softmax: O(B L D^2 + B L^2 D) time and O(B H L^2 + B L D) activation memory."
+}

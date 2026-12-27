@@ -1,0 +1,11 @@
+{
+  "id": "b043",
+  "slug": "signed_string_add",
+  "kind": "coding",
+  "title": "Add two signed integers stored as character arrays",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split each input into sign and magnitude, add when the signs match, otherwise subtract the smaller magnitude from the larger and keep the larger one's sign: O(n + m) time and O(n + m) space."
+}

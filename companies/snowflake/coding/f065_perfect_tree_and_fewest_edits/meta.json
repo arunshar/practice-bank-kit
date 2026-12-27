@@ -1,0 +1,11 @@
+{
+  "id": "f065",
+  "slug": "perfect_tree_and_fewest_edits",
+  "kind": "coding",
+  "title": "Perfect binary tree check with a minimum-edit follow-up",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the nodes on each level, keep and fill the top levels that are more than half full, and remove everything below: O(n) time and O(max width) memory."
+}

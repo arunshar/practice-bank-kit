@@ -1,0 +1,11 @@
+{
+  "id": "a065",
+  "slug": "spreadsheet_cells",
+  "kind": "coding",
+  "title": "Spreadsheet cells with values and formulas",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each cell as a constant plus reference counts with reverse edges; one downstream walk rejects cycles and drops cached values, so a write costs O(references + downstream cells and links) and a read costs O(1) when cached or O(unknown upstream cells and links) otherwise."
+}

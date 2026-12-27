@@ -1,0 +1,11 @@
+{
+  "id": "x007",
+  "slug": "longest_unique_run",
+  "kind": "coding",
+  "title": "Longest contiguous run without repeats",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Sliding window with the latest index of each item, where the left edge jumps past an earlier copy inside the window and the block is cut once at the end: O(n) expected time, O(u) space for u different items."
+}

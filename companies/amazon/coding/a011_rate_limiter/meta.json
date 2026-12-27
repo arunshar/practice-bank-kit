@@ -1,0 +1,11 @@
+{
+  "id": "a011",
+  "slug": "rate_limiter",
+  "kind": "coding",
+  "title": "Per-user rate limiter",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Exact sliding window log: a deque of accepted timestamps per user, O(1) amortized time per request and at most limit timestamps stored per user."
+}

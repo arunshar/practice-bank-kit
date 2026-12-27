@@ -1,0 +1,11 @@
+{
+  "id": "m048",
+  "slug": "merge_interval_lists",
+  "kind": "coding",
+  "title": "Merge two sorted lists of disjoint intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers take intervals by increasing start and join each one with the last output interval, in O(m+n) time and O(1) extra space beyond the output (the reference code also makes checked copies of the inputs)."
+}

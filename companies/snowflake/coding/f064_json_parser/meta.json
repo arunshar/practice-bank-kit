@@ -1,0 +1,11 @@
+{
+  "id": "f064",
+  "slug": "json_parser",
+  "kind": "coding",
+  "title": "JSON parser",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Recursive descent with one-character lookahead and an index that only moves forward: O(n) expected time and O(d) extra space for depth d, plus an explicit-stack version for any depth."
+}

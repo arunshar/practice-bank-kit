@@ -1,0 +1,11 @@
+{
+  "id": "p065",
+  "slug": "distributed_rate_limiter",
+  "kind": "design",
+  "title": "Distributed rate limiter with atomic updates",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The gateway runs one atomic Lua token-bucket script per check on a sharded Redis cluster, with O(1) time and two stored numbers per key, plus deny caching, token leases for hot keys, and a per-rule fail-open or fail-closed policy."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l045",
+  "slug": "short_login_sessions",
+  "kind": "coding",
+  "title": "Users with a short login session",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass with a hash map of open sign-in times and a set of qualifying users, sorted at the end: O(n + k log k) expected time and O(u) space."
+}

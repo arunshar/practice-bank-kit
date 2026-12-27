@@ -1,0 +1,11 @@
+{
+  "id": "f071",
+  "slug": "lfu_cache",
+  "kind": "coding",
+  "title": "LFU cache",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A key-to-node map plus one doubly linked list per use count, with a cursor on the lowest count, gives O(1) average get and put and O(n) space."
+}

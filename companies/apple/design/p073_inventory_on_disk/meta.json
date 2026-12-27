@@ -1,0 +1,11 @@
+{
+  "id": "p073",
+  "slug": "inventory_on_disk",
+  "kind": "design",
+  "title": "Inventory service on spinning disks with little RAM",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use an LSM tree with the sparse index and Bloom filters in RAM (about 1 seek per cold read), a group-committed log on separate mirrored disks, a hot-row cache, and a cache snapshot that prevents overload after a restart."
+}

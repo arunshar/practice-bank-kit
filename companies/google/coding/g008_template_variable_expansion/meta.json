@@ -1,0 +1,11 @@
+{
+  "id": "g008",
+  "slug": "template_variable_expansion",
+  "kind": "coding",
+  "title": "Template variable expansion with follow-ups (including a class-based variable store)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Parse each value once into tokens, then expand with an iterative memoized three-color DFS (gray means a cycle). It runs in O(R + V + E) plus the output size, and set clears the memo."
+}

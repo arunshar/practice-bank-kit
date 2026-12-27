@@ -1,0 +1,11 @@
+{
+  "id": "s044",
+  "slug": "zigzag_level_order",
+  "kind": "coding",
+  "title": "Zigzag level order traversal of a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Level-by-level BFS that writes each value to the back or front of a deque by direction, in O(n) time and O(w) extra space for widest level w. The two-stack follow-up has the same bounds."
+}

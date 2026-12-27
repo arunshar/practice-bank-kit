@@ -1,0 +1,11 @@
+{
+  "id": "g034",
+  "slug": "fde_string_cleanup_transform",
+  "kind": "coding",
+  "title": "FDE string cleanup and transformation coding round",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One left-to-right pass with a small state (a pending-space flag, a char-count stack, or a trie of keys) handles each cleanup rule in O(n) time (O(n*L) for longest-match replace), with O(n) output space."
+}

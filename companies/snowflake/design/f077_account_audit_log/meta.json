@@ -1,0 +1,11 @@
+{
+  "id": "f077",
+  "slug": "account_audit_log",
+  "kind": "design",
+  "title": "Audit log service with per-account queries",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A durable append-only log is the source of truth, and an asynchronous indexer builds an index partitioned by account and time bucket, so a page read touches only the newest few partitions and account scope comes from the verified login."
+}

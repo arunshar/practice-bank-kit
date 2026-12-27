@@ -1,0 +1,11 @@
+{
+  "id": "u072",
+  "slug": "driver_location_heatmap",
+  "kind": "design",
+  "title": "Live driver location heatmap",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Partition the log by driver_id, keep one current cell per driver in a stream job that sends -1/+1 changes to per-cell counts, publish cached H3 tiles for live reads and minute snapshots to a columnar store for replay. Each message is O(1) work and each viewport read is O(cells in view)."
+}

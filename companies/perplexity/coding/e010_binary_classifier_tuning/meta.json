@@ -1,0 +1,11 @@
+{
+  "id": "e010",
+  "slug": "binary_classifier_tuning",
+  "kind": "coding",
+  "title": "Train and improve a binary classifier",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lock away a stratified test part, compare a scaled logistic baseline with richer models by shared 5-fold cross-validation, tune the cut on held-out probabilities, and test once. The experiment makes m*k + 2 fits, and AUC and threshold search take O(n log n)."
+}

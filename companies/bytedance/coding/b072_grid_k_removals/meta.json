@@ -1,0 +1,11 @@
+{
+  "id": "b072",
+  "slug": "grid_k_removals",
+  "kind": "coding",
+  "title": "Grid shortest path with k obstacle removals",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over (row, col, removals left), keeping a later visit to a cell only if it has strictly more removals left, plus a Manhattan shortcut for large k: O(mn * min(k+1, m+n)) time."
+}

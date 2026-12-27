@@ -1,0 +1,11 @@
+{
+  "id": "e013",
+  "slug": "leave_premium_car_zone",
+  "kind": "coding",
+  "title": "Path out of a premium rental-car zone",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search over integer lon/lat grid cells that stops at the first outside cell found, with O(V) time, memory and zone checks for V discovered cells (V = O(d^2) for an exit d moves away on an open grid)."
+}

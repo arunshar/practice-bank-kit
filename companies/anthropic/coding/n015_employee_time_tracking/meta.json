@@ -1,0 +1,11 @@
+{
+  "id": "n015",
+  "slug": "employee_time_tracking",
+  "kind": "coding",
+  "title": "Four-level employee time tracking with promotions and double pay",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Store one rate per finished session, apply a waiting promotion only at an accepted clock_in, and merge double-pay windows with prefix lengths. calculate_pay takes O(log n + m log G) for m sessions in the window and G merged windows."
+}

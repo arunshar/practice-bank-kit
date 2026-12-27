@@ -1,0 +1,11 @@
+{
+  "id": "b079",
+  "slug": "photo_groups",
+  "kind": "coding",
+  "title": "Count photo groups by similarity",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count connected components with one iterative BFS per unreached photo, in O(n^2) time (which matches the worst-case lower bound) and O(n) extra space."
+}

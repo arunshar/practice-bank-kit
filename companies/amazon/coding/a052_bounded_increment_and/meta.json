@@ -1,0 +1,11 @@
+{
+  "id": "a052",
+  "slug": "bounded_increment_and",
+  "kind": "coding",
+  "title": "Maximize the bitwise AND of K elements under an increment budget",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Decide the score's bits from high to low and keep a bit when the k cheapest per-element raises to the candidate mask fit the budget. This takes O(L n log n) time with sorting, or O(L n) expected with quickselect."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u023",
+  "slug": "minesweeper_click",
+  "kind": "coding",
+  "title": "Minesweeper click update",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search outward from the click with a stack, mark each cell when it is pushed, and stop at every numbered cell: O(mn) time and space."
+}

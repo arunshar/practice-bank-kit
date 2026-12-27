@@ -1,0 +1,11 @@
+{
+  "id": "p098",
+  "slug": "snapshot_key_value_map",
+  "kind": "coding",
+  "title": "Key-value map with point-in-time snapshots",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep per-key lists of (first snapshot id that sees the write, value) and make a snapshot just a counter: put, get and snapshot are O(1), get_snapshot is O(log U) by binary search."
+}

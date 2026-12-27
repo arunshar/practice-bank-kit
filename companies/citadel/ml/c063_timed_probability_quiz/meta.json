@@ -1,0 +1,11 @@
+{
+  "id": "c063",
+  "slug": "timed_probability_quiz",
+  "kind": "ml",
+  "title": "Fifteen probability questions in thirty minutes",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Recognize each pattern within the 2-minute budget (indicator sums, folded binomial, unit-square and cube geometry), each giving a closed-form O(1) answer: reported items are 21/5, 25/16 and 0.21."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u041",
+  "slug": "best_currency_rate",
+  "kind": "coding",
+  "title": "Best currency conversion rate",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bellman-Ford on -log(rate) over the edges that lie between source and target, with a parent-pointer check for gaining loops, in O(VE) worst-case time and O(V + E) space."
+}

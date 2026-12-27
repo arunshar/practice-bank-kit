@@ -1,0 +1,11 @@
+{
+  "id": "p068",
+  "slug": "media_bulk_transfer",
+  "kind": "design",
+  "title": "Bulk transfer of images and video to a GPU cluster",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Work out the required rate first (200 TB in 72 hours needs 6.2 Gbps), then use ledger-tracked idempotent 64 MB multipart uploads over a dedicated 10 Gbps link (about 2.65 days at 70%) or encrypted appliances at 1 Gbps, landing in object storage that feeds 1 GB training shards."
+}

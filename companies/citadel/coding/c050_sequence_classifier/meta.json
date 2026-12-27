@@ -1,0 +1,11 @@
+{
+  "id": "c050",
+  "slug": "sequence_classifier",
+  "kind": "coding",
+  "title": "Train and run a binary classifier for short sequences",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Share one point encoder, average over real points only and train a small head with cross-entropy on raw scores (add positions if order matters); prediction is O(ndH + H^2) per sequence."
+}

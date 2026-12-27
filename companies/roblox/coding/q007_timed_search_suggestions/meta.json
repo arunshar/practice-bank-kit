@@ -1,0 +1,11 @@
+{
+  "id": "q007",
+  "slug": "timed_search_suggestions",
+  "kind": "coding",
+  "title": "Search suggestions from a timestamped query log",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort searches and requests by time and sweep once, keeping a top-K ranked list at each requested prefix in a trie: O(S + P + N log N + R log R + M(log K + K) + output), where S and P are the total query and prefix lengths and M is the number of matching (search, distinct prefix) pairs."
+}

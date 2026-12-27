@@ -1,0 +1,11 @@
+{
+  "id": "f069",
+  "slug": "most_stones_removed",
+  "kind": "coding",
+  "title": "Most stones removed with same row or column",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The answer is stones minus connected groups, counted with union-find by linking each stone to the first stone in its row and column, in O(n alpha(n)) expected time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b113",
+  "slug": "qa_agents",
+  "kind": "design",
+  "title": "Agent workflow from requirements document to test report",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A durable per-PRD workflow engine passes typed, versioned artifacts between role agents with return paths and human approvals, models run in a remote service, and CPU-only CI runs plain scripts (about 219 model calls and 8.2 runner-hours per PRD under stated assumptions)."
+}

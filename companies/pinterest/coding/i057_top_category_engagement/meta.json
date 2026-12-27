@@ -1,0 +1,11 @@
+{
+  "id": "i057",
+  "slug": "top_category_engagement",
+  "kind": "coding",
+  "title": "Top two categories by engagement rate in each country (SQL)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Filter the 30-day range, join to pin_info, count with conditional sums, apply HAVING, then DENSE_RANK per country and filter outside; expected O(W + P + G log G) with hash joins and grouping."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q038",
+  "slug": "dropdown_menu_component",
+  "kind": "design",
+  "title": "Reusable dropdown menu component",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compound React components over one state machine (controlled or uncontrolled), with roving focus, a layered dismiss stack and a portal with flip and shift placement. Each arrow key costs O(n) time and O(1) space, and only the open menu mounts items and listeners."
+}

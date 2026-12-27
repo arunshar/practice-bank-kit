@@ -1,0 +1,11 @@
+{
+  "id": "k007",
+  "slug": "crypto_order_pause_resume",
+  "kind": "coding",
+  "title": "Crypto order system with pause, resume and cancel",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Hash map of order records plus a table of legal actions, with the status computed from stored facts (filled, paused, canceled): expected O(1) per line beyond parsing, O(L) total for L input characters."
+}

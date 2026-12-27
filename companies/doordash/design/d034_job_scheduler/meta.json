@@ -1,0 +1,11 @@
+{
+  "id": "d034",
+  "slug": "job_scheduler",
+  "kind": "design",
+  "title": "Job scheduler",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded SQL is the source of truth for time and only due runs enter the queue; unique run keys, conditional lease claims with fencing tokens and handler dedupe on run_id give at-least-once runs with an exactly-once effect, at about 6 row writes per run and an indexed due-time scan per shard."
+}

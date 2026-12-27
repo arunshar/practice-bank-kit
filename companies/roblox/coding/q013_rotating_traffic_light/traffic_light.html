@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic light</title>
+<style>
+  body { font-family: system-ui, sans-serif; display: grid; justify-items: center; gap: 1rem; padding: 2rem; }
+  .housing { display: grid; gap: 0.75rem; padding: 1rem; border-radius: 1rem; background: #222; }
+  .lamp { width: 5rem; height: 5rem; border-radius: 50%; background: var(--color); opacity: 0.15; }
+  .lamp.on { opacity: 1; box-shadow: 0 0 1.5rem var(--color); }
+</style>
+</head>
+<body>
+<div class="housing" id="housing" role="img" aria-label="Traffic light">
+  <div class="lamp" data-light="red" style="--color: #e53935"></div>
+  <div class="lamp" data-light="yellow" style="--color: #fdd835"></div>
+  <div class="lamp" data-light="green" style="--color: #43a047"></div>
+</div>
+<div>
+  <button type="button" id="start">Start</button>
+  <button type="button" id="pause">Pause</button>
+  <button type="button" id="reset">Reset</button>
+</div>
+<script>
+// Edit only this table to change the order or the durations (in ms).
+const PHASES = [
+  { light: "red", ms: 3000 },
+  { light: "green", ms: 3000 },
+  { light: "yellow", ms: 1000 },
+];
+
+function createTrafficLight(phases, draw) {
+  const cycle = phases.reduce((sum, phase) => sum + phase.ms, 0);
+  let index = 0;
+  let left = phases[0].ms; // valid while stopped
+  let deadline = 0;        // valid while running
+  let timer = null;        // the only pending timeout, or null
+  let running = false;
+
+  function disarm() {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  }
+
+  function arm() {
+    disarm();
+    // Browsers drop the fraction of a delay, so round up to avoid an early wake-up.
+    timer = setTimeout(onTimer, Math.ceil(Math.max(0, deadline - performance.now())));
+  }
+
+  function onTimer() {
+    timer = null;
+    const now = performance.now();
+    if (now >= deadline) {
+      // A throttled tab can wake up late, so move to the phase that is due now.
+      let late = (now - deadline) % cycle;
+      index = (index + 1) % phases.length;
+      while (late >= phases[index].ms) {
+        late -= phases[index].ms;
+        index = (index + 1) % phases.length;
+      }
+      deadline = now - late + phases[index].ms;
+      draw(phases[index].light);
+    }
+    arm();
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    deadline = performance.now() + left;
+    arm();
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    left = Math.max(0, deadline - performance.now());
+    disarm();
+  }
+
+  function reset() {
+    running = false;
+    disarm();
+    index = 0;
+    left = phases[0].ms;
+    draw(phases[0].light);
+  }
+
+  draw(phases[0].light);
+  return { start, pause, reset };
+}
+
+const housing = document.querySelector("#housing");
+const lamps = Array.from(document.querySelectorAll(".lamp"));
+
+function draw(light) {
+  for (const lamp of lamps) lamp.classList.toggle("on", lamp.dataset.light === light);
+  housing.setAttribute("aria-label", `Traffic light: ${light}`);
+}
+
+const trafficLight = createTrafficLight(PHASES, draw);
+for (const action of ["start", "pause", "reset"]) {
+  document.querySelector(`#${action}`).addEventListener("click", trafficLight[action]);
+}
+trafficLight.start();
+</script>
+</body>
+</html>

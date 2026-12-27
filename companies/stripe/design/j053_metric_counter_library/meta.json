@@ -1,0 +1,11 @@
+{
+  "id": "j053",
+  "slug": "metric_counter_library",
+  "kind": "design",
+  "title": "Metric counter library design",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep one striped running total per series, snapshot totals into fixed 1 s, 1 min and 15 min rings, and answer a window by subtraction: O(1) per write, O(matching series) per read with a small edge lookup, and 222 slots per series."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a076",
+  "slug": "recipes_from_supplies",
+  "kind": "coding",
+  "title": "Find all recipes that can be made from supplies",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Map each item to the recipes that need it, count missing items, and run a queue from the supplies (Kahn's algorithm), in O(R + S + E) time and space."
+}

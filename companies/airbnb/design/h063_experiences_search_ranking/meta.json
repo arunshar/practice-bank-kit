@@ -1,0 +1,11 @@
+{
+  "id": "h063",
+  "slug": "experiences_search_ranking",
+  "kind": "design",
+  "title": "Design search ranking for Experiences",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Filter by place, dates and seats, score every eligible candidate (about 500) with a multi-task ranker over a LambdaMART baseline, and use a two-tower model only for broad searches. Cost is about 250,000 rows scored per second at peak."
+}

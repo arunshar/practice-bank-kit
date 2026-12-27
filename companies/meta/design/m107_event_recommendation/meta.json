@@ -1,0 +1,11 @@
+{
+  "id": "m107",
+  "slug": "event_recommendation",
+  "kind": "design",
+  "title": "Event recommendation system",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Filter by permission, place and time, retrieve from several sources (exact local scan, ANN only for online events), then rank 400 candidates with a multi-task model for click, signup, attend and hide. The history encoder runs once per request and target attention costs O(candidates x history)."
+}

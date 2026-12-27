@@ -1,0 +1,11 @@
+{
+  "id": "q030",
+  "slug": "like_unlike_service",
+  "kind": "design",
+  "title": "Like and unlike service with counts",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "User-sharded reaction rows are the source of truth; one local transaction writes state, liked list, idempotency key and outbox event, and workers fold events into 256 bucket rows per item, deduplicated by source log position. State reads are one primary-key lookup, and count reads are O(1) from local cache or Redis."
+}

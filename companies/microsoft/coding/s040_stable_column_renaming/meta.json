@@ -1,0 +1,11 @@
+{
+  "id": "s040",
+  "slug": "stable_column_renaming",
+  "kind": "coding",
+  "title": "Stable and unique column names across repeated calls",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each table keeps an identity-to-name map, a permanent case-folded set of reserved names and a next-suffix counter per base, for expected amortized O(n + total name characters) per call."
+}

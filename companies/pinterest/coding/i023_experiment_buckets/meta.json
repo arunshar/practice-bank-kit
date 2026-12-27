@@ -1,0 +1,11 @@
+{
+  "id": "i023",
+  "slug": "experiment_buckets",
+  "kind": "coding",
+  "title": "Experiment bucket allocation and rebalancing",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One owner slot per id: each group keeps min(current, target) ids, then shortfalls are filled from free ids first and released ids second, in O(U + n) time and space."
+}

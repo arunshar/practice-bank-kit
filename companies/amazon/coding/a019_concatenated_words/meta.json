@@ -1,0 +1,11 @@
+{
+  "id": "a019",
+  "slug": "concatenated_words",
+  "kind": "coding",
+  "title": "Concatenated words that return the actual splits",
+  "topic": "Backtracking and recursion",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Build a trie of the words, run a right-to-left pass that keeps only cuts that can reach the end of the word, then do an iterative DFS that carries the path: O(W) build, O(L*min(L,M)) plan per word, and O(S*L) to list S splits."
+}

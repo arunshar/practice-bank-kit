@@ -1,0 +1,11 @@
+{
+  "id": "h051",
+  "slug": "booking_system",
+  "kind": "design",
+  "title": "Design a home booking system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep one row per (listing_id, night) sharded by listing, and hold a stay with an ordered-lock conditional update whose row count must equal the nights (O(nights) per hold). Payment gets its own state and keyed attempts, and search uses a separate index with keyset pages."
+}

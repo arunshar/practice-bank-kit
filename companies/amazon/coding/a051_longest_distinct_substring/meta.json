@@ -1,0 +1,11 @@
+{
+  "id": "a051",
+  "slug": "longest_distinct_substring",
+  "kind": "coding",
+  "title": "Longest substring without repeating characters",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window with each character's last index and a left boundary that never moves back: O(n) expected time and O(min(n, A)) space."
+}

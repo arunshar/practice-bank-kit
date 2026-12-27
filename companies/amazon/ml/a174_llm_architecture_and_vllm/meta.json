@@ -1,0 +1,11 @@
+{
+  "id": "a174",
+  "slug": "llm_architecture_and_vllm",
+  "kind": "ml",
+  "title": "LLM architecture and vLLM knowledge",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Explain the decoder-only model, then prefill versus decode, then how vLLM manages KV cache memory (PagedAttention) and per-step batching, with cache size 2*B*T*L*H_kv*d_h*bytes as the key calculation."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f044",
+  "slug": "word_search",
+  "kind": "coding",
+  "title": "Word search in a letter grid",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Depth-first search with backtracking from each matching cell, plus letter-count and rarer-end pruning: O(RC * 3^L) worst-case time and O(L + distinct letters) extra space."
+}

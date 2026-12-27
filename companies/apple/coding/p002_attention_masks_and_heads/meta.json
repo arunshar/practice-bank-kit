@@ -1,0 +1,11 @@
+{
+  "id": "p002",
+  "slug": "attention_masks_and_heads",
+  "kind": "coding",
+  "title": "Transformer attention with masks and multiple heads",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Project once to Q, K and V, split into heads as (B, H, T, D), set blocked scores to -inf before the softmax, then merge the heads and project: O(B T M^2 + B T^2 M) time and O(B H T^2) memory for the weights."
+}

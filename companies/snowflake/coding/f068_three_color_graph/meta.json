@@ -1,0 +1,11 @@
+{
+  "id": "f068",
+  "slug": "three_color_graph",
+  "kind": "coding",
+  "title": "Exact three-coloring of an undirected graph",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Exact backtracking per connected part, with low-degree nodes set aside, forced moves and one try per unused color: O(2^n (n + m)) worst case time and O(n + m) space; the problem is NP-complete."
+}

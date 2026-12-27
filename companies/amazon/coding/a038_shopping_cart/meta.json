@@ -1,0 +1,11 @@
+{
+  "id": "a038",
+  "slug": "shopping_cart",
+  "kind": "coding",
+  "title": "Object-oriented shopping cart with pricing rules",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "The cart stores only SKU quantities and prices each line as the cheapest of the regular price and its pluggable rule objects, then applies the best order rule: O(1) expected per update and O(L + K + M) per receipt (lines, matching item rules, order rules)."
+}

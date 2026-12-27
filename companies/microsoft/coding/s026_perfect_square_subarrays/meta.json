@@ -1,0 +1,11 @@
+{
+  "id": "s026",
+  "slug": "perfect_square_subarrays",
+  "kind": "coding",
+  "title": "Count subarrays whose product has an odd number of divisors",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one parity bit per prime (46 primes up to 200), XOR the masks into a prefix mask, and count equal prefix masks with a hash map: O(n) expected time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m022",
+  "slug": "kitchen_orders_three_chefs",
+  "kind": "coding",
+  "title": "Schedule dish steps across three chefs",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Simulate and check correctness first; then use an earliest-finish greedy with local search for large orders, O(N n m + R (N + n + m)), and an exact dominance and bound pruned search for small orders, exponential because the problem is NP-hard."
+}

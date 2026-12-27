@@ -48,22 +48,26 @@ def _is_dunder(name: str) -> bool:
     return name.startswith("__") and name.endswith("__")
 
 
-def find_mentions(test_src: str, question_src: str) -> Mentions:
-    """Collect names that the tests import or read, and names in code spans of question.md."""
-    tree = ast.parse(test_src)
-    aliases = {"solution"}
+def find_mentions(test_src: str | Iterable[str], question_src: str) -> Mentions:
+    """Collect names that the tests import or read, and names in code spans of question.md.
+
+    `test_src` is the text of one test file, or the texts of several."""
     names: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "solution":
-            names |= {alias.name for alias in node.names}
-        elif isinstance(node, ast.Import):
-            aliases |= {a.asname for a in node.names if a.name == "solution" and a.asname}
-    members = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
-    names |= {
-        n.attr
-        for n in ast.walk(tree)
-        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in aliases
-    }
+    members: set[str] = set()
+    for source in [test_src] if isinstance(test_src, str) else test_src:
+        tree = ast.parse(source)
+        aliases = {"solution"}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "solution":
+                names |= {alias.name for alias in node.names}
+            elif isinstance(node, ast.Import):
+                aliases |= {a.asname for a in node.names if a.name == "solution" and a.asname}
+        members |= {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        names |= {
+            n.attr
+            for n in ast.walk(tree)
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in aliases
+        }
     shown = {word for span in _CODE.findall(question_src) for word in _WORD.findall(span)}
     return Mentions(frozenset(names | shown), frozenset(members | shown))
 
@@ -96,7 +100,7 @@ def used_names(node: ast.AST) -> set[str]:
 
 def make_blank(
     solution_src: str,
-    test_src: str,
+    test_src: str | Iterable[str],
     question_src: str = "",
     question_id: str = "",
     keep: Iterable[str] = (),
@@ -127,11 +131,15 @@ def blank_for(question: Question) -> str:
     """Return the blank exercise for a coding question on disk."""
     return make_blank(
         question.read("solution.py"),
-        question.read("test_solution.py"),
+        _test_sources(question),
         question.read("question.md"),
         question.id,
         question.keep(),
     )
+
+
+def _test_sources(question: Question) -> list[str]:
+    return [path.read_text(encoding="utf-8") for path in question.test_files() if path.is_file()]
 
 
 def leaked_names(question: Question) -> list[str]:
@@ -140,7 +148,7 @@ def leaked_names(question: Question) -> list[str]:
     The generator drops helpers, yet one can stay when a kept signature or an input type
     needs it. The gates report such a name so that the author can fix the solution."""
     tree = ast.parse(question.read("solution.py"))
-    mentions = find_mentions(question.read("test_solution.py"), question.read("question.md"))
+    mentions = find_mentions(_test_sources(question), question.read("question.md"))
     given = _with_dependencies(tree, question.keep())
     helpers = {
         node.name

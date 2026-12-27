@@ -1,0 +1,11 @@
+{
+  "id": "a037",
+  "slug": "meeting_rooms",
+  "kind": "coding",
+  "title": "Meeting rooms and the largest number of concurrent intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort starts and ends separately, sweep once, and return the largest value of starts seen minus ends passed: O(n log n) time, O(n) space."
+}

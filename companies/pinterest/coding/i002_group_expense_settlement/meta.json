@@ -1,0 +1,11 @@
+{
+  "id": "i002",
+  "slug": "group_expense_settlement",
+  "kind": "coding",
+  "title": "Splitwise: settle group balances",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Reduce the bills to net balances, then match debtors with creditors in O(L) average time for L names in the input, using at most n-1 paybacks. The minimum-count follow-up uses a subset table in O(n 2^n) time."
+}

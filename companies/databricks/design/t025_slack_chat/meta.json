@@ -1,0 +1,11 @@
+{
+  "id": "t025",
+  "slug": "slack_chat",
+  "kind": "design",
+  "title": "Slack-like chat system with message and conversation deletion",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Number every change, including deletes, under one conversation row lock, keep tombstones that clients sync by cursor, and check the conversation row before using a cached page. A conversation delete is an O(1) decision, a message delete is O(1), and a sync costs O(changes missed)."
+}

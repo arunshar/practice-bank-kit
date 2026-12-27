@@ -1,0 +1,11 @@
+{
+  "id": "k024",
+  "slug": "signup_form_design",
+  "kind": "design",
+  "title": "Frontend signup form with an experiment",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A server-rendered variant from a device hash feeds one data-driven form engine and one idempotent signup API, with a 14-day 50/50 test on verified accounts per exposed device; assignment is O(1) per request with no stored assignment table."
+}

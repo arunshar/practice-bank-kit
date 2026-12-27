@@ -1,0 +1,11 @@
+{
+  "id": "k005",
+  "slug": "crypto_order_messages",
+  "kind": "coding",
+  "title": "Consume crypto order messages and report order status",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep total, filled and a canceled flag per order in a hash map and compute the status on demand: O(1) expected per message and per lookup, with O(K) stored state for K orders."
+}

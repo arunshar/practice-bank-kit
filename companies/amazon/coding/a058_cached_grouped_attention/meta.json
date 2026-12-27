@@ -1,0 +1,11 @@
+{
+  "id": "a058",
+  "slug": "cached_grouped_attention",
+  "kind": "coding",
+  "title": "Multi-head and grouped-query attention with a KV cache",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Append the new K/V on the token axis, reshape query heads into (KV head, group member) so keys broadcast, mask with absolute positions j <= P + t, and apply a stable softmax: O(B*T*Hq*(P+T)*D) time and 2*B*(P+T)*Hkv*D cached numbers."
+}

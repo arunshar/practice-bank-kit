@@ -1,0 +1,11 @@
+{
+  "id": "i003",
+  "slug": "pin_board_distance",
+  "kind": "coding",
+  "title": "Pin and board graph distance",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "BFS over pins using pin-to-boards and board-to-pins maps, opening each board once (multi-source for two boards), in O(N) expected time and memory for N memberships plus the board entries."
+}

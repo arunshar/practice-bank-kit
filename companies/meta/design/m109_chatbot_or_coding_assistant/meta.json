@@ -1,0 +1,11 @@
+{
+  "id": "m109",
+  "slug": "chatbot_or_coding_assistant",
+  "kind": "design",
+  "title": "Design a question-answering chatbot or a coding LLM",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Retrieval-grounded chatbot with chunk-checked streaming (960 ms first-token budget, about 3,200 GPUs at 7,000 messages/s peak), post-trained with SFT and then safety-constrained RL on separate reward scores, and released through human-calibrated evaluation gates."
+}

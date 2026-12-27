@@ -1,0 +1,11 @@
+{
+  "id": "t007",
+  "slug": "rle_bitpack_encoder",
+  "kind": "coding",
+  "title": "Streaming RLE and bit-packing encoder and decoder",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Keep one repeated head value with its count plus a tail of pending values (at most 7 pending once mixed). The first different value decides RLE or BP. O(1) per append, O(n) total time, O(1) working state plus O(k) output for k runs."
+}

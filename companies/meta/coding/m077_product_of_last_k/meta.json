@@ -1,0 +1,11 @@
+{
+  "id": "m077",
+  "slug": "product_of_last_k",
+  "kind": "coding",
+  "title": "Product of the last K values in a stream",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Prefix products that reset at each zero, with one exact division per query: O(1) arithmetic steps per call (add is amortized) and memory linear in the longest nonzero run."
+}

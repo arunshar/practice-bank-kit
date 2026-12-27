@@ -1,0 +1,11 @@
+{
+  "id": "f057",
+  "slug": "preorder_without_marked_nodes",
+  "kind": "coding",
+  "title": "Preorder traversal that skips marked nodes",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Removing a node and promoting its children in place deletes one entry from the preorder, so walk the original tree with an explicit stack and skip invalid labels, in O(n) expected time and O(n) space."
+}

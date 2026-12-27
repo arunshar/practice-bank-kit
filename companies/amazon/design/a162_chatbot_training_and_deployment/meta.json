@@ -1,0 +1,11 @@
+{
+  "id": "a162",
+  "slug": "chatbot_training_and_deployment",
+  "kind": "design",
+  "title": "Production chatbot training and deployment",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Adapt a base model with consented versioned data (SFT, then DPO, then GRPO on checkable tasks) with safety as a constraint, and ship through a frozen offline gate, shadow, canary and A/B test onto a two-model routed fleet of about 138 GPUs at 417 turns/s peak (assumed traffic)."
+}

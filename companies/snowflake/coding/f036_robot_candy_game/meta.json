@@ -1,0 +1,11 @@
+{
+  "id": "f036",
+  "slug": "robot_candy_game",
+  "kind": "coding",
+  "title": "Frontend grid game: robot eats candies",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the game state (robot cell, candy set, wall set) apart from the page, so a move is O(1) expected and repaints two cells; BFS finds the nearest candy in O(RC), and a bitmask DP gives the fewest total moves in O(kRC + 2^k k^2)."
+}

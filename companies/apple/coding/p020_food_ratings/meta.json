@@ -1,0 +1,11 @@
+{
+  "id": "p020",
+  "slug": "food_ratings",
+  "kind": "coding",
+  "title": "Food rating system",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map of true ratings plus one heap of (-rating, food) per cuisine with lazy deletion: O(n) setup, O(log(n+q)) update, amortized O(log(n+q)) query, O(n+q) space."
+}

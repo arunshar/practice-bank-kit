@@ -1,0 +1,11 @@
+{
+  "id": "l006",
+  "slug": "meeting_point_on_line",
+  "kind": "coding",
+  "title": "Meeting point on a line with the smallest total distance",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Return the lower median, proved optimal by pairing the smallest with the largest positions, in expected O(n) time with quickselect or O(n log n) with sorting."
+}

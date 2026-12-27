@@ -1,0 +1,11 @@
+{
+  "id": "s102",
+  "slug": "equal_even_odd_subarrays",
+  "kind": "coding",
+  "title": "Count subarrays with equally many even and odd numbers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Score odd as +1 and even as -1, then count pairs of equal prefix sums with an offset counter array: O(n) time and O(n) space."
+}

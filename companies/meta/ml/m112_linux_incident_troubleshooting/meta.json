@@ -1,0 +1,11 @@
+{
+  "id": "m112",
+  "slug": "linux_incident_troubleshooting",
+  "kind": "ml",
+  "title": "Linux incident troubleshooting for production engineers",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Probe from the outside in (scope and drain, reachability, host resources, kernel log, service, dependencies, recent changes), run the cheapest likely check first, and announce diagnosis, mitigation and durable fix as separate phases. Eight equally likely causes need about log2(8) = 3 good probes."
+}

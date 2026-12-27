@@ -1,0 +1,11 @@
+{
+  "id": "l051",
+  "slug": "nearest_supply_point",
+  "kind": "coding",
+  "title": "AI Coding: distance to the nearest supply point on a location graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run one breadth-first search from all supply locations at once at distance 0, in O(n + m) time and space."
+}

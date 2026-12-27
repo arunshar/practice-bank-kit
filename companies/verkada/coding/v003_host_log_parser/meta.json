@@ -1,0 +1,11 @@
+{
+  "id": "v003",
+  "slug": "host_log_parser",
+  "kind": "coding",
+  "title": "Host log key-value parser",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stream the file line by line with a generator, match the timestamp first, then scan key=value pairs in one forward pass: O(L) time per line, memory bounded by the longest line."
+}

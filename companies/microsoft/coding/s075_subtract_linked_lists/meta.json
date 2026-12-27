@@ -1,0 +1,11 @@
+{
+  "id": "s075",
+  "slug": "subtract_linked_lists",
+  "kind": "coding",
+  "title": "Subtract two numbers stored as forward-order linked lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Push both digit lists onto stacks and subtract from the ones digit with a borrow, in O(m + n) time and space; a front-to-back variant with a last-nonzero pointer needs O(1) extra space besides the answer."
+}

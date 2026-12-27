@@ -1,0 +1,11 @@
+{
+  "id": "u045",
+  "slug": "sorted_squares",
+  "kind": "coding",
+  "title": "Squares of a sorted array, then the k smallest",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers from both ends fill the output from the back in O(n); the k smallest squares use binary search for the sign boundary and an outward merge in O(log n + k), and the k-th smallest alone takes O(log n)."
+}

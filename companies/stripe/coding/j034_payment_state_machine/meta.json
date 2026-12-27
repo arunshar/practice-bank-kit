@@ -1,0 +1,11 @@
+{
+  "id": "j034",
+  "slug": "payment_state_machine",
+  "kind": "coding",
+  "title": "Payment state machine",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one record per payment id in a dictionary and check every move against one transition table, with all checks before any change: expected O(n + L) time for n commands and L input characters, and space proportional to the stored payments."
+}

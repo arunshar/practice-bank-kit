@@ -1,0 +1,11 @@
+{
+  "id": "t029",
+  "slug": "trading_agent_service",
+  "kind": "design",
+  "title": "Stock trading agent with order deadlines",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each deadline in an indexed order row, scan due rows every 200 ms into transactional cancel commands, send them under a priority rate limit, and close an order only on the broker's final status (each scan costs O(due orders) plus an index lookup)."
+}

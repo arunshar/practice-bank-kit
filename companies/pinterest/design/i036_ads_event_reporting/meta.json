@@ -1,0 +1,11 @@
+{
+  "id": "i036",
+  "slug": "ads_event_reporting",
+  "kind": "design",
+  "title": "Design ads event aggregation and reporting",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A stream job dedupes and counts impressions and clicks into minute rows, late conversions stay in a versioned ledger that is summed at query time, and an hourly batch rebuilds hour, day, segment and unique-user rollups, so a one-year query reads 365 day rows per ad group."
+}

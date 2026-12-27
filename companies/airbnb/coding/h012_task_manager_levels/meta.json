@@ -1,0 +1,11 @@
+{
+  "id": "h012",
+  "slug": "task_manager_levels",
+  "kind": "coding",
+  "title": "Task manager with quotas, expiring assignments and overdue history",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Per-user active list sorted by (finish, start), with expired records moved once to an always-sorted overdue list: O(a + e) per user call for a active and e newly expired, and O(N log k) for search and listing through one shared ordering helper."
+}

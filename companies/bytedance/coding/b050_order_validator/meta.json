@@ -1,0 +1,11 @@
+{
+  "id": "b050",
+  "slug": "order_validator",
+  "kind": "coding",
+  "title": "Order validator with dependent rules, AI assistant allowed",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the rule graph as prerequisite and dependent sets, run a cached Kahn order in O(E + V log V), reject late edges that close a cycle in O(V + E), and rewire on removal in O(1 + a + b + ab) for a prerequisites and b dependents."
+}

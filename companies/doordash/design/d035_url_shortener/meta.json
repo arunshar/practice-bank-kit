@@ -1,0 +1,11 @@
+{
+  "id": "d035",
+  "slug": "url_shortener",
+  "kind": "design",
+  "title": "URL shortener",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Random 10-character Base62 code as the key of a replicated key-value store, with conditional insert, a versioned 60 s cache, and expiry checked on every 302 redirect; each redirect is an O(1) point lookup, at about 116,000 per second at peak."
+}

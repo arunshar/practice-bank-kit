@@ -1,0 +1,11 @@
+{
+  "id": "q045",
+  "slug": "multi_resource_loader",
+  "kind": "design",
+  "title": "Loader that schedules work over several limited resources",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A per-host loader agent has one scheduler thread that reserves memory for an asset's whole life, picks the tenant with the smallest dominant-resource clock (O(log T) per decision for T tenants), and leases the shared origin limit from a quota service."
+}

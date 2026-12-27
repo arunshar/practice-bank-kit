@@ -1,0 +1,11 @@
+{
+  "id": "i011",
+  "slug": "expression_operators",
+  "kind": "coding",
+  "title": "Insert operators between numbers to hit a target (LC 282 family)",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Backtrack over the next operand and operator with a running value (plus the last signed product under normal precedence) in O(4^n + nK) time and O(n) extra space; the list yes/no form works backward from the target in O(min(2^n, n(|T|+S))) time, where S is the sum of absolute values."
+}

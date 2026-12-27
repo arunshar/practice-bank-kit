@@ -1,0 +1,11 @@
+{
+  "id": "q028",
+  "slug": "distant_peaks_height_gap",
+  "kind": "coding",
+  "title": "Smallest height difference between two distant peaks",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort peaks by height, then slide a two-pointer window that shrinks while its position spread (tracked by two monotonic deques) is at least d: O(n log n) time, O(n) memory."
+}

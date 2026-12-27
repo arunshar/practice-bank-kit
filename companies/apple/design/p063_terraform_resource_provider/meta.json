@@ -1,0 +1,11 @@
+{
+  "id": "p063",
+  "slug": "terraform_resource_provider",
+  "kind": "design",
+  "title": "Terraform provider for asynchronous cloud resources",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Send each write with an idempotency token, set the remote ID before waiting, poll the operation with a deadline and capped jittered backoff (about 11 polls for a 4 minute create, against 48 at a fixed 5 s), then Read once and use unique names plus Read for crash recovery and drift."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r003",
+  "slug": "expense_rules_engine",
+  "kind": "coding",
+  "title": "Extensible corporate card expense rules engine",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Rules are data: composable predicates (Condition, And, Or, Not) checked per expense in O(n R p), plus one pass that keeps a running total per distinct group sum, so the fixed base policy runs in O(n) expected time."
+}

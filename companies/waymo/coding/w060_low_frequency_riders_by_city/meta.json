@@ -1,0 +1,11 @@
+{
+  "id": "w060",
+  "slug": "low_frequency_riders_by_city",
+  "kind": "coding",
+  "title": "Low-frequency users in each city",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "LEFT JOIN users to rides, count r.ride_id per user, then conditionally sum per city (keeps zero cities): expected O(U + R + C log C) with hash join and aggregation, for U users, R rides and C cities."
+}

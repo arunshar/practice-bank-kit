@@ -1,0 +1,11 @@
+{
+  "id": "c036",
+  "slug": "game_of_life",
+  "kind": "coding",
+  "title": "Game of Life on fixed, sparse and infinite boards",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fixed board: direct count in O(mn) time, in place with O(1) extra memory by keeping the new state in bit 1. Sparse or infinite board: each live cell adds 1 to its eight neighbours in a hash map, O(L) expected time for L live cells."
+}

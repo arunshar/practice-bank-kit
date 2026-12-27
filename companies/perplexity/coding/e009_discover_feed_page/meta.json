@@ -1,0 +1,11 @@
+{
+  "id": "e009",
+  "slug": "discover_feed_page",
+  "kind": "coding",
+  "title": "Discover-style news feed page with infinite scroll",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A one-status feed state machine with request tokens and a set of seen ids, triggered by an observed end marker, with card layout computed from the index: O(m) expected time for m received stories, and O(k) per card slot for a k-row pattern."
+}

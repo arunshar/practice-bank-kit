@@ -1,0 +1,11 @@
+{
+  "id": "d006",
+  "slug": "menu_page_from_mockup",
+  "kind": "coding",
+  "title": "Front end: build a menu page from a mockup and an API",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep only the menu, pressed tags, expanded ids and request status, then build the sections in one scan of the items using each category's filter rule: O(c + n(1 + f) + T) time and O(c + n) space, where T is the total number of tags."
+}

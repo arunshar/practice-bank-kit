@@ -1,0 +1,11 @@
+{
+  "id": "q043",
+  "slug": "status_feed",
+  "kind": "design",
+  "title": "Status update feed",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hybrid fan-out: push update ids to active followers (O(active followers) per write), pull and merge creators above 50,000 active followers at read time, send socket hints then fetch, and keep presence in a separate in-memory watch system."
+}

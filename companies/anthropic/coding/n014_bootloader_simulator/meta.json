@@ -1,0 +1,11 @@
+{
+  "id": "n014",
+  "slug": "bootloader_simulator",
+  "kind": "coding",
+  "title": "Run a small instruction list, find its loop and repair it",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Simulate with a program counter and a visited set, flip the closing jump or next once, and find every valid single swap in O(n) time and space (plus a sort of the repairs) by testing only executed lines against memoized totals to the end."
+}

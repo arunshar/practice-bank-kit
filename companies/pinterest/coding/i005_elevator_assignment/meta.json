@@ -1,0 +1,11 @@
+{
+  "id": "i005",
+  "slug": "elevator_assignment",
+  "kind": "coding",
+  "title": "Pick the nearest eligible elevator, then simulate timed requests",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One O(E) pass with an eligibility check picks the car; the timed form advances cars to each timestamp, stops them at their last stop and reuses the selector in O(nE), and sorted groups keyed by floor minus or plus time make each lookup a binary search."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b095",
+  "slug": "n_queens_count",
+  "kind": "coding",
+  "title": "N-Queens II, count the placements",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Row-by-row backtracking with three bit masks (columns and both diagonals) visits only attack-free partial boards, in O(n!) time as a loose upper bound and O(n) space."
+}

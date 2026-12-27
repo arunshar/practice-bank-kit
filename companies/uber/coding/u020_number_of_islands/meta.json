@@ -1,0 +1,11 @@
+{
+  "id": "u020",
+  "slug": "number_of_islands",
+  "kind": "coding",
+  "title": "Count islands in a grid",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the grid and run an iterative DFS from each unmarked land cell, in O(mn) time and space; land added over time uses union-find with O(p α(p)) total time for p operations."
+}

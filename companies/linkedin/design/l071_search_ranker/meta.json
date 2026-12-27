@@ -1,0 +1,11 @@
+{
+  "id": "l071",
+  "slug": "search_ranker",
+  "kind": "design",
+  "title": "Machine learning search ranker",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-stage learning to rank: a light tree model cuts 1,000 candidates to 100 and a distilled cross-encoder orders them within a 120 ms p95 ranking budget, trained on position-bias-corrected outcomes and launched on successful-search rate; about 3.5M light and 350K heavy scores a second at the assumed peak."
+}

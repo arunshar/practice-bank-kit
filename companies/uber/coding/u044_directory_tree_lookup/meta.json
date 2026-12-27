@@ -1,0 +1,11 @@
+{
+  "id": "u044",
+  "slug": "directory_tree_lookup",
+  "kind": "coding",
+  "title": "Build a directory tree and find a file by name",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build a tree of name-only nodes with parent pointers and child dictionaries, search it with an explicit stack, and rebuild and sort the matching paths: O(S + L) expected time plus the sort of M matches, and O(S + L) space."
+}

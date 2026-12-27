@@ -1,0 +1,11 @@
+{
+  "id": "o005",
+  "slug": "transformer_bug_hunt",
+  "kind": "coding",
+  "title": "Transformer bug hunt, with a classifier or KV cache follow-up",
+  "topic": "Attention and Transformers",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "Check shapes, first loss, gradient flow, future leakage and a position-dependent overfit in data-flow order, then add a per-layer KV cache with mask j <= P + i, O(L(S·E + E^2)) per new token."
+}

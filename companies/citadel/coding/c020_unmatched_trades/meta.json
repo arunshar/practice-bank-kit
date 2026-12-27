@@ -1,0 +1,11 @@
+{
+  "id": "c020",
+  "slug": "unmatched_trades",
+  "kind": "coding",
+  "title": "Find trades with no matching counterpart",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group by (symbol, normalized price, quantity), sort buys and sells by time, and greedily pair the two oldest records or drop the older one: O(n log n) time and O(n) space."
+}

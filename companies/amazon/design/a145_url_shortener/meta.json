@@ -1,0 +1,11 @@
+{
+  "id": "a145",
+  "slug": "url_shortener",
+  "kind": "design",
+  "title": "URL shortener",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Random seven-character Base62 code with an atomic insert-if-absent into a code-keyed table, plus local and Redis caches, so create and redirect are O(1) key operations and a hot link costs about 3.6 Redis lookups per second."
+}

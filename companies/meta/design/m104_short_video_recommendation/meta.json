@@ -1,0 +1,11 @@
+{
+  "id": "m104",
+  "slug": "short_video_recommendation",
+  "kind": "design",
+  "title": "Short video recommendation",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Four-stage funnel (two-tower ANN retrieval 100M to 10k, light pre-ranker to 400, DCN-V2 with MMoE ranker, value-model and diversity re-rank to 10), about 56M heavy scores per second at an assumed 140k requests per second peak, led by a retention metric tree and a user-level A/B test."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "d030",
+  "slug": "three_day_donation",
+  "kind": "design",
+  "title": "Three-day charity donation service",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 13,
+  "one_line": "Save the donation and an outbox row in one SQL transaction, return 202, and charge in a worker with a stable key per hop, an UNKNOWN state, a double-entry ledger, reconciliation and reserved payouts, sized for about 167 donations per second at peak and tested at 500."
+}

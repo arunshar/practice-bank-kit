@@ -1,0 +1,11 @@
+{
+  "id": "i045",
+  "slug": "new_ads_ranking",
+  "kind": "design",
+  "title": "ML design: ranking model for ads launched in the last 7 days",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shared backbone with a calibrated new-ad head on launch features, a Gamma-Poisson ad multiplier, capped Thompson sampling paid by the platform, and an evidence-weighted log-odds blend into the main ranker; about 2.3M new-ad scores per second at peak under assumed traffic."
+}

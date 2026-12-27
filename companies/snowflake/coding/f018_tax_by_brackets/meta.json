@@ -1,0 +1,11 @@
+{
+  "id": "f018",
+  "slug": "tax_by_brackets",
+  "kind": "coding",
+  "title": "Progressive tax owed on an income",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk the layers once and add (min(income, upper) - lower) * rate in integer cents, O(n) per call; for many queries, prefix tax plus binary search gives O(log n) after O(n) preparation."
+}

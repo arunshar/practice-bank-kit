@@ -1,0 +1,11 @@
+{
+  "id": "h013",
+  "slug": "retry_wrapper",
+  "kind": "coding",
+  "title": "Configurable retry wrapper",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A small retry loop composes separate wait policies, an error filter, hooks and a locked circuit breaker, with O(m(1+h)) own work for m attempts and h hooks, and O(1) space per call."
+}

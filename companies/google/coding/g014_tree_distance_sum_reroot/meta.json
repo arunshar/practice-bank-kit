@@ -1,0 +1,11 @@
+{
+  "id": "g014",
+  "slug": "tree_distance_sum_reroot",
+  "kind": "coding",
+  "title": "Tree distance sum with re-root DP (LC 834), including a weighted-edge variant",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two-pass re-root DP over an iterative BFS order: bottom-up subtree sizes and distance sums, then ans[c] = ans[p] + w*(n - 2*size[c]); O(n) time and space."
+}

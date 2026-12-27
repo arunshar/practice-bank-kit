@@ -1,0 +1,11 @@
+{
+  "id": "d052",
+  "slug": "storefront_shopping_cart",
+  "kind": "coding",
+  "title": "Storefront with product management and a shopping cart",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a product map by id and a cart map of id to units with one place for all changes (running totals): each operation is expected O(1), a full snapshot is O(n), and the React page windows the list for thousands of rows."
+}

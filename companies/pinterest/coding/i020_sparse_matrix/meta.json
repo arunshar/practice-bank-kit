@@ -1,0 +1,11 @@
+{
+  "id": "i020",
+  "slug": "sparse_matrix",
+  "kind": "coding",
+  "title": "Sparse matrix class: store, print, add, multiply",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the shape plus a dict from (row, col) to value, merge dicts to add, and group B by row to multiply: expected O(nnz(A)+nnz(B)) add and O(nnz(A)+nnz(B)+F) multiply, where F is the number of non-zero pairs that share the inner index."
+}

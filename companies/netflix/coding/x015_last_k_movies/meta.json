@@ -1,0 +1,11 @@
+{
+  "id": "x015",
+  "slug": "last_k_movies",
+  "kind": "coding",
+  "title": "Group users by their last k movies",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use the frozenset of each user's last k movies as a hash map key and sort the ids in each group, in expected O(nk + n log n) time and O(nk) space."
+}

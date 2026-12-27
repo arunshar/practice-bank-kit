@@ -1,0 +1,16 @@
+{
+  "id": "g075",
+  "slug": "lost_item_recording_search",
+  "kind": "coding",
+  "title": "Find when a lost item went missing in 30 days of recordings",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The search runs a binary search on days, then hours, then minutes, probing the end of each unit. It needs 16 probes (the log2 43201 lower bound) and takes at most 19.1 s, against 36.6 s for a flat binary search and 4,740 s for a full scan.",
+  "keep": [
+    "from_index",
+    "make_flip_predicate",
+    "_Cursor"
+  ]
+}

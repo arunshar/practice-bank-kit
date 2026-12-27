@@ -1,0 +1,11 @@
+{
+  "id": "v004",
+  "slug": "device_health_monitoring",
+  "kind": "design",
+  "title": "Device health monitoring",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep only last_seen per device in Redis sorted sets over 256 buckets and compute counts at read time with ZCOUNT, so each heartbeat is one O(log n) idempotent ZADD XX GT with no timers or stored counters (about 166,667 writes/s average)."
+}

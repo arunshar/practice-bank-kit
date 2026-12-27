@@ -1,0 +1,11 @@
+{
+  "id": "o077",
+  "slug": "relation_graph_store",
+  "kind": "coding",
+  "title": "In-memory graph store with automatic reverse edges",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Key edges by (source, relation) in nested hash maps with a relation-to-partner map: expected O(1) point operations (a paired connect costs O(P) in the edge's property count) and O(k log k) for sorted outgoing."
+}

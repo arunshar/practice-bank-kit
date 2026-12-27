@@ -1,0 +1,11 @@
+{
+  "id": "a048",
+  "slug": "grpo_reward_notebook",
+  "kind": "coding",
+  "title": "GRPO reward exercise in NumPy",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Masked token reduction, normalization within each prompt group, a reversed running sum for process rewards and a backward pass for potential-based shaping, all in O(B*G*T) time"
+}

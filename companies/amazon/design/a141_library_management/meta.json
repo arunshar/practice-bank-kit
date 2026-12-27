@@ -1,0 +1,11 @@
+{
+  "id": "a141",
+  "slug": "library_management",
+  "kind": "design",
+  "title": "Multi-branch library management system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One relational database with separate Book and Copy tables, a conditional-update checkout, a return transaction that matches the next reservation under a per-title-and-branch lock, and an outbox for notifications; each checkout or return touches a constant number of rows through indexed lookups."
+}

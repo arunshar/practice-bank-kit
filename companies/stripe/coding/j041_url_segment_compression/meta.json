@@ -1,0 +1,11 @@
+{
+  "id": "j041",
+  "slug": "url_segment_compression",
+  "kind": "coding",
+  "title": "URL or path segment compression",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split on \"/\" then \".\", join the minor segments past the cap, and shorten each piece to first character, inner count and last character, in O(n) time and O(n) space."
+}

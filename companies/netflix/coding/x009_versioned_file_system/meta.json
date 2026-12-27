@@ -1,0 +1,11 @@
+{
+  "id": "x009",
+  "slug": "versioned_file_system",
+  "kind": "coding",
+  "title": "In-memory file system with versions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep one append-only list of versions per path, with a marker record for each deletion. Create, read, update and delete take expected O(L) time in the path length, and a snapshot read adds an O(log V) binary search."
+}

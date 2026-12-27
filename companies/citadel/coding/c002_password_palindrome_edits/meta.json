@@ -1,0 +1,11 @@
+{
+  "id": "c002",
+  "slug": "password_palindrome_edits",
+  "kind": "coding",
+  "title": "Fewest character changes that make a password follow a palindrome rule",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Positions that must be equal form disjoint groups, and each group keeps its most common letter (mismatched mirrored pairs in the base rule), in O(n) time and O(1) extra space for the base rule."
+}

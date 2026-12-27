@@ -1,0 +1,11 @@
+{
+  "id": "o056",
+  "slug": "streaming_ai_feature",
+  "kind": "design",
+  "title": "User-facing AI feature with live or streamed answers",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Create call plus SSE with numbered, replayable events, token and slot reservation before model work, a short fair queue, and a small/large model router; sized for about 1,740 requests per s and 15,700 open streams at peak."
+}

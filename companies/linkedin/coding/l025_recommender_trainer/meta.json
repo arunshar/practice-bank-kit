@@ -1,0 +1,11 @@
+{
+  "id": "l025",
+  "slug": "recommender_trainer",
+  "kind": "coding",
+  "title": "Text-embedding recommender training pipeline",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Index entities by ID, embed each distinct text once, join in O(Nd), split by distinct pair before scaling, and train a hand-written tanh MLP with cross-entropy from logits in O(E N d h)."
+}

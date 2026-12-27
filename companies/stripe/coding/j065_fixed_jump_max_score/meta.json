@@ -1,0 +1,11 @@
+{
+  "id": "j065",
+  "slug": "fixed_jump_max_score",
+  "kind": "coding",
+  "title": "Maximum game score with fixed jumps",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill each start's score right to left as S(i) = a[i] + S(i+k) and take the maximum, in O(n) time and O(n) space (O(1) extra is possible chain by chain)."
+}

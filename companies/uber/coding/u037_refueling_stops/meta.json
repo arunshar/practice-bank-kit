@@ -1,0 +1,11 @@
+{
+  "id": "u037",
+  "slug": "refueling_stops",
+  "kind": "coding",
+  "title": "Minimum number of refueling stops",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Greedy with a max-heap of passed stations, taking the largest fuel only when the reach falls short: O(n log n) time and O(n) space, or O(1) extra space with the heap kept inside the input list."
+}

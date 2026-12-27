@@ -1,0 +1,11 @@
+{
+  "id": "t030",
+  "slug": "dependency_job_scheduler",
+  "kind": "design",
+  "title": "Job scheduler with task dependencies",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one row per task with a count of unfinished parents, release children in the same transaction as the parent's success, and let workers pull under a lease fenced by an attempt number; O(V + E) total per job."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s012",
+  "slug": "top_k_frequent_elements",
+  "kind": "coding",
+  "title": "Top K frequent elements",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count with a hash map, put values in buckets indexed by count, read from the highest bucket down, and walk the small value range for ascending output: O(n + R) expected time (R = 20,001) and O(n) space. The min-heap build is O(n + u log(k+1))."
+}

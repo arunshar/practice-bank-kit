@@ -1,0 +1,11 @@
+{
+  "id": "p075",
+  "slug": "storage_tier_choice",
+  "kind": "design",
+  "title": "Choose a storage tier for user files with ML",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Predict calibrated expected reads per file over 90 days with boosted trees, then pick the cheapest tier that passes the latency gate, with a move margin and a migration budget; batch scoring is linear in the files that are due, plus a sort to rank moves."
+}

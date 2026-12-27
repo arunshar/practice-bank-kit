@@ -1,0 +1,11 @@
+{
+  "id": "j006",
+  "slug": "deployment_window_scheduler",
+  "kind": "coding",
+  "title": "Weekly deployment window scheduler",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Reduce only each start modulo the week, unroll four weeks, take the allowed union minus the freeze union, then clip and step out fixed-length windows: O(n log n + r) time for n rows and r returned windows."
+}

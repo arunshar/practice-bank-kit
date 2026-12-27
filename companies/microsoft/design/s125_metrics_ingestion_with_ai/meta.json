@@ -1,0 +1,11 @@
+{
+  "id": "s125",
+  "slug": "metrics_ingestion_with_ai",
+  "kind": "design",
+  "title": "Metrics ingestion pipeline and where AI helps",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Agents and SDKs feed gateways, a replicated log, idempotent stream processors and a time-series store (5.33M points/s average, 16M peak), while AI only reads or proposes outside the hot path behind fixed checks."
+}

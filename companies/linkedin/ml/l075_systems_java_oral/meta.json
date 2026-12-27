@@ -1,0 +1,11 @@
+{
+  "id": "l075",
+  "slug": "systems_java_oral",
+  "kind": "ml",
+  "title": "Spoken systems and Java fundamentals",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Give each concept a 60 to 90 second spoken answer with a definition, an ownership or lifetime rule and one contrasting use case (oral question, so no algorithmic complexity applies)."
+}

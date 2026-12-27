@@ -1,0 +1,11 @@
+{
+  "id": "a024",
+  "slug": "bst_lowest_common_ancestor",
+  "kind": "coding",
+  "title": "Lowest common ancestor in a binary search tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Descend from the root while both targets are on the same side and return the first node where they split or one matches, in O(h) time and O(1) space."
+}

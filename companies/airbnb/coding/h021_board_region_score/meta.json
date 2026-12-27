@@ -1,0 +1,11 @@
+{
+  "id": "h021",
+  "slug": "board_region_score",
+  "kind": "coding",
+  "title": "Board score from connected areas and crowns",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run one iterative flood fill per same-type region, count its cells and crowns, and add the product once the region is complete: O(RC) time and O(RC) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "c053",
+  "slug": "course_registration",
+  "kind": "design",
+  "title": "University course registration with schema and APIs",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Normalized PostgreSQL schema where enroll runs one transaction: idempotency key, unique (student, section) upsert, then a conditional update of enrolled_count below capacity. Each enroll does O(1) row writes, and one hot section is limited by its row lock."
+}

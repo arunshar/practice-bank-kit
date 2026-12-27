@@ -1,0 +1,11 @@
+{
+  "id": "s135",
+  "slug": "linux_cp_internals",
+  "kind": "ml",
+  "title": "Implement the Linux cp command and discuss OS and C++ internals",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check device and inode, copy with copy_file_range or a read and write-all fallback into a temporary file beside the target, set metadata, fsync, then rename: O(S) time and O(buffer) memory."
+}

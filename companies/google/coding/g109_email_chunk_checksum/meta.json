@@ -1,0 +1,11 @@
+{
+  "id": "g109",
+  "slug": "email_chunk_checksum",
+  "kind": "coding",
+  "title": "Email checksum and verification string lookup (online assessment problem 1)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build the 29-entry value table once, sum each k-sized chunk in one pass, index verification with the sum modulo its length, and join at the end: O(n) time."
+}

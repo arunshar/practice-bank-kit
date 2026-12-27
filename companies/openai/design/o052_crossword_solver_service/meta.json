@@ -1,0 +1,11 @@
+{
+  "id": "o052",
+  "slug": "crossword_solver_service",
+  "kind": "design",
+  "title": "Distributed crossword puzzle solver",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Distributed DFS with checkpointed, splittable stack tasks, leases and a transactional open-task count. The space is about 10^300 fills, so pruning gives the exponential saving and workers give a linear one."
+}

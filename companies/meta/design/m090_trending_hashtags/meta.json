@@ -1,0 +1,11 @@
+{
+  "id": "m090",
+  "slug": "trending_hashtags",
+  "kind": "design",
+  "title": "Trending hashtags backend",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Streaming job keyed by author then by (region, tag): O(1) state update per mention, a decayed unique-author lift over a 28-day baseline with a community-spread gate, and a top 50 list published every 10 s (40 s budget against the 60 s target)."
+}

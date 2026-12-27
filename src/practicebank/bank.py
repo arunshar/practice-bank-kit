@@ -11,6 +11,12 @@ from typing import Any
 
 KINDS = {"coding": "Coding", "design": "System design", "ml": "Machine learning"}
 DIFFICULTIES = ("easy", "medium", "hard")
+# A bank that does not know a difficulty or a time says so. The tool never guesses one.
+UNKNOWN = "unknown"
+# A folder with this file is a bank whose kind folders sit next to the file.
+MARKER = "bank.json"
+# A project can hold many banks in this folder, one per subfolder.
+COLLECTION = "companies"
 TARGETS = {
     "solution": "solution.py",
     "exercise": "exercise.py",
@@ -69,6 +75,11 @@ class Question:
             raise BankError(f"{self.path.name}: meta.json must hold a JSON object")
         return data
 
+    def test_files(self) -> list[Path]:
+        """The test files of a coding question: test_solution.py first, then every other test_*.py."""
+        first = self.file("test_solution.py")
+        return [first, *sorted(p for p in self.path.glob("test_*.py") if p != first and p.is_file())]
+
     def keep(self) -> set[str]:
         """Names that the blank exercise shows complete, from the optional "keep" key."""
         value = self.meta().get("keep", [])
@@ -77,13 +88,30 @@ class Question:
 
 @dataclass(frozen=True)
 class Bank:
-    """A project folder that holds ``bank/coding``, ``bank/design`` and ``bank/ml``."""
+    """A folder that holds the questions of one bank.
+
+    The classic layout keeps them in ``bank/coding``, ``bank/design`` and ``bank/ml``. The
+    flat layout has a ``bank.json`` file, and the three kind folders sit next to it."""
 
     root: Path
 
     @property
+    def flat(self) -> bool:
+        return not _is_classic(self.root) and (self.root / MARKER).is_file()
+
+    @property
     def questions_dir(self) -> Path:
-        return self.root / "bank"
+        return self.root if self.flat else self.root / "bank"
+
+    @property
+    def name(self) -> str:
+        """The name in bank.json, or an empty string when the bank has none."""
+        try:
+            data = json.loads((self.root / MARKER).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return ""
+        name = data.get("name") if isinstance(data, dict) else None
+        return name.strip() if isinstance(name, str) else ""
 
     def questions(self, kind: str | None = None) -> list[Question]:
         """Return the questions in folder order, for one kind or for all of them."""
@@ -111,22 +139,46 @@ class Bank:
 
 
 def find_bank(start: str | Path | None = None) -> Bank:
-    """Find the bank at `start`, in $PRACTICEBANK_ROOT, or in the closest parent folder."""
+    """Find the bank at `start`, in $PRACTICEBANK_ROOT, or in the closest parent folder.
+
+    `start` is a folder. A plain name such as ``google`` also works when a parent folder
+    holds ``companies/google``."""
     given = start or os.environ.get("PRACTICEBANK_ROOT")
+    here = Path.cwd().resolve()
     if given:
         root = Path(given).expanduser().resolve()
-        if not _is_root(root):
-            raise BankError(f"{root} has no bank/ folder with {', '.join(KINDS)} inside")
-        return Bank(root)
-    here = Path.cwd().resolve()
+        if _is_root(root):
+            return Bank(root)
+        if Path(given).name == str(given):
+            for folder in (here, *here.parents):
+                if _is_root(folder / COLLECTION / str(given)):
+                    return Bank(folder / COLLECTION / str(given))
+        raise BankError(f"{root} is not a bank. It has no {MARKER} file and no bank/ folder with questions")
     for folder in (here, *here.parents):
         if _is_root(folder):
             return Bank(folder)
     raise BankError("no bank found here or in a parent folder. Create one with: practicebank init DIR")
 
 
-def _is_root(folder: Path) -> bool:
+def find_banks(start: str | Path | None = None) -> list[Bank]:
+    """Return every bank of the project around `start`: its own bank, then ``companies/*``."""
+    here = Path(start).expanduser().resolve() if start else Path.cwd().resolve()
+    for folder in (here, *here.parents):
+        if _is_classic(folder) or (folder / COLLECTION).is_dir():
+            banks = [Bank(folder)] if _is_root(folder) else []
+            if (folder / COLLECTION).is_dir():
+                banks += [Bank(sub) for sub in sorted((folder / COLLECTION).iterdir()) if _is_root(sub)]
+            if banks:
+                return banks
+    raise BankError(f"no bank found in {here} or in a parent folder")
+
+
+def _is_classic(folder: Path) -> bool:
     return any((folder / "bank" / kind).is_dir() for kind in KINDS)
+
+
+def _is_root(folder: Path) -> bool:
+    return _is_classic(folder) or (folder / MARKER).is_file()
 
 
 def valid_slug(slug: str) -> bool:
@@ -153,10 +205,13 @@ def meta_problems(question: Question) -> list[str]:
         elif "\n" in value:
             problems.append(f'meta.json must keep "{key}" on one line')
     minutes = meta.get("minutes")
-    if isinstance(minutes, bool) or not isinstance(minutes, int) or minutes <= 0:
-        problems.append('meta.json needs a positive whole number for "minutes"')
-    if meta.get("difficulty") not in DIFFICULTIES:
-        problems.append(f'"difficulty" must be one of {", ".join(DIFFICULTIES)}')
+    if minutes != UNKNOWN and (isinstance(minutes, bool) or not isinstance(minutes, int) or minutes <= 0):
+        problems.append(f'meta.json needs a positive whole number or "{UNKNOWN}" for "minutes"')
+    if meta.get("difficulty") not in (*DIFFICULTIES, UNKNOWN):
+        problems.append(f'"difficulty" must be one of {", ".join(DIFFICULTIES)}, or "{UNKNOWN}"')
+    mentions = meta.get("mentions", 0)
+    if isinstance(mentions, bool) or not isinstance(mentions, int) or mentions < 0:
+        problems.append('"mentions" must be a whole number that is zero or more')
     for key, expected in (("id", question.id), ("slug", question.slug), ("kind", question.kind)):
         if meta.get(key) != expected:
             problems.append(f'"{key}" is {meta.get(key)!r}, but the folder says {expected!r}')

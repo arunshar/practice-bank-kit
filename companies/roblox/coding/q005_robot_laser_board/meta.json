@@ -1,0 +1,11 @@
+{
+  "id": "q005",
+  "slug": "robot_laser_board",
+  "kind": "coding",
+  "title": "Longest safe straight move for a robot on a board with lasers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Scan the K lasers once, keep the nearest unsafe row above and below and the nearest unsafe column left and right, and return the largest gap, with an unsafe start line blocking moves along it: O(K) time and O(1) extra space."
+}

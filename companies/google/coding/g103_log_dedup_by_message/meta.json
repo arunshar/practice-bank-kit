@@ -1,0 +1,11 @@
+{
+  "id": "g103",
+  "slug": "log_dedup_by_message",
+  "kind": "coding",
+  "title": "Batch and streaming log deduplication by message",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash map by message plus one sort for batch, O(n + k log k); map plus min-heap with lazy deletion and periodic rebuild for the stream, amortized O(log k) per add or pop."
+}

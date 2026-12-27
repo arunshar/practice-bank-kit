@@ -1,0 +1,11 @@
+{
+  "id": "t006",
+  "slug": "fibonacci_tree_path",
+  "kind": "coding",
+  "title": "Path between two labeled nodes in a Fibonacci tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Walk down from the root for each label using a subtree size table, then join the two routes at the lowest common ancestor: O(k) = O(log n) time and space, with no tree built."
+}

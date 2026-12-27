@@ -1,0 +1,11 @@
+{
+  "id": "u066",
+  "slug": "regression_from_scratch",
+  "kind": "coding",
+  "title": "Regression from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Center the data and solve the d by d normal equations in O(nd^2 + d^3), or run gradient descent in O(nd) per step with one loop that serves both linear and logistic regression."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f025",
+  "slug": "royal_succession_order",
+  "kind": "coding",
+  "title": "Throne inheritance",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store the family as a name-to-children dictionary plus a set of the dead, and walk it in preorder with an explicit stack: O(1) expected birth and death, O(n) per order request."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p013",
+  "slug": "store_open_hours",
+  "kind": "coding",
+  "title": "Is the store open: four growing steps",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store windows per start day as minutes, then check today's windows plus yesterday's windows that cross midnight (day modulo 7): O(w) time per query for w windows a day, O(1) extra space."
+}

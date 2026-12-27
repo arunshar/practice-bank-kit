@@ -1,0 +1,11 @@
+{
+  "id": "q015",
+  "slug": "group_anagrams",
+  "kind": "coding",
+  "title": "Group words that use the same letters",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a tuple of 26 letter counts as the hash map key for each word, which takes O(nL) expected time and matches the Omega(nL) worst-case lower bound for reading the input."
+}

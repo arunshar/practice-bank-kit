@@ -1,0 +1,11 @@
+{
+  "id": "f054",
+  "slug": "longest_same_value_path",
+  "kind": "coding",
+  "title": "Longest univalue path",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One bottom-up pass joins the longest matching left and right chains at each node, in O(n) time and O(n) space (O(h) stack if recursive)."
+}

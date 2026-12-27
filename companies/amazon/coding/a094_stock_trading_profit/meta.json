@@ -1,0 +1,11 @@
+{
+  "id": "a094",
+  "slug": "stock_trading_profit",
+  "kind": "coding",
+  "title": "Stock buy and sell family with merged variants",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the best balance with and without a share in one pass (single vs unlimited differs only in the money available before a purchase, and the fee is paid at the sale): O(n) time and O(1) extra space, or O(n*min(k,n)) time with a limit of k trades."
+}

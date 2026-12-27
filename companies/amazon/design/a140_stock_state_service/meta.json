@@ -1,0 +1,11 @@
+{
+  "id": "a140",
+  "slug": "stock_state_service",
+  "kind": "design",
+  "title": "Distribution-center stock state service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Versioned snapshots go through a partitioned durable log into a key-value table keyed by hash(location, item), where one atomic conditional write accepts only a newer version, so each update and each lookup is O(1) and replay is safe; history is built separately from the same log."
+}

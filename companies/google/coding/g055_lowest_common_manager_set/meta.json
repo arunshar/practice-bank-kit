@@ -1,0 +1,14 @@
+{
+  "id": "g055",
+  "slug": "lowest_common_manager_set",
+  "kind": "coding",
+  "title": "Nearest common manager for a set of employees (LCA of many nodes)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One iterative postorder pass counts distinct targets per subtree, and the first node to reach M is the LCA, in O(K) time and O(H) stack. For many queries, preorder plus a sparse table gives O(K log K) build, O(1) per pair, and O(M) per set by taking the LCA of the min and max preorder positions.",
+  "keep": [
+    "build_parent"
+  ]
+}

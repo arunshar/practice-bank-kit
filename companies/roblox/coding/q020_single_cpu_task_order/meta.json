@@ -1,0 +1,11 @@
+{
+  "id": "q020",
+  "slug": "single_cpu_task_order",
+  "kind": "coding",
+  "title": "Order of tasks on a single-threaded CPU",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort tasks by enqueue time, keep available tasks in a min-heap keyed by (processing time, index), and jump the clock over idle gaps: O(n log n) time, O(n) space."
+}

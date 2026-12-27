@@ -1,0 +1,11 @@
+{
+  "id": "j052",
+  "slug": "feature_flag_platform",
+  "kind": "design",
+  "title": "Design a feature flag system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Evaluate flags in an in-process library over an immutable per-service snapshot polled from object storage, with a salted hash into 10,000 buckets and a streamed kill path; each check is O(rules) in memory with no network call."
+}

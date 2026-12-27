@@ -1,0 +1,11 @@
+{
+  "id": "l072",
+  "slug": "ads_bidding_forecast",
+  "kind": "design",
+  "title": "Ads bidding and pacing with an ML forecasting pipeline",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Calibrated pCTR and pCVR set each impression's value, hourly traffic and price-to-win forecasts give spend at each multiplier, and a per-minute bisection picks the multiplier under a separate hard budget ledger (about 10.4M scores/s at peak, 96M controller evaluations per minute)."
+}

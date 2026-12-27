@@ -1,0 +1,11 @@
+{
+  "id": "o047",
+  "slug": "cloud_ide",
+  "kind": "design",
+  "title": "Browser-based cloud IDE",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Each workspace gets one microVM from a warm pool, terminal output streams directly from host to gateway to WebSocket with byte offsets for replay, and files stay durable through an epoch-fenced save journal plus snapshots (about 1,575 hosts for 100K concurrent users)."
+}

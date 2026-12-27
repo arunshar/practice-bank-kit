@@ -1,0 +1,11 @@
+{
+  "id": "w013",
+  "slug": "value_counts_16_bit",
+  "kind": "coding",
+  "title": "Count 16-bit values without a hash table",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Index a 65536-slot count array by the value and scan it in order: O(n + 65536) time, O(65536) extra space."
+}

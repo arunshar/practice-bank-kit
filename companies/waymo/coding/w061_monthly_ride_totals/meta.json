@@ -1,0 +1,11 @@
+{
+  "id": "w061",
+  "slug": "monthly_ride_totals",
+  "kind": "coding",
+  "title": "Monthly ride totals and average rating",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group once by year and month with COUNT(*) and a half-up 2-decimal average, newest first: expected O(n + m log m) with a hash aggregate, O(m) memory."
+}

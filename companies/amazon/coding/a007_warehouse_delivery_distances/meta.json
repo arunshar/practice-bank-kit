@@ -1,0 +1,11 @@
+{
+  "id": "a007",
+  "slug": "warehouse_delivery_distances",
+  "kind": "coding",
+  "title": "Total distance from drop-offs to their nearest warehouse",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Run one BFS seeded with all warehouses at once and sum the distance of each drop-off when it is first reached: O(MN) time and O(MN) space."
+}

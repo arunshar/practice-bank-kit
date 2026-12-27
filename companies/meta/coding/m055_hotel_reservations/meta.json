@@ -1,0 +1,11 @@
+{
+  "id": "m055",
+  "slug": "hotel_reservations",
+  "kind": "coding",
+  "title": "Online assessment: hotel reservations",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sorted, disjoint stays per room give an O(log K) conflict check plus an O(K) list insert; revenue is a difference of an O(1) earned-until function per stay, O(R log K + H) per query."
+}

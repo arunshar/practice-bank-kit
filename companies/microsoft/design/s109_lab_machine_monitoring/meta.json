@@ -1,0 +1,11 @@
+{
+  "id": "s109",
+  "slug": "lab_machine_monitoring",
+  "kind": "design",
+  "title": "Lab machine monitoring and work dispatch",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each agent holds one outbound check-in call that carries heartbeat, status, work and commands, numbered attempts with leases ensure one accepted result per item, and power cycles use a separate gateway; 10,000 machines need about 333 check-ins per second."
+}

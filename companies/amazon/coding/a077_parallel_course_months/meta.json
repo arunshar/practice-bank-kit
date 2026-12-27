@@ -1,0 +1,11 @@
+{
+  "id": "a077",
+  "slug": "parallel_course_months",
+  "kind": "coding",
+  "title": "Minimum months to finish all courses",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Process courses in topological order (Kahn) with start[v] = max finish of its prerequisites and return the largest finish, in O(n + m) time and space."
+}

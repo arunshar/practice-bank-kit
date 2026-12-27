@@ -1,0 +1,11 @@
+{
+  "id": "w031",
+  "slug": "unknown_start_maze_exit",
+  "kind": "coding",
+  "title": "One move sequence that works from every start cell",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over sets of possible positions gives a shortest sequence in O(2^n * n) time, and pair merging gives a valid O(n^3)-length sequence for large mazes."
+}

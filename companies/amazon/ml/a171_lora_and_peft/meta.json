@@ -1,0 +1,11 @@
+{
+  "id": "a171",
+  "slug": "lora_and_peft",
+  "kind": "ml",
+  "title": "LoRA and other PEFT variants",
+  "topic": "Attention and Transformers",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "LoRA learns W0 + (alpha/r)BA with r(d_in + d_out) trainable parameters per layer; QLoRA stores the frozen base in 4 bits, DoRA splits length from direction, and AdaLoRA allocates rank by importance."
+}

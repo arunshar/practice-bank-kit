@@ -1,0 +1,11 @@
+{
+  "id": "a012",
+  "slug": "top_k_frequent_values",
+  "kind": "coding",
+  "title": "Top K frequent values with a streaming follow-up",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Count with a hash map, then walk n + 1 frequency buckets from the top, in O(n) expected time and O(n) space. The stream version keeps values grouped by count, with O(1) expected add and O(k) query."
+}

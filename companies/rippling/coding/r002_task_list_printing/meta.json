@@ -1,0 +1,11 @@
+{
+  "id": "r002",
+  "slug": "task_list_printing",
+  "kind": "coding",
+  "title": "Task manager that deduplicates, filters, sorts and prints tasks",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Dedupe with a dictionary, filter, sort once on a tuple key and walk the parent forest with an explicit stack: O(n + m log m) time (O(n log n) for the JSON variant) and O(n) space."
+}

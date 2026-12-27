@@ -1,0 +1,11 @@
+{
+  "id": "i009",
+  "slug": "shortest_way_to_form_string",
+  "kind": "coding",
+  "title": "Shortest Way to Form String (LC 1055)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Greedy longest piece each time, with per-letter index lists and binary search: O(n + m log n) time and O(n) stored index space; the two-pointer version costs O(k*n) time and O(1) space."
+}

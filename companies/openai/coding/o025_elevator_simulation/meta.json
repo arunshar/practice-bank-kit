@@ -1,0 +1,11 @@
+{
+  "id": "o025",
+  "slug": "elevator_simulation",
+  "kind": "coding",
+  "title": "Elevator scheduling simulation",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Per tick: let off, choose direction (keep going while work is ahead, else turn, else idle), board, move one floor; O(F+P) per tick for one car, and full sweep needs only O(P)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p099",
+  "slug": "median_of_hidden_array",
+  "kind": "coding",
+  "title": "Median of a hidden array through counting queries",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search over the value range for the smallest x with total() - countGreater(x) >= (n+1)//2: O(log M) oracle calls (at most 31 counts, worst-case optimal) and O(1) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "k022",
+  "slug": "stock_trading_platform",
+  "kind": "design",
+  "title": "Platform to buy and sell stocks",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Full-stack broker: a client ticket state machine, account shards that save the order, hold and outbox in one transaction, venue adapters that query status before any resend, idempotent fills, and a separate conflated price path; about 10,700 orders/s and 40,600 account transactions/s at peak on 32 shards."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u029",
+  "slug": "last_click_attribution",
+  "kind": "coding",
+  "title": "Last-click attribution tracker",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "With ordered events, keep only the newest click per user and index results by campaign and user: O(1) amortized per event and O(k) per query. Out-of-order events use sorted per-user clicks with binary search."
+}

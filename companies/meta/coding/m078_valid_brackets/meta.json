@@ -1,0 +1,11 @@
+{
+  "id": "m078",
+  "slug": "valid_brackets",
+  "kind": "coding",
+  "title": "Check whether brackets are balanced",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with a stack of the closers still owed, in O(n) time and O(d) space for nesting depth d."
+}

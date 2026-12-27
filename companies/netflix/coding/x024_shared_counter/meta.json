@@ -1,0 +1,11 @@
+{
+  "id": "x024",
+  "slug": "shared_counter",
+  "kind": "coding",
+  "title": "Counter shared by many threads",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hold one lock over the read, add, write and return of a single integer, for O(1) work per call and O(1) space. Under contention, use an atomic add, or LongAdder-style parts when the returned value is not needed."
+}

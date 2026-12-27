@@ -1,0 +1,11 @@
+{
+  "id": "u073",
+  "slug": "nearby_drivers",
+  "kind": "design",
+  "title": "Nearby driver search service",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Partition by city, keep latest positions in memory under S2 cells, read every cell that touches the circle, filter by exact distance and freshness, and keep the nearest K in a heap: O(1) average per update and O(n log K) per search over n candidates."
+}

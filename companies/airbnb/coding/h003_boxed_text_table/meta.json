@@ -1,0 +1,11 @@
+{
+  "id": "h003",
+  "slug": "boxed_text_table",
+  "kind": "coding",
+  "title": "Text justification printed as a bordered table",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Glue punctuation to the word before it, fill lines greedily in O(C), use an O(C + n*min(n,w)) dynamic program to minimize one-word lines, then draw the borders in time linear in the output."
+}

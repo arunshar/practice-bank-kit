@@ -1,0 +1,11 @@
+{
+  "id": "w007",
+  "slug": "two_signal_intervals",
+  "kind": "coding",
+  "title": "Time intervals where two signals meet a condition",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk both sorted event lists with two pointers, check a swappable condition only at event times, and open or close an interval when the result flips: O(n + m) worst case per query, O(1) extra space besides the output."
+}

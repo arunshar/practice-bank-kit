@@ -1,0 +1,11 @@
+{
+  "id": "p023",
+  "slug": "first_successful_call",
+  "kind": "coding",
+  "title": "First successful result from concurrent backend calls",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Start one task per call, let the first success or the last failure resolve one shared future, and wait on it until one global deadline: O(n) bookkeeping, O(n) space."
+}

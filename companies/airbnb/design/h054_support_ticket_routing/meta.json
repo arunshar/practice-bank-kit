@@ -1,0 +1,11 @@
+{
+  "id": "h054",
+  "slug": "support_ticket_routing",
+  "kind": "design",
+  "title": "Design a support ticket routing and claiming system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Channel adapters feed one ticket model through a durable queue, versioned rules stamp a queue on arrival, one conditional UPDATE makes each claim atomic, and hourly and daily sum-and-count rollups answer metric windows without a full history scan."
+}

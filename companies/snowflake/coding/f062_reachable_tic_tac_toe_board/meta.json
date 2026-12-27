@@ -1,0 +1,11 @@
+{
+  "id": "f062",
+  "slug": "reachable_tic_tac_toe_board",
+  "kind": "coding",
+  "title": "Valid tic-tac-toe state, extended",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check the mark counts, require that the player who did not move last owns no line, and require one cell shared by every line of the last mover: O(n^2) time and O(n) space, or O(1) extra space in a second version."
+}

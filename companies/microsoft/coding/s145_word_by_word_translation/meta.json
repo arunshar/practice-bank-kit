@@ -1,0 +1,11 @@
+{
+  "id": "s145",
+  "slug": "word_by_word_translation",
+  "kind": "coding",
+  "title": "Translate a sentence one word at a time, then serve it under high traffic",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build a source-to-target dictionary once and look up each original word once (no chaining), in expected O(M + S + T) time for mapping, sentence and output lengths."
+}

@@ -6,7 +6,16 @@ import json
 import re
 from pathlib import Path
 
-from practicebank.bank import KINDS, PLACEHOLDER, Bank, BankError, Question, valid_id, valid_slug
+from practicebank.bank import (
+    KINDS,
+    MARKER,
+    PLACEHOLDER,
+    Bank,
+    BankError,
+    Question,
+    valid_id,
+    valid_slug,
+)
 from practicebank.review import LOG_NAME
 
 _ID_PREFIX = {"coding": "c", "design": "d", "ml": "m"}
@@ -101,14 +110,20 @@ _REVIEW_ANSWERS = f"""\
 """
 
 
-def init_bank(folder: Path) -> Bank:
-    """Create an empty bank in `folder`. Refuse a folder that already has files in it."""
+def init_bank(folder: Path, *, flat: bool = False, name: str = "") -> Bank:
+    """Create an empty bank in `folder`. Refuse a folder that already has files in it.
+
+    A flat bank has a bank.json file and keeps coding/, design/ and ml/ next to it."""
     folder = folder.expanduser().resolve()
     if folder.exists() and (not folder.is_dir() or any(p.name != ".git" for p in folder.iterdir())):
         raise BankError(f"{folder} already exists and is not an empty folder")
+    questions = folder if flat else folder / "bank"
     for kind in KINDS:
-        (folder / "bank" / kind).mkdir(parents=True)
-        (folder / "bank" / kind / ".gitkeep").touch()
+        (questions / kind).mkdir(parents=True)
+        (questions / kind / ".gitkeep").touch()
+    if flat:
+        marker = json.dumps({"name": name or folder.name}, indent=2, ensure_ascii=False)
+        (folder / MARKER).write_text(marker + "\n", encoding="utf-8")
     (folder / ".gitignore").write_text(_GITIGNORE, encoding="utf-8")
     (folder / "README.md").write_text(_README, encoding="utf-8")
     return Bank(folder)
@@ -134,7 +149,7 @@ def new_question(
     slug: str | None = None,
     topic: str = PLACEHOLDER,
     difficulty: str = "medium",
-    minutes: int = 30,
+    minutes: int | str = 30,
     with_review: bool = False,
 ) -> Question:
     """Create a folder whose files hold placeholders. The gates fail until all are replaced."""

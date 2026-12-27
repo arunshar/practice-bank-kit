@@ -1,0 +1,11 @@
+{
+  "id": "g006",
+  "slug": "train_flight_reachability",
+  "kind": "coding",
+  "title": "Train or flight schedule reachability with timed connections",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Dijkstra on earliest arrival per station (earlier is never worse), with per-station departures sorted and binary searched, O(n log n) time and O(n) space. The min-total-wait follow-up uses Dijkstra on a time-expanded graph, also O(n log n)."
+}

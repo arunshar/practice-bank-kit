@@ -1,0 +1,11 @@
+{
+  "id": "a089",
+  "slug": "employee_total_cost",
+  "kind": "coding",
+  "title": "Employee total-cost object model",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the employee record, a (level, title) hash map, a signed location table and a tax object behind a small integer-cent calculator: O(1) expected per employee and O(n) for a payroll of n."
+}

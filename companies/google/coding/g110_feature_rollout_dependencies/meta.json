@@ -1,0 +1,14 @@
+{
+  "id": "g110",
+  "slug": "feature_rollout_dependencies",
+  "kind": "coding",
+  "title": "Feature rollout with country and version gates and dependency cycle reporting (online assessment problem 2)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check both gates, then walk dependencies depth first with an explicit path stack and a passed set, slicing the path to name the cycle: O(V+E) time and O(V) space per (user, feature) call.",
+  "keep": [
+    "parse_version"
+  ]
+}

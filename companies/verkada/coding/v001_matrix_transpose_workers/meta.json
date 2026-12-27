@@ -1,0 +1,11 @@
+{
+  "id": "v001",
+  "slug": "matrix_transpose_workers",
+  "kind": "coding",
+  "title": "In-place matrix transpose split across workers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Swap each i<j pair once and give upper-triangle row i to worker i mod p: O(n^2) total time, O(n^2/p + n) per worker, O(1) extra space."
+}

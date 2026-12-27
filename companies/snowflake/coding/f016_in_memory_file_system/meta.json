@@ -1,0 +1,11 @@
+{
+  "id": "f016",
+  "slug": "in_memory_file_system",
+  "kind": "coding",
+  "title": "In-memory file system",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "The entry stores a tree of directories with one dictionary of children per directory and sorts names on read, so mkdir and append take expected O(L), read takes O(L + C), ls adds O(k log k) comparisons, and mv relinks one entry in O(L1 + L2)."
+}

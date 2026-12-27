@@ -1,0 +1,11 @@
+{
+  "id": "s073",
+  "slug": "repeated_pattern_string",
+  "kind": "coding",
+  "title": "Pattern of length m repeated k or more times, on a string (LC 1566 variant)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare s[i] with s[i+m] and look for m*(k-1) matches in a row with one counter, in O(n) time and O(1) extra space."
+}

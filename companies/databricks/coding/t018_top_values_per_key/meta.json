@@ -1,0 +1,11 @@
+{
+  "id": "t018",
+  "slug": "top_values_per_key",
+  "kind": "coding",
+  "title": "Top K values per key with MapReduce",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each map task keeps a min-heap of at most K values per key before the shuffle and the reducer repeats it: O(n log K) time and at most min(n, K*D*S) records shuffled for D keys and S splits."
+}

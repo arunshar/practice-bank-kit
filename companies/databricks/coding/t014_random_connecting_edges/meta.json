@@ -1,0 +1,11 @@
+{
+  "id": "t014",
+  "slug": "random_connecting_edges",
+  "kind": "coding",
+  "title": "Uniformly random edges to connect node groups",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Extended Pruefer decoding: draw c-2 host nodes from all n nodes and one own end per group, a bijection onto the n^(c-2) * prod(s_i) valid edge sets, in O(n) expected time and O(n) space."
+}

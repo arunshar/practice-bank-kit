@@ -1,0 +1,11 @@
+{
+  "id": "b109",
+  "slug": "currency_rates",
+  "kind": "design",
+  "title": "Currency exchange rate and conversion service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A single builder publishes one immutable versioned snapshot per second with all 39,800 ordered pairs precomputed (direct rate, else one of 5 pivots, about 239k path checks); each server holds the 2.5 MB table in memory for O(1) current lookups, and a store with effective and learned times answers past queries in at most 11 index lookups."
+}

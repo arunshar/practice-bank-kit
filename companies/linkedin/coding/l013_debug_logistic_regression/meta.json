@@ -1,0 +1,11 @@
+{
+  "id": "l013",
+  "slug": "debug_logistic_regression",
+  "kind": "coding",
+  "title": "Debug a logistic regression implementation",
+  "topic": "ML coding from scratch",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "The sigmoid slope cancels with the cross-entropy derivative, so the gradient is X^T (h - y) / m, computed in O(md) time and O(m + d) extra space."
+}

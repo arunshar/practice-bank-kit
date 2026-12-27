@@ -1,0 +1,11 @@
+{
+  "id": "a117",
+  "slug": "frequent_song_player",
+  "kind": "coding",
+  "title": "Streaming music player that favors frequent songs",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A max-heap of unplayed songs with lazy updates and a rebuild at each round reset gives O(k + d log n) amortized ingest and O(log n) amortized next in O(n) memory; linked count levels give O(1) amortized play when any tied song may play."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j039",
+  "slug": "weekly_time_slot_generator",
+  "kind": "coding",
+  "title": "Time slot generator from weekly working hours",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the days, clip each weekly window to the range while the 30-minute grid stays tied to the opening time, and jump to the first valid start by ceiling division. This takes O(D + windows visited + slots) time."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f037",
+  "slug": "fewest_coins_with_change",
+  "kind": "coding",
+  "title": "Fewest coins exchanged when change is allowed",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each coin divides the next, so settle the smallest coin first and carry two states (rounded down, or one more unit): O(k) arithmetic steps and O(1) extra space for k coins."
+}

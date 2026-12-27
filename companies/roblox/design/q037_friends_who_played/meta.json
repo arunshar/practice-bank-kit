@@ -1,0 +1,11 @@
+{
+  "id": "q037",
+  "slug": "friends_who_played",
+  "kind": "design",
+  "title": "Friends who played a game, with live player counts",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check friends at read time in one batch over a Redis hash per user (about friends x 50 games checks per page, no write fan-out), and count current players from 5-second game server reports held in each host's memory."
+}

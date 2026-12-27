@@ -1,0 +1,11 @@
+{
+  "id": "m042",
+  "slug": "group_anagrams",
+  "kind": "coding",
+  "title": "Group anagrams",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash each word by a key its anagrams share: a 26-count tuple gives O(n(k + 26)) expected time for a to z, and the sorted string gives O(nk log k) for any characters."
+}

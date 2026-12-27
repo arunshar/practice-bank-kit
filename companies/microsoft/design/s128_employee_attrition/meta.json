@@ -1,0 +1,11 @@
+{
+  "id": "s128",
+  "slug": "employee_attrition",
+  "kind": "design",
+  "title": "Predict employee attrition and explain its drivers",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Leak-free pandas and scikit-learn pipeline that compares logistic regression with XGBoost on nested-CV PR-AUC, sets the cutoff by HR capacity, and reports grouped SHAP drivers as association, with monthly batch scoring of 200,000 rows."
+}

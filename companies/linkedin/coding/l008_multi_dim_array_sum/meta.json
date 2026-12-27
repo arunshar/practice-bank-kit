@@ -1,0 +1,11 @@
+{
+  "id": "l008",
+  "slug": "multi_dim_array_sum",
+  "kind": "coding",
+  "title": "Sum of an array with an unknown number of dimensions",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Count through all index tuples like an odometer and skip size-1 axes: exactly N get calls (proven minimum), O(N + k) traversal time outside get, O(k) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m037",
+  "slug": "island_size_query",
+  "kind": "coding",
+  "title": "Answer whether an island of a given size exists",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Measure every island once with an iterative depth-first search and store only final sizes in a hash table: O(R*C) construction, expected O(1) per query, O(sqrt(R*C)) stored sizes."
+}

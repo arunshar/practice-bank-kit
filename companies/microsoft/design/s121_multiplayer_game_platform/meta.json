@@ -1,0 +1,11 @@
+{
+  "id": "s121",
+  "slug": "multiplayer_game_platform",
+  "kind": "design",
+  "title": "Multi-region real-time multiplayer game platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One authoritative server process per room with an epoch for fencing, QUIC datagrams for play, regional matchmaking shards that claim tickets in one transaction, and asynchronous cross-region copies for all but a few strict records; O(1) duplicate check per input."
+}

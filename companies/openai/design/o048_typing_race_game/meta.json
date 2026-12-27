@@ -1,0 +1,11 @@
+{
+  "id": "o048",
+  "slug": "typing_race_game",
+  "kind": "design",
+  "title": "Real-time multiplayer typing race",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "One stateful server owns each race and replays keys against the passage (O(1) per key), with the 1 s freeze applied on client and server, finish time set to the client timestamp limited to 150 ms before arrival, 100 ms snapshots, and failover from 1 s checkpoints plus client key replay."
+}

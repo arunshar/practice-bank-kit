@@ -1,0 +1,11 @@
+{
+  "id": "f059",
+  "slug": "shortest_document_excerpt",
+  "kind": "coding",
+  "title": "Document target coverage and minimum window",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split the document into normalized words that keep their original offsets, keep only target words, and slide a count window over them: O(n + t) expected time, where n is the document length and t is the total target length."
+}

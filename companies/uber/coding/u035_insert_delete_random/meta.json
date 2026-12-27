@@ -1,0 +1,11 @@
+{
+  "id": "u035",
+  "slug": "insert_delete_random",
+  "kind": "coding",
+  "title": "Insert, delete and get random in O(1)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a gap-free list plus a value-to-index dictionary, and remove by moving the last value into the hole: O(1) average per operation, O(n) space."
+}

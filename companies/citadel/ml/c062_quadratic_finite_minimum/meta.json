@@ -1,0 +1,11 @@
+{
+  "id": "c062",
+  "slug": "quadratic_finite_minimum",
+  "kind": "ml",
+  "title": "When a quadratic function has a finite minimum",
+  "topic": "Linear algebra and optimization",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "With symmetric Q, the minimum of x'Qx + c'x is finite iff Q is PSD and c is in range(Q), with value -1/4 c'Q^+c, and an eigendecomposition tests this in O(n^3)."
+}

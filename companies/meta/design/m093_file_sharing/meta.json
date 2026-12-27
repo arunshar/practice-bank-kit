@@ -1,0 +1,11 @@
+{
+  "id": "m093",
+  "slug": "file_sharing",
+  "kind": "design",
+  "title": "File sharing service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split a namespace-sharded transactional metadata plane from a signed-URL data plane over immutable objects, resolve permissions at read time with an epoch-keyed cache (O(tree depth) per uncached check, O(1) writes per folder share or revoke), and commit multipart uploads with an idempotent session state machine."
+}

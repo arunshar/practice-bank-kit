@@ -1,0 +1,11 @@
+{
+  "id": "a039",
+  "slug": "checkout_price_engine",
+  "kind": "coding",
+  "title": "Checkout price engine with discounts",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Every discount kind returns an amount in cents through is_eligible and apply, and the engine loops over lines and discounts, combines the amounts and stops each line at zero, in O(n*d) time for n lines and d discounts."
+}

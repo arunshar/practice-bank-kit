@@ -1,0 +1,11 @@
+{
+  "id": "k016",
+  "slug": "decision_tree_classifier",
+  "kind": "coding",
+  "title": "Decision tree from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort each feature once, scan the cuts while updating label counts to find the largest information gain, and filter the sorted lists into the children: O(d n log n + d n K D) time for depth D and K labels."
+}

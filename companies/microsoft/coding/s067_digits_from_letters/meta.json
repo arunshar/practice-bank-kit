@@ -1,0 +1,11 @@
+{
+  "id": "s067",
+  "slug": "digits_from_letters",
+  "kind": "coding",
+  "title": "Rebuild sorted digits from the letters of number words",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the letters, then peel off words in an order where each has a letter no remaining word uses (z, w, u, x, g, h, f, s, o, i): O(n) time and O(1) extra space."
+}

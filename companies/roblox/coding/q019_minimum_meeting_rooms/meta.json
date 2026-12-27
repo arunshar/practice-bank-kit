@@ -1,0 +1,11 @@
+{
+  "id": "q019",
+  "slug": "minimum_meeting_rooms",
+  "kind": "coding",
+  "title": "Fewest meeting rooms",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the starts and the ends separately and sweep them with two pointers to find the largest number of overlapping meetings, in O(n log n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m011",
+  "slug": "weighted_random_pick",
+  "kind": "coding",
+  "title": "Pick a random index in proportion to its weight",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Running sums plus binary search for the first end greater than a uniform integer ticket: O(n) build, O(log n) per draw, O(n) space. The follow-up uses an integer alias table with O(n) build and O(1) per draw."
+}

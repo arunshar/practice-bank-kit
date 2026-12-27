@@ -1,0 +1,11 @@
+{
+  "id": "j015",
+  "slug": "requests_library_debugging",
+  "kind": "coding",
+  "title": "Python requests library debugging (BugSquash)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Record the stream's start position at prepare time, carry it through copy, and seek back to it before each 307 or 308 resend: O((k+1)B + h^2) time for h redirects of which k keep a B-byte body, with O(1) extra memory for the stream."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s062",
+  "slug": "meeting_rooms",
+  "kind": "coding",
+  "title": "Fewest meeting rooms (Meeting Rooms II variant)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort meetings by start and keep a min-heap of room end times, reusing the room that frees first, in O(n log n) time and O(n) space."
+}

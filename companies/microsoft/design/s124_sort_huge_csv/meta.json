@@ -1,0 +1,11 @@
+{
+  "id": "s124",
+  "slug": "sort_huge_csv",
+  "kind": "design",
+  "title": "Sort a CSV file that is larger than memory by one column",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "External merge sort: sort memory-sized runs, then k-way merge with a min-heap, O(n log n) time and one merge pass for 1 TB. For a cluster, sample keys, range-partition on (key, source offset), sort each range and concatenate."
+}

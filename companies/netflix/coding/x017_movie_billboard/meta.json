@@ -1,0 +1,11 @@
+{
+  "id": "x017",
+  "slug": "movie_billboard",
+  "kind": "coding",
+  "title": "Billboard title picker without an immediate repeat",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the previous title outside a max-heap with stamped lazy deletion, so the heap top is already the answer: O(log n) amortized per call and O(n) space. An indexed-heap variant gives O(1) worst-case reads and O(log n) upserts."
+}

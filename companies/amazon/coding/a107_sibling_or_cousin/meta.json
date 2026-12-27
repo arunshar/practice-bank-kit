@@ -1,0 +1,11 @@
+{
+  "id": "a107",
+  "slug": "sibling_or_cousin",
+  "kind": "coding",
+  "title": "Classify two tree nodes as sibling, cousin or other",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One BFS records the depth and parent of both nodes and stops when both are found, in O(n) time and O(w) space for tree width w."
+}

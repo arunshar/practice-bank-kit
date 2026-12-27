@@ -1,0 +1,11 @@
+{
+  "id": "d050",
+  "slug": "user_management_app",
+  "kind": "coding",
+  "title": "Full-stack user management app with create, edit, delete and search",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an id-keyed map with a never-reused counter, so create, read, edit and delete are expected O(1) in the user count; search filters all n users (about O(n*L)) and then slices the page."
+}

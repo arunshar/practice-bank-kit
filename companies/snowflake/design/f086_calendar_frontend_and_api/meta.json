@@ -1,0 +1,11 @@
+{
+  "id": "f086",
+  "slug": "calendar_frontend_and_api",
+  "kind": "design",
+  "title": "Google Calendar frontend and API design",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The server expands recurrence into occurrences behind one range API with scope, idempotency keys and If-Match versions; the client draws a normalized store plus pending changes and lays out overlaps by greedy columns (O(n log n) sort plus O(n x k) placement, with a worst-case O(n^2 x k) widening step)."
+}

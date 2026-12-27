@@ -1,0 +1,11 @@
+{
+  "id": "s002",
+  "slug": "in_memory_sql_engine",
+  "kind": "coding",
+  "title": "In-memory single-table SQL engine built from a CSV string",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One-pass four-state CSV parser in O(L), then select as filter, stable sort per key (last key first), and project in O(n(p + k) + k m log m + mc), with running states per group for aggregates."
+}

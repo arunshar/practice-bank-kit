@@ -1,0 +1,11 @@
+{
+  "id": "u010",
+  "slug": "request_rate_limiter",
+  "kind": "coding",
+  "title": "Per-user rate limiter with a thread-safe variant",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Per-user deque of accepted timestamps (sliding window log), O(1) amortized time and O(N) space per user; the thread-safe variant is a lazily refilled token bucket under one lock per bucket, O(1) time and space."
+}

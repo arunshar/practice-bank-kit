@@ -1,0 +1,11 @@
+{
+  "id": "j026",
+  "slug": "moshi_library_debugging",
+  "kind": "coding",
+  "title": "Moshi JSON library debugging (Java)",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Group failing tests by layer (reader, writer, adapters, registry), start at the lowest layer, follow the state to the first wrong value and repair the root cause; the repaired reader is O(n) expected time with O(d) state for open containers."
+}

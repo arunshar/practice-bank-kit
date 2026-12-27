@@ -1,0 +1,11 @@
+{
+  "id": "m012",
+  "slug": "fewest_bracket_removals",
+  "kind": "coding",
+  "title": "Remove the fewest parentheses to make a string valid",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Scan once with a stack of waiting \"(\" indices, mark unmatched parentheses and build once, in O(n) time and O(n) space. The several-types minimum uses interval DP in O(n + m^3), where m is the number of brackets left after cancelling neighboring pairs."
+}

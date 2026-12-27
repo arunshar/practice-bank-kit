@@ -1,0 +1,11 @@
+{
+  "id": "g005",
+  "slug": "range_duplicate_check_o1",
+  "kind": "coding",
+  "title": "Range duplicate check with constant-time queries",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Compute prev[j] (last index with the same value) and its prefix max reach[r]. A range [l, r] is distinct when reach[r] < l. That gives O(n) preprocessing, O(1) per query and an O(n) rebuild per update, with an optional segment tree for O(log n) updates."
+}

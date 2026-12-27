@@ -1,0 +1,11 @@
+{
+  "id": "f058",
+  "slug": "two_encodings_one_original",
+  "kind": "coding",
+  "title": "Do two encoded strings share an original",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search over states (index in s1, index in s2, decoded-length lead) where the string that is behind moves; O(n*m*10^R*R) time and O(n*m*10^R) space, with R <= 3 digits per block."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "c049",
+  "slug": "random_ticker_set",
+  "kind": "coding",
+  "title": "Portfolio with constant-time add, remove and random ticker",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a gap-free list plus a ticker-to-index dictionary and move the last ticker into the hole on removal, so add, remove and uniform draw are O(1) average time with O(n) space (the weighted follow-up adds a Fenwick tree for O(log n))."
+}

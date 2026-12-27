@@ -1,0 +1,11 @@
+{
+  "id": "h036",
+  "slug": "grid_infection_spread",
+  "kind": "coding",
+  "title": "Grid infection spread with a diagonal follow-up",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search from all infected cells at once with a direction table (4 pairs, 8 for the diagonal follow-up), O(mn) time and O(mn) space."
+}

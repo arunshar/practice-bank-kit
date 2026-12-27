@@ -1,0 +1,11 @@
+{
+  "id": "a112",
+  "slug": "error_codes_by_frequency",
+  "kind": "coding",
+  "title": "Sort error codes by frequency, then value",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count codes with a hash map, sort the distinct codes by (frequency, value), and write each code out by its count, in O(n + d log d) expected time and O(d) extra space."
+}

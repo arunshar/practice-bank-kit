@@ -1,0 +1,11 @@
+{
+  "id": "d023",
+  "slug": "delivery_batches",
+  "kind": "coding",
+  "title": "Fewest batches under a capacity and a time window",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort, then greedily fill one open batch from its earliest item until it is full or the window ends: O(n log n) time, or O(n) if the input is sorted."
+}

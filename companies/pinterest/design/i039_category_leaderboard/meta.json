@@ -1,0 +1,11 @@
+{
+  "id": "i039",
+  "slug": "category_leaderboard",
+  "kind": "design",
+  "title": "Design a leaderboard of most clicked posts per category",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A two-stage stream job owns exact windowed counts per (category, post) and batches absolute ZADD scores (count and tie field packed into 53 bits) into one Redis sorted set per category and window, with O(log n) writes and O(log n + K) reads."
+}

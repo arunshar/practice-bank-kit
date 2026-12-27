@@ -1,0 +1,11 @@
+{
+  "id": "s126",
+  "slug": "desktop_notification_system",
+  "kind": "design",
+  "title": "Windows-style desktop notification system, with AI assistance required",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One broker per user owns all state in a local transactional store with an outbox: saves before replying, checks policy just before display, rebuilds the UI from a snapshot, and sends actions at least once; the candidate tests AI output against written invariants."
+}

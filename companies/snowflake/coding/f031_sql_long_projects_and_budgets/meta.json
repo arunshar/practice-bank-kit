@@ -1,0 +1,11 @@
+{
+  "id": "f031",
+  "slug": "sql_long_projects_and_budgets",
+  "kind": "coding",
+  "title": "SQL: long projects and budget share per employee",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Prompt 1 is an EXISTS filter on finished projects longer than 90 days; prompt 2 counts distinct people per project, divides the budget, then averages per employee, in O(E + P + A) expected time plus output sorting with hash joins."
+}

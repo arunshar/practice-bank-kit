@@ -1,0 +1,11 @@
+{
+  "id": "g088",
+  "slug": "highway_toll_system_design",
+  "kind": "design",
+  "title": "Highway toll system class design and scalable toll collection",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Domain classes (Gantry, PassageEvent, Trip state machine, versioned RateTable, PricingStrategy, append-only Charge) feed a pipeline: gantry buffer, ingest, gantry-keyed log, identity resolution, vehicle-keyed log (64 partitions), trip processor, then ledger. Idempotent IDs (gantry:seq, hash(trip, rate_version, kind)) make at-least-once delivery bill exactly once. Trips pair by event time with watermarks. ~11.6k events/s at peak, ~7M open trips (~1.4 GB of state)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a106",
+  "slug": "longest_sequence_with_gap",
+  "kind": "coding",
+  "title": "Longest consecutive sequence with gap at most k",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the distinct values and take the longest run whose neighbor steps are at most k: O(n log n) time and O(n) space (an integer bucket follow-up gives expected O(n))."
+}

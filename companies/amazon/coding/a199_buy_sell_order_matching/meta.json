@@ -1,0 +1,11 @@
+{
+  "id": "a199",
+  "slug": "buy_sell_order_matching",
+  "kind": "coding",
+  "title": "Order matching engine for buy and sell orders",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one heap per side keyed by best price and then arrival number, and match the new order against the top of the other side: O(n log n) time, O(n) space."
+}

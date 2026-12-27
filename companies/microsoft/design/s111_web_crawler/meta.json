@@ -1,0 +1,11 @@
+{
+  "id": "s111",
+  "slug": "web_crawler",
+  "kind": "design",
+  "title": "Distributed web crawler",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Domain-sharded frontier with a next-allowed-time heap (O(log D) per dispatch), separate fetcher and parser pools, Bloom filter for URLs plus an exact content-hash index, sized for about 23,150 pages/s on average and 35,000 at peak."
+}

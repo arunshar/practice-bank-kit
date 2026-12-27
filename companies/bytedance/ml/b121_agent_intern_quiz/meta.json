@@ -1,0 +1,11 @@
+{
+  "id": "b121",
+  "slug": "agent_intern_quiz",
+  "kind": "ml",
+  "title": "AI agent intern quiz: OS, TCP, metrics and tool-call tracing",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Answer four oral parts: per-page address translation, SYN / SYN+ACK / ACK, a metric chosen from error costs, and one trace ID with a span per attempt and idempotent retries. Complexity does not apply to this quiz."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a200",
+  "slug": "expiring_element_set",
+  "kind": "coding",
+  "title": "Set whose elements expire, and how to test it",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A dictionary of element to expiry plus a lazy-deletion min-heap that is rebuilt when stale entries dominate: amortized O(log q) per command and O(live elements) space, with time injected so tests never use the real clock."
+}

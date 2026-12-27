@@ -1,0 +1,11 @@
+{
+  "id": "s083",
+  "slug": "possible_bipartition",
+  "kind": "coding",
+  "title": "Split people into two groups with no disliking pair (variation)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-color each connected component of the dislike graph with BFS and return False when two neighbors share a color, in O(n + m) time and space."
+}

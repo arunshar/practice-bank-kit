@@ -1,0 +1,26 @@
+# a011 AI review card
+
+**Task:** Build a per-user rate limiter. Each user may have at most `limit` accepted requests in any half-open window of length `window`, and every request gets an immediate decision. The module also covers the variants and follow-ups: other limiting rules, a replacement for the deque, cleanup of idle users, a paced scheduler and a gate for many threads. Read `question.md` for the full statement, and treat its rules, constraints and assumptions as the specification.
+
+**Situation:** An AI assistant produced `ai_candidate.py` from that statement. The code looks finished, and nobody has reviewed it yet. You decide whether it can ship.
+
+**Your job in 30 minutes:**
+
+1. Read the code and compare it with the statement.
+2. Find the problems.
+3. Prove each problem with a failing input and the expected output.
+4. Fix each problem in `ai_candidate.py` with the smallest change that is correct.
+5. Say which tests were missing, and write them if time allows.
+
+Speak your reasoning aloud, as you would with an interviewer. Read the code before you run the tests, because a passing test does not prove that the code is right.
+
+**Commands:** Run these from the root of the bank.
+
+```text
+practicebank test a011 --target candidate
+git checkout -- coding/a011_rate_limiter/ai_candidate.py
+```
+
+The first command runs the candidate against the existing tests. The second one restores the original candidate, and it works once the card is committed.
+
+**After the attempt:** Open `ai_review_answers.md` only when your time is up.

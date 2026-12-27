@@ -1,0 +1,11 @@
+{
+  "id": "p101",
+  "slug": "lazy_bst_iterator",
+  "kind": "coding",
+  "title": "Lazy inorder iterator over a binary search tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an explicit stack of the unfinished left-edge path: next() is O(1) amortized and O(h) worst case, with O(h) extra memory."
+}

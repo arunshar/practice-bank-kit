@@ -1,0 +1,11 @@
+{
+  "id": "a057",
+  "slug": "reward_point_redemption",
+  "kind": "coding",
+  "title": "Cover a dollar target with the fewest reward points",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Spend the highest dollars-per-point rate first and take the ceiling on the last program, O(n log n) time; the exact-coverage variant uses a bounded knapsack with a sliding-window minimum, O(nT) for T money units."
+}

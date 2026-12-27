@@ -1,0 +1,11 @@
+{
+  "id": "q044",
+  "slug": "social_media_feed",
+  "kind": "design",
+  "title": "Media sharing service with a follow feed",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Direct media upload with worker-made copies served by a CDN, plus a mixed push/pull feed: push costs O(active followers) per post, and a read costs one feed fetch plus the few popular-account lists, with follow, block and delete checks on every page."
+}

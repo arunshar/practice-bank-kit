@@ -1,0 +1,11 @@
+{
+  "id": "a159",
+  "slug": "warehouse_robot_safety",
+  "kind": "design",
+  "title": "Warehouse robot that avoids people",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Limit speed so the robot can always stop before a walking person or hidden edge reaches it, enforced by a software planner and an independent safety controller; each cycle costs O(paths x log speeds x time steps x threats), about 48,000 checks."
+}

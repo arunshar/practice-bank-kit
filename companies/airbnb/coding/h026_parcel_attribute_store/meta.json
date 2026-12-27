@@ -1,0 +1,11 @@
+{
+  "id": "h026",
+  "slug": "parcel_attribute_store",
+  "kind": "coding",
+  "title": "Parcel attribute store with conditional update, listing and TTL",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Nested dictionary parcel -> attribute -> (value, written_at, ttl) with one is_alive check: set, get and update_if_match run in O(1) expected time, and a listing takes O(F log F) for F attributes of the parcel."
+}

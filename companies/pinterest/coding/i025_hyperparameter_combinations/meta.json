@@ -1,0 +1,11 @@
+{
+  "id": "i025",
+  "slug": "hyperparameter_combinations",
+  "kind": "coding",
+  "title": "Generate all hyperparameter combinations",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A mixed-radix odometer generator yields one configuration at a time in O(n) per item, so O(nP) time for all P configurations, with memory that depends only on the input size."
+}

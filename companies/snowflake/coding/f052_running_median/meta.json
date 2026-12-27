@@ -1,0 +1,11 @@
+{
+  "id": "f052",
+  "slug": "running_median",
+  "kind": "coding",
+  "title": "Median from a data stream",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A max-heap for the lower half and a min-heap for the upper half give O(log n) per add, O(1) per median query and O(n) space."
+}

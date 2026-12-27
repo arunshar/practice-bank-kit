@@ -1,0 +1,11 @@
+{
+  "id": "s018",
+  "slug": "sorted_string_subsets",
+  "kind": "coding",
+  "title": "All subsequences of a string in lexicographic order",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Preorder walk of the prefix tree, trying the smallest usable next character first, lists the results already sorted in O(n * 2^n) time, which matches the output size."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m089",
+  "slug": "ticket_sales",
+  "kind": "design",
+  "title": "Ticket purchasing system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Take all-or-nothing seat holds with a conditional update in an event-partitioned database (lazy expiry plus a hold_id check), move seats to PAYMENT_PENDING before authorize, sell, capture, and put a waiting room in front; a hold of k seats costs O(k) row locks, and admission caps the hot event at about 700 write transactions per second."
+}

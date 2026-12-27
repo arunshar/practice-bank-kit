@@ -1,0 +1,11 @@
+{
+  "id": "x008",
+  "slug": "timed_key_value_store",
+  "kind": "coding",
+  "title": "Thread-safe key-value store with expiry",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "One lock covers a dict of (value, deadline) with removal on read, and a ticketed min-heap drives cleanup: get is O(1) amortized expected, a set with a ttl is O(log n), and memory is O(n). Splitting into independently locked parts is the variant for less waiting."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w064",
+  "slug": "conv2d_forward_numpy",
+  "kind": "coding",
+  "title": "2D convolution forward pass in NumPy",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pad once, take a strided view of all patches and contract it with the filters in one einsum; time O(N*F*H_out*W_out*C*HH*WW), the same as the loop version but with no Python loop over positions."
+}

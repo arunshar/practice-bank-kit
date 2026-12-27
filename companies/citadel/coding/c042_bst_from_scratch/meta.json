@@ -1,0 +1,11 @@
+{
+  "id": "c042",
+  "slug": "bst_from_scratch",
+  "kind": "coding",
+  "title": "Binary search tree with insert, search and delete",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Follow one path down from the root and delete a two-child node through its successor: O(h) per operation, O(log n) expected for random insert order, O(n) worst case, and O(log n) worst case with AVL rotations."
+}

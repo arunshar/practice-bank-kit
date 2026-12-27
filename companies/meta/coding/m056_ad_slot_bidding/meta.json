@@ -1,0 +1,11 @@
+{
+  "id": "m056",
+  "slug": "ad_slot_bidding",
+  "kind": "coding",
+  "title": "Online assessment: ad slot bidding",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each slot keeps a map of active bids plus a lazy-deletion heap, and each advertiser has running counters for held, leading and won money: submit and cancel cost O(log h) amortized, winner and budget reads O(1), top-n O(A log n)."
+}

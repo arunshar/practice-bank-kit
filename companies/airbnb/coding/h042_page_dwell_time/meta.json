@@ -1,0 +1,11 @@
+{
+  "id": "h042",
+  "slug": "page_dwell_time",
+  "kind": "coding",
+  "title": "Page dwell time from event logs in SQL",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "LEAD(event_time) partitioned by session_id and ordered by event_time, then an outer filter drops null next times and takes the difference in epoch seconds: O(n log n) time, O(n) space."
+}

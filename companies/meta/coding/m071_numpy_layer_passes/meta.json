@@ -1,0 +1,11 @@
+{
+  "id": "m071",
+  "slug": "numpy_layer_passes",
+  "kind": "coding",
+  "title": "Forward and backward pass of a layer in NumPy",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dense layer Y = XW + b with cached X; backward returns G W^T, X^T G and the column sums of G, in O(ndm) time for each pass, checked with two-sided finite differences."
+}

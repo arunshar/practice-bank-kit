@@ -1,0 +1,11 @@
+{
+  "id": "g115",
+  "slug": "trie_prefix_autocomplete",
+  "kind": "coding",
+  "title": "Trie prefix search and autocomplete (LC 208 plus LC 1268)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Walk P edges to the prefix node, then run a DFS with sorted children to list all matches in alphabetical order (O(P + subtree) for a constant alphabet). For the best K by frequency, store the top K words at every node on insert, so a query costs O(P + K)."
+}

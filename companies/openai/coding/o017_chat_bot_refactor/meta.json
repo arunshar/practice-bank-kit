@@ -1,0 +1,11 @@
+{
+  "id": "o017",
+  "slug": "chat_bot_refactor",
+  "kind": "coding",
+  "title": "Refactor a legacy chat service with slash-command bots",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "One bot class per command behind IBotService, run in order by a ChatRoom (then a synchronous EventBus), with output identical to the legacy code: O(B + A*L) time per message for B bots, A away users and message length L."
+}

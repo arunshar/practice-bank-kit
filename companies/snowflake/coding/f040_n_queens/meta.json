@@ -1,0 +1,11 @@
+{
+  "id": "f040",
+  "slug": "n_queens",
+  "kind": "coding",
+  "title": "N-Queens",
+  "topic": "Backtracking and recursion",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Row-by-row backtracking with sets for columns and both diagonals: O(n * T(n) + n^2 * Q(n)) time, where T(n) is the partial boards visited (at most O(n!)) and Q(n) the solutions, with O(n) working space."
+}

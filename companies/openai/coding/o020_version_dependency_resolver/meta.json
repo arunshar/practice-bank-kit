@@ -1,0 +1,11 @@
+{
+  "id": "o020",
+  "slug": "version_dependency_resolver",
+  "kind": "coding",
+  "title": "Version dependency resolver",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Backtracking that tries the newest version first and jumps back to the latest choice that caused the conflict. The problem is NP-complete, with worst case O(V^P * R). Install order is a heap-based topological sort in O(P log P + R)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g060",
+  "slug": "progressive_array_partition",
+  "kind": "coding",
+  "title": "Progressive array partitioning (distinct group sizes, then consecutive straights)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stage 1: count each value with a hash map and check that the counts are unique with a set, O(n) time and O(u) space. Stage 2: check n % k, then walk the sorted keys and let the smallest remaining value x with count c start c straights [x, x+k), O(n + u log u) time and O(u) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j025",
+  "slug": "financial_account_ledger",
+  "kind": "coding",
+  "title": "Financial account ledger with settlement and limits",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Compute the effective and settlement day of each request, check both ACH totals before updating either one, and hold unsettled money in one queue per account and method that is already sorted: O(n) expected time and O(n) space."
+}

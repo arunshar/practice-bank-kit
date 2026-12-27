@@ -1,0 +1,11 @@
+{
+  "id": "d003",
+  "slug": "delayed_delivery_refund_workflow",
+  "kind": "coding",
+  "title": "AI Code Craft: delayed delivery refund workflow",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 22,
+  "one_line": "Parse the text into a checked acyclic graph in O(L + N + E), dispatch one handler per node in O(S) steps per run, and give each refund a fixed order:node key plus a locked paid-amount limit so a retry cannot pay twice."
+}

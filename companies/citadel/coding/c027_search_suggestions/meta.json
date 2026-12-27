@@ -1,0 +1,11 @@
+{
+  "id": "c027",
+  "slug": "search_suggestions",
+  "kind": "coding",
+  "title": "Product suggestions for each typed prefix",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Insert the sorted names into a trie whose nodes keep the first k names, then walk the search word: O(S log n + mk) time and O(S) space (a one-pass low-memory version takes O(S log k + nk + mk) time and O(n + mk) space)."
+}

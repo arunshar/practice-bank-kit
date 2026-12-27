@@ -1,0 +1,11 @@
+{
+  "id": "w026",
+  "slug": "circular_house_robber",
+  "kind": "coding",
+  "title": "House robber on a circle",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Solve two straight streets (one without the last house, one without the first) with a two-variable rolling DP and return the larger total: O(n) time, O(1) extra space."
+}

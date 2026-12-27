@@ -1,0 +1,11 @@
+{
+  "id": "i047",
+  "slug": "assessment_ml_concepts",
+  "kind": "ml",
+  "title": "Online assessment ML concepts: metrics, ensembles, losses and a hand forward pass",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Label the matrix cells before dividing, know the one-line fact for each concept (bagging lowers variance, L1 gives exact zeros, cross-entropy for classification), and run the forward pass on paper with four-decimal intermediates and one final rounding; O(number of weights) arithmetic."
+}

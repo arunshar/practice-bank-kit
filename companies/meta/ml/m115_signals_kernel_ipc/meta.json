@@ -1,0 +1,11 @@
+{
+  "id": "m115",
+  "slug": "signals_kernel_ipc",
+  "kind": "ml",
+  "title": "Operating systems: signals, kernel internals and IPC",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Spoken systems quiz: for each of 24 concepts (signals, kernel internals, IPC, terminal), give the kernel mechanism, one failure case and the command that proves it. No algorithmic complexity applies."
+}

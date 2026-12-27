@@ -1,0 +1,11 @@
+{
+  "id": "c003",
+  "slug": "merge_sorted_streams",
+  "kind": "coding",
+  "title": "Merge k sorted streams, with class design and price feed versions",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A min-heap holds one (key, stream index) head per nonempty stream and refills from the stream just popped: O(k + N log max(2, k)) time and O(k) extra space."
+}

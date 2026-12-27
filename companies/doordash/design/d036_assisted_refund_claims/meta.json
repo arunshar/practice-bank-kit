@@ -1,0 +1,11 @@
+{
+  "id": "d036",
+  "slug": "assisted_refund_claims",
+  "kind": "design",
+  "title": "AI-assisted refund claims",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The model only extracts structured findings, fixed policy code decides, and one refund executor reserves money atomically per order and per line, with a stable provider key and reconciliation (O(claimed lines) row updates per refund)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b029",
+  "slug": "spiral",
+  "kind": "coding",
+  "title": "Clockwise spiral read of a matrix with memory limits",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Four shrinking boundaries describe the unread rectangle, with a second check before the bottom and left sides: O(mn) time and O(1) extra space besides the output, with no writes to the input."
+}

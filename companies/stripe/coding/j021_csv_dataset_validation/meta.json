@@ -1,0 +1,11 @@
+{
+  "id": "j021",
+  "slug": "csv_dataset_validation",
+  "kind": "coding",
+  "title": "CSV dataset validation with banned words and stop words",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A four-state CSV reader feeds one pass over the words with hash-set lookups for banned and stop words, in O(T + W) expected time and space for T characters of text and W characters of word lists."
+}

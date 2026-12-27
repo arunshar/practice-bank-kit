@@ -1,0 +1,11 @@
+{
+  "id": "w002",
+  "slug": "object_history_two_trackers",
+  "kind": "coding",
+  "title": "Merge object histories across two tracking systems",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Union-find over (system, id) keys with one record list per root and smaller-into-larger moves: near-constant finds, O(n log n) total moves, O(k log k) per history query (O(k) in the query-heavy variant)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m030",
+  "slug": "longest_tree_path",
+  "kind": "coding",
+  "title": "Longest path between two nodes of a tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One bottom-up pass joins the two longest downward chains at each node, in O(n) time and O(n) space (O(h) stack if recursive)."
+}

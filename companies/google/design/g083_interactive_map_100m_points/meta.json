@@ -1,0 +1,11 @@
+{
+  "id": "g083",
+  "slug": "interactive_map_100m_points",
+  "kind": "design",
+  "title": "Large-scale interactive map visualization for more than 100 million points",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The server builds a zoom/x/y tile pyramid that switches to heatmap cells or pin lists by tile density. The browser draws only the visible tiles (about 70, up to 2.2 MB) with WebGL instancing through deck.gl. A Web Worker decodes tiles into a SharedArrayBuffer, an LRU cache falls back to the nearest ancestor tile, and per-tile SSE deltas are batched every 500 ms with checkpoint replay on reconnect. Raw data is 3 GB, so the browser never sees it."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u055",
+  "slug": "text_justification",
+  "kind": "coding",
+  "title": "Text justification",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pack each line greedily by counting letters, then use divmod to share the spare spaces with extras on the left gaps: O(L*W) time for L lines of width W, which matches the output size, and O(W) extra space."
+}

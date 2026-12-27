@@ -1,0 +1,11 @@
+{
+  "id": "m134",
+  "slug": "one_letter_off_lookup",
+  "kind": "coding",
+  "title": "Fuzzy word lookup with exactly one wrong character",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each word with one position cut out, keyed by (prefix, suffix) with the characters seen in the gap: build O(nL^2), query O(L^2); a two-tree node-pair version reaches expected O(L) per query."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "c025",
+  "slug": "task_scheduler_with_arguments",
+  "kind": "coding",
+  "title": "Scheduler that runs submitted functions with their arguments",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fixed worker pool with one FIFO queue and an accepting flag under one mutex plus a condition variable: O(1) amortized per submit and per dequeue, O(n + W) space (the priority and timed variants use a heap, O(log n) each)."
+}

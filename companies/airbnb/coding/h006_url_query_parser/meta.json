@@ -1,0 +1,11 @@
+{
+  "id": "h006",
+  "slug": "url_query_parser",
+  "kind": "coding",
+  "title": "URL query-string parser",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Drop the fragment, split on & and the first =, decode only after splitting, and group repeated keys in a dictionary: O(n) expected time and O(n) space."
+}

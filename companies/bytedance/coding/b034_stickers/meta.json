@@ -1,0 +1,11 @@
+{
+  "id": "b034",
+  "slug": "stickers",
+  "kind": "coding",
+  "title": "Fewest stickers that spell a target word",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Layered search over the missing letter counts that only tries stickers holding the first missing letter, in O(S m d) time with S = prod(c_i + 1) <= 2^n states."
+}

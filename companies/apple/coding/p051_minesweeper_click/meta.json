@@ -1,0 +1,11 @@
+{
+  "id": "p051",
+  "slug": "minesweeper_click",
+  "kind": "coding",
+  "title": "Minesweeper: apply one click (LC 529)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Iterative flood fill from the click that stops at numbered cells and marks each cell when it is pushed: O(mn) time and space, or O(k) time in place for k opened cells."
+}

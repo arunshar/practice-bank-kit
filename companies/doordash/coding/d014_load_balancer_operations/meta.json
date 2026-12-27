@@ -1,0 +1,11 @@
+{
+  "id": "d014",
+  "slug": "load_balancer_operations",
+  "kind": "coding",
+  "title": "Load balancer driven by add, remove and route commands",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A Fenwick tree over insertion slots answers RR in O(log N), and sorted distinct hash values with a lazy min-heap per value answer GET in O(L + log P); ADD and REMOVE are O(log N) amortized plus a list shift of at most 12,568 entries."
+}

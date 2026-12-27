@@ -1,0 +1,11 @@
+{
+  "id": "o004",
+  "slug": "noisy_annotators",
+  "kind": "coding",
+  "title": "Find and remove noisy annotators to improve a classifier",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "Score each annotator against the majority of the others with class-averaged agreement in O(L) for L labels, remove the worst and rescore, then vote again, retrain and compare F1 and AUROC, for O((B+1)L) with B removals plus O(TNd) training."
+}

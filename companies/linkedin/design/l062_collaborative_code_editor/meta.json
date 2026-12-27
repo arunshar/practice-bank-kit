@@ -1,0 +1,11 @@
+{
+  "id": "l062",
+  "slug": "collaborative_code_editor",
+  "kind": "design",
+  "title": "Real-time collaborative code editor",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A single session owner numbers each edit, commits it, then publishes it once per gateway; viewers apply edits in number order and joiners load a snapshot plus the later edits, so an edit costs O(viewers) deliveries and a join costs O(document size + edits since the snapshot)."
+}

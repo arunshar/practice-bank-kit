@@ -1,0 +1,11 @@
+{
+  "id": "f075",
+  "slug": "client_logging_library",
+  "kind": "design",
+  "title": "Cross-platform logging library",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A log call does a constant-time copy into a bounded memory buffer. A background task batches events to a bounded disk queue and uploads them with retries, and when batching reaches the link limit the library samples, merges and drops low-priority events without ever blocking the app."
+}

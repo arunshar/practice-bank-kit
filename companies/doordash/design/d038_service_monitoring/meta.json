@@ -1,0 +1,11 @@
+{
+  "id": "d038",
+  "slug": "service_monitoring",
+  "kind": "design",
+  "title": "Real-time monitoring system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Agents push through Kafka, keyed by a hash of the full series, to in-memory ingesters in two zones that write 2-hour blocks to object storage with rollups, and alert rules read the ingesters; cost follows active series (assumed 20M series and 2M samples/s)."
+}

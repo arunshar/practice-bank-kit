@@ -1,0 +1,11 @@
+{
+  "id": "s068",
+  "slug": "generic_dictionary",
+  "kind": "coding",
+  "title": "Dictionary with arbitrary key and value types: hashing and storage",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Encode each key as type-tagged, length-prefixed bytes, hash the bytes with a random polynomial, and chain variable-length records in one byte block from a fixed-size slot table: expected O(K + V) per call, amortized for put, and O(S) entry storage."
+}

@@ -1,6 +1,6 @@
 ---
 name: Propose a question
-about: Describe an original question before you write it
+about: Describe a question before you write it
 labels: new-question
 ---
 
@@ -10,4 +10,6 @@ labels: new-question
 
 **What the reader learns:**
 
-**Origin:** Say which textbook topic or course topic it teaches. Do not propose a question from an interview report or from a site whose terms forbid reuse.
+**Bank:** `bank/` or `companies/<name>`
+
+**Origin:** For `bank/`, say which textbook topic or course topic it teaches, and do not propose a question from an interview report. For `companies/`, say that you will restate a reported question in your own words, and paste no text from the report here. Do not propose a question from a confidential source or from a site whose terms forbid reuse.

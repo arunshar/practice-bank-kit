@@ -1,0 +1,11 @@
+{
+  "id": "k038",
+  "slug": "event_gap_query_and_ml_warmup",
+  "kind": "coding",
+  "title": "MLE domain round with a short ML method and an analytical SQL query",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the ML step as direct loops (logistic step O(md)), then number each user's qualifying events newest first in a CTE with ROW_NUMBER and left join row n to row n+1 (O(E log E) when sorting)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q008",
+  "slug": "file_chunk_ranges",
+  "kind": "coding",
+  "title": "Merged byte ranges after each file chunk arrives",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the merged ranges sorted with a missing byte between neighbors, find the block a chunk joins with two binary searches and replace it with one range: O(log k) search plus O(k) splice and snapshot per chunk, O(n log n + output) in total."
+}

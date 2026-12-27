@@ -1,0 +1,11 @@
+{
+  "id": "s003",
+  "slug": "dna_fragment_assembly",
+  "kind": "coding",
+  "title": "DNA shotgun sequencing: rebuild a string from tagged fragments",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Follow a start-tag hash map for the labeled chain, and use iterative Hierholzer (Eulerian path) per connected group for the unlabeled parts: O(n + L) expected time for Parts 1 and 2, and O(n log n + L) for the multi-chain functions."
+}

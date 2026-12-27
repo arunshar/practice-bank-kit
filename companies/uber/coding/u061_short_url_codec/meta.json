@@ -1,0 +1,11 @@
+{
+  "id": "u061",
+  "slug": "short_url_codec",
+  "kind": "coding",
+  "title": "TinyURL encode and decode",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Number each new URL with a counter written in base 62 and keep two dictionaries (code to URL, URL to code); encode takes expected O(m + log n) and decode takes expected O(s)."
+}

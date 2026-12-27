@@ -1,0 +1,16 @@
+{
+  "id": "g071",
+  "slug": "delete_nodes_return_forest",
+  "kind": "coding",
+  "title": "Tree pruning round: delete nodes from a binary tree and return the forest",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash set of deletions plus one traversal carrying an is_root flag (a node is a forest root iff it survives and its parent is missing or deleted), cutting links to deleted children; O(n + k) time, O(h + k) space.",
+  "keep": [
+    "build_tree",
+    "parse_tokens",
+    "to_level_order"
+  ]
+}

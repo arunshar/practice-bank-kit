@@ -1,0 +1,11 @@
+{
+  "id": "s060",
+  "slug": "validate_store_coordinates",
+  "kind": "coding",
+  "title": "Validate store coordinates with the fewest geocoding calls",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stream the rows, reject bad rows locally, and geocode each distinct cleaned address once through a dictionary: exactly D calls (provably minimal), O(L) expected local time, O(D) memory."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b056",
+  "slug": "kv_serialize",
+  "kind": "coding",
+  "title": "Serialize and deserialize a string key-value store",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the entry count, then a length-prefixed key and value for each sorted key, and decode with one position index: O(L) expected to decode, and O(L + (n + K) log n) to encode with the key sort (n entries, K key characters, L encoded length)."
+}

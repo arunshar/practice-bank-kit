@@ -1,0 +1,11 @@
+{
+  "id": "j036",
+  "slug": "brokerage_portfolio_valuation",
+  "kind": "coding",
+  "title": "Brokerage portfolio valuation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Replay the trades once with one cash number and a symbol-to-shares dict, then price the open positions: O(T + P) expected time and O(S) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l037",
+  "slug": "largest_number",
+  "kind": "coding",
+  "title": "Largest number from non-negative integers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the decimal strings by comparing a+b with b+a, join them, and return one \"0\" if all values are zero: O(n k log n) time and O(n k) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l036",
+  "slug": "ranked_choice_voting",
+  "kind": "coding",
+  "title": "Ranked-choice voting winner",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a pile of ballots per candidate and a forward-only position per ballot, so only the removed candidate's ballots move: O(C + V + L + min(C,V)^2) expected time, which is O(CV) for full rankings."
+}

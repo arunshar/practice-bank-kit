@@ -1,0 +1,11 @@
+{
+  "id": "m096",
+  "slug": "notification_system",
+  "kind": "design",
+  "title": "Large-scale notification system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Durable intake with a transactional outbox, hybrid fan-out through logs split by channel and priority, and leased deliveries with deterministic keys; O(recipients x channels) sends, with O(1) writes for large in-app-only broadcasts merged at read time."
+}

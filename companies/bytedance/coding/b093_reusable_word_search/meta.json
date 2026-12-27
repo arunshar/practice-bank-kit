@@ -1,0 +1,11 @@
+{
+  "id": "b093",
+  "slug": "reusable_word_search",
+  "kind": "coding",
+  "title": "Word search with reusable cells",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the set of cells where the current prefix can end and update it once per letter, which takes O(L * m * n) time and O(m * n) extra space with no recursion."
+}

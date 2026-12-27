@@ -1,0 +1,11 @@
+{
+  "id": "a161",
+  "slug": "vague_business_problem",
+  "kind": "design",
+  "title": "Science application round on a vague business problem",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Lead with customer, success metric, falsifiable hypotheses, the smallest separating experiment and validation with a rollback rule before naming any model (design round, so no algorithmic complexity)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b045",
+  "slug": "restore_segments",
+  "kind": "coding",
+  "title": "List every valid IPv4 address in a digit string",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Backtrack over segment ends with prefix and length pruning, which is O(1) for IPv4 (at most 27 candidates); general k uses an iterative search with a feasibility table in O(nw + nk + Rn) for R results, where w is the digit count of the value limit."
+}

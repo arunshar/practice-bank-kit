@@ -1,0 +1,11 @@
+{
+  "id": "i044",
+  "slug": "user_pin_embeddings",
+  "kind": "design",
+  "title": "ML design: embeddings for users and Pins",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-tower model (content-first Pin tower, Transformer user tower) trained with a sampling-corrected softmax and served by versioned ANN search. Online cost is one user encoding plus one 8-shard search per request over 300M Pins."
+}

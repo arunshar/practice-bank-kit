@@ -1,0 +1,11 @@
+{
+  "id": "b132",
+  "slug": "two_sided_peaks",
+  "kind": "coding",
+  "title": "Indices whose neighbors fall away on both sides",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the falling run toward each side once, then keep index i when both runs cover min(local_area, neighbors available): O(n) time and O(n) space (the streaming form uses O(1) memory)."
+}

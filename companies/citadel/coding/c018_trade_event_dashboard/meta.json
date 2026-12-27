@@ -1,0 +1,11 @@
+{
+  "id": "c018",
+  "slug": "trade_event_dashboard",
+  "kind": "coding",
+  "title": "Live trade and quote dashboard in React",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep running integer sums with a timestamp min-heap for expiry, capped sorted feeds, and a pause that freezes only the view: O(log W) amortized per event plus a shift in a feed of at most F rows, O(1) summary, O(W + F) space."
+}

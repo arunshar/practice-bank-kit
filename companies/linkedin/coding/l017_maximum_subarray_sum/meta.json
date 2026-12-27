@@ -1,0 +1,11 @@
+{
+  "id": "l017",
+  "slug": "maximum_subarray_sum",
+  "kind": "coding",
+  "title": "Maximum subarray sum",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Kadane's one-pass scan keeps the best block sum that ends at each entry and the best overall, in O(n) time and O(1) extra space."
+}

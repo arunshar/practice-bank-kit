@@ -1,0 +1,11 @@
+{
+  "id": "l086",
+  "slug": "ad_tree_worst_ctr",
+  "kind": "coding",
+  "title": "Ad hierarchy with click and impression statistics",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Roll counts up the ancestors on each event, then walk the subtree and take the k smallest (CTR, id) pairs: O(h) per event and O(s + L log k) per query, with an ordered-index variant for query-heavy loads."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "d016",
+  "slug": "first_unique_restaurant",
+  "kind": "coding",
+  "title": "First unique restaurant in an order stream",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the once-seen IDs in a doubly linked list plus one map with three states (new, once, repeated): O(1) expected add, O(1) showFirstUnique, O(d) space for d distinct IDs."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a100",
+  "slug": "caesar_cipher",
+  "kind": "coding",
+  "title": "Caesar cipher that keeps letter case",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reduce the shift modulo 26 once, then map each ASCII letter within its own case range (or through a 52-entry table for long text): O(n) time and O(n) output space."
+}

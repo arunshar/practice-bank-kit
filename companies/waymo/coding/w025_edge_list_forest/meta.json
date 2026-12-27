@@ -1,0 +1,11 @@
+{
+  "id": "w025",
+  "slug": "edge_list_forest",
+  "kind": "coding",
+  "title": "Do parent-child edges form a forest",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the edges once, reject a child that already has a parent, and use union-find to reject an edge that closes a loop: O(E alpha(V)) expected time and O(E) space. A second method walks up parent pointers in expected O(E) time."
+}

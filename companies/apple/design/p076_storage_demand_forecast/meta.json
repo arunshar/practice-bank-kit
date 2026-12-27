@@ -1,0 +1,11 @@
+{
+  "id": "p076",
+  "slug": "storage_demand_forecast",
+  "kind": "design",
+  "title": "Forecast data center storage demand",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Forecast scaled growth in occupied bytes with a global quantile model plus a local correction, use migration plans and donor-site priors for cold start, and size capacity from calibrated joint paths (about 110,000 site-days, 21,000 forecast values per daily run)."
+}

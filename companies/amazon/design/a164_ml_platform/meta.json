@@ -1,0 +1,11 @@
+{
+  "id": "a164",
+  "slug": "ml_platform",
+  "kind": "design",
+  "title": "ML platform for training, online inference and batch inference",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split control plane from data plane around an immutable model registry, serve online from warm autoscaled replicas with a guarded canary, and run batch as leased partitions with one marker each and one published manifest; time complexity does not apply to this design question."
+}

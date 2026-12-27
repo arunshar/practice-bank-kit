@@ -1,0 +1,11 @@
+{
+  "id": "w044",
+  "slug": "model_efficiency_basics",
+  "kind": "ml",
+  "title": "Spoken questions on model and accelerator efficiency",
+  "topic": "Deep learning basics",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Classify the workload with the roofline model (FLOPs per byte against the ridge point), then tie fusion, layout, QAT, distillation, contrastive learning and eval mode to bytes, FLOPs, latency or memory. This is a spoken entry, so no algorithmic complexity applies."
+}

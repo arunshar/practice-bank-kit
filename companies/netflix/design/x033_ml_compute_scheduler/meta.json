@@ -1,0 +1,11 @@
+{
+  "id": "x033",
+  "slug": "ml_compute_scheduler",
+  "kind": "design",
+  "title": "Schedule ML jobs on CPU and GPU clusters",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-layer scheduler: a global layer owns queue, quota and cluster choice, and each cluster makes all-or-nothing gang reservations with backfill, checkpointed preemption and attempt-numbered safe retries."
+}

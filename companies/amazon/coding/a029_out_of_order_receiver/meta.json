@@ -1,0 +1,11 @@
+{
+  "id": "a029",
+  "slug": "out_of_order_receiver",
+  "kind": "coding",
+  "title": "Receiver for package ids that arrive out of order",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep the prefix end, the largest id and a hash set of ids beyond the first gap: O(1) expected amortized per receipt and O(1 + largest - prefix_end) per query. The sparse variant keeps sorted disjoint runs, with O(log k) search plus O(k) shift per receipt and O(1 + missing) per query."
+}

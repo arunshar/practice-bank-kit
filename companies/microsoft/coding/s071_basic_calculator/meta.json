@@ -1,0 +1,11 @@
+{
+  "id": "s071",
+  "slug": "basic_calculator",
+  "kind": "coding",
+  "title": "Evaluate an expression with four operators and parentheses (Basic Calculator III)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One left-to-right pass keeps a settled total, the last signed term and the waiting operator per bracket level, with outer levels saved on an explicit stack: O(n) time and O(nesting depth) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b001",
+  "slug": "islands",
+  "kind": "coding",
+  "title": "Count islands on a grid, with its follow-up family",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Scan the grid and run one BFS per unvisited land cell, marking cells when they are queued, in O(mn) time and O(mn) space"
+}

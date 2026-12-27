@@ -1,0 +1,11 @@
+{
+  "id": "s064",
+  "slug": "longest_repeating_replacement",
+  "kind": "coding",
+  "title": "Longest uniform substring after at most k letter replacements",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Slide a non-shrinking window with letter counts and the highest count seen so far, moving the left edge when length minus that count exceeds k: O(n) time and O(min(n, alphabet)) space."
+}

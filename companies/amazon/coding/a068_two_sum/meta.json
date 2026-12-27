@@ -1,0 +1,11 @@
+{
+  "id": "a068",
+  "slug": "two_sum",
+  "kind": "coding",
+  "title": "Two Sum and the two-movie flight variant",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass with a hash map from value to position, looking up target minus x before storing x, in O(n) expected time and O(n) space."
+}

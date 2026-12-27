@@ -1,0 +1,11 @@
+{
+  "id": "p016",
+  "slug": "consistent_hash_ring",
+  "kind": "coding",
+  "title": "Consistent hashing ring by hand",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep (position, node) pairs sorted and binary search clockwise with a wrap: O(log P) lookup, O(P + V log V) add and O(P) remove for P points, V of them on the changed node."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a073",
+  "slug": "weighted_lottery",
+  "kind": "coding",
+  "title": "Weighted lottery that picks k winners",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group people by bid (at most 100 groups), pick a random ticket, find its group and owner, then swap-remove the winner: O(n + 100k) time and O(n) space, with exact whole-number probabilities."
+}

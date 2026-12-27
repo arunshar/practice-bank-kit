@@ -1,0 +1,11 @@
+{
+  "id": "c037",
+  "slug": "shared_ring_buffer",
+  "kind": "coding",
+  "title": "Ring buffer with one producer and several consumers",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fixed circular array with two counters that only go up, one mutex and two condition variables, so each push or pop takes O(1) time apart from waiting, with O(C) memory; the C++ version without a mutex uses per-slot stamps and a compare-and-swap on head."
+}

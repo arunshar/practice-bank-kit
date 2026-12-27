@@ -1,0 +1,11 @@
+{
+  "id": "g080",
+  "slug": "l6_staff_system_design",
+  "kind": "design",
+  "title": "L6 system design (staff loop prompts and round structure)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Main worked prompt is a distributed rate limiter. It uses a token bucket with nested limits, gateway token leases (about 1 us checks) and consistent-hashed shards per region. Regions sync a cross-region G-Counter with demand-weighted budget shares, which bounds overshoot to a few percent at 10^6 checks/s using about 640 MB of counters per region. The answer moves from Redis to an in-house tier with a shadow-mode rollout, and it gives compressed scripts for the other six prompts."
+}

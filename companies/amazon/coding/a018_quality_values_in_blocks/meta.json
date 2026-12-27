@@ -1,0 +1,11 @@
+{
+  "id": "a018",
+  "slug": "quality_values_in_blocks",
+  "kind": "coding",
+  "title": "Minimum replacement cost so each quality value is one block",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Group values whose first-to-last spans overlap (chains included) and keep the most frequent value in each group, so the cost is the sum of group size minus largest count, in O(n) expected time and O(k) space."
+}

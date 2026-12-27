@@ -1,6 +1,6 @@
 # Writing questions
 
-Every question must be your own work. Read the originality rules in [CONTRIBUTING.md](../CONTRIBUTING.md) before you start.
+Every question must be written in your own words, with your own solution and tests. A question for `bank/` must be original, and a question for `companies/` must restate a reported interview question without copied text. Read the origin rules in [CONTRIBUTING.md](../CONTRIBUTING.md) before you start.
 
 ## Start from the scaffold
 
@@ -27,7 +27,8 @@ The command creates a folder whose files hold `TODO(practicebank)` markers. The 
 
 - `id` and `slug` must match the folder name, which is `<id>_<slug>`.
 - `kind` is `coding`, `design` or `ml`, and it must match the parent folder.
-- `difficulty` is `easy`, `medium` or `hard`.
+- `difficulty` is `easy`, `medium` or `hard`. Use `"unknown"` when you do not know it. `minutes` also accepts `"unknown"`. Never guess either value for a question that you did not write.
+- `mentions` is optional. It is a whole number that counts the collected reports that named the question, and the index shows it in its own column. It does not measure how often anyone asks the question.
 - `one_line` gives the approach in one line. It appears only in the closed section of `INDEX.md`.
 - `keep` is optional. It lists names from `solution.py` that the blank exercise must show complete.
 
@@ -47,6 +48,8 @@ Do not name the technique. A reader who sees "use a heap" has lost the main part
 ## test_solution.py
 
 Use `unittest`, and import the names under test with `from solution import ...`. Cover the example, the edge cases, bad input and one input that is large enough to stop a slow approach. Use a fixed seed for random inputs. A slow comparison function in the test file is a good way to check random cases.
+
+You may add more test files, such as `test_random_cases.py`. The tool runs every file named `test_*.py` in the folder.
 
 Do not call the solution while the test file is being imported. A blank would then fail before any test starts. Call it inside a test method.
 

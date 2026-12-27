@@ -1,0 +1,11 @@
+{
+  "id": "m079",
+  "slug": "beam_search_decoder",
+  "kind": "coding",
+  "title": "Implement beam search",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the best B live prefixes per step with a size-B heap over all B*V extensions, and stop once the best finished score strictly beats every live bound: O(L*B*V*log B) plus the prefix copies and at most L batched model calls."
+}

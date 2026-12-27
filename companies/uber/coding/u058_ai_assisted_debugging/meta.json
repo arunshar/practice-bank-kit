@@ -1,0 +1,11 @@
+{
+  "id": "u058",
+  "slug": "ai_assisted_debugging",
+  "kind": "coding",
+  "title": "AI-assisted debugging round on a small full-stack app",
+  "topic": "AI-usage and collaboration probes",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reproduce each report, name the broken invariant, then check everything and save both balances in one write under one lock with remembered request ids: expected amortized O(1) per transfer and O(k) for k history entries."
+}

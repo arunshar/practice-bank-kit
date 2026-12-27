@@ -1,0 +1,14 @@
+{
+  "id": "b014",
+  "slug": "tree_max_path",
+  "kind": "coding",
+  "title": "Best path sum in a binary tree, then return the path",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Postorder DFS: each node returns its best one-arm gain (negative arms dropped) and updates the best sum with both arms, with arm pointers to rebuild the path. O(n) time, O(h) stack for the score and O(n) space for the path.",
+  "keep": [
+    "build_tree"
+  ]
+}

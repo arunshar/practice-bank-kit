@@ -1,0 +1,11 @@
+{
+  "id": "x001",
+  "slug": "course_schedule",
+  "kind": "coding",
+  "title": "Order tasks that depend on each other",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Kahn's algorithm with a FIFO queue of tasks that have no unplaced prerequisite, O(n + m) time and space; listing all K orders by backtracking over the ready queue costs O((K + 1)(n + m))."
+}

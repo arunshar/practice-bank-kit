@@ -1,0 +1,11 @@
+{
+  "id": "p030",
+  "slug": "copy_random_pointer_list",
+  "kind": "coding",
+  "title": "Deep copy a linked list with random pointers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Put each copy right after its original, set copy.random = original.random.next, then separate the lists and restore the original: O(n) time and O(1) extra space beyond the new nodes."
+}

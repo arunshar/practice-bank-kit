@@ -1,0 +1,11 @@
+{
+  "id": "r011",
+  "slug": "user_rate_limiter",
+  "kind": "coding",
+  "title": "Rate limiter with a separate limit for each user",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window log: a hash map from user to a deque of allowed timestamps, O(1) amortized expected time per request, O(q) in total, and at most `limit` timestamps stored per user."
+}

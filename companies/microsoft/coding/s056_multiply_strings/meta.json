@@ -1,0 +1,11 @@
+{
+  "id": "s056",
+  "slug": "multiply_strings",
+  "kind": "coding",
+  "title": "Multiply two large integers given as strings",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "School multiplication into one array of m + n cells (digit i times digit j goes to cell i + j + 1) takes O(mn) time and O(m + n) space, and Karatsuba's method on six-digit groups takes about O(n^1.585) for very long inputs."
+}

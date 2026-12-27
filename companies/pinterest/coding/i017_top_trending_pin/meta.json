@@ -1,0 +1,11 @@
+{
+  "id": "i017",
+  "slug": "top_trending_pin",
+  "kind": "coding",
+  "title": "Track the top trending Pin a user viewed within a time window",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Max-heap by score plus a dictionary of current views with lazy expiry at the top: O(log n) add, amortized O(log n) expiry and top query, O(n) space (tied to peak live Pins with compaction)."
+}

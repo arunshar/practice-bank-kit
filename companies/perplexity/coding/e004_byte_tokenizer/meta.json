@@ -1,0 +1,11 @@
+{
+  "id": "e004",
+  "slug": "byte_tokenizer",
+  "kind": "coding",
+  "title": "Explain and speed up a byte tokenizer, then estimate token counts",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A linked list of live tokens plus a heap keyed by (new id, position) matches the reference in O(n log n) time against its O(n^2), and a stratified random slice sample estimates the count within a character budget."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a044",
+  "slug": "bootstrap_mean_interval",
+  "kind": "coding",
+  "title": "Bootstrap mean and confidence interval",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Draw a B by n matrix of random indices, average each row, and take percentile ends: O(Bn) time and O(Bn) memory, or memory capped at a set number of cells when done in blocks."
+}

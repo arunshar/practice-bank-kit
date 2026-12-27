@@ -1,0 +1,11 @@
+{
+  "id": "p060",
+  "slug": "trending_urls",
+  "kind": "design",
+  "title": "Top K most visited URLs over a time window",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-stage exact stream count (dedup by event_id, then one owner per URL with minute buckets), local top 100 per owner, global merge and Redis serving: O(1) per event, O(N log K) scan per minute for each owner, about 3 GB of count state for one hour."
+}

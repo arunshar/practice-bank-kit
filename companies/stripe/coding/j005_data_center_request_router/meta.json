@@ -1,0 +1,11 @@
+{
+  "id": "j005",
+  "slug": "data_center_request_router",
+  "kind": "coding",
+  "title": "Data center request router (REGISTER, SET_HEALTHY, DISTANCE, ROUTE)",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Keep a dictionary of data centers by name; each ROUTE sorts the healthy (rounded distance, name) pairs and takes the first with free capacity, in O(N + H log H) time for H healthy centers, while other commands are O(1)."
+}

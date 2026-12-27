@@ -1,0 +1,11 @@
+{
+  "id": "g113",
+  "slug": "piano_hand_moves",
+  "kind": "coding",
+  "title": "Piano hand moves: group notes and assign fingers",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Extend the current group while highest minus lowest stays at most k, and otherwise count a move. Greedy is optimal because any part of a valid group is valid: O(n) time, O(1) space. Finger numbers wait until the group closes."
+}

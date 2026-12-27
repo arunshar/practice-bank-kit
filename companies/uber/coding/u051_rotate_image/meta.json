@@ -1,0 +1,11 @@
+{
+  "id": "u051",
+  "slug": "rotate_image",
+  "kind": "coding",
+  "title": "Rotate a square image in place",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Transpose the matrix and then reverse each row, which takes O(n^2) time and O(1) extra space. Four-way ring swaps give the same bounds and write each cell at most once."
+}

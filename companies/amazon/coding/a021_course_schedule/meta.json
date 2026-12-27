@@ -1,0 +1,11 @@
+{
+  "id": "a021",
+  "slug": "course_schedule",
+  "kind": "coding",
+  "title": "Course Schedule with ordering and cycle follow-ups",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Kahn's algorithm with unmet-prerequisite counters gives the yes/no answer and one valid order, and an iterative three-color DFS returns one cycle, all in O(V + E) time and space."
+}

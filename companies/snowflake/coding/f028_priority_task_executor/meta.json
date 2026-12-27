@@ -1,0 +1,11 @@
+{
+  "id": "f028",
+  "slug": "priority_task_executor",
+  "kind": "coding",
+  "title": "Priority task executor with duplicate task IDs",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Heap keyed by (-priority, timestamp, insertion ticket) plus a set of executed IDs with lazy skipping: addTask is O(log n), executeTask is O((k+1) log n) when it skips k requests and O(log n) amortized, and space is O(n+u)."
+}

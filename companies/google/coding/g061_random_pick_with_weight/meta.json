@@ -1,0 +1,11 @@
+{
+  "id": "g061",
+  "slug": "random_pick_with_weight",
+  "kind": "coding",
+  "title": "Random Pick with Weight (LC 528)",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build prefix sums and lower-bound binary search a uniform target in [1, total]. Build is O(n) time and space, and each pick or locate is O(log n)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q041",
+  "slug": "release_rollout",
+  "kind": "design",
+  "title": "Release rollout workflow",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A global controller opens health-gated waves across failover-paired regions while regional controllers run batches and can stop or roll back locally, and a per-region revision check refuses late orders (about 3.7 h forward and 8 min rollback for the largest assumed service)."
+}

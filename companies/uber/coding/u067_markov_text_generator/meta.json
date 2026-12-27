@@ -1,0 +1,11 @@
+{
+  "id": "u067",
+  "slug": "markov_text_generator",
+  "kind": "coding",
+  "title": "Generate text with a Markov model",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the followers of each k-token state in one O(nk) pass, then draw each new token in proportion to its count with running sums and binary search, in O(k + log d) per draw after an O(d) build per state."
+}

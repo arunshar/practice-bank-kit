@@ -1,0 +1,11 @@
+{
+  "id": "r017",
+  "slug": "two_day_currency_conversion",
+  "kind": "coding",
+  "title": "Largest amount after two days of currency conversions",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search each day's rate graph once from the start and return the maximum of day1[c] / day2[c] over currencies both searches reach, in O(P1 + P2) time and space."
+}

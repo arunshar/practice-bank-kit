@@ -1,0 +1,11 @@
+{
+  "id": "o027",
+  "slug": "sharded_matmul_backprop",
+  "kind": "coding",
+  "title": "Sharded matrix multiplication with a debugged backward pass",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Split W by columns (gather forward, sum dL/dx backward) or by rows (sum forward, gather backward); O(NDM/P) compute per device, and a column-then-row pair needs one all-reduce each way."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s016",
+  "slug": "reciprocal_sum_pairs",
+  "kind": "coding",
+  "title": "Count ordered pairs with 1/x + 1/y = 1/N",
+  "topic": "Probability and statistics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Rewrite the equation as (x-N)(y-N)=N^2, so the count is the number of divisors of N^2, the product of (2e+1) over the prime exponents of N, in O(sqrt N) time by trial division."
+}

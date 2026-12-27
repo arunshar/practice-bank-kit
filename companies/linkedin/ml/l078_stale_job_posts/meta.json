@@ -1,0 +1,11 @@
+{
+  "id": "l078",
+  "slug": "stale_job_posts",
+  "kind": "ml",
+  "title": "Out-of-date job posts on LinkedIn",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Define stale as open after the employer stops taking candidates, track the share of applications sent to stale posts with a wrong-removal guardrail, act on a calibrated staleness probability (keep, ask or demote, pause), and test by job market; complexity does not apply."
+}

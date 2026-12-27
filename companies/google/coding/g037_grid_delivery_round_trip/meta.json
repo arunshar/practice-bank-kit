@@ -1,0 +1,11 @@
+{
+  "id": "g037",
+  "slug": "grid_delivery_round_trip",
+  "kind": "coding",
+  "title": "Grid delivery round trip visiting every delivery point",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS from S and each D to build a (k+1)x(k+1) distance matrix, then Held-Karp bitmask DP closing back at S: O((k+1)RC + 2^k k^2) time, O(RC + 2^k k) space."
+}

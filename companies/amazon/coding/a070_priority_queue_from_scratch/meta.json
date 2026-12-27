@@ -1,0 +1,11 @@
+{
+  "id": "a070",
+  "slug": "priority_queue_from_scratch",
+  "kind": "coding",
+  "title": "Min priority queue without a library heap",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Array-based binary min-heap with sift-up on push and sift-down on pop: O(log n) push and pop, O(1) peek and size, O(n) space."
+}

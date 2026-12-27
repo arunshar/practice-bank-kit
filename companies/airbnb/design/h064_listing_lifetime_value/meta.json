@@ -1,0 +1,11 @@
+{
+  "id": "h064",
+  "slug": "listing_lifetime_value",
+  "kind": "design",
+  "title": "Estimate the lifetime value of a listing",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A two-part gradient boosted model (chance of any revenue times expected amount) predicts 12-month booking value, with shorter horizon models for label delay and a separate incremental-value layer. Daily scoring is linear in listings, about 1,600 core-seconds for an assumed 8M listings."
+}

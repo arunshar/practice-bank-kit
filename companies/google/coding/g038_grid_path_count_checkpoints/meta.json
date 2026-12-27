@@ -1,0 +1,11 @@
+{
+  "id": "g038",
+  "slug": "grid_path_count_checkpoints",
+  "kind": "coding",
+  "title": "Grid path count with diagonal moves and checkpoints",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Column-by-column rolling DP (each cell sums its three predecessors in the previous column), with checkpoints enforced by zeroing other rows in their column; O(n*m) time, O(n) space, plus O(n^3 log m) matrix power for huge m."
+}

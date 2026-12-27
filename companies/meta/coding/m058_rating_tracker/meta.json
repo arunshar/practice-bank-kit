@@ -1,0 +1,11 @@
+{
+  "id": "m058",
+  "slug": "rating_tracker",
+  "kind": "coding",
+  "title": "Peak and final rating from a list of changes",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One loop keeps the current rating and the highest rating so far, in O(n) time and O(1) extra memory."
+}

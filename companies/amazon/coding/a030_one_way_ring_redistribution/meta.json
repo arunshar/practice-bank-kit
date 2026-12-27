@@ -1,0 +1,11 @@
+{
+  "id": "a030",
+  "slug": "one_way_ring_redistribution",
+  "kind": "coding",
+  "title": "Cheapest one-direction redistribution on a ring",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Take prefix sums P of counts minus the average; the answer is min(sum P - n*min P, n*max P - sum P), in O(n) time (O(1) extra space is enough)."
+}

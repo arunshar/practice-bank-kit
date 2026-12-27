@@ -1,0 +1,11 @@
+{
+  "id": "a151",
+  "slug": "online_judge",
+  "kind": "design",
+  "title": "Online judge like LeetCode",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Save the submission, queue its ID, and let hosts pull it into a fresh no-network microVM with expected outputs kept outside; delivery is at least once with a conditional write for one verdict, sized at about 77 hosts for 1,600 executions per second (assumed load)."
+}

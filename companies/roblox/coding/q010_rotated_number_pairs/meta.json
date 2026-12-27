@@ -1,0 +1,11 @@
+{
+  "id": "q010",
+  "slug": "rotated_number_pairs",
+  "kind": "coding",
+  "title": "Count pairs of integers that are digit rotations of each other",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use each number's smallest full-width digit rotation, found in linear time with two candidate starts, as a hash key and add the count of earlier equal keys: O(total digits) expected time."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o011",
+  "slug": "toy_language_types",
+  "kind": "coding",
+  "title": "Toy language type system with generic inference",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Walk the parameter and argument type trees together, bind each generic on first sight and require equality later, then substitute into the return type: O(P + A + R) time for parameter, argument and return nodes."
+}

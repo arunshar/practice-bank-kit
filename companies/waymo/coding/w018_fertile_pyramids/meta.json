@@ -1,0 +1,11 @@
+{
+  "id": "w018",
+  "slug": "fertile_pyramids",
+  "kind": "coding",
+  "title": "Count upright and inverted fertile pyramids",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two row passes compute the tallest pyramid per apex as 1 plus the minimum of three neighbors in the next row, and each apex adds height minus 1, in O(mn) time and O(n) extra space."
+}

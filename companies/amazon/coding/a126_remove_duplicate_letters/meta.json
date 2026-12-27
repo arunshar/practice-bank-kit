@@ -1,0 +1,11 @@
+{
+  "id": "a126",
+  "slug": "remove_duplicate_letters",
+  "kind": "coding",
+  "title": "Remove Duplicate Letters",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One scan with a stack: pop a larger top letter only when its last index is still ahead, and skip letters already kept. It takes O(n) time and O(sigma) extra space."
+}

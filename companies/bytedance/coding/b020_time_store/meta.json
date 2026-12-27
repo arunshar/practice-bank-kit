@@ -1,0 +1,11 @@
+{
+  "id": "b020",
+  "slug": "time_store",
+  "kind": "coding",
+  "title": "Key-value store that answers queries by time",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an append-only sorted list of times per key and binary search for the last time at or before the query: O(1) amortized set, O(log m) get, O(N) space."
+}

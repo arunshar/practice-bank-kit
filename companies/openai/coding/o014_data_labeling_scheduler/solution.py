@@ -1,0 +1,201 @@
+"""o014: Data labeling task scheduler."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from math import gcd
+
+Job = tuple[int, int, int]  # (task, model, human)
+
+
+def _check_size(name: str, value: int, smallest: int) -> None:
+    if not isinstance(value, int) or isinstance(value, bool) or value < smallest:
+        raise ValueError(f"{name} must be an integer of at least {smallest}")
+
+
+def _rotating_label(row: int, col: int, width: int, labels: int) -> int:
+    """Label of one cell in a grid with `width` columns.
+
+    Reading the grid row by row, the labels simply count 0, 1, 2, ... and wrap.
+    That alone would repeat the same row pattern after `cycle` rows, so the
+    count skips one extra label each time a cycle ends.
+    """
+    cycle = labels // gcd(width, labels)
+    return (row * width + col + row // cycle) % labels
+
+
+def build_schedule(t: int, m: int, h: int) -> list[Job]:
+    """Return a fair list of (task, model, human) jobs.
+
+    Every human labels every task once. Model counts differ by at most 1 within
+    each task, within each human and overall. Jobs are listed by task, then human.
+    Raise ValueError for a bad size.
+    """
+    _check_size("t", t, 0)
+    _check_size("m", m, 1)
+    _check_size("h", h, 1)
+    return [
+        (task, _rotating_label(task, human, h, m), human)
+        for task in range(t)
+        for human in range(h)
+    ]
+
+
+def schedule_every_answer(t: int, m: int, h: int) -> list[Job]:
+    """Return jobs that cover every (task, model) pair exactly once.
+
+    No human sees a task twice. Human loads differ by at most 1, both in total
+    and among the jobs of each model. Raise ValueError when this cannot be done
+    or when a size is bad.
+    """
+    _check_size("t", t, 0)
+    _check_size("m", m, 1)
+    _check_size("h", h, 1)
+    if t > 0 and m > h:
+        raise ValueError("a task has more answers than there are humans")
+    # Same grid as the base problem, with models as columns and humans as labels.
+    return [
+        (task, model, _rotating_label(task, model, m, h))
+        for task in range(t)
+        for model in range(m)
+    ]
+
+
+def schedule_with_overlap(t: int, m: int, h: int, k: int) -> list[Job]:
+    """Return jobs in which each task is labeled by exactly k different humans.
+
+    Human loads differ by at most 1. Model counts differ by at most 1 within each
+    task, within each human and overall. Raise ValueError for a bad size or when
+    k is outside 1..h.
+    """
+    _check_size("t", t, 0)
+    _check_size("m", m, 1)
+    _check_size("h", h, 1)
+    _check_size("k", k, 1)
+    if k > h:
+        raise ValueError("k must not be larger than h")
+    # Deal the t * k label slots to the humans like cards. The k slots of one
+    # task are consecutive and k <= h, so they reach k different humans.
+    pairs = [(slot // k, slot % h) for slot in range(t * k)]
+    return assign_models(pairs, m)
+
+
+def assign_models(pairs: Sequence[tuple[int, int]], m: int) -> list[Job]:
+    """Give each (task, human) pair one model and return the jobs in input order.
+
+    Model counts differ by at most 1 within each task, within each human and
+    overall. Raise ValueError for a repeated pair, a bad number or a bad m.
+    """
+    _check_size("m", m, 1)
+    pairs = [(task, human) for task, human in pairs]
+    for task, human in pairs:
+        _check_size("a task number", task, 0)
+        _check_size("a human number", human, 0)
+    if len(set(pairs)) != len(pairs):
+        raise ValueError("a (task, human) pair is repeated")
+
+    # Edges join a task node to a human node. Each task and human is split into
+    # groups of m edges. If the edges of a group all get different models, a full
+    # group uses each model once, so counts at that task or human differ by <= 1.
+    nodes: list[dict[int, int]] = []  # node -> {model: edge}
+    ends: list[tuple[int, int]] = []  # edge -> (task node, human node)
+    model_of: list[int] = []
+    current: dict[tuple[str, int], int] = {}
+    degree: dict[tuple[str, int], int] = {}
+
+    def node_for(side: str, number: int) -> int:
+        key = (side, number)
+        used = degree.get(key, 0)
+        if used % m == 0:
+            current[key] = len(nodes)
+            nodes.append({})
+        degree[key] = used + 1
+        return current[key]
+
+    def free_model(node: int) -> int:
+        model = 0
+        while model in nodes[node]:
+            model += 1
+        return model  # below m, because the node still has room for an edge
+
+    def path_from(node: int, first: int, second: int) -> list[int]:
+        """Edges met from node when the models alternate first, second, first."""
+        path = []
+        want, other = first, second
+        while want in nodes[node]:
+            edge = nodes[node][want]
+            path.append(edge)
+            left, right = ends[edge]
+            node = right if node == left else left
+            want, other = other, want
+        return path
+
+    def swap(path: list[int], first: int, second: int) -> None:
+        """Exchange the two models on every edge of a path."""
+        for edge in path:
+            for node in ends[edge]:
+                del nodes[node][model_of[edge]]
+        for edge in path:
+            model_of[edge] = second if model_of[edge] == first else first
+            for node in ends[edge]:
+                nodes[node][model_of[edge]] = edge
+
+    for edge, (task, human) in enumerate(pairs):
+        left, right = node_for("task", task), node_for("human", human)
+        a, b = free_model(left), free_model(right)
+        if a in nodes[right]:
+            # Free model a at the human. The path enters task nodes through a,
+            # and `left` has no edge with a, so the path never reaches `left`.
+            swap(path_from(right, a, b), a, b)
+        ends.append((left, right))
+        model_of.append(a)
+        nodes[left][a] = nodes[right][a] = edge
+
+    # Every task and human is fair now. Move surplus between models until the
+    # totals are fair too. A swap along a whole path keeps each group valid.
+    totals = [0] * m
+    for model in model_of:
+        totals[model] += 1
+    while True:
+        big = max(range(m), key=totals.__getitem__)
+        small = min(range(m), key=totals.__getitem__)
+        if totals[big] - totals[small] <= 1:
+            break
+        path = _surplus_path(nodes, big, small, path_from)
+        swap(path, big, small)
+        totals[big] -= 1
+        totals[small] += 1
+
+    return [(task, model_of[i], human) for i, (task, human) in enumerate(pairs)]
+
+
+def _surplus_path(
+    nodes: list[dict[int, int]],
+    big: int,
+    small: int,
+    path_from: Callable[[int, int, int], list[int]],
+) -> list[int]:
+    """A maximal path that alternates big and small and has one more big."""
+    for node, used in enumerate(nodes):
+        if big in used and small not in used:
+            path = path_from(node, big, small)
+            if len(path) % 2 == 1:
+                return path
+    raise AssertionError("a surplus path exists whenever big has more edges")
+
+
+def job_at(n: int, t: int, m: int, h: int) -> Job:
+    """Return job number n (from 0) of a full valid schedule of t * h jobs.
+
+    After any number of jobs, human loads differ by at most 1, and so do model
+    counts within each human, within each task and overall.
+    Raise ValueError for a bad size or a job number outside the schedule.
+    """
+    _check_size("t", t, 0)
+    _check_size("m", m, 1)
+    _check_size("h", h, 1)
+    _check_size("n", n, 0)
+    if n >= t * h:
+        raise ValueError("n is past the end of the schedule")
+    task, human = divmod(n, h)
+    return task, _rotating_label(task, human, h, m), human

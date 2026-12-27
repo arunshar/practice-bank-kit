@@ -1,0 +1,11 @@
+{
+  "id": "r004",
+  "slug": "camel_cards",
+  "kind": "coding",
+  "title": "Camel Cards hand comparison with extensible hand types",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Rank each hand by (type strength, cards from last to first) over an ordered list of HandType objects, in O(T*n); complete partial hands by picking the strongest or weakest reachable type and settling lost cards from the right in O((T+9m)*n); prove lost-card results by comparing one hand's worst completion with the other's best."
+}

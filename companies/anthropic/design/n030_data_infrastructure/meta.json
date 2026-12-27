@@ -1,0 +1,11 @@
+{
+  "id": "n030",
+  "slug": "data_infrastructure",
+  "kind": "design",
+  "title": "Design a data platform for many stakeholders",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Iceberg lakehouse with a small live stream path and an hourly certified batch path that share one metric library, idempotent writes, publish after checks, and label-driven row and column policy with audit. Sized for 13 TB per day raw and about 753 MB/s at peak."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o033",
+  "slug": "microorganism_simulation",
+  "kind": "coding",
+  "title": "Online assessment: microorganisms that eat smaller neighbors",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run each round as one left-to-right pass with a busy flag and no deletions, O(n^2) in total; a linked list that revisits only eaters and their neighbors makes the whole run O(n)."
+}

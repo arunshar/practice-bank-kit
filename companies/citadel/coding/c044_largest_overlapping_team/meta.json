@@ -1,0 +1,11 @@
+{
+  "id": "c044",
+  "slug": "largest_overlapping_team",
+  "kind": "coding",
+  "title": "Largest team that overlaps one core member",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort starts and ends separately, then each core's team is (#starts <= its end) minus (#ends < its start) by two binary searches, in O(n log n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u081",
+  "slug": "app_behavior_platform",
+  "kind": "design",
+  "title": "Data platform for app user behavior events",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Send versioned app and backend events to one durable log, use a small Flink path for fresh funnels and features, and let an idempotent batch path over immutable raw data certify sessions, journeys and point-in-time feature tables (about 5.1B events per day, 237K per second at peak)."
+}

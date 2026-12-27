@@ -1,0 +1,11 @@
+{
+  "id": "f081",
+  "slug": "access_check_service",
+  "kind": "design",
+  "title": "ACL authorization service for another service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded SQL store of ACL entries, groups and the resource tree, with stateless check servers that cache facts and poll each shard's change log. A check costs about 5 cached lookups, ordinary staleness is at most 5 seconds, and strict checks read the shard leader."
+}

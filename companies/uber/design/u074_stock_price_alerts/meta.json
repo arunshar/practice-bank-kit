@@ -1,0 +1,11 @@
+{
+  "id": "u074",
+  "slug": "stock_price_alerts",
+  "kind": "design",
+  "title": "Stock price alert notification system",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Partition by symbol with one ordered log for quotes and alert changes, match fixed prices by a range query on sorted thresholds in O(log n + k) per quote, and match rolling percentage moves with one shared price history per symbol plus subscriptions grouped by window (O(1) for most quotes)."
+}

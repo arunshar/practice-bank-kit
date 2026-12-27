@@ -1,0 +1,11 @@
+{
+  "id": "c032",
+  "slug": "running_median_limited_memory",
+  "kind": "coding",
+  "title": "Median of a growing stream with little memory",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Exact medians of arbitrary reals need memory linear in n (two-stream padding proof). A Greenwald-Khanna summary gives rank error at most floor(eps*n) in about O((1/eps) log(eps*n)) space, and integers in [0, M] use Fenwick counts with O(M) space and O(log M) operations."
+}

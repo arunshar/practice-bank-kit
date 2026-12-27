@@ -1,0 +1,11 @@
+{
+  "id": "k011",
+  "slug": "k_means_clustering",
+  "kind": "coding",
+  "title": "K-means clustering from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Alternate nearest-center assignment (through the provided distance function) with mean updates until no label changes, in O(T n k d) time and O(n + k d) extra space."
+}

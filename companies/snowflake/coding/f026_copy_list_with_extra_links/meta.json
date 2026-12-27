@@ -1,0 +1,11 @@
+{
+  "id": "f026",
+  "slug": "copy_list_with_extra_links",
+  "kind": "coding",
+  "title": "Deep copy a linked list with random pointers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Place each copy right after its original, set the random links, then separate the lists: O(n) time and O(1) extra space. The hash map version, which is the one to write first, takes O(n) expected time and O(n) space."
+}

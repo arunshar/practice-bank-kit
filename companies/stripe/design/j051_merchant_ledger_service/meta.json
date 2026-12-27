@@ -1,0 +1,11 @@
+{
+  "id": "j051",
+  "slug": "merchant_ledger_service",
+  "kind": "design",
+  "title": "Design a ledger service with transaction recording and merchant balance",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Append-only double-entry ledger sharded by merchant_id: one local commit saves txn_id, balanced entries and the running balance under a per-merchant row lock, so current-balance reads are O(1) on the leader and as_of reads are one O(log n) index lookup."
+}

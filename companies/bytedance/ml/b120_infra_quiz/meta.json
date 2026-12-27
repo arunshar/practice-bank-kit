@@ -1,0 +1,11 @@
+{
+  "id": "b120",
+  "slug": "infra_quiz",
+  "kind": "ml",
+  "title": "Spoken Kubernetes networking, DNS and HTTP questions",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Answer layer by layer (name, network, connection, proxy, Service, pod), and for 5xx find the hop that created the code before guessing the cause. This is a spoken quiz, so no complexity applies."
+}

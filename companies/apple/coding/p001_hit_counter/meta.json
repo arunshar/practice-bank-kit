@@ -1,0 +1,11 @@
+{
+  "id": "p001",
+  "slug": "hit_counter",
+  "kind": "coding",
+  "title": "Hit counter over the last five minutes",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep 300 per-second (second, count) slots indexed by t mod 300: hit is O(1), getHits is a fixed 300-step sum, and memory is O(300) regardless of traffic."
+}

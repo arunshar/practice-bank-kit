@@ -1,0 +1,11 @@
+{
+  "id": "i043",
+  "slug": "blob_storage",
+  "kind": "design",
+  "title": "Design blob storage with upload, download and delete",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write bytes to three zones in append-only extents, then commit one row in a range-sharded Raft index. Sealed extents move to 9+6 erasure coding, and deletes flip the row and compact later (one index lookup plus about one disk seek per small read)."
+}

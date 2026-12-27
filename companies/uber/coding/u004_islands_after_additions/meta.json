@@ -1,0 +1,11 @@
+{
+  "id": "u004",
+  "slug": "islands_after_additions",
+  "kind": "coding",
+  "title": "Count islands after each land addition",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Sparse union-find keyed by r*n+c: each new cell adds one island and each real merge removes one, in O(k alpha(k)) time and O(k) space."
+}

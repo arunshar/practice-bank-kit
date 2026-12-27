@@ -1,0 +1,11 @@
+{
+  "id": "g021",
+  "slug": "max_area_rectangle_points",
+  "kind": "coding",
+  "title": "Maximum-area rectangle from planar points (LC 963 flipped to maximum)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bucket all point pairs by (x1+x2, y1+y2, squared length). Two pairs in one bucket are diagonals of a rectangle with area |d1 x d2|/2. Sorting each bucket by angle and binary-searching the perpendicular direction gives O(N^2 log N) time and O(N^2) space."
+}

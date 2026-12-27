@@ -1,0 +1,11 @@
+{
+  "id": "a176",
+  "slug": "mlp_layer_bound_analysis",
+  "kind": "ml",
+  "title": "Compute-bound or memory-bound analysis of one MLP layer",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Roofline comparison of 2BD^2 FLOPs at 100 TFLOP/s with 2D^2+6BD+2D bytes at 1 TB/s: batch 1 is memory-bound (33.6 us), batch 256 is compute-bound (85.9 us), and the crossover is near batch 108."
+}

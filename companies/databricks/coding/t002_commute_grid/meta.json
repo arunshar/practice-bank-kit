@@ -1,0 +1,11 @@
+{
+  "id": "t002",
+  "slug": "commute_grid",
+  "kind": "coding",
+  "title": "Fastest single-mode commute on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "One shared BFS over same-digit cells, then compare (time, cost) per mode at D's neighbors: O(RC) time and space. Switching uses Dijkstra in O(RC log RC), and a switch cap M adds a factor of M."
+}

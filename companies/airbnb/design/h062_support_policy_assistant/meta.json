@@ -1,0 +1,11 @@
+{
+  "id": "h062",
+  "slug": "support_policy_assistant",
+  "kind": "design",
+  "title": "Design a RAG system that guides support agents through company policy",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Filter policy versions by region, role and governing date, run hybrid search with reranking, generate schema-bound cited steps, then check each step and abstain or escalate; an exact scan over about 60,000 filtered chunks takes about 25 ms."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "n029",
+  "slug": "design_doc_review",
+  "kind": "design",
+  "title": "Review a flawed design document",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Rank risks by impact and fix capacity first (floor of ceil(1000/(B*C)) servers), then use one central queue per model with size-or-age batching, atomic eight-GPU reservation with drain and bounded turns, and deadline-based shedding."
+}

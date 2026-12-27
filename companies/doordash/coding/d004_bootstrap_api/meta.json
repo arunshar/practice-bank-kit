@@ -1,0 +1,11 @@
+{
+  "id": "d004",
+  "slug": "bootstrap_api",
+  "kind": "coding",
+  "title": "Bootstrap API over three downstream services",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 16,
+  "one_line": "Call the consumer first, then overlap payments and address, with one shared safe_call for status checks and retries: at most 3k calls for k attempts, and latency T_C + max(T_P, T_A) without retries."
+}

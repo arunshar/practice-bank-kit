@@ -1,0 +1,11 @@
+{
+  "id": "a105",
+  "slug": "stream_anagram_matches",
+  "kind": "coding",
+  "title": "Find anagrams of a word in a character stream",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window of the last m characters with target-minus-window counts and one \"missing\" counter: O(1) expected time per character, O(m) memory."
+}

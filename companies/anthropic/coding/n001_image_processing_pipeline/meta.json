@@ -1,0 +1,21 @@
+{
+  "id": "n001",
+  "slug": "image_processing_pipeline",
+  "kind": "coding",
+  "title": "Apply JSON transformation pipelines to a folder of images",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 21,
+  "one_line": "Run a process pool with one task per image, decode once, and run shared leading steps once by depth-first grouping: O(I(1 + U + J)P) total work for I images, J pipelines, U distinct leading runs and P pixels, spread over the cores.",
+  "keep": [
+    "blur",
+    "flip_horizontal",
+    "flip_vertical",
+    "grayscale",
+    "load_image",
+    "rotate",
+    "save_image",
+    "scale"
+  ]
+}

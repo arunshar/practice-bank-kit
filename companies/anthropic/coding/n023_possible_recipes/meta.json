@@ -1,0 +1,11 @@
+{
+  "id": "n023",
+  "slug": "possible_recipes",
+  "kind": "coding",
+  "title": "Find every recipe that can be made from the given supplies",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Map each item to the recipes that need it, count the missing items per recipe, and spread new items through a queue (Kahn's algorithm) in O(R + S + E) expected time and space."
+}

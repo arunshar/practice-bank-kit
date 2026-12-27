@@ -1,0 +1,11 @@
+{
+  "id": "o029",
+  "slug": "snapshot_set",
+  "kind": "coding",
+  "title": "Set of integers with snapshots",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep, per value, the sorted snapshot ids where membership flips (odd count <= sid means present) plus one size per snapshot: add, remove, snapshot and size O(1) expected or amortized, contains O(log h), O(Q) memory."
+}

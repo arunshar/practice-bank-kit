@@ -1,0 +1,11 @@
+{
+  "id": "f024",
+  "slug": "set_card_game",
+  "kind": "coding",
+  "title": "Set card game: validate three cards and find all sets",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Any two cards fix the third one, so compute it as (-a-b) mod 3 per attribute and look it up in a hash map of later positions: O(d N^2 + R) expected time and O(d N) extra space, where R is the output size."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w027",
+  "slug": "pooling_with_positions",
+  "kind": "coding",
+  "title": "Max pooling that returns positions",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Clip each window to real cells and track value and position together (O(output cells * kernel area)); for large overlapping windows, a row pass and a column pass with a monotonic deque take O(HW) time."
+}

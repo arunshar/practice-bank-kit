@@ -1,0 +1,11 @@
+{
+  "id": "p022",
+  "slug": "tree_to_string_codec",
+  "kind": "coding",
+  "title": "Serialize and deserialize a tree, with a concurrent service follow-up",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Level-order traversal with a queue and a marker for each missing child, O(n) time and O(n) space in both directions. The follow-up store publishes immutable versions with a short locked swap."
+}

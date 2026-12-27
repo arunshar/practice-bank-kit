@@ -1,0 +1,11 @@
+{
+  "id": "j044",
+  "slug": "feature_flag_client_sdk",
+  "kind": "coding",
+  "title": "Feature flag SDK",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lookups read an immutable in-memory snapshot, and percentage rollouts use a stable hash of flag key and unit id into 10000 slots; a lookup costs O(rules + conditions + split entries) with no network call, and a refresh costs O(snapshot size) with a versioned reference swap."
+}

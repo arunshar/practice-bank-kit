@@ -1,0 +1,11 @@
+{
+  "id": "c012",
+  "slug": "key_call_counter",
+  "kind": "coding",
+  "title": "Count how often each key has been called",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A hash map whose read, add, store and return form one locked step gives expected O(1) time per call and O(d) space for d different keys. Striped locks serve many keys, and a single authority (daemon or SQLite file) serves several applications."
+}

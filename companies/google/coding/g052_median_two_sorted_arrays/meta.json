@@ -1,0 +1,11 @@
+{
+  "id": "g052",
+  "slug": "median_two_sorted_arrays",
+  "kind": "coding",
+  "title": "Median of Two Sorted Arrays (LC 4) with a many-array follow-up",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search a cut in the shorter array so the left half holds (m+n+1)//2 elements, check a[i-1]<=b[j] and b[j-1]<=a[i]: O(log min(m,n)) time, O(1) space. For k arrays, use a heap merge at O(N log k) or a value binary search at O(k log L log V)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "e001",
+  "slug": "in_memory_file_system",
+  "kind": "coding",
+  "title": "In-memory Unix-style file system",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "The solution is a tree of directory and file nodes with one path-resolution helper that every command uses: O(L) expected per command for path length L, plus O(k log k) to sort the k names in ls."
+}

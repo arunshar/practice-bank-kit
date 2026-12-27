@@ -1,0 +1,11 @@
+{
+  "id": "d018",
+  "slug": "parenthesis_deletions",
+  "kind": "coding",
+  "title": "Fewest deletions for valid parentheses",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One left-to-right scan counts waiting opens and stray closes in O(n) time and O(1) extra space; a stack of indices gives the positions in O(n) space."
+}

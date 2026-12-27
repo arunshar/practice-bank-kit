@@ -1,0 +1,11 @@
+{
+  "id": "j012",
+  "slug": "transaction_fee_calculator",
+  "kind": "coding",
+  "title": "Transaction fee calculator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Read the rows once with one completed-payment counter per merchant, exact fee arithmetic and a single final floor: O(n) expected time, O(m) counter space plus O(n) for the stored rows and output."
+}

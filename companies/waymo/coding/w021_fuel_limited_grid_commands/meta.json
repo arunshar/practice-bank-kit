@@ -1,0 +1,11 @@
+{
+  "id": "w021",
+  "slug": "fuel_limited_grid_commands",
+  "kind": "coding",
+  "title": "Grid drive with fuel and ten repeating commands",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Backtrack over the command slots while driving the first cycle, with a net-column-gain stop rule, in O(5^n * n * g) worst case (n = memory size, g = columns from start to goal). A second version fixes the net movement per cycle and merges equal states, and it took about 0.1 s on a 21x203 map with no answer."
+}

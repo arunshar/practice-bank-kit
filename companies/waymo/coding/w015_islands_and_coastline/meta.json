@@ -1,0 +1,11 @@
+{
+  "id": "w015",
+  "slug": "islands_and_coastline",
+  "kind": "coding",
+  "title": "Count islands and total coastline",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search outward from each unvisited land cell with an explicit stack and add 1 for every side that faces water or the border: O(mn) time and O(mn) space, or O(n) space for the row-stream variant."
+}

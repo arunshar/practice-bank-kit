@@ -1,0 +1,11 @@
+{
+  "id": "p064",
+  "slug": "test_result_triage",
+  "kind": "design",
+  "title": "Finer test result classes and triage",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store status, cause, severity, confidence, owner and disposition separately, classify with ordered rules plus signatures and at most two retries, and grade benchmarks by effect size with a confidence interval; about 1.2 results/s average, 2.3% extra runs, and manual review near 9.6% of failures under stated assumptions."
+}

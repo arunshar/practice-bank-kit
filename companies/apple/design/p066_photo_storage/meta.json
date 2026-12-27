@@ -1,0 +1,11 @@
+{
+  "id": "p066",
+  "slug": "photo_storage",
+  "kind": "design",
+  "title": "iCloud photo storage",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Direct resumable multipart upload to a tiered object store, then one metadata transaction on a shard keyed by library that assigns the next sequence number; devices sync by cursor in O(changes since the cursor)."
+}

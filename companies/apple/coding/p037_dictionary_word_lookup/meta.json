@@ -1,0 +1,11 @@
+{
+  "id": "p037",
+  "slug": "dictionary_word_lookup",
+  "kind": "coding",
+  "title": "Dictionary word lookup that must scale",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A trie answers exact and prefix lookup in O(m) expected time, and one pruned walk of grid and trie finds all grid words in O(T + R*C*3^L)."
+}

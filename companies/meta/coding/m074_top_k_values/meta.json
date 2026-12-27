@@ -1,0 +1,11 @@
+{
+  "id": "m074",
+  "slug": "top_k_values",
+  "kind": "coding",
+  "title": "Return the k largest values in descending order",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a min-heap of the best k values and sort it at the end, in O(n log k) time and O(k) extra space. A 2k buffer with quickselect gives O(n + k log k) expected time."
+}

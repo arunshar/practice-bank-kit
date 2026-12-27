@@ -1,0 +1,11 @@
+{
+  "id": "m032",
+  "slug": "nearest_gate_distance",
+  "kind": "coding",
+  "title": "Distance from every room to its nearest gate",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One breadth-first search that starts from all gates at once, with O(mn) time and O(mn) worst-case queue memory."
+}

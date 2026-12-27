@@ -1,0 +1,11 @@
+{
+  "id": "q034",
+  "slug": "notification_center",
+  "kind": "design",
+  "title": "Notification center with unread counts and action items",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep read and resolved as separate server-owned facts, and update inbox rows, counters and a per-user change number in one shard transaction, with SSE plus delta sync, optimistic reads and read-time merge for broadcasts; a count read is O(1) and a mark-read is O(k) for k items."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h056",
+  "slug": "host_listings_dashboard",
+  "kind": "design",
+  "title": "Speed up the host listings page with totals per listing",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Replace the N+1 queries with one grouped, indexed query, then read a (host, date) booked-nights table plus monthly totals, so a request costs O(listings x (months + edge days)), with a versioned cache last."
+}

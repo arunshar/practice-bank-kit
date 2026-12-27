@@ -1,0 +1,11 @@
+{
+  "id": "p061",
+  "slug": "blob_cache_with_index",
+  "kind": "design",
+  "title": "Distributed cache with index metadata in a database",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write an immutable blob first, then publish it with a conditional update of a sharded index row under a never-reused generation; a Get costs one O(1) leader row read plus one blob fetch, and a missing blob is a cache miss."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "d029",
+  "slug": "food_review_rewards",
+  "kind": "design",
+  "title": "Food reviews with a reward for popular reviews",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 17,
+  "one_line": "One durable vote row per (review, user) plus an outbox feeds deduplicated counts and versioned Redis snapshots, and the reward worker rechecks at most 100 vote rows before a grant keyed by review_id, so votes are O(1) and payment happens once."
+}

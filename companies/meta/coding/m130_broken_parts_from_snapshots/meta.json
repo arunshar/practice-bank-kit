@@ -1,0 +1,11 @@
+{
+  "id": "m130",
+  "slug": "broken_parts_from_snapshots",
+  "kind": "coding",
+  "title": "Find broken parts from daily device snapshots",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep each serial's latest (day, device) and each device's latest reporting day, then report a serial if its device reported later and last - d >= K: O(D + N + E + B log B) time (B broken parts, E device-day entries), O(M + V + D) space."
+}

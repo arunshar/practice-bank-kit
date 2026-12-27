@@ -1,0 +1,11 @@
+{
+  "id": "m067",
+  "slug": "segment_with_dictionary",
+  "kind": "coding",
+  "title": "Split a string into reusable dictionary words",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mark which prefixes can be split, looking back only by dictionary word lengths: O(n*m) set lookups and O(n*m^2) character work with m = min(n, longest word), plus O(W) to build the word set and O(n + W) space."
+}

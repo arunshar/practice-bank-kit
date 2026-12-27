@@ -1,0 +1,11 @@
+{
+  "id": "u060",
+  "slug": "largest_square",
+  "kind": "coding",
+  "title": "Largest square of ones",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one row of \"largest square ending here\" sides, where a one cell takes 1 plus the minimum of its up, left and up-left values, for O(mn) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g090",
+  "slug": "verify_smile_detection",
+  "kind": "design",
+  "title": "Verify a smile-detection feature for launch (Google Photos scenario)",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat smile detection as per-face binary classification with an explicit unsure class. Build a three-rater, stratified evaluation set plus a challenge set (about 100k faces for ±1 point per slice). Fix precision at 0.95 with recall of at least 0.80 on one calibrated global threshold. Block launch on any fairness or condition slice gap, ship through shadow, dogfood and A/B with guardrails, and monitor drift with weekly rater audits."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a043",
+  "slug": "binary_array_grouping",
+  "kind": "coding",
+  "title": "Minimum adjacent swaps to group a binary array",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the pairs I with a 1 before a 0 in one scan and return min(I, zeros*ones - I), which takes O(n) time and O(1) extra space."
+}

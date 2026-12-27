@@ -1,0 +1,11 @@
+{
+  "id": "s063",
+  "slug": "next_permutation",
+  "kind": "coding",
+  "title": "Next permutation (variant)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find the rightmost ascent from the right, swap it with the smallest larger value in the tail, and reverse the tail, in O(n) time and O(1) extra memory."
+}

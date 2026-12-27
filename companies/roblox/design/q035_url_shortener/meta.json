@@ -1,0 +1,11 @@
+{
+  "id": "q035",
+  "slug": "url_shortener",
+  "kind": "design",
+  "title": "URL shortener",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Random 7-character Base62 codes with a conditional insert, cached 302 redirects (one O(1) key lookup), click events counted off the request path, and an in-memory block list that stops harmful links in about 10 seconds."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b025",
+  "slug": "text_justification",
+  "kind": "coding",
+  "title": "Newspaper page layout with left or right alignment and a border",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Pack each paragraph's words greedily by letter count, pad left or right by the flag and add the border, in O(R*W + W + P) time (R text rows, W width, P paragraphs), which matches the page size."
+}

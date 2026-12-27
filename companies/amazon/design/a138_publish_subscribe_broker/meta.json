@@ -1,0 +1,11 @@
+{
+  "id": "a138",
+  "slug": "publish_subscribe_broker",
+  "kind": "design",
+  "title": "In-process publish and subscribe broker",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Give each subscription a bounded queue and its own worker, and fan out under a per-topic publish lock over a copy-on-write subscriber tuple: O(S) per publish for S subscribers, O(S x C) queue references for capacity C."
+}

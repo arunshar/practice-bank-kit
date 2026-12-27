@@ -1,0 +1,11 @@
+{
+  "id": "l001",
+  "slug": "phone_keypad",
+  "kind": "coding",
+  "title": "Phone keypad: letter combinations and known-word match",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Form A uses backtracking in O(n * 3^a * 4^b), which matches the output size; Form B encodes each word to its digit signature and groups the words, with expected O(L) build and O(n + k) per query."
+}

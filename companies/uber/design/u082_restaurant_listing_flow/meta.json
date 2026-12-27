@@ -1,0 +1,11 @@
+{
+  "id": "u082",
+  "slug": "restaurant_listing_flow",
+  "kind": "design",
+  "title": "Restaurant listing data flow for food delivery",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Index stores by every map cell they deliver to, keep versioned live state per store and per cell in list-server memory, and combine status, delivery time and fee at read time: one cell lookup plus work linear in the candidates (about 550 per cell), and one record write per change."
+}

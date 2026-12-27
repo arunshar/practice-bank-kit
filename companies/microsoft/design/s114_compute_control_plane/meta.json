@@ -1,0 +1,11 @@
+{
+  "id": "s114",
+  "slug": "compute_control_plane",
+  "kind": "design",
+  "title": "Azure Compute control plane",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Save desired state, quota and an outbox row in one transaction and return 202, then leased idempotent workflows reserve a host and update a goal list that host agents pull, with a reconciler, generations and fencing (assumed regional peak: 250 creates/s, about 4,000 write transactions/s over 16 partitions)."
+}

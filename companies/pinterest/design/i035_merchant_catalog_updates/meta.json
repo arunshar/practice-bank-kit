@@ -1,0 +1,11 @@
+{
+  "id": "i035",
+  "slug": "merchant_catalog_updates",
+  "kind": "design",
+  "title": "Design single and bulk merchant catalog updates",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Both paths use one versioned write on a merchant-partitioned sharded store with per-field order stamps, plus leased bulk chunks under fair rate limits and a separate image pool with conditional publish; each row costs O(1), and 50M bulk rows take about 28 minutes at 30,000 rows per second."
+}

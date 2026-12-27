@@ -1,0 +1,11 @@
+{
+  "id": "s061",
+  "slug": "sort_with_little_memory",
+  "kind": "coding",
+  "title": "Sort distinct integers from 0 to 32000 with very little memory",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mark each value in a 32,001-bit bitmap (4001 bytes) and walk the bits in order, which takes O(n + U) time and is within one bit of the single-pass memory lower bound."
+}

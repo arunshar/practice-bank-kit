@@ -1,0 +1,11 @@
+{
+  "id": "a150",
+  "slug": "card_game_model",
+  "kind": "design",
+  "title": "Card game object model",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep Card, Deck and Move generic and put each game behind a GameRules interface run by one Table, with O(n) shuffle, O(1) draw and O(hand size) move checks."
+}

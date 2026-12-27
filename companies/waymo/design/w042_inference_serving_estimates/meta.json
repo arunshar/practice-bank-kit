@@ -1,0 +1,11 @@
+{
+  "id": "w042",
+  "slug": "inference_serving_estimates",
+  "kind": "design",
+  "title": "Inference serving for about 100 million daily users",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Turn 100M daily users into 17.4k peak requests/s, show prefill is compute-bound and decode is memory-bound, then use FP8, continuous batching, chunked prefill, prefix caching and KV-reserving admission to cut about 3,150 GPUs to about 1,060."
+}

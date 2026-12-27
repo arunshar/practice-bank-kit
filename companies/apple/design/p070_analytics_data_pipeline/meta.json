@@ -1,0 +1,11 @@
+{
+  "id": "p070",
+  "slug": "analytics_data_pipeline",
+  "kind": "design",
+  "title": "Multi-source analytics data pipeline",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Land CDC, events and files in an immutable raw layer by arrival time, merge idempotently into event-time silver, publish checked gold atomically with one shared Spark metric library for batch and a small live path; about 2.3 TB per day in and about 393 TB retained under the bank's planning numbers."
+}

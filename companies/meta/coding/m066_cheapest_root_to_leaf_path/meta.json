@@ -1,0 +1,11 @@
+{
+  "id": "m066",
+  "slug": "cheapest_root_to_leaf_path",
+  "kind": "coding",
+  "title": "Root-to-leaf path with the smallest sum",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An iterative DFS carries the running sum and records parent indices, picks the smallest leaf total, and climbs back to rebuild the path in O(n) time and O(n) space."
+}

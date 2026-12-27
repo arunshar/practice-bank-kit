@@ -1,0 +1,11 @@
+{
+  "id": "o001",
+  "slug": "infection_spread",
+  "kind": "coding",
+  "title": "Infection spread on a grid, in five parts",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 56,
+  "one_line": "Multi-source BFS by day layers with per-cell infected-neighbor counters and FIFO timers for recovery and death, O(MN) time and space for parts 1 to 4; part 5 tries every line (one burn) or searches states exhaustively (daily burn, small grids only)."
+}

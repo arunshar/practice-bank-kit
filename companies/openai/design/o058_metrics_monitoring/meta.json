@@ -1,0 +1,11 @@
+{
+  "id": "o058",
+  "slug": "metrics_monitoring",
+  "kind": "design",
+  "title": "Metrics monitoring system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Host agents push batches to a replicated log that feeds time-series storage and a streaming alert path (1.9M samples/s, 10M active series, critical alert budget 1.78 s), with the depth spent on alerting and on storage with label cardinality."
+}

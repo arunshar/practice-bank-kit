@@ -1,0 +1,11 @@
+{
+  "id": "s013",
+  "slug": "suppress_repeated_messages",
+  "kind": "coding",
+  "title": "Suppress repeated messages inside a K-second window",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a hash map from text to its last accepted time and update it only on acceptance: O(n) expected time for bounded text length, O(u) space for u distinct texts plus the output."
+}

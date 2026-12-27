@@ -1,0 +1,11 @@
+{
+  "id": "a086",
+  "slug": "login_streak",
+  "kind": "coding",
+  "title": "Longest consecutive login streak",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one set of day numbers per user and count forward only from days whose previous day is missing, in O(n) expected time and O(m) space for m distinct (user, day) pairs."
+}

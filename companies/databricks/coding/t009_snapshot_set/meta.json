@@ -1,0 +1,11 @@
+{
+  "id": "t009",
+  "slug": "snapshot_set",
+  "kind": "coding",
+  "title": "Snapshot set with a consistent iterator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Append-only log of adds with removal version stamps: O(1) expected add, remove, contains and iterator creation with no copy, and a lazy walk that costs O(records added before the iterator) in total."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i006",
+  "slug": "policy_violation_records",
+  "kind": "coding",
+  "title": "Policy violation record aggregation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Store a set of pins per policy (O(n) build, O(1) policy query) and scan into sets for ranges in O(n); for many ranges, sort by date and binary search the slice in O(log n + k)."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "g048",
+  "slug": "longest_same_color_line",
+  "kind": "coding",
+  "title": "Longest same-color straight line in a grid",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Four-direction DP (horizontal, vertical, two diagonals) where each run extends its predecessor's run on a color match; O(R*C) time, O(C) space with a rolling previous row.",
+  "keep": [
+    "parse_rows"
+  ]
+}

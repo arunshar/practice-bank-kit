@@ -1,0 +1,11 @@
+{
+  "id": "h065",
+  "slug": "cover_photo_selection",
+  "kind": "design",
+  "title": "Choose the cover photo that improves booking",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Rank each listing's eligible photos by P(click) x P(book | click) with a shared content model trained on 5% randomized covers, replace the host's cover only at high confidence, precompute the choice for an O(1) lookup per card, and judge launch by a guest-level A/B test on bookings."
+}

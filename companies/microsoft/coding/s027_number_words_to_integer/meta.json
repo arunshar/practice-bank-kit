@@ -1,0 +1,11 @@
+{
+  "id": "s027",
+  "slug": "number_words_to_integer",
+  "kind": "coding",
+  "title": "Convert number words to an integer across languages",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a stack of (total, unit) pairs where each word multiplies all smaller open parts and is otherwise added, in O(n) time with a stack no deeper than the number of distinct word values and no per-language grouping rules."
+}

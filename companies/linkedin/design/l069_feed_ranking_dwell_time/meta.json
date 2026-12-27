@@ -1,0 +1,11 @@
+{
+  "id": "l069",
+  "slug": "feed_ranking_dwell_time",
+  "kind": "design",
+  "title": "Personalized feed ranking that raises dwell time",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two-stage multi-task ranker (1,000 to 200 to 20) that models active dwell as a censored duration with hazard buckets, weights it by predicted worthwhile time and negative feedback, and launches on qualified minutes per member; per request it costs 1,000 light and 200 heavy scores."
+}

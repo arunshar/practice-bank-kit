@@ -1,0 +1,11 @@
+{
+  "id": "j028",
+  "slug": "merchant_payout_scheduler",
+  "kind": "coding",
+  "title": "Merchant payout scheduler",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Ceiling division gives each transaction's payout day in O(1), then a dictionary keyed on (merchant, payout day) and one sort give O(n + s + g log g) time for s schedules and g distinct payouts."
+}

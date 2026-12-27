@@ -1,0 +1,11 @@
+{
+  "id": "m103",
+  "slug": "llm_agent_system",
+  "kind": "design",
+  "title": "LLM agent system for ticket triage or code review",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One ReAct loop inside a deterministic durable workflow, with a tool gateway, evidence-checking validators and human-approved idempotent writes. Input tokens grow quadratically with steps, so runs are capped at 12 steps and $0.25, at an estimated $0.077 per ticket under illustrative prices."
+}

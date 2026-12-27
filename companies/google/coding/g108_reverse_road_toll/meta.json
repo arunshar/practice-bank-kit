@@ -1,0 +1,11 @@
+{
+  "id": "g108",
+  "slug": "reverse_road_toll",
+  "kind": "coding",
+  "title": "Minimum total toll when driving against one-way roads",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Add each road as a free forward edge and a toll-c reverse edge, then run Dijkstra with a min-heap: O(n + m log m) time, O(n + m) space."
+}

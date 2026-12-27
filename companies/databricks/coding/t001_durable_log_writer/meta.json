@@ -1,0 +1,11 @@
+{
+  "id": "t001",
+  "slug": "durable_log_writer",
+  "kind": "coding",
+  "title": "Durable multi-threaded log writer",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "Group commit: one writer thread drains a queue, writes the batch, calls fsync once and wakes that batch, with CRC-framed records for recovery. push costs O(L) for L bytes, and the rate is bounded by N/S for N blocked threads and sync time S."
+}

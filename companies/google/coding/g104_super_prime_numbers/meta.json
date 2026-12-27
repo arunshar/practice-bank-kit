@@ -1,0 +1,11 @@
+{
+  "id": "g104",
+  "slug": "super_prime_numbers",
+  "kind": "coding",
+  "title": "Super primes (right-truncatable primes): check, list and count",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Grow super primes digit by digit (append 1, 3, 7, 9 to 2, 3, 5, 7 and keep primes), at most 4k primality tests for k values found (k <= 83); checking one number tests its prefixes shortest first."
+}

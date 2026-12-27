@@ -1,0 +1,11 @@
+{
+  "id": "r008",
+  "slug": "question_answer_service",
+  "kind": "coding",
+  "title": "REST service for a question and answer site",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "SQLite-backed service that keeps one vote row per (post, user) and updates a stored score in the same transaction, with cursor paging over a (parent_id, score, id) index: a vote costs O(log V + log P) and a page of L questions costs O(L log P)."
+}

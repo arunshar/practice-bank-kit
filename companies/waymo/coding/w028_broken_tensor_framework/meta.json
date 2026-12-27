@@ -1,0 +1,11 @@
+{
+  "id": "w028",
+  "slug": "broken_tensor_framework",
+  "kind": "coding",
+  "title": "Debug a small matrix and tensor framework",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reproduce each planted bug with a small uneven, fractional or large input before patching (shared rows, wrong axis, lossy conversion, uneven split); every fixed function runs in O(mn) for an m by n grid."
+}

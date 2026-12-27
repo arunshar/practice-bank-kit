@@ -1,0 +1,11 @@
+{
+  "id": "s043",
+  "slug": "keyed_task_executor",
+  "kind": "coding",
+  "title": "Thread-safe multi-key bounded task executor",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Schedule keys, not tasks: one lock, a FIFO queue per key and a ready-key queue served by 4 workers. submit is expected amortized O(1), shutdown is O(waiting tasks) plus the wait, and memory is O(capacity)."
+}

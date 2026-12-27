@@ -1,0 +1,11 @@
+{
+  "id": "t027",
+  "slug": "shared_playlist",
+  "kind": "design",
+  "title": "Collaborative shared playlist",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "One row per entry with a gapped position (or a neighbor link), neighbor-based edits under a per-playlist lock, and versioned events over SSE: a move writes 1 row (at most 3 with one link), and a full read is O(n)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h030",
+  "slug": "nested_list_iterator_remove",
+  "kind": "coding",
+  "title": "Nested list iterator with remove",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a live (row, col) cursor apart from the last returned position, delete by index, and step the cursor back only if it is still in that row: O(N + R) full visit, O(1) extra memory, O(row length) per remove."
+}

@@ -1,0 +1,226 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "practicebank: blank (write the starter file)",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "blank",
+        "${input:id}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: test my exercise",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "test",
+        "${input:id}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "practicebank: test the planted-bug candidate",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "test",
+        "${input:id}",
+        "--target",
+        "candidate"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: test the reference solution",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "test",
+        "${input:id}",
+        "--target",
+        "solution",
+        "--quiet"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: reset my exercise",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "blank",
+        "${input:id}",
+        "--force"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: gates for one question",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "gates",
+        "${input:id}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: gates for one bank",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "gates"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: review due",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "review",
+        "due"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: log an attempt",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "--bank",
+        "${input:bank}",
+        "review",
+        "log",
+        "${input:id}",
+        "${input:result}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "practicebank: list the banks",
+      "type": "shell",
+      "command": "practicebank",
+      "args": [
+        "banks"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "bank",
+      "type": "promptString",
+      "description": "The bank folder: . for bank/, or companies/<name> such as companies/google",
+      "default": "."
+    },
+    {
+      "id": "id",
+      "type": "promptString",
+      "description": "The question id, such as p001 or g001"
+    },
+    {
+      "id": "result",
+      "type": "pickString",
+      "description": "The result of the attempt",
+      "options": [
+        "solved",
+        "slow",
+        "missed"
+      ]
+    }
+  ]
+}

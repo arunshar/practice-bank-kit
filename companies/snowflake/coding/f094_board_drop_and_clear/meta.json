@@ -1,0 +1,11 @@
+{
+  "id": "f094",
+  "slug": "board_drop_and_clear",
+  "kind": "coding",
+  "title": "Game board with drops, group removal and falling pieces",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the lowest empty row per column, clear same-color groups with an iterative flood fill and compact each column: drop updates the board in amortized O(1) (O(mn) to return a copy), removal and falling are O(mn)."
+}

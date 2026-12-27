@@ -1,0 +1,11 @@
+{
+  "id": "l090",
+  "slug": "second_degree_connections",
+  "kind": "coding",
+  "title": "Social graph: collect two-hop connections",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Collect the friends, collect who they touch, then remove the friends and the user: two passes over the pair list, O(E + R log R) expected time for R sorted results."
+}

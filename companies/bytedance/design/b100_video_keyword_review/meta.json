@@ -1,0 +1,11 @@
+{
+  "id": "b100",
+  "slug": "video_keyword_review",
+  "kind": "design",
+  "title": "Score batches of videos against keywords",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Mutable drafts seal into immutable versions, stored embeddings score all V x K pairs cheaply, a heavy model reranks only the top 50 keywords per video (O(50V) pairs, cached by content so edits rerank only missing pairs), and a guarded pointer publishes complete results."
+}

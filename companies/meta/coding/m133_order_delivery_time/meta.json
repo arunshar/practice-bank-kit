@@ -1,0 +1,11 @@
+{
+  "id": "m133",
+  "slug": "order_delivery_time",
+  "kind": "coding",
+  "title": "Estimated delivery time per order from driver events",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a running total of driven minutes per driver, and an order's time is the total at dropoff minus the total at pickup: O(N + M + K log K) expected time and O(N + M) space."
+}

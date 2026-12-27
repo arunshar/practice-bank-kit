@@ -1,0 +1,11 @@
+{
+  "id": "u046",
+  "slug": "straight_line_word_search",
+  "kind": "coding",
+  "title": "Word search along straight lines in eight directions",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run KMP substring search on every maximal grid line in each of the 8 directions, in O(R*C + L) time, against O(8*R*C*L) for the direct walk."
+}

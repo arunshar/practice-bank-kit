@@ -1,0 +1,11 @@
+{
+  "id": "t031",
+  "slug": "network_throttling",
+  "kind": "design",
+  "title": "Network throttling for serving infrastructure",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three layers: atomic per-user token buckets (units and bytes) in sharded Redis, a 1-second controller that splits the global budget by weighted max-min fairness into per-gateway slices, and adaptive in-flight limits with short class queues at each backend; O(1) work per request and about 40 controller reports per second."
+}

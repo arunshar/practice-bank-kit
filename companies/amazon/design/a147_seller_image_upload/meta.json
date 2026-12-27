@@ -1,0 +1,11 @@
+{
+  "id": "a147",
+  "slug": "seller_image_upload",
+  "kind": "design",
+  "title": "Seller product image upload",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Presigned multipart upload straight to object storage, an outbox and queue feeding idempotent moderation and resize workers, and versioned immutable copies served by a CDN, sized for about 2,900 uploads/s and 1.16M reads/s at peak (assumed volumes)."
+}

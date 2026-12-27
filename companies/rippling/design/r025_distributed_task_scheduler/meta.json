@@ -1,0 +1,11 @@
+{
+  "id": "r025",
+  "slug": "distributed_task_scheduler",
+  "kind": "design",
+  "title": "Distributed task scheduler",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded SQL holds task times as the source of truth, a queue carries only due runs, and leases with fencing tokens recover crashed workers at least once; due-time lookups cost O(log n) and the design is sized for 10M runs per day."
+}

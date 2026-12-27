@@ -1,0 +1,15 @@
+{
+  "id": "p043",
+  "slug": "queue_from_stacks",
+  "kind": "coding",
+  "title": "Queue built from two stacks (LC 232)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an inbox stack and an outbox stack, and move the whole inbox over only when the outbox is empty: amortized O(1) per call, O(n) worst single pop or peek, O(n) space.",
+  "keep": [
+    "FifoQueue",
+    "Stack"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h041",
+  "slug": "median_price_by_city",
+  "kind": "coding",
+  "title": "Median listing price per city",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group prices by city in a dictionary, sort each group and average positions (k-1)//2 and k//2, in O(n log n) time and O(n) space. Quickselect lowers this to expected O(n + C log C) for C cities."
+}

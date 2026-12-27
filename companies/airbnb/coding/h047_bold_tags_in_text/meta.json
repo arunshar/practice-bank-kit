@@ -1,0 +1,11 @@
+{
+  "id": "h047",
+  "slug": "bold_tags_in_text",
+  "kind": "coding",
+  "title": "Add bold tags in a string",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat every match as an interval and merge the union into tag pairs. The live-round scan takes O(n*S) worst case, and the Aho-Corasick version takes O(n + S) expected time, for text length n and total word length S."
+}

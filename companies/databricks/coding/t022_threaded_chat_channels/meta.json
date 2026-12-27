@@ -1,0 +1,11 @@
+{
+  "id": "t022",
+  "slug": "threaded_chat_channels",
+  "kind": "coding",
+  "title": "Multi-threaded chat system on one machine",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each channel has a lock that covers both numbering and delivery, and each client has its own inbox with a condition variable, so a send to m members takes O(m), never waits for a reader, and gives all members one order."
+}

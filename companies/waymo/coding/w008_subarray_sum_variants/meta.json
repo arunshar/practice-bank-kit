@@ -1,0 +1,11 @@
+{
+  "id": "w008",
+  "slug": "subarray_sum_variants",
+  "kind": "coding",
+  "title": "Subarray sum variants",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass over running prefix sums with a hash map of earlier prefixes seeded with {0: 1}, in O(n) expected time and O(n) space."
+}

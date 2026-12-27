@@ -1,0 +1,11 @@
+{
+  "id": "m001",
+  "slug": "maze_solver",
+  "kind": "coding",
+  "title": "Maze solver on an existing codebase, with gates, keys, doors and bombs",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 26,
+  "one_line": "Breadth-first search over (cell, bitmask of useful keys and used bombs) in O(RC * 2^(K+B)), which is O(RC) for the plain maze; Dijkstra in O(RC log RC) for the energy variant"
+}

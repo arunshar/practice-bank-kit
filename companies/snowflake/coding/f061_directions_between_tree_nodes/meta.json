@@ -1,0 +1,11 @@
+{
+  "id": "f061",
+  "slug": "directions_between_tree_nodes",
+  "kind": "coding",
+  "title": "Step-by-step directions between two binary tree nodes",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find the root-to-node moves for both targets, drop the shared first moves, turn the rest of the start side into U moves and append the rest of the dest side, in O(n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h057",
+  "slug": "user_activity_query",
+  "kind": "design",
+  "title": "Design a query system for user activity by time and region",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Key an hourly bulk-loaded ordered store by user then time and filter region in memory (about 120 searches per average 90-day window, capped at 20,000 rows), with a multi-level geohash index only for heavy users (at most 64 range scans)."
+}

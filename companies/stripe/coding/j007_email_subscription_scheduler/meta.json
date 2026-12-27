@@ -1,0 +1,11 @@
+{
+  "id": "j007",
+  "slug": "email_subscription_scheduler",
+  "kind": "coding",
+  "title": "Email subscription scheduler with plan changes and renewals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Run a min-heap of (day, priority, input order) events with a per-user version number that drops emails made stale by a renewal: O(N log N) time and O(N) space, where N = U*S + C + R*S."
+}

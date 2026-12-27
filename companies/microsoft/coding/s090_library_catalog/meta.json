@@ -1,0 +1,11 @@
+{
+  "id": "s090",
+  "slug": "library_catalog",
+  "kind": "coding",
+  "title": "Library catalog class design",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Holds attach to titles and loans to copies, one catalog owns all state, each freed copy serves the waiting line first, and deadline heaps replace a daily job; checkout costs O(M + log C + log D) amortized."
+}

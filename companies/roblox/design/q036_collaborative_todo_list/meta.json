@@ -1,0 +1,11 @@
+{
+  "id": "q036",
+  "slug": "collaborative_todo_list",
+  "kind": "design",
+  "title": "To-do list that many users edit together",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shard lists, members, tasks and events by list_id, commit each change in one transaction that raises a per-list version, refuse stale same-field edits with 409, and push events over WebSocket with replay by version; about 46K writes/s and 230K deliveries/s at peak, with one task row updated per usual reorder."
+}

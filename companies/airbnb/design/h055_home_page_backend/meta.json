@@ -1,0 +1,11 @@
+{
+  "id": "h055",
+  "slug": "home_page_backend",
+  "kind": "design",
+  "title": "Design the home page backend with search, availability and ranking",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The read path uses geographic in-memory index shards with per-listing availability bitmaps (48 bytes per listing, one mask test per candidate), a light-to-heavy ranking funnel over 300 to 400 homes, and a final live calendar check, while versioned outbox events keep it in step with the booking service."
+}

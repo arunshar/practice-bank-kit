@@ -1,0 +1,11 @@
+{
+  "id": "f014",
+  "slug": "binary_tree_boundary",
+  "kind": "coding",
+  "title": "Boundary of a binary tree, as a list and as a sum",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Output the root, walk the left edge without leaves, collect the leaves with an explicit stack, then add the right edge reversed: O(n) time and O(h) extra space."
+}

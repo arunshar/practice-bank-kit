@@ -1,0 +1,11 @@
+{
+  "id": "r023",
+  "slug": "social_feed_frontend",
+  "kind": "design",
+  "title": "Frontend of a social news feed",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Normalized post store plus ordered ids and session cursors, a windowed list of about 7 rows with id-based scroll anchoring (O(log n) row lookup, O(n) height sums), a shell-level hover card cache, and an IndexedDB snapshot with an outbox and id-plus-version revalidation on reconnect."
+}

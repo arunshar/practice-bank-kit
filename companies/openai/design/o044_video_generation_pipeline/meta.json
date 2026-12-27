@@ -1,0 +1,11 @@
+{
+  "id": "o044",
+  "slug": "video_generation_pipeline",
+  "kind": "design",
+  "title": "Video generation pipeline with a limited GPU pool (Sora-like)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 29,
+  "one_line": "Durable PostgreSQL jobs with separate attempts, pull workers holding 30 s leases with fencing tokens, 20 s background checkpoints, weighted GPU-time fair queueing and admission control; peak needs 3,600 busy GPUs against 208 on average."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b028",
+  "slug": "square_triple",
+  "kind": "coding",
+  "title": "Does an array contain a Pythagorean triple",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the squares, fix each position as c, and run two pointers over the earlier positions: O(n^2) time and O(n) space. With |v| <= M, listing triples by Euclid's formula takes O(n + M log M)."
+}

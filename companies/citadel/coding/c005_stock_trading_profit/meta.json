@@ -1,0 +1,11 @@
+{
+  "id": "c005",
+  "slug": "stock_trading_profit",
+  "kind": "coding",
+  "title": "Stock buy and sell profit in rising levels",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Two-state (free/hold) machine per trade count: O(n) time and O(1) space for levels 1 and 2, O(nk) time and O(k) space for level 3 with a collapse to level 2 at k >= n//2, plus an O(n log n) valley-peak stack version for large k. The fee adds one term and the cooldown adds one remembered value."
+}

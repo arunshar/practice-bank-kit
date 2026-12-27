@@ -1,0 +1,11 @@
+{
+  "id": "b099",
+  "slug": "payment_platform",
+  "kind": "design",
+  "title": "Payment platform with holds, settlement and safe retries",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Commit the idempotency key and one live attempt before the bank call, resolve unknown outcomes by query and reversal, settle holds in sealed batches against a double-entry ledger, and use about 512 quorum shards for 2M commits/s at peak."
+}

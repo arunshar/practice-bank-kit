@@ -1,0 +1,11 @@
+{
+  "id": "f003",
+  "slug": "nearest_bathroom_for_desks",
+  "kind": "coding",
+  "title": "Nearest bathroom from each desk on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Run one breadth-first search from all bathrooms at once, in O(RC) time and O(RC) space. The global assignment follow-up uses a sorted-index DP in O(PQ)."
+}

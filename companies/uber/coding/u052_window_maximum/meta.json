@@ -1,0 +1,11 @@
+{
+  "id": "u052",
+  "slug": "window_maximum",
+  "kind": "coding",
+  "title": "Maximum of every window of size k",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A deque of indices with strictly decreasing values gives each window maximum at its front, in O(n) time and O(k) extra space."
+}

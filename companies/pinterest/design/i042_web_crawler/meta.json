@@ -1,0 +1,11 @@
+{
+  "id": "i042",
+  "slug": "web_crawler",
+  "kind": "design",
+  "title": "Design a web crawler",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A distributed crawl loop sharded by site: a two-level frontier (priority queues, then per-host queues on a next-allowed-time heap), an exact 64-bit seen set, 128-bit hash and SimHash content dedup, and lease-based recovery, sized for about 1,930 pages/s on average and 3,900 at peak."
+}

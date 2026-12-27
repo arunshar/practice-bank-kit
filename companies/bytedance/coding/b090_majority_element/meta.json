@@ -1,0 +1,11 @@
+{
+  "id": "b090",
+  "slug": "majority_element",
+  "kind": "coding",
+  "title": "Majority element in linear time without sorting",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Boyer-Moore voting cancels pairs of different values and then a second pass counts the candidate, in O(n) time and O(1) extra space."
+}

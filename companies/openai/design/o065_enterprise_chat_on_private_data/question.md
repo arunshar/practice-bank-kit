@@ -1,0 +1,65 @@
+# o065: ChatGPT Enterprise on customer data
+
+**Kind:** ml-system-design | **Topic:** ML system design | **Roles:** MLE, RE | **Level:** untagged | **Round:** system design, 60 minutes, stage not reported | **Reported month:** not shown | **Mentions:** 1
+
+**Source:** a reported OpenAI interview (month not shown). The frequency label is single report, and the question is not in the August to October 2026 trend tables.
+
+## Problem
+
+Design the enterprise version of ChatGPT. People at a company load their own internal material into the product. In return, they get an assistant whose answers are shaped by that company's material.
+
+The report frames this as a machine learning system design question about retrieval-augmented generation, or RAG. In RAG, the system looks up relevant text first and gives it to the language model with the question. The report also tags the question with retrieval and general ML knowledge.
+
+Only this short summary was available. The rest of the entry fills the gaps with the usual form of the problem, and each added choice is marked as this bank's own.
+
+## Examples
+
+The report gives no example data.
+
+## Constraints
+
+- The round lasts 60 minutes.
+- The data belongs to the customer and is internal to that company.
+- The report gives no numbers for companies, users, documents, traffic, latency or cost. State your own numbers before you design.
+- The report does not mention file types, permission rules, freshness or data location. Ask about each one.
+
+## Variants
+
+The report lists no variants. These practice versions are this bank's own.
+
+1. **Connected sources:** The data arrives from company tools such as a wiki or a shared drive, and it changes all the time. Manual upload is only one path.
+2. **Customer-tuned model:** The interviewer insists that the model itself must learn from the customer's data.
+3. **Acting assistant:** The assistant can also take actions in company tools, such as opening a ticket.
+
+## Follow-ups
+
+The report lists no follow-ups. These likely ones are this bank's own.
+
+1. Does "customized" mean retrieval, fine-tuning or both?
+2. How do you make sure that one company never sees another company's data?
+3. How do you respect permissions inside one company, and what happens when access is removed?
+4. How does an uploaded file become searchable, and what breaks on scans, tables and slides?
+5. How do you measure quality when you may not read the customer's data?
+6. How do you find out whether retrieval or generation caused a wrong answer?
+7. How do you defend against instructions hidden inside a document?
+8. How do you delete a company's data completely?
+9. How do you handle one customer that is 500 times larger than the average?
+10. What should the assistant do when the company data holds no answer?
+
+## Assumptions
+
+The report leaves nearly everything open. This bank makes the choices below, and every number is a planning figure.
+
+1. **Meaning of customized:** Retrieval is the main method, together with written instructions for each workspace. Fine-tuning is an optional extra for style and format.
+2. **Workspace:** Each company has one workspace, and a workspace is the tenant boundary.
+3. **Customers:** There are 5,000 workspaces and 2 million seats. About 40% of the seats are active each day, and each active user sends 10 turns.
+4. **Need for company data:** About 70% of turns need retrieval. The rest are general questions.
+5. **Corpus:** The average workspace has 40,000 documents, and the largest has 20 million. About 1% of documents change each day.
+6. **File types:** The first release supports PDF, office documents, slides, spreadsheets, web pages and plain text. Scanned pages go through text recognition. Audio and video are out of scope.
+7. **Permissions:** Each document has a list of users and groups that may read it. An uploaded file is private to the uploader until that person shares it.
+8. **Freshness:** An ordinary uploaded file is searchable within 5 minutes at p95. A delete or an access change made in our product applies to the next request. A change made in a connected source applies within 5 minutes.
+9. **Latency:** The first token of an answer that uses company data appears within 2 seconds at p95.
+10. **Model training:** Customer data does not train shared models. A customer must sign up explicitly for a private tuned model.
+11. **Models:** A strong instruction-tuned model already exists and is hosted by us. Pretraining is out of scope.
+12. **Actions:** The assistant reads and answers. It does not write to company systems in the first release.
+13. **Region:** Each workspace is stored and processed in one chosen region, across several availability zones.

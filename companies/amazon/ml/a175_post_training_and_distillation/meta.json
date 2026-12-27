@@ -1,0 +1,11 @@
+{
+  "id": "a175",
+  "slug": "post_training_and_distillation",
+  "kind": "ml",
+  "title": "LLM post-training and distillation methods",
+  "topic": "Generative models, including diffusion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Classify each method by its training signal and by who writes the sequences, then relate them as forward or reverse KL toward a data, teacher or reward-tilted target (no algorithmic complexity applies)."
+}

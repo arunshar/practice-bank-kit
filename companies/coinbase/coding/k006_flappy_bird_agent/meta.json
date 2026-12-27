@@ -1,0 +1,14 @@
+{
+  "id": "k006",
+  "slug": "flappy_bird_agent",
+  "kind": "coding",
+  "title": "Flappy Bird agent that decides when to jump",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Depth-first search over (frame, height, velocity) states with repeated states skipped and a steering rule tried first: about O(T) per easy decision, and at most O(T^2 * H) states with integer constants.",
+  "keep": [
+    "Physics"
+  ]
+}

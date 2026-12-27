@@ -1,0 +1,11 @@
+{
+  "id": "m020",
+  "slug": "valid_word_abbreviation",
+  "kind": "coding",
+  "title": "Check whether an abbreviation matches a word",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Read the abbreviation once while tracking the position in the word and the open number, and stop early when the number passes the end: O(len(abbr)) time and O(1) extra space."
+}

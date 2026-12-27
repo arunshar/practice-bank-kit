@@ -1,0 +1,11 @@
+{
+  "id": "r014",
+  "slug": "currency_conversion_queries",
+  "kind": "coding",
+  "title": "Currency conversion queries",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run one BFS per connected group to price every currency against a root, then answer each query as amount * p(source) / p(target), for O(E + Q) expected time and O(V + E) space."
+}

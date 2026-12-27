@@ -1,0 +1,11 @@
+{
+  "id": "o013",
+  "slug": "prefix_matrix_products",
+  "kind": "coding",
+  "title": "Prefix matrix products with a hand-written backward pass",
+  "topic": "ML coding from scratch",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Forward recurrence P[i]=P[i-1]@W[i] and a reverse adjoint loop, both O(N D^3) work; the Hillis-Steele scan and its reversed backward take ceil(log2 N) rounds at O(N D^3 log N) work."
+}

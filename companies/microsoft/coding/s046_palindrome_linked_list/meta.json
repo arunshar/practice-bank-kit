@@ -1,0 +1,11 @@
+{
+  "id": "s046",
+  "slug": "palindrome_linked_list",
+  "kind": "coding",
+  "title": "Palindrome linked list in O(1) space, then restore it",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find the end of the first half with slow and fast pointers, reverse the second half in place, compare the halves, then reverse it again in a finally block to restore the list: O(n) time and O(1) space."
+}

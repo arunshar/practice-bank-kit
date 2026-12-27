@@ -1,0 +1,11 @@
+{
+  "id": "l058",
+  "slug": "malicious_ip_detection",
+  "kind": "design",
+  "title": "Detect and block malicious IP addresses across data centers",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Each gateway holds the full policy in memory (O(1) hash probe plus a prefix-trie walk bounded by address length), each site runs its own streaming detector with expiring bans, and sites share bans and T/D-threshold partial counts asynchronously."
+}

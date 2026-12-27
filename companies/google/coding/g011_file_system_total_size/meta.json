@@ -1,0 +1,14 @@
+{
+  "id": "g011",
+  "slug": "file_system_total_size",
+  "kind": "coding",
+  "title": "Compute file system total size (tree walk, entity-by-ID query, cache and validity follow-ups)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One DFS that sums file sizes (explicit stack for deep trees, id->entity hash map for ID queries, visited set for hard links) in O(N) time and O(h) space; the cache keeps per-directory totals and pushes size deltas up parent pointers in O(depth) per update.",
+  "keep": [
+    "parse_entities"
+  ]
+}

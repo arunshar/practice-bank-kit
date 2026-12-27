@@ -1,0 +1,11 @@
+{
+  "id": "b013",
+  "slug": "reverse_k_group",
+  "kind": "coding",
+  "title": "Reverse a linked list in groups of k, with tail variants",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Walk k nodes ahead to confirm a full group, reverse it in place up to the next group's head, and move the anchor to the old first node, in O(n) time and O(1) extra space."
+}

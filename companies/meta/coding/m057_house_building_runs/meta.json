@@ -1,0 +1,11 @@
+{
+  "id": "m057",
+  "slug": "house_building_runs",
+  "kind": "coding",
+  "title": "Longest run of houses after each build",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each run's length at its two ends in a dictionary and merge at most two runs per build, for O(n) expected time and O(n) memory."
+}

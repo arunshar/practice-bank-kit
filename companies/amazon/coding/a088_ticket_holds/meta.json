@@ -1,0 +1,11 @@
+{
+  "id": "a088",
+  "slug": "ticket_holds",
+  "kind": "coding",
+  "title": "Ticket reservation with expiring holds",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep holds in placement order (which is expiry order for a fixed length) and release ended ones from the front on each call: O(1) expected amortized hold, buy and available_count, O(k) available, O(n) space."
+}

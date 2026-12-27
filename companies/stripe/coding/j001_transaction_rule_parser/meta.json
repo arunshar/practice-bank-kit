@@ -1,0 +1,11 @@
+{
+  "id": "j001",
+  "slug": "transaction_rule_parser",
+  "kind": "coding",
+  "title": "Transaction rule parser (AI-assisted coding round)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 20,
+  "one_line": "Tokenize and parse each rule once into condition objects by recursive descent, then take the first match in insertion order: O(L) parsing plus O(T*K) decisions for L rule characters, T transactions and K terms."
+}

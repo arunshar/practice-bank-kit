@@ -1,0 +1,11 @@
+{
+  "id": "p095",
+  "slug": "airplane_seat_reservation",
+  "kind": "coding",
+  "title": "Airplane seat reservation API in C style",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one flag per seat in a single block with the struct, plus a free count and a forward-only first-free index: O(1) amortized per reservation, O(R*S) build, print and space."
+}

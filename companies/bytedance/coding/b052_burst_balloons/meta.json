@@ -1,0 +1,11 @@
+{
+  "id": "b052",
+  "slug": "burst_balloons",
+  "kind": "coding",
+  "title": "Best order for bursting a row of balloons",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Interval DP that chooses the last balloon to burst between two fixed borders, in O(n^3) time and O(n^2) space."
+}

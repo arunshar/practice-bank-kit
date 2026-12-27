@@ -1,0 +1,11 @@
+{
+  "id": "g111",
+  "slug": "website_activity_analytics",
+  "kind": "coding",
+  "title": "Website activity analytics: unique users per activity and average time on site",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass with a user set per activity (expected O(n)), then group logins and logouts by user, sort by parsed time and keep one open-session start (O(n log n) at most)."
+}

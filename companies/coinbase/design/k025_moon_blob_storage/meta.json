@@ -1,0 +1,11 @@
+{
+  "id": "k025",
+  "slug": "moon_blob_storage",
+  "kind": "design",
+  "title": "Blob storage on the Moon",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give each bucket one home side (Earth or Moon) that orders its writes, spool and cache on Earth, move 64 MB bundles with custody receipts, and store them 9+6 erasure coded across three lunar sites, so commits never wait for the 2.56 s round trip and a cold read costs about one round trip."
+}

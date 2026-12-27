@@ -1,0 +1,11 @@
+{
+  "id": "s095",
+  "slug": "request_rate_limiter",
+  "kind": "coding",
+  "title": "Rate limiter over a moving time window",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window log: keep a deque of accepted timestamps per user, drop expired ones from the front, and accept while fewer than L remain. This takes O(1) amortized time per call and at most L timestamps per user."
+}

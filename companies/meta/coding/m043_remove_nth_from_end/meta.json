@@ -1,0 +1,11 @@
+{
+  "id": "m043",
+  "slug": "remove_nth_from_end",
+  "kind": "coding",
+  "title": "Remove the nth node from the end of a linked list",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep two references exactly n links apart, starting from a dummy node before the head, and unlink the node after the trailing one: O(L) time and O(1) extra memory."
+}

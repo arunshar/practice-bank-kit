@@ -1,0 +1,11 @@
+{
+  "id": "o051",
+  "slug": "game_store_and_launcher",
+  "kind": "design",
+  "title": "PC game store and launcher backend (Steam-like)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Strongly consistent control plane (orders and per-source entitlement grants in one user-sharded transaction) plus a CDN data plane of immutable encrypted chunks, sized for about 35 Tbps on release day (5M users x 75 GB over 24 h) and 1.7M store reads/s in a 100x sale."
+}

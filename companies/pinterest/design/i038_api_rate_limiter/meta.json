@@ -1,0 +1,11 @@
+{
+  "id": "i038",
+  "slug": "api_rate_limiter",
+  "kind": "design",
+  "title": "Design a distributed rate limiter per API key",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Map each API key to one Redis shard and run one O(1) atomic Lua check-and-increment on the shard clock, with a gateway deny cache for abusive keys and pre-charged token leases for very large quotas."
+}

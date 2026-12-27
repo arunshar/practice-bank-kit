@@ -1,0 +1,11 @@
+{
+  "id": "l061",
+  "slug": "news_feed",
+  "kind": "design",
+  "title": "Ranked news feed or timeline",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hybrid fan-out: push post IDs to active followers for authors under about 50,000 active followers, pull larger authors from memory at read time, add a strong read of the viewer's own posts, then rank in two stages. Publish is one synchronous write, and first-page work is bounded by the inbox size plus the cached pull entries."
+}

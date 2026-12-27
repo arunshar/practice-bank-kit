@@ -1,0 +1,11 @@
+{
+  "id": "s009",
+  "slug": "min_max_nonadjacent_servers",
+  "kind": "coding",
+  "title": "Pick k non-adjacent servers with the smallest possible largest value (House Robber IV)",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Binary search the value limit and check each limit with a left-to-right greedy scan, in O(n(1 + log R)) time and O(1) extra space, where R = max - min + 1."
+}

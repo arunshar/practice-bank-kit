@@ -1,0 +1,11 @@
+{
+  "id": "l043",
+  "slug": "longest_run_of_value",
+  "kind": "coding",
+  "title": "Longest run of ones with a constraint",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A sliding window keeps at most k non-target entries and tracks the longest window, in O(n) time and O(1) extra space beyond the input copy."
+}

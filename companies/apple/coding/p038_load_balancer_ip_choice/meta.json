@@ -1,0 +1,11 @@
+{
+  "id": "p038",
+  "slug": "load_balancer_ip_choice",
+  "kind": "coding",
+  "title": "Weighted random choice of a load balancer IP",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Prefix sums plus an integer draw in [1, total] and bisect_left: O(n) build and O(log n) per pick, with a Fenwick tree for O(log n) updates and an exact integer alias method for O(1) picks."
+}

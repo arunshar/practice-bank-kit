@@ -1,0 +1,11 @@
+{
+  "id": "p107",
+  "slug": "complete_tree_node_count",
+  "kind": "coding",
+  "title": "Count the nodes of a complete binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take the height from the left spine, then binary search the last level with a root-to-position existence walk: O(log^2 n) time, O(1) extra memory."
+}

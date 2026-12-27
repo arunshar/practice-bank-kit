@@ -1,0 +1,11 @@
+{
+  "id": "g065",
+  "slug": "shortest_path_escape_pursuer",
+  "kind": "coding",
+  "title": "Shortest path nodes and escaping a pursuer (Alice and Bob)",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS from Alice, the target and Bob in O(V+E). A node is on a shortest path iff dA+dT=dA(target). Under the default rules (ties catch Alice, Bob may wait) Alice escapes iff dB(target) > dA(target). Under the safe-target rule, a BFS over the shortest-path DAG that enters only safe nodes gives the answer."
+}

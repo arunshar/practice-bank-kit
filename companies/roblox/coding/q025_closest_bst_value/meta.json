@@ -1,0 +1,11 @@
+{
+  "id": "q025",
+  "slug": "closest_bst_value",
+  "kind": "coding",
+  "title": "Closest value in a binary search tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk down from the root once, keep the nearest value on each side of the target, and compare the two exactly: O(h) time (O(log n) when balanced) and O(1) extra space."
+}

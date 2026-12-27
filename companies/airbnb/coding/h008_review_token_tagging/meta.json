@@ -1,0 +1,11 @@
+{
+  "id": "h008",
+  "slug": "review_token_tagging",
+  "kind": "coding",
+  "title": "Tag tokens inside a review text",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Clean case and whitespace, scan with a trie for the longest match at each start in O(T + nL + output), and use Aho-Corasick on reversed tokens for large maps in O(n + T + output)."
+}

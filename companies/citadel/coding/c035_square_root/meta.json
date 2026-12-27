@@ -1,0 +1,11 @@
+{
+  "id": "c035",
+  "slug": "square_root",
+  "kind": "coding",
+  "title": "Square root without a library call, then an integer version",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Newton's method on an even-exponent scaled float takes four steps, O(1), and the integer version uses floor Newton from a power of two above the root, with O(log b) divisions for a b-bit integer."
+}

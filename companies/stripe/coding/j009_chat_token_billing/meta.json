@@ -1,0 +1,11 @@
+{
+  "id": "j009",
+  "slug": "chat_token_billing",
+  "kind": "coding",
+  "title": "Chat token billing with two plans",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "One pass sums tokens and sessions per user and plan, then one integer-cent block helper prices pay-as-you-go use and prorated overage, in O(N + U log U) time and O(U) space."
+}

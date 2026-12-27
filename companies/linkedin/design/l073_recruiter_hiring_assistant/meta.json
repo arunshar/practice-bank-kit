@@ -1,0 +1,11 @@
+{
+  "id": "l073",
+  "slug": "recruiter_hiring_assistant",
+  "kind": "design",
+  "title": "ML hiring assistant for recruiters",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hybrid retrieval of 2,000 profiles, then a LambdaMART fit ranker and an optional cross-encoder on the top 200, with an LLM that only writes cited evidence and drafts, and recruiter approval for every action that reaches a candidate (about 463 requests/s at peak, 500 ms p95)."
+}

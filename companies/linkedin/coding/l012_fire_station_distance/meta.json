@@ -1,0 +1,11 @@
+{
+  "id": "l012",
+  "slug": "fire_station_distance",
+  "kind": "coding",
+  "title": "Nearest fire station distance on a city grid with lakes",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run one multi-source BFS seeded with every station, using -1 as the unvisited mark, in O(RC) time and O(RC) space."
+}

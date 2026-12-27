@@ -1,0 +1,11 @@
+{
+  "id": "u075",
+  "slug": "trading_system",
+  "kind": "design",
+  "title": "Stock trading system",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shard accounts by user and order books by symbol, join them with an outbox and replicated logs that drop duplicates, and match each symbol on one thread, with O(1) cancel after a hash lookup (plus O(log P) when a price level empties)."
+}

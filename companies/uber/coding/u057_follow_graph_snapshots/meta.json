@@ -1,0 +1,11 @@
+{
+  "id": "u057",
+  "slug": "follow_graph_snapshots",
+  "kind": "coding",
+  "title": "Follow graph with historical snapshots",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a sorted list of flip versions per edge and take the parity from a binary search: expected O(1) amortized edits, O(1) snapshots, expected O(log k) queries for k flips of the edge, and memory proportional to the stored flips."
+}

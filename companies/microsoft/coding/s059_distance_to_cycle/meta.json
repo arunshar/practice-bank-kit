@@ -1,0 +1,11 @@
+{
+  "id": "s059",
+  "slug": "distance_to_cycle",
+  "kind": "coding",
+  "title": "Distance from each node to the single cycle of a graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Remove degree-1 nodes until only the ring is left, then replay the removals backward so each distance is the parent's plus 1: O(n) time and O(n) space."
+}

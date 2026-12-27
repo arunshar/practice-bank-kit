@@ -1,0 +1,11 @@
+{
+  "id": "o003",
+  "slug": "gpu_credits",
+  "kind": "coding",
+  "title": "GPU credit grants with expiration (GPU Credit and GPU Credit 2)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 18,
+  "one_line": "Replay time-sorted events with a min-heap of grants keyed by expiry plus a carried deficit, O(n log n) per query; time-ordered traffic uses one live heap at O(log n) amortized per call."
+}

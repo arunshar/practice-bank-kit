@@ -1,0 +1,11 @@
+{
+  "id": "b086",
+  "slug": "kmeans_scratch",
+  "kind": "coding",
+  "title": "K-means from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Label each point by smallest squared distance, move each center to its cluster mean for the requested I iterations, then relabel: O((I+1)nkd) time and O(n + kd) space."
+}

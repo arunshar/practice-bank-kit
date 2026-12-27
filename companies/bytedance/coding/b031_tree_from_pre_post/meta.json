@@ -1,0 +1,11 @@
+{
+  "id": "b031",
+  "slug": "tree_from_pre_post",
+  "kind": "coding",
+  "title": "Rebuild a binary tree from preorder and postorder",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Open nodes in preorder on a stack and close them when they match the next postorder value (or recurse on index ranges, using the next preorder value's postorder position for the left size): O(n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s094",
+  "slug": "add_large_numbers",
+  "kind": "coding",
+  "title": "Add two large numbers given as strings",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Add the digits from right to left with a carry of 0 or 1, collect them in a list and reverse it once: O(n + m) time and O(max(n, m)) space for the output."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w019",
+  "slug": "prune_tree_and_render",
+  "kind": "coding",
+  "title": "Prune an n-ary tree and render it",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk top down with an explicit stack and stop at each match, then flatten the copy to preorder (depth, value) rows: O(n) time and space for bounded string lengths, plus the size of the text output."
+}

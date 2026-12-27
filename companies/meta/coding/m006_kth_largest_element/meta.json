@@ -1,0 +1,11 @@
+{
+  "id": "m006",
+  "slug": "kth_largest_element",
+  "kind": "coding",
+  "title": "Kth largest element of an unsorted array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "In-place quickselect with a random pivot and a three-way partition takes O(n) expected time, O(n^2) worst-case time and O(1) extra memory. A min-heap of size k takes O(n log k) and also handles streams."
+}

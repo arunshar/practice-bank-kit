@@ -1,0 +1,11 @@
+{
+  "id": "p082",
+  "slug": "kubernetes_operations",
+  "kind": "ml",
+  "title": "Kubernetes operations: pods, tokens and Terraform",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Triage a pod by scope, status, events and previous logs, prefer short-lived federated tokens over stored secrets, and read Terraform in a fixed order from references to state. Complexity does not apply to this spoken drill."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f092",
+  "slug": "reporting_forest",
+  "kind": "coding",
+  "title": "Print an organization's reporting forest",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Map each manager to sorted direct reports and walk the forest with an explicit stack; O(n log n) name comparisons plus O(L) for L output characters (L is quadratic in n for a single chain)."
+}

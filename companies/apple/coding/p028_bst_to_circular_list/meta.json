@@ -1,0 +1,11 @@
+{
+  "id": "p028",
+  "slug": "bst_to_circular_list",
+  "kind": "coding",
+  "title": "BST to sorted circular doubly linked list in place",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the tree in inorder, link each node to the previously visited one, and close the ring at the end: O(n) time and O(h) stack, or O(1) extra memory with right rotations."
+}

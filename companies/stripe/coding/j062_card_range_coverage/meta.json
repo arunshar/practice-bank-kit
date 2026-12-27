@@ -1,0 +1,11 @@
+{
+  "id": "j062",
+  "slug": "card_range_coverage",
+  "kind": "coding",
+  "title": "Card range obfuscation: cover every card number of a BIN",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort by start, set the first start to 0 and each end to the next start minus 1 (the last to 9999999999), then zero-pad: O(N log N) time, O(N) space (radix sort would give O(N) on fixed-width keys)."
+}

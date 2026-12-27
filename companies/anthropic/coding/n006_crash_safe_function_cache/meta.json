@@ -1,0 +1,11 @@
+{
+  "id": "n006",
+  "slug": "crash_safe_function_cache",
+  "kind": "coding",
+  "title": "Fix a cache key bug, then make an LRU cache survive crashes",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Build a type-tagged canonical key, keep entries in an OrderedDict, and append one synced set or touch record per access; no per-access cost grows with capacity, and replay is linear in the log's bytes."
+}

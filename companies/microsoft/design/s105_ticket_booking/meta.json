@@ -1,0 +1,11 @@
+{
+  "id": "s105",
+  "slug": "ticket_booking",
+  "kind": "design",
+  "title": "Ticket booking for high-traffic event sales",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A waiting room limits admission, and one all-or-nothing database transaction (row locks with SKIP LOCKED, hold_id and expiry checks) holds k seats in O(k) row updates. Redis is only an optional filter."
+}

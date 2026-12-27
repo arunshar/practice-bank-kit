@@ -1,0 +1,11 @@
+{
+  "id": "h028",
+  "slug": "parcel_tracking_system",
+  "kind": "coding",
+  "title": "Parcel tracking with event counts, couriers and undo",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One record per parcel with totals, shares, courier and an undo stack: count, assign and undo calls take expected O(1), ranking takes O(P log k), and sign-out takes O(k log k) because undo checks lazily whether the old courier is signed in."
+}

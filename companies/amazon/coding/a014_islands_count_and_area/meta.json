@@ -1,0 +1,11 @@
+{
+  "id": "a014",
+  "slug": "islands_count_and_area",
+  "kind": "coding",
+  "title": "Number of islands with area and streaming follow-ups",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Scan plus an explicit-stack flood fill gives the count and largest area in O(mn) time and space; the row stream keeps last-row labels with union-find in O(n alpha(n)) time per row and O(n) memory."
+}

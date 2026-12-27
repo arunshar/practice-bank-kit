@@ -1,0 +1,11 @@
+{
+  "id": "b004",
+  "slug": "merge_ranges",
+  "kind": "coding",
+  "title": "Merge overlapping intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Sort by start, then scan once and extend or open the last merged interval: O(n log n) time and O(n) extra space, or O(n) time when the input is already sorted."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "c057",
+  "slug": "label_selection",
+  "kind": "design",
+  "title": "Choose 200 useful items to label out of 1 million",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split the 200 labels into 40 uniform random audit items, 120 lazy-greedy facility-location coverage picks and 40 tail-coverage picks on frozen embeddings; the core table costs O(m^2 d) for a sampled pool of m, and the full tail scan costs O(n k d)."
+}

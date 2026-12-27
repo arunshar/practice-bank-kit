@@ -1,0 +1,11 @@
+{
+  "id": "m068",
+  "slug": "sparse_vector_dot_product",
+  "kind": "coding",
+  "title": "Dot product of two sparse vectors",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store an index-to-value hash map of the nonzero entries and loop over the smaller map: O(n) build, then O(min(k1, k2)) expected time and O(1) extra memory per query."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "k021",
+  "slug": "crypto_exchange_order_flow",
+  "kind": "design",
+  "title": "Place-order flow of a crypto exchange",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Save the order and hold in one account-shard transaction with an outbox, sequence it in a replicated per-pair engine log, and settle idempotently per user; matching is O(1) amortized per fill plus O(log P) per price-level change."
+}

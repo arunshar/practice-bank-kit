@@ -1,0 +1,11 @@
+{
+  "id": "g039",
+  "slug": "highest_rated_similar_movie",
+  "kind": "coding",
+  "title": "Highest-rated similar movie",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The similar set is the query's connected component. One query uses BFS with a running best in O(V+E), which is optimal. Many queries use union-find or a one-time component sweep that stores each component's top two movies, so each query is O(1) or O(alpha). Top k uses a size-k min-heap in O(V+E+V log k)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "n025",
+  "slug": "distributed_sort",
+  "kind": "coding",
+  "title": "Sort a dataset that is spread across many nodes",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sample sort: sort locally, sample at a fixed stride, pick p-1 splitters with ties broken by (value, node, position), exchange once and merge. It takes O((N/p) log N) time per node with equal starting shards, each value crosses the network at most once plus O(p^2) sample traffic, and no final shard exceeds 1.5N/p + 1 values."
+}

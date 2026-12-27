@@ -1,0 +1,11 @@
+{
+  "id": "p005",
+  "slug": "hash_map_from_scratch",
+  "kind": "coding",
+  "title": "Hash map from scratch with bounded resize delay",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Separate chaining with mixed hashes and doubling at load 0.75 gives O(1) average calls, and keeping two tables while moving at most 4 entries per write caps the resize spike (O(n) worst case if all keys collide)."
+}

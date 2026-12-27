@@ -1,0 +1,11 @@
+{
+  "id": "a153",
+  "slug": "perishable_goods_tracking",
+  "kind": "design",
+  "title": "Track and locate perishable goods across stores",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash-shard by item_id, commit item state and a ledger row in one transaction, sweep due items through a partial expiry index, and fan out an indexed expired-by-store query; lookup by ID is one primary-key read, with a version-checked cache for heavy reads."
+}

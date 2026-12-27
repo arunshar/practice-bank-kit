@@ -1,0 +1,11 @@
+{
+  "id": "s104",
+  "slug": "url_shortener",
+  "kind": "design",
+  "title": "URL shortener with a write spike",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Leased counter blocks encoded in Base62 give codes with no shared call, a replicated log append is the commit point before the reply, workers save to a table sharded by code, and redirects are O(1) key lookups through a regional cache that return a 302."
+}

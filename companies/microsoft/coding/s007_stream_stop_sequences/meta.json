@@ -1,0 +1,11 @@
+{
+  "id": "s007",
+  "slug": "stream_stop_sequences",
+  "kind": "coding",
+  "title": "Stop a token stream at the first stop sequence, across chunk boundaries",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Aho-Corasick automaton with unreachable stops pruned; hold back only the longest suffix that begins a stop. O(M) build, O(N) stream, at most L-1 characters held between calls."
+}

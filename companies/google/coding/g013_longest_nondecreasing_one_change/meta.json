@@ -1,0 +1,11 @@
+{
+  "id": "g013",
+  "slug": "longest_nondecreasing_one_change",
+  "kind": "coding",
+  "title": "Longest non-decreasing subarray with one replacement",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Precompute left-run and right-run lengths, then treat each index as the edit: extend left, extend right, or bridge both when nums[i-1] <= nums[i+1]. O(n) time, O(n) space, or O(1) space with a three-state scan."
+}

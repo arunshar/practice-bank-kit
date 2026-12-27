@@ -1,0 +1,11 @@
+{
+  "id": "e002",
+  "slug": "agent_todo_list",
+  "kind": "coding",
+  "title": "Dependency-aware ToDo list for AI agents",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Store links in both directions with a count of unfinished parents per task: success costs O(C) for C children, failure is an iterative walk linear in the affected subgraph, and Kahn's algorithm gives the order in O(N + E)."
+}

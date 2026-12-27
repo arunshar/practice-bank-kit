@@ -1,0 +1,11 @@
+{
+  "id": "o035",
+  "slug": "four_shop_paths",
+  "kind": "coding",
+  "title": "Online assessment: count paths that visit four shop types",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fix each road as the middle of the path, multiply the neighbour counts of the two remaining types at its ends, and double the total: O(n + m) time and space."
+}

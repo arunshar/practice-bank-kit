@@ -1,0 +1,11 @@
+{
+  "id": "m018",
+  "slug": "dinosaur_speed",
+  "kind": "coding",
+  "title": "Dinosaur speed from two sensor lines",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Two forward-only pointers over the sorted crossing times pair each start with the earliest unused end in the window, in O(n + m) time and O(1) extra space."
+}

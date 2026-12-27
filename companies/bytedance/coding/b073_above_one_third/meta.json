@@ -1,0 +1,11 @@
+{
+  "id": "b073",
+  "slug": "above_one_third",
+  "kind": "coding",
+  "title": "Values above one third in a sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A value above n/3 must cover index m-1 or 2m-1 (m = n//3 + 1), so confirm those two candidates by binary search in O(log n) time and O(1) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a129",
+  "slug": "optimal_account_balancing",
+  "kind": "coding",
+  "title": "Optimal Account Balancing",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reduce the entries to net balances, then use a bitmask subset DP to find the most zero-sum groups g; the answer is n - g, in O(m + n 2^n) time and O(2^n) space."
+}

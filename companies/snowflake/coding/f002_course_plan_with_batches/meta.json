@@ -1,0 +1,11 @@
+{
+  "id": "f002",
+  "slug": "course_plan_with_batches",
+  "kind": "coding",
+  "title": "Course schedule with durations and batches",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Kahn's algorithm by waves solves the base, unit-time and batch forms in O(n + m) by summing the longest duration of each wave; topological DP gives the no-barrier total in O(n + m), and a finish-time heap gives the any-one-prerequisite total in O(m + n log n)."
+}

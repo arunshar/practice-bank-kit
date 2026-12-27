@@ -1,0 +1,11 @@
+{
+  "id": "i022",
+  "slug": "coin_change",
+  "kind": "coding",
+  "title": "Minimum coins to make an amount (Coin Change, LC 322)",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill a table of the fewest coins for every total from 0 to A, using best[t] = 1 + min over coins c of best[t - c]. This takes O(mA) time and O(A) space."
+}

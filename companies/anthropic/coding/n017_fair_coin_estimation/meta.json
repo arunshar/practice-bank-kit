@@ -1,0 +1,11 @@
+{
+  "id": "n017",
+  "slug": "fair_coin_estimation",
+  "kind": "coding",
+  "title": "Fair coin from a biased coin, then Monte Carlo estimation",
+  "topic": "Probability and statistics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Flip in pairs and drop equal pairs (1/(p(1-p)) coin calls on average), draw 1 to n from ceil(log2 n) fair bits and redraw out-of-range values (under 2*ceil(log2 n) fair flips on average), then average T trials in O(T) work with one coin and one subtotal per worker."
+}

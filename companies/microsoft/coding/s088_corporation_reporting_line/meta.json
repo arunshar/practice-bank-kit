@@ -1,0 +1,11 @@
+{
+  "id": "s088",
+  "slug": "corporation_reporting_line",
+  "kind": "coding",
+  "title": "Corporation class with teams, managers and reporting lines",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a person-to-team map and a person-to-direct-manager map, then climb the single upward chain for both queries and loop checks: setTeam O(1), setManager and checkReportingLine O(h), space O(n)."
+}

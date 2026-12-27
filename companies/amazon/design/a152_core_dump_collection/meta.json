@@ -1,0 +1,11 @@
+{
+  "id": "a152",
+  "slug": "core_dump_collection",
+  "kind": "design",
+  "title": "Core dump collection system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Register crash metadata first, admit full dumps under per-signature and per-service caps, upload them in resumable parts straight to object storage, and keep state and search in PostgreSQL. Under the assumed load this cuts 14-day storage from 560 TB to 56 TB."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s005",
+  "slug": "top_k_largest",
+  "kind": "coding",
+  "title": "Top-K selection in three forms: keep in order, rank stores, return the largest",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A size-k min-heap with a composite key and an index tie-break takes O(n log k) time and O(k) space. Quickselect plus a quota sweep gives expected O(n) for the keep-in-order form."
+}

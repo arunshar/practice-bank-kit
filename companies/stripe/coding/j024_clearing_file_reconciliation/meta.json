@@ -1,0 +1,11 @@
+{
+  "id": "j024",
+  "slug": "clearing_file_reconciliation",
+  "kind": "coding",
+  "title": "Payment reconciliation with a clearing API",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Validate and format the fixed-width clearing file, submit it through a retrying client with an idempotency key, then hash join on transaction ID and subtract grouped disputes, in O(N + M + D) expected time and space."
+}

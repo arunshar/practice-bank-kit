@@ -1,0 +1,11 @@
+{
+  "id": "l035",
+  "slug": "subarrays_bounded_by_maximum",
+  "kind": "coding",
+  "title": "Count subarrays whose first and last elements are the maximum",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with a strictly decreasing stack of [value, count] pairs and add the top count for each end, in O(n) time and O(n) space."
+}

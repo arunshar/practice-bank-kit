@@ -1,0 +1,11 @@
+{
+  "id": "c040",
+  "slug": "exchange_subscription_alerts",
+  "kind": "coding",
+  "title": "Route applications to exchanges and alert on overload",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-way subscription maps plus a time-ordered queue of recent sign-ups per exchange, with an alert when the window count reaches limit + 1; O(1) amortized expected per update."
+}

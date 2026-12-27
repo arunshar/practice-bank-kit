@@ -1,0 +1,11 @@
+{
+  "id": "o007",
+  "slug": "nearest_neighbour_as_network",
+  "kind": "coding",
+  "title": "1-nearest-neighbour in NumPy without loops, then as a Wx+b network",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Expand the squared distance so 1-NN is one matrix product, then drop ||q||^2 to get argmax(X_query @ 2X^T - ||x_i||^2): O(mnd) time and O(mn) memory."
+}

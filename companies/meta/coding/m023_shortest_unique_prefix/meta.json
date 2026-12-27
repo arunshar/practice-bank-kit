@@ -1,0 +1,11 @@
+{
+  "id": "m023",
+  "slug": "shortest_unique_prefix",
+  "kind": "coding",
+  "title": "Shortest unique prefix for every word",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count how many words pass through each trie node, then stop each word's walk at the first node with count 1. This takes O(L) expected time and O(L) memory, where L is the total number of characters."
+}

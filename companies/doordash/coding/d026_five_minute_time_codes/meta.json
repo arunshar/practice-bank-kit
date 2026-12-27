@@ -1,0 +1,11 @@
+{
+  "id": "d026",
+  "slug": "five_minute_time_codes",
+  "kind": "coding",
+  "title": "Five-minute time codes between two day-times",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Convert each day-time to minutes since Monday midnight, take the length modulo one week and step by five, formatting each mark as DHHMM: O(k) time for k codes (at most 2016) and O(1) extra space, with O(1) count and membership."
+}

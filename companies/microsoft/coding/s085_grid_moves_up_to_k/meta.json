@@ -1,0 +1,11 @@
+{
+  "id": "s085",
+  "slug": "grid_moves_up_to_k",
+  "kind": "coding",
+  "title": "Fewest moves in a grid when one move covers up to k cells",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over cells that stops each straight walk at a wall, the edge or a cell with no more moves than the current one, which gives O(nm) time and space for any k."
+}

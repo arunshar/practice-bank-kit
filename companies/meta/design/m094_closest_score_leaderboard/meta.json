@@ -1,0 +1,11 @@
+{
+  "id": "m094",
+  "slug": "closest_score_leaderboard",
+  "kind": "design",
+  "title": "Game leaderboard that shows the closest scores",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store one best score per (game, player) with a conditional write, feed a per-game ordered index through an outbox log, and answer global queries with two bounded scans in O(log n + k); friends scope batch-reads f friends' scores in O(f log k)."
+}

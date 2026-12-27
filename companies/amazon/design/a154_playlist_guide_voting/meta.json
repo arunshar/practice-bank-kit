@@ -1,0 +1,11 @@
+{
+  "id": "a154",
+  "slug": "playlist_guide_voting",
+  "kind": "design",
+  "title": "Playlist and guide voting system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Entries store the creator, add time, one vote per user and up and down counts, and getPlaylist sorts a locked copy with a pluggable SortStrategy: O(1) add and vote, O(n log n) read or O(n log k) for the first k."
+}

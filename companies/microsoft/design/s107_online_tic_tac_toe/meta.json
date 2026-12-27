@@ -1,0 +1,11 @@
+{
+  "id": "s107",
+  "slug": "online_tic_tac_toe",
+  "kind": "design",
+  "title": "Online tic-tac-toe with REST APIs only",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stateless REST service with one versioned document per game: PUT moves by number as O(1) conditional writes, ETag short polling from a Redis snapshot (about 9 polls per move), atomic regional matchmaking, and only accounts and ratings global."
+}

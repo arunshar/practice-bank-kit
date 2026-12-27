@@ -1,0 +1,11 @@
+{
+  "id": "s129",
+  "slug": "sharded_embedding_and_lm_head",
+  "kind": "design",
+  "title": "Shard an embedding matrix and an LM head across GPUs",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split the embedding by hidden dimension with one all-gather (O(T*H) traffic) and the LM head by vocabulary with a local top-k merge (O(P*B*k) traffic for B sequences), at b*V*H/P bytes per rank per matrix; when weights are tied, split both by vocabulary."
+}

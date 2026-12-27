@@ -1,0 +1,11 @@
+{
+  "id": "s032",
+  "slug": "copy_doubly_linked_list",
+  "kind": "coding",
+  "title": "Deep copy of a doubly linked list with special pointers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two passes with an identity map from old node to new node: append sets left and right, then the map translates special, in O(n) expected time and O(n) extra space. A variant borrows the left links and restores them, for O(1) extra space."
+}

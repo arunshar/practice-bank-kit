@@ -1,0 +1,11 @@
+{
+  "id": "r019",
+  "slug": "news_aggregator",
+  "kind": "design",
+  "title": "News aggregator in the style of Google News",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 14,
+  "one_line": "Lease-based idempotent ingestion feeds online story clustering and shared per-topic and per-publisher lists (about 232 writes/s, against about 3.5M/s for full topic fan-out), and reads use a cached ranked snapshot per active user with a read-time blocklist, budgeted at 30 ms on a hit and 65 ms on a miss."
+}

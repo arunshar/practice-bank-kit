@@ -1,0 +1,11 @@
+{
+  "id": "p017",
+  "slug": "bounded_blocking_queue",
+  "kind": "coding",
+  "title": "Bounded producer and consumer queue",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A deque with one mutex and two condition variables (not full, not empty), each wait in a while loop: O(1) per put or get apart from blocking, O(capacity) space."
+}

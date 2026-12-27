@@ -1,0 +1,11 @@
+{
+  "id": "a023",
+  "slug": "group_anagrams",
+  "kind": "coding",
+  "title": "Group anagrams",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Group with a hash map keyed by character counts (26 slots for a to z, or character-count pairs for any text), in O(nk) expected time for a fixed alphabet."
+}

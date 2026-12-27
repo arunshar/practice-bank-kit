@@ -1,0 +1,11 @@
+{
+  "id": "a172",
+  "slug": "rlhf_method_comparison",
+  "kind": "ml",
+  "title": "RLHF training: PPO, GRPO and GSPO",
+  "topic": "Generative models, including diffusion",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "PPO uses a learned critic with token-level clipping, GRPO replaces the critic with a standardized group reward, and GSPO keeps that advantage but clips one length-normalized sequence ratio; choose by reward structure, sampling cost, answer length and architecture (no algorithmic complexity applies)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i008",
+  "slug": "reconstruct_itinerary",
+  "kind": "coding",
+  "title": "Reconstruct Itinerary (LC 332)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Iterative Hierholzer Eulerian path that takes the smallest unused ticket first and writes each city down on exhaustion, in O(E log E) time and O(E) space."
+}

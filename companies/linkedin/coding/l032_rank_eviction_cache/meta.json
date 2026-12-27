@@ -1,0 +1,11 @@
+{
+  "id": "l032",
+  "slug": "rank_eviction_cache",
+  "kind": "coding",
+  "title": "Cache that evicts the lowest rank",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash map plus a lazy-deletion min-heap on (rank, last seen) gives O(1) get and O(log n) amortized put; rank buckets in last-seen order under an indexed heap give O(1) get and O(log n) worst-case eviction, apart from hashing."
+}

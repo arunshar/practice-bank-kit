@@ -1,0 +1,11 @@
+{
+  "id": "a063",
+  "slug": "rearrange_no_equal_neighbors",
+  "kind": "coding",
+  "title": "Rearrange a string so equal characters are never adjacent",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fail if the top count exceeds ceil(n/2), otherwise place the most common character first on the even positions and then wrap to the odd ones, in expected O(n) time and O(n) space (the heap version takes O(n log U))."
+}

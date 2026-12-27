@@ -1,0 +1,11 @@
+{
+  "id": "h061",
+  "slug": "home_search_ranker",
+  "kind": "design",
+  "title": "Design a ranker for home search results with no text query",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A pre-ranker cuts 2,000 eligible homes to 200, LambdaMART trees (later calibrated multi-outcome heads) order them by expected completed-stay value, and a re-ranker adds variety and exploration within 100 ms at p95."
+}

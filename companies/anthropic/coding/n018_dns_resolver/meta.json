@@ -1,0 +1,14 @@
+{
+  "id": "n018",
+  "slug": "dns_resolver",
+  "kind": "coding",
+  "title": "Simplified DNS resolver built in steps",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk the alias chain in a loop with a per-call visited set, over a per-name TTL cache and one shared Future per name: k+1 name fetches for k aliases on a cold cache, which meets the lower bound, and at most (k+1)s calls with s fallback sources.",
+  "keep": [
+    "Record"
+  ]
+}

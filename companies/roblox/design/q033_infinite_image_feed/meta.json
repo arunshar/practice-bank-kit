@@ -1,0 +1,11 @@
+{
+  "id": "q033",
+  "slug": "infinite_image_feed",
+  "kind": "design",
+  "title": "Frontend for an endless image feed or carousel",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Hybrid wrap-or-page client keyed by active photo id, with a pure paging reducer, a five-slide window (O(1) decoded images, O(n) metadata), early page prefetch, adaptive decode-ahead, and service worker plus IndexedDB offline support."
+}

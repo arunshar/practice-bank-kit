@@ -1,0 +1,11 @@
+{
+  "id": "l011",
+  "slug": "robot_unknown_grid",
+  "kind": "coding",
+  "title": "Robot path in an unknown grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "BFS that discovers the grid lazily: jump to the parent, step onto the cell, then probe four sides while standing still. It takes O(V) time and space with at most 4V wall tests. The guided variant uses A* with Manhattan distance in O(V log V)."
+}

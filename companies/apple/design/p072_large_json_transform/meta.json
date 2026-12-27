@@ -1,0 +1,11 @@
+{
+  "id": "p072",
+  "slug": "large_json_transform",
+  "kind": "design",
+  "title": "Transform a 300 GB JSON array on one small machine",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One O(n) byte scan tracks strings, escapes and depth to cut the array into 64 MiB shards of whole elements, six workers transform them with memory bounded by shards in flight, and per-shard atomic commits allow restart (about 11 minutes under the stated planning rates)."
+}

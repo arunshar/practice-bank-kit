@@ -1,0 +1,11 @@
+{
+  "id": "g076",
+  "slug": "find_edge_cases_in_code",
+  "kind": "coding",
+  "title": "Find edge cases that a given code snippet misses (code-reading round)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the boundary checklist: empty, single, equality, zero weight, zero total, negative, out-of-range r, inclusive randint, overflow. Confirm with an exhaustive small-input differential test. The fix is bisect_right on prefix sums, O(n) build and O(log n) per pick."
+}

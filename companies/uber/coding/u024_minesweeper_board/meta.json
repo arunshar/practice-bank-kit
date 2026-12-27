@@ -1,0 +1,11 @@
+{
+  "id": "u024",
+  "slug": "minesweeper_board",
+  "kind": "coding",
+  "title": "Generate a random Minesweeper board",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sample k distinct cells fairly (Floyd's method), then add one to each on-board neighbor of every mine: O(mn) time and space, which matches the output size."
+}

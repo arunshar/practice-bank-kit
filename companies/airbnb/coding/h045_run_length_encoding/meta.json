@@ -1,0 +1,11 @@
+{
+  "id": "h045",
+  "slug": "run_length_encoding",
+  "kind": "coding",
+  "title": "Run-length encoding and decoding",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once in each direction and join the pieces once: encoding takes O(n) time, and decoding takes O(m + L) time for m encoded and L decoded characters."
+}

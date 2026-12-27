@@ -1,0 +1,14 @@
+{
+  "id": "b047",
+  "slug": "attention_bce",
+  "kind": "coding",
+  "title": "Self-attention and cross-entropy from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Batched softmax(QK^T/sqrt(d_k))V with minus-infinity masking and row-max subtraction in O(B n m (d_k + d_v)), plus logits-form BCE max(z,0) - zy + log1p(exp(-|z|)) in O(B).",
+  "keep": [
+    "init_decoder"
+  ]
+}

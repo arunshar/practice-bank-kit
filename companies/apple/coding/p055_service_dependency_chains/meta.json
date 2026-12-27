@@ -1,0 +1,11 @@
+{
+  "id": "p055",
+  "slug": "service_dependency_chains",
+  "kind": "coding",
+  "title": "Filter Kubernetes services and walk dependency chains",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an id map and two-way adjacency lists, use BFS with a seen set for chains and three-state iterative DFS for cycles: O(V' + E') over the reachable part, plus O(V' log V') for stable sorted output."
+}

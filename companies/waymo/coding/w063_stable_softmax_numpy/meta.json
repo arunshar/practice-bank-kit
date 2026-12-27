@@ -1,0 +1,11 @@
+{
+  "id": "w063",
+  "slug": "stable_softmax_numpy",
+  "kind": "coding",
+  "title": "Numerically stable softmax in NumPy",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Subtract each slice's maximum (with keepdims) before exponentiating, then normalize along the axis: O(N) time and O(N) extra memory."
+}

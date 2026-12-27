@@ -1,0 +1,11 @@
+{
+  "id": "l068",
+  "slug": "learning_or_job_recommendation",
+  "kind": "design",
+  "title": "LinkedIn Learning course or job recommendation",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Multi-source retrieval led by a two-tower ANN index narrows 20M items to about 1,000, then a calibrated multi-task ranker and a re-ranker with evidence-backed reasons return 10 items within a 200 ms p99 budget; ranking cost is O(1,000) item scores per request, and the ranker updates about every 3 hours."
+}

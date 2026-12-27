@@ -1,0 +1,11 @@
+{
+  "id": "f027",
+  "slug": "kanban_board_moves",
+  "kind": "coding",
+  "title": "Kanban board in React and TypeScript",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a task map plus one ordered id list per status and send every click through one reducer action that removes the id and appends it to the next list. A move costs O(a + b) for the two lists plus an O(n) copy of the task map, and at 100,000 tasks each column is virtualized."
+}

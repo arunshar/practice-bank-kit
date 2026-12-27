@@ -1,0 +1,11 @@
+{
+  "id": "w055",
+  "slug": "run_length_string_queries",
+  "kind": "coding",
+  "title": "Queries on a run-length encoded string",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Running totals of run lengths plus binary search give O(log K) per query after O(n) parsing; a sorted range max is find(right), and any-order data uses a segment tree of run maxima in O(log K)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w059",
+  "slug": "riders_inactive_one_week",
+  "kind": "coding",
+  "title": "Count users with no ride in one week",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Anti-join from users to the rides in a half-open date range, then count the unmatched users: expected O(U+R) with a hash anti-join, or one index lookup per user with an index on rides(user_id, ride_date)."
+}

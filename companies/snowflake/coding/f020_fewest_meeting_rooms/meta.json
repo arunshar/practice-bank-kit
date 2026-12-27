@@ -1,0 +1,11 @@
+{
+  "id": "f020",
+  "slug": "fewest_meeting_rooms",
+  "kind": "coding",
+  "title": "Minimum meeting rooms, with a bus fleet variant",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort starts and ends and sweep for the largest overlap in O(n log n) time and O(n) space. Buses use a min-heap, the station version sums a sweep per station, and empty moves use maximum matching (minimum path cover)."
+}

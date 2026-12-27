@@ -1,0 +1,11 @@
+{
+  "id": "c004",
+  "slug": "order_book",
+  "kind": "coding",
+  "title": "Limit order book for one symbol",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "The book keeps a sorted price structure per side, a FIFO queue with a running total per price, and an id index: add is O(log P), best price and top volume are O(1), and cancel is amortized O(log P) in Python or O(1) in C++ with stored iterators."
+}

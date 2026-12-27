@@ -1,0 +1,11 @@
+{
+  "id": "u043",
+  "slug": "fewest_buses",
+  "kind": "coding",
+  "title": "Fewest buses between two stops",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search with buses as nodes over a stop-to-buses hash map, visiting each bus and stop once, in O(N) time and space for N total stop entries."
+}

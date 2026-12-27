@@ -1,0 +1,14 @@
+{
+  "id": "f029",
+  "slug": "color_collection_order",
+  "kind": "coding",
+  "title": "Sort colors through a RecordCollection API",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three-index (low, mid, high) in-place partition using only getColor and swap: exactly n reads, at most n swaps, O(n) time and O(1) extra space.",
+  "keep": [
+    "RecordCollection"
+  ]
+}

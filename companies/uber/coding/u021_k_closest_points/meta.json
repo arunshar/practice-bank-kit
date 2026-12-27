@@ -1,0 +1,11 @@
+{
+  "id": "u021",
+  "slug": "k_closest_points",
+  "kind": "coding",
+  "title": "K closest points to a target",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a max-heap of the k best squared distances for O(n log k) time and O(k) space, or use random-pivot quickselect with a three-way partition for O(n) expected time in place."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h009",
+  "slug": "layover_experiences",
+  "kind": "coding",
+  "title": "Layover experiences that exactly fill the time",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Scale the hours to integer tenths, then run fewest-coins dynamic programming over the total with repeats allowed: O(n*T) time and O(T) space, where T is the layover in tenths."
+}

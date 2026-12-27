@@ -1,0 +1,11 @@
+{
+  "id": "f063",
+  "slug": "nodes_equal_to_subtree_average",
+  "kind": "coding",
+  "title": "Count nodes equal to the average of their subtree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One postorder walk returns the sum and size of each subtree and compares the node with sum // size, in O(n) time and O(h) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q022",
+  "slug": "prefix_word_dictionary",
+  "kind": "coding",
+  "title": "Word dictionary with insert, search and prefix search",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Trie with a child map and an end-of-word flag per node: insert, search and starts_with each take O(m) expected time for a text of length m, using at most T + 1 nodes for T total characters."
+}

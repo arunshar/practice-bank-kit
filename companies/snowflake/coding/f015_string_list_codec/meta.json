@@ -1,0 +1,11 @@
+{
+  "id": "f015",
+  "slug": "string_list_codec",
+  "kind": "coding",
+  "title": "Encode and decode a list of strings",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Write each string as its length, a # mark and its characters, then decode with one moving index that takes exactly that many characters: O(L) time and space for encoded length L."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u017",
+  "slug": "prime_step_jump_game",
+  "kind": "coding",
+  "title": "Maximum jump score with steps of 1 or a prime ending in 3",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The DP best[i] = arr[i] + max best[i-s] over 1 and the primes ending in 3 takes O(nP) with P = 2,402 at n = 10^5, and score-ranked lists per last digit cut Python time from about 4.1 s to under 0.2 s on nine input shapes."
+}

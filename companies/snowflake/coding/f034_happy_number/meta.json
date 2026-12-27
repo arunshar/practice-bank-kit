@@ -1,0 +1,11 @@
+{
+  "id": "f034",
+  "slug": "happy_number",
+  "kind": "coding",
+  "title": "Happy number check",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Follow the digit-square sums with a seen set, then switch to Floyd's slow and fast values for O(1) extra space. Both take O(d) digit operations for a d-digit number."
+}

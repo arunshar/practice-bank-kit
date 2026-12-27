@@ -1,0 +1,11 @@
+{
+  "id": "d005",
+  "slug": "nearest_dashmart",
+  "kind": "coding",
+  "title": "Distance to the nearest DashMart on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Run one multi-source BFS from all DashMarts at distance 0, plus a second obstacle-ignoring BFS for the x cells, in O(RC) time and space; Q location queries add O(Q) table lookups."
+}

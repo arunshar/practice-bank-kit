@@ -1,0 +1,11 @@
+{
+  "id": "m114",
+  "slug": "optimizers_scaling_clustering",
+  "kind": "ml",
+  "title": "ML foundations: optimizers, scaling laws, k-means and mixtures",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Spoken ML foundations round: state each objective, its update rule, one failure and its fix, for SGD through AdamW, Kaplan and Chinchilla scaling laws, k-means at O(nkd) per iteration, and Gaussian mixture EM at O(nkd^2 + kd^3)."
+}

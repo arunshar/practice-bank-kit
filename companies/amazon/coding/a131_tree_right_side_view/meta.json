@@ -1,0 +1,11 @@
+{
+  "id": "a131",
+  "slug": "tree_right_side_view",
+  "kind": "coding",
+  "title": "Binary Tree Right Side View",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Level-by-level BFS keeps the last node of each level in O(n) time and O(w) space for width w; a right-first DFS needs only O(h) space for height h."
+}

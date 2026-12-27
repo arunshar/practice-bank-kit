@@ -1,0 +1,11 @@
+{
+  "id": "x011",
+  "slug": "strict_string_to_integer",
+  "kind": "coding",
+  "title": "Strict string to integer parser",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan left to right once, keep the total at or below zero, and compare it with a split limit before adding each digit: O(n) time and O(1) space, and the strict rules stop the scan after at most 12 characters."
+}

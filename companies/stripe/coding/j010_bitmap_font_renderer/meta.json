@@ -1,0 +1,11 @@
+{
+  "id": "j010",
+  "slug": "bitmap_font_renderer",
+  "kind": "coding",
+  "title": "BitFont bitmap renderer",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Join the same row of every glyph, wrap greedily with a running pixel width, and decode with a shape-to-character table, all linear in the font, text and bitmap size: O(F + n + H*W)."
+}

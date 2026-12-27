@@ -1,0 +1,11 @@
+{
+  "id": "a046",
+  "slug": "division_queries",
+  "kind": "coding",
+  "title": "Evaluate division queries under heavy volume",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Weighted graph with BFS per query in O(V+E); for heavy volume, precompute each name's ratio to its component root, so setup is O(V+E) and each query is O(1)."
+}

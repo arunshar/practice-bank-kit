@@ -1,0 +1,11 @@
+{
+  "id": "a034",
+  "slug": "morse_code_words",
+  "kind": "coding",
+  "title": "Morse code encoder and decoder",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Encode the dictionary into a dot/dash trie, compute which suffixes can finish in O(D + nM), then backtrack only through those positions, so listing costs about the output size."
+}

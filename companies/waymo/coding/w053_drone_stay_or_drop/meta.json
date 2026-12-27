@@ -1,0 +1,11 @@
+{
+  "id": "w053",
+  "slug": "drone_stay_or_drop",
+  "kind": "coding",
+  "title": "Drone stay or drop assignment",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Side-by-side drones in a row must alternate, so each run of consecutive columns needs one parity pattern whose droppers have all three cells below free; hash-set run walking, expected O(n) time and O(n) space (no 2-SAT needed for the base problem)."
+}

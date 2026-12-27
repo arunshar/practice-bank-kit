@@ -1,0 +1,17 @@
+{
+  "id": "s023",
+  "slug": "object_attack_path",
+  "kind": "coding",
+  "title": "Attack-path classes with a function that validates or builds a path",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check n-1 edges and at most one edge in and one out per node, walk from the only node with no incoming edge, and require full coverage: O(V+E) time and space.",
+  "keep": [
+    "Database",
+    "Edge",
+    "Node",
+    "VirtualMachine"
+  ]
+}

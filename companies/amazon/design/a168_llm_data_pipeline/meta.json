@@ -1,0 +1,11 @@
+{
+  "id": "a168",
+  "slug": "llm_data_pipeline",
+  "kind": "design",
+  "title": "Distributed preprocessing pipeline for LLM training data",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One library of versioned, pure stages runs as batch Spark or Ray jobs and as hourly micro-batches. Cheap filters run first, then exact hash dedup and MinHash-LSH near dedup (14 bands of 8), a fastText-to-GPU quality cascade, PII and eval decontamination, then tokenization into seeded, shuffled, checksummed shards published through one atomic manifest. A 20B-document snapshot takes about 19,500 core-hours, roughly 15 hours on 2,000 cores."
+}

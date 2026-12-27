@@ -1,0 +1,11 @@
+{
+  "id": "s010",
+  "slug": "most_frequent_bounded_substring",
+  "kind": "coding",
+  "title": "Maximum occurrences of a substring under length and distinct-character limits",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count only windows of length min_length with a sliding window and a hash map, because a longer qualifying piece has a qualifying prefix that occurs at least as often: O(n*m) expected time, linear for m <= 26."
+}

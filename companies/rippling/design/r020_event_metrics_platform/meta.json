@@ -1,0 +1,11 @@
+{
+  "id": "r020",
+  "slug": "event_metrics_platform",
+  "kind": "design",
+  "title": "User behavior events and metrics aggregation platform",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Durable log keyed by event_id, one Flink job that dedupes, enriches and writes idempotent per-minute totals to ClickHouse (at most 302M rows per week, about 30K rows per one-week chart), plus an Iceberg warehouse and a daily batch rebuild for late events."
+}

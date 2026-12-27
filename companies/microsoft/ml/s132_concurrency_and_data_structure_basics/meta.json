@@ -1,0 +1,11 @@
+{
+  "id": "s132",
+  "slug": "concurrency_and_data_structure_basics",
+  "kind": "ml",
+  "title": "Rapid-fire fundamentals: thread safety, deadlock, arrays and linked lists",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Give four spoken answers in about four minutes: thread safety as correctness under any interleaving, deadlock as a wait-for cycle fixed by global lock order, timeouts with back-off or no hold-and-wait, and array O(1) indexing against linked list O(1) insert at a held node."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s134",
+  "slug": "transformer_roofline_fp16",
+  "kind": "ml",
+  "title": "Transformer roofline estimate, CUDA kernel and FP32 to FP16 casting",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count FLOPs and bytes per multiply and take max(F/peak, Q/bandwidth) (22.9 ms compute floor for the practice block on an A100 at FP16), write a tiled FP16 kernel with an FP32 accumulator (2mkn FLOPs), and keep the residual stream in FP32 with FP16 branches and loss scaling."
+}

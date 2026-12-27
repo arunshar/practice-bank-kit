@@ -1,0 +1,11 @@
+{
+  "id": "x041",
+  "slug": "sentiment_service",
+  "kind": "design",
+  "title": "Online sentiment analysis service",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Serve a distilled encoder on GPUs with dynamic batching, behind a per-tenant cache keyed by release, with a linear CPU fallback, staged rollout and a daily random label sample. It is sized at 30 GPUs in three regions for a 30,000 QPS peak at 80 ms p99."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h005",
+  "slug": "smallest_number_from_digits",
+  "kind": "coding",
+  "title": "Smallest number from given digits, at or above a lower bound",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Follow the bound's digits with ten counts, leave it at the last position where a larger unused digit fits, then append the rest in ascending order: O(D) time and O(D) memory for D digits."
+}

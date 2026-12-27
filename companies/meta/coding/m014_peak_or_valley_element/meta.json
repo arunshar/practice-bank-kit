@@ -1,0 +1,11 @@
+{
+  "id": "m014",
+  "slug": "peak_or_valley_element",
+  "kind": "coding",
+  "title": "Find any peak, or any local minimum, in an array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Binary search on the slope between nums[mid] and nums[mid+1] takes O(log n) time and O(1) memory, and the 2D form searches columns by their maximum in O(R log C)."
+}

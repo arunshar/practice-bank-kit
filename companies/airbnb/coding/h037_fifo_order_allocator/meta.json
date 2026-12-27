@@ -1,0 +1,11 @@
+{
+  "id": "h037",
+  "slug": "fifo_order_allocator",
+  "kind": "coding",
+  "title": "Inventory order allocator with the oldest batches first",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Make one pass from the oldest batch and take min(remaining, available) from each, in O(N) time with O(1) working memory beyond the output (the duplicate-id check adds O(N) memory)."
+}

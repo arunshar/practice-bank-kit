@@ -1,0 +1,11 @@
+{
+  "id": "a010",
+  "slug": "bid_priority_inventory",
+  "kind": "coding",
+  "title": "Allocate inventory by bid priority",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Sort by bid descending then timestamp; in each bid group only the first min(stock, group size) customers get a unit in round one, so the rest get zero. O(n log n) time, O(n) space, independent of the stock."
+}

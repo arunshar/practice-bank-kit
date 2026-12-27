@@ -1,0 +1,11 @@
+{
+  "id": "c026",
+  "slug": "sort_larger_than_memory",
+  "kind": "coding",
+  "title": "Sort more numbers than memory can hold",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "External merge sort: sort runs of at most m integers, then k-way merge the r = ceil(n/m) runs with a min-heap, in O(n log m + n log r) = O(n log n) time, with ceil(log_f r) merge passes on disk when at most f runs merge at once."
+}

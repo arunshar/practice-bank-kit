@@ -1,0 +1,11 @@
+{
+  "id": "w057",
+  "slug": "passenger_pickup_scheduler",
+  "kind": "coding",
+  "title": "Passenger pickup scheduler",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Serve in FIFO order by jumping the clock between pickup and drop-off events, with an ordered map for waiting requests: O(1) submit and cancel, amortized O(1) advancing per request, O(n) total."
+}

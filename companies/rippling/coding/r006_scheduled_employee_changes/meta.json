@@ -1,0 +1,11 @@
+{
+  "id": "r006",
+  "slug": "scheduled_employee_changes",
+  "kind": "coding",
+  "title": "Schedule future-dated employee changes in an HR system",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Store one history row per changed field and resolve state at read time by the greatest (effective date, submission number) on or before the date, through an index: O(log N) per lookup and O(k log N) per write of k fields."
+}

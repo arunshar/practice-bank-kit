@@ -1,0 +1,11 @@
+{
+  "id": "m061",
+  "slug": "target_course_hours",
+  "kind": "coding",
+  "title": "Minimum hours to finish target courses",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk backward from all targets to keep only the needed courses, topologically sort them, and take the largest earliest finish time (heaviest prerequisite chain), in O(n + E + T) time and O(n + E) memory."
+}

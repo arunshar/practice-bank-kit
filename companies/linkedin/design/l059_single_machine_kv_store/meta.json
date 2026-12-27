@@ -1,0 +1,11 @@
+{
+  "id": "l059",
+  "slug": "single_machine_kv_store",
+  "kind": "design",
+  "title": "Single-machine key-value store that spills to files",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Small LSM tree with a full in-memory key index (log, memtable, sorted 1 GB segments, compaction by dead bytes): a put is O(log m) for a memtable of m entries plus a sequential append, a get is O(1) with at most one disk read, and the index needs about 57 to 64 GB for 10^9 keys."
+}

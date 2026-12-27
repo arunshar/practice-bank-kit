@@ -1,0 +1,11 @@
+{
+  "id": "n012",
+  "slug": "weighted_data_batcher",
+  "kind": "coding",
+  "title": "Weighted data batcher with resumable state",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Save one offset per dataset plus integer remainder credits, and give leftover slots by earliest deadline: O(B + K^2) per batch, at most K opens on resume, and under one example of share error. The random variant uses prefix sums and bisect at O(B log K + K) per batch."
+}

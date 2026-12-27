@@ -1,0 +1,11 @@
+{
+  "id": "q040",
+  "slug": "online_fraud_detection",
+  "kind": "design",
+  "title": "Online fraud detection pipeline",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two lanes share features, rules and a tree model: a synchronous 100 ms check for the 1% of risky actions, and a streaming scorer within 5 s for the rest, feeding merged cases ranked by expected loss prevented per review minute (sized for 250,000 events/s)."
+}

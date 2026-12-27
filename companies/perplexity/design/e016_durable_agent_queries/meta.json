@@ -1,0 +1,11 @@
+{
+  "id": "e016",
+  "slug": "durable_agent_queries",
+  "kind": "design",
+  "title": "Durable execution for agent queries that run for hours",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Save each agent step and its progress event in one PostgreSQL transaction, guard runs with leases and fencing epochs, and stream over SSE from a gapless per-run sequence number, so a crash repeats only the calls in flight and a reconnect costs O(missed events)."
+}

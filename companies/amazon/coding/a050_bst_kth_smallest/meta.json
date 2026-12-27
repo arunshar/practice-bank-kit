@@ -1,0 +1,11 @@
+{
+  "id": "a050",
+  "slug": "bst_kth_smallest",
+  "kind": "coding",
+  "title": "Kth smallest element in a binary search tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Iterative inorder traversal with an explicit stack that stops at visit k: O(h + k) time and O(h) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "n013",
+  "slug": "task_manager",
+  "kind": "coding",
+  "title": "Four-level task manager with TTL, quotas and look-back",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Shape A stores each task as an interval [start, end) plus timed edits, so a look-back costs O(G + k log v). Shape B keeps a sorted active list and an overdue list per user, so user calls cost O(active + newly expired)."
+}

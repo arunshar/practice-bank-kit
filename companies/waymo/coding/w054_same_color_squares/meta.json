@@ -1,0 +1,11 @@
+{
+  "id": "w054",
+  "slug": "same_color_squares",
+  "kind": "coding",
+  "title": "Count same-color squares in an unbounded grid",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash-map BFS over same-color regions, counting a region when its bounding box is w by w and its size is w^2: O(N) expected time and O(N) space."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "g029",
+  "slug": "connected_crop_arrangement",
+  "kind": "coding",
+  "title": "Connected crop arrangement on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the grid in snake (boustrophedon) order and hand out crops in consecutive runs, so each crop is a contiguous path segment and hence 4-connected. O(NM) time, which matches the output size.",
+  "keep": [
+    "garden_shape"
+  ]
+}

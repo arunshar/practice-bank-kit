@@ -1,0 +1,11 @@
+{
+  "id": "b083",
+  "slug": "min_plus_max",
+  "kind": "coding",
+  "title": "Subarray with the largest min plus max",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The maximum of any subarray has a neighbor at least as large as the minimum, so the answer is the largest sum of two neighboring elements, in O(n) time and O(1) space."
+}

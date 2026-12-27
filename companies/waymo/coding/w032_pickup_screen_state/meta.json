@@ -1,0 +1,11 @@
+{
+  "id": "w032",
+  "slug": "pickup_screen_state",
+  "kind": "coding",
+  "title": "Pickup screen with live state and currency text",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one immutable state, redraw only rows whose content changed by comparing stable ids: O(n) expected comparison and O(k) draws for k new or changed rows."
+}

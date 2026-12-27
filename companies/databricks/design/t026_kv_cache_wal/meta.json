@@ -1,0 +1,11 @@
+{
+  "id": "t026",
+  "slug": "kv_cache_wal",
+  "kind": "design",
+  "title": "Low-latency in-memory key-value cache with a write-ahead log",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Single-host striped hash map with a group-committed WAL and snapshots, then 24 Raft-replicated shards that acknowledge after 2 of 3 disks. GET is O(1) in memory, PUT is O(1) plus a shared fsync, and recovery is O(snapshot + log tail)."
+}

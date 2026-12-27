@@ -1,0 +1,11 @@
+{
+  "id": "m038",
+  "slug": "root_to_leaf_numbers",
+  "kind": "coding",
+  "title": "Sum of root-to-leaf numbers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Carry the prefix (above * 10 + digit) down an iterative DFS with an explicit stack and add it only at leaves: O(n) time and O(h) space, counting each arithmetic operation as one step."
+}

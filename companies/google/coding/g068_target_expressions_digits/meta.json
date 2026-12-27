@@ -1,0 +1,11 @@
+{
+  "id": "g068",
+  "slug": "target_expressions_digits",
+  "kind": "coding",
+  "title": "Target expressions from ordered digits",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Interval DP memoized on [l, r) that maps each value to a set of minimal-parentheses expressions tagged atom, sum or prod. The run time depends on the output size and is exponential in the worst case, and the count and existence versions use only value maps in O(N^3 V^2)."
+}

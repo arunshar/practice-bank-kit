@@ -1,0 +1,11 @@
+{
+  "id": "g042",
+  "slug": "interval_conflict_check",
+  "kind": "coding",
+  "title": "Interval conflict check for one target interval",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the list once and apply the half-open overlap test (s < b and a < e) to each interval. This is O(n) time and O(1) space with no sorting, and it meets the Omega(n) lower bound."
+}

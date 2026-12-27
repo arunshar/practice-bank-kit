@@ -1,0 +1,11 @@
+{
+  "id": "s110",
+  "slug": "todo_list_service",
+  "kind": "design",
+  "title": "Todo list full-stack service",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stateless REST API over SQL where each write bumps a per-list version that drives the cache key, ETag and live updates, with gapped integer ranks (one-row moves, rare O(n) reindex) and separate per-user read and write limits for the 500 requests per second case."
+}

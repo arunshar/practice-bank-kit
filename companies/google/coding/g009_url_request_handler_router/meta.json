@@ -1,0 +1,11 @@
+{
+  "id": "g009",
+  "slug": "url_request_handler_router",
+  "kind": "coding",
+  "title": "URL request handler router with placeholder segments",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Segment trie with literal-map children plus one placeholder slot, looked up by literal-first DFS with backtracking; O(k) insert, O(L) typical lookup (each trie node visited at most once, so never worse than O(trie size))."
+}

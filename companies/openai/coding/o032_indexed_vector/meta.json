@@ -1,0 +1,11 @@
+{
+  "id": "o032",
+  "slug": "indexed_vector",
+  "kind": "coding",
+  "title": "Dynamic array with indexed insert on a linked structure",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Doubly linked list with a pointer to every k-th node: get is O(k), add is O(k + n/k) by moving each affected pointer to its prev node, and k near sqrt(n) makes both O(sqrt n)."
+}

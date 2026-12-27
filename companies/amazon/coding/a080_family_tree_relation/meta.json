@@ -1,0 +1,11 @@
+{
+  "id": "a080",
+  "slug": "family_tree_relation",
+  "kind": "coding",
+  "title": "Family tree: are two people related",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run BFS upward from both people over parent links and stop at the first shared ancestor, in O(n + m) time per query and O(n + m) space; founder bit masks handle very many queries."
+}

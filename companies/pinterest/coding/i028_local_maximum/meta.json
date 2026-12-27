@@ -1,0 +1,11 @@
+{
+  "id": "i028",
+  "slug": "local_maximum",
+  "kind": "coding",
+  "title": "Find a local maximum in an array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on the step between neighbors keeps a range that must hold a local maximum, in O(log n) time and O(1) memory."
+}

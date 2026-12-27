@@ -1,0 +1,11 @@
+{
+  "id": "m039",
+  "slug": "random_pop_container",
+  "kind": "coding",
+  "title": "Container with insert and uniform random removal",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a gap-free array plus an element-to-index map, draw a uniform index and fill its slot with the last element: expected amortized O(1) per operation and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x005",
+  "slug": "undo_commands",
+  "kind": "coding",
+  "title": "Command system with undo by tag",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "One stack of command ids for the whole history plus one per tag, with a shared undone flag and lazy deletion: execute is O(k + 1) and undo is O(1), both amortized, with O(n + K) memory, where K is the total number of (command, tag) pairs."
+}

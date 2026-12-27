@@ -1,0 +1,11 @@
+{
+  "id": "f022",
+  "slug": "count_servers_in_tree",
+  "kind": "coding",
+  "title": "Count the nodes of a tree of servers by message passing",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Broadcast the request down and aggregate subtree counts up with a per-request pending set under a lock: 2(n-1) messages and 2h hops, plus idempotent handlers for copies and an outbox with ACKs and backoff for loss."
+}

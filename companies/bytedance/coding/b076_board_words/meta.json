@@ -1,0 +1,11 @@
+{
+  "id": "b076",
+  "slug": "board_words",
+  "kind": "coding",
+  "title": "Find dictionary words on a letter board with a trie",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One backtracking DFS walks the board and a trie of the words together and prunes finished branches, in O(S + R*C*3^L) time and O(S + R*C) space for S total letters and longest word L."
+}

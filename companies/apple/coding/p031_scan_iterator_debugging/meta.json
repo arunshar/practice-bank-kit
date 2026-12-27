@@ -1,0 +1,11 @@
+{
+  "id": "p031",
+  "slug": "scan_iterator_debugging",
+  "kind": "coding",
+  "title": "Debug a key-value store scan iterator",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lazy paged scan that includes the start key once, resumes strictly after the last raw record and holds one pending entry: O(m + c) time, O(c) memory, and at most floor(m/c) + 2 page reads for m records in range and pages of c."
+}

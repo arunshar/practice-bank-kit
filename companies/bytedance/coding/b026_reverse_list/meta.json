@@ -1,0 +1,11 @@
+{
+  "id": "b026",
+  "slug": "reverse_list",
+  "kind": "coding",
+  "title": "Reverse a linked list in place",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the list with prev and node pointers, save the next node, and point each node back at prev, in O(n) time and O(1) extra space."
+}

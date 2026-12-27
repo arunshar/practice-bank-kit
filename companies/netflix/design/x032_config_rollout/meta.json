@@ -1,0 +1,11 @@
+{
+  "id": "x032",
+  "slug": "config_rollout",
+  "kind": "design",
+  "title": "Global configuration rollout",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A replicated SQL control plane writes desired state with increasing generations, an outbox feeds a compacted bus in each region, relays stream to host agents, and a health-gated scheduler moves through 5 stages; propagation work is O(clusters) bus messages plus O(instances) reports per change."
+}

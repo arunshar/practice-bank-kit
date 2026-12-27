@@ -1,0 +1,11 @@
+{
+  "id": "d028",
+  "slug": "prediction_serving_services",
+  "kind": "coding",
+  "title": "AI Code Craft for MLE: real-time prediction services",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three HTTP services: the inference service makes one feature lookup per batch and caches immutable model versions, with a periodic deployment refresh swapped in as a whole, so a batch takes O(B F log F) time and one feature call."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x025",
+  "slug": "shared_instance",
+  "kind": "coding",
+  "title": "Create one shared object lazily and safely",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Double-checked locking that builds fully and then publishes through a volatile or acquire/release reference: O(1) per call, no lock after creation, and at most T + f lock acquisitions for T threads and f failed creations."
+}

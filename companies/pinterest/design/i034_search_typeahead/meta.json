@@ -1,0 +1,11 @@
+{
+  "id": "i034",
+  "slug": "search_typeahead",
+  "kind": "design",
+  "title": "Design search typeahead suggestions",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "In-memory radix tree with the top 10 stored on busy nodes, a daily snapshot plus a live overlay ranked by combined score, and a 10-second edge cache. A read costs O(L + K), and a score rise repairs about L ancestor nodes."
+}

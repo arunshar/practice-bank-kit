@@ -1,0 +1,11 @@
+{
+  "id": "d009",
+  "slug": "best_order_window",
+  "kind": "coding",
+  "title": "Start day of the best run of days",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a running sum over the fixed k-day window and replace the best only on a strictly larger sum, in O(n) time and O(1) extra space."
+}

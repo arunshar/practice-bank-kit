@@ -1,0 +1,11 @@
+{
+  "id": "b006",
+  "slug": "calculator",
+  "kind": "coding",
+  "title": "Evaluate an integer expression, with and without parentheses",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One scan keeps a settled total and one open term, and saves (total, term, operator, sign) at each \"(\", in O(n) time and O(depth) space, or O(1) space without brackets. The ^ follow-up uses two stacks."
+}

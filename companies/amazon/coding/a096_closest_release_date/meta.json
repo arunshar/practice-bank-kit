@@ -1,0 +1,11 @@
+{
+  "id": "a096",
+  "slug": "closest_release_date",
+  "kind": "coding",
+  "title": "Version with the closest release date",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Convert dates to day numbers and scan once for the smallest (distance, date) pair in O(n) time; on sorted input, binary search and compare the two neighbors of the target in O(log n)."
+}

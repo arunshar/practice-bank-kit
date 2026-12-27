@@ -1,0 +1,11 @@
+{
+  "id": "a056",
+  "slug": "event_stream_iterator",
+  "kind": "coding",
+  "title": "Chronological iterator over several event streams",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Min-heap with one head per stream keyed by (timestamp, stream index), refilled from the popped stream: O(k + N log(k+1)) time and O(k) extra memory."
+}

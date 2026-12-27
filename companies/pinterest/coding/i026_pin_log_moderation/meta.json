@@ -1,0 +1,11 @@
+{
+  "id": "i026",
+  "slug": "pin_log_moderation",
+  "kind": "coding",
+  "title": "Pin log moderation alerts",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check the user in a hash set first, then scan each text once with an Aho-Corasick automaton: O(P) expected build for P phrase characters, O(n) expected per text of n characters."
+}

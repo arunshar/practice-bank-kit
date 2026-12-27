@@ -1,0 +1,11 @@
+{
+  "id": "j054",
+  "slug": "payment_webhook_delivery",
+  "kind": "design",
+  "title": "Design a payment webhook system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the event through an outbox in the payment transaction, then fan out into merchant-sharded delivery rows. One leased dispatcher per shard sends signed POSTs with a 72-hour retry window, per-endpoint limits and a breaker. Sized for an assumed 12,000 events/s peak (21,600 attempts/s, about 10,700 open calls, 32 shards)."
+}

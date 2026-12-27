@@ -1,0 +1,11 @@
+{
+  "id": "s030",
+  "slug": "max_consecutive_ones",
+  "kind": "coding",
+  "title": "Longest run of ones after flipping at most K zeros",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window that keeps the longest block with at most k zeros: O(n) time and O(1) extra space."
+}

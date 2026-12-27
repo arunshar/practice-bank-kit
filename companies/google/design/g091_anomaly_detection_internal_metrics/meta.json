@@ -1,0 +1,11 @@
+{
+  "id": "g091",
+  "slug": "anomaly_detection_internal_metrics",
+  "kind": "design",
+  "title": "Team-match discussion: design a model and an anomaly-detection system for internal metrics",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Model each series with a seasonal forecast (Holt-Winters plus a holiday calendar) and score the residual with a robust z, CUSUM for level shifts and a daily slope test for drift. Add persistence, dependency-aware grouping, suppression and a feedback-trained ranker. Stateful stream workers do O(1) work per point and keep about 4 GB of state for 1M series."
+}

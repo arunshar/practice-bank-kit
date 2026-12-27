@@ -1,0 +1,11 @@
+{
+  "id": "j061",
+  "slug": "monthly_calendar_printout",
+  "kind": "coding",
+  "title": "Print a monthly calendar without date libraries",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count the days elapsed since Monday 1 January 1900 (leap years by three divisions) to place day 1, then lay out Sunday-first weeks: O(1) time and space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "n027",
+  "slug": "model_weight_distribution",
+  "kind": "design",
+  "title": "Copy a model checkpoint to hundreds of hosts as fast as possible",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 13,
+  "one_line": "A chunked peer-to-peer swarm (64 MB chunks, rarest-first, verified and forwarded on arrival) nears the lower bound of (M - 1 + ceil(log2(N+1))) chunk times, about 400 s for 500 GB at 10 Gbps, against N x F/B = 40,000 s for direct pulls by 100 hosts."
+}

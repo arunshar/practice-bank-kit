@@ -1,0 +1,11 @@
+{
+  "id": "c061",
+  "slug": "return_horizon_and_portfolio",
+  "kind": "ml",
+  "title": "Short and long return horizons, and a two-asset portfolio",
+  "topic": "Probability and statistics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Match signal, sample size, validation and cost to the return horizon; the 50/50 mix returns 1.5% with standard deviation sqrt(1.25 + rho)% (0.5% to 1.5%, about 1.12% at rho = 0), in O(1) closed form."
+}

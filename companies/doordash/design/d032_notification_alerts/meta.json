@@ -1,0 +1,11 @@
+{
+  "id": "d032",
+  "slug": "notification_alerts",
+  "kind": "design",
+  "title": "Notification and alert system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Commit the alert with an outbox row, fan out in 1,024 resumable user-hash shards into queues per channel and class, and dedupe on a durable (user_id, alert_id, channel) row; work is O(recipients x channels) with O(page) memory per worker."
+}

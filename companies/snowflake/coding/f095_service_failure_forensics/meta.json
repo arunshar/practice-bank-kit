@@ -1,0 +1,11 @@
+{
+  "id": "f095",
+  "slug": "service_failure_forensics",
+  "kind": "coding",
+  "title": "Trace a service outage from logs and call dependencies",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search for the first error line in O(log n), then BFS on the reversed call graph and a longest path over it (acyclic case), both O(V + E)."
+}

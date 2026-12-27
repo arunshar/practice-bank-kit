@@ -1,0 +1,11 @@
+{
+  "id": "u078",
+  "slug": "driver_leaderboard",
+  "kind": "design",
+  "title": "Driver review leaderboard",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Exact per-driver daily count and star sum written with the review, a smoothed 90-day score, and one Redis sorted set per city with a daily rebuild and swap: O(log n) update and rank, O(log n + K) top K."
+}

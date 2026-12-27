@@ -1,0 +1,11 @@
+{
+  "id": "o034",
+  "slug": "network_endpoint",
+  "kind": "coding",
+  "title": "Online assessment: endpoint of a single-link network",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store the links in a dictionary and walk with a visited set, looking one step ahead so the current node is the answer at an end or before a repeat: O(n) time and O(n) space."
+}

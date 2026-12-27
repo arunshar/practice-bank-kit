@@ -1,0 +1,11 @@
+{
+  "id": "h050",
+  "slug": "distributed_key_value_store",
+  "kind": "design",
+  "title": "Design a distributed key-value store",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Leaderless consistent hash ring with virtual nodes and one replica per zone (N=3, W=2, reads at ONE or QUORUM), versioned cells with absolute expiry, and tombstones that are removed only after repair or a namespace maximum TTL. Adding a node moves about 1/n of a zone's copy."
+}

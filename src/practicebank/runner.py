@@ -40,7 +40,7 @@ class Outcome:
         if self.status == "target_error":
             return f"the file does not import ({self.output})"
         if self.status == "tests_error":
-            return f"test_solution.py does not import ({self.output})"
+            return f"a test file does not import ({self.output})"
         return self.output
 
 
@@ -51,14 +51,14 @@ def run_target(question: Question, target: str, timeout: float = DEFAULT_TIMEOUT
 
 def run_file(question: Question, target: Path, timeout: float = DEFAULT_TIMEOUT) -> Outcome:
     """Run the tests of `question` against any file."""
-    tests = question.file("test_solution.py")
-    for path in (target, tests):
+    tests = question.test_files()
+    for path in (target, tests[0]):
         if not path.is_file():
             return Outcome("missing", output=f"{path.name} does not exist")
     worker = Path(__file__).with_name("worker.py")
     with tempfile.TemporaryDirectory() as folder:
         report = Path(folder) / "report.json"
-        command = [sys.executable, "-B", str(worker), str(target), str(tests), str(report)]
+        command = [sys.executable, "-B", str(worker), str(target), str(report), *map(str, tests)]
         try:
             done = subprocess.run(  # noqa: S603
                 command,

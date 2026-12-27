@@ -1,0 +1,11 @@
+{
+  "id": "e006",
+  "slug": "embedding_model_service",
+  "kind": "coding",
+  "title": "Embedding model service with batched requests and shutdown",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Callers enqueue requests and get futures, and one collector at a time fills a FIFO batch until a size, token or wait limit closes it, then calls the model outside all locks: O(1) amortized batching work per request plus O(L) to validate L tokens."
+}

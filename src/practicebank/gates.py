@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tempfile
 from collections import Counter
@@ -37,13 +38,19 @@ class Report:
 
 
 def check(
-    bank: Bank, questions: Sequence[Question] | None = None, timeout: float = DEFAULT_TIMEOUT
+    bank: Bank,
+    questions: Sequence[Question] | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+    jobs: int | None = None,
 ) -> Report:
-    """Check the given questions, or the whole bank."""
+    """Check the given questions, or the whole bank.
+
+    `jobs` is the number of questions that run at one time. The default is one per processor,
+    because a test that measures time can fail when the machine runs too many at once."""
     chosen = bank.questions() if questions is None else list(questions)
     report = Report()
     uses = Counter(q.id for q in bank.questions())
-    with ThreadPoolExecutor() as pool:
+    with ThreadPoolExecutor(max_workers=jobs or os.cpu_count() or 4) as pool:
         parts = list(pool.map(lambda q: _check_question(q, timeout), chosen))
     for question, part in zip(chosen, parts):
         if uses[question.id] > 1:

@@ -1,0 +1,11 @@
+{
+  "id": "n024",
+  "slug": "nested_transaction_store",
+  "kind": "coding",
+  "title": "Key-value store with nested transactions and value counts",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one live dict, a value-to-count dict, and one first-touch undo log per open transaction: O(1) get/set/delete/count/begin, O(k) rollback, and O(min(k, p)) nested commit by merging the smaller log."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b111",
+  "slug": "short_video_recs",
+  "kind": "design",
+  "title": "Short-video recommendation system",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A four-stage funnel (2,800 retrieved, 2,000 filtered, 300 finely ranked, 8 shown) with a calibrated multi-task ranker, logged point-in-time features, inline plus streamed fresh actions and a staged 5% exploration budget, inside a 185 ms budget at 60,000 requests/s."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p029",
+  "slug": "one_month_date_gap",
+  "kind": "coding",
+  "title": "Classify the gap between two dates against one month",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Number each month as 12*year + month, then compare (month number, day) with the same day one month later, in O(1) time and O(1) space."
+}

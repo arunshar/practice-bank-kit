@@ -1,0 +1,11 @@
+{
+  "id": "c007",
+  "slug": "exchange_best_quotes",
+  "kind": "coding",
+  "title": "Best bid and ask per exchange and across all exchanges",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Each exchange side uses a price-to-quantity dictionary plus a heap with lazy deletion, and one extra market-wide ladder sums all exchanges, so updates take O(log L) amortized and both quote queries take O(1)."
+}

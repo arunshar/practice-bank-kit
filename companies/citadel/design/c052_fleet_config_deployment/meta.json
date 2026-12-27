@@ -1,0 +1,11 @@
+{
+  "id": "c052",
+  "slug": "fleet_config_deployment",
+  "kind": "design",
+  "title": "Safe configuration changes and deployments for 200 services",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Immutable releases bind one build to one rendered configuration, a SQL registry holds desired state with rising generations, pull agents reconcile through gated stages, and rollback re-points to the saved good release (about 250 s for all reachable sites); no algorithmic complexity applies."
+}

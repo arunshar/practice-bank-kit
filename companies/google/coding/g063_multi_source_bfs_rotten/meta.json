@@ -1,0 +1,11 @@
+{
+  "id": "g063",
+  "slug": "multi_source_bfs_rotten",
+  "kind": "coding",
+  "title": "Rotten oranges and multi-source BFS (taxis), with a signal-propagation variant",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Seed one BFS queue with every source at distance 0 (a virtual super source), giving O(RC) time and space. The signal variant returns the max distance over targets. Removing one blocker reruns the BFS once per useful blocker, O((B+1)RC)."
+}

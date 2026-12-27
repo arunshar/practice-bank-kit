@@ -1,0 +1,11 @@
+{
+  "id": "a139",
+  "slug": "job_scheduler",
+  "kind": "design",
+  "title": "Distributed job scheduler with execution logs",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded PostgreSQL is the source of truth, with a transactional outbox to an at-least-once queue, leased and fenced claims, and exactly-once effects through a stable effect_key at the sink; sized for 100M runs/day, about 6,000 runs/s at peak (complexity notation does not apply)."
+}

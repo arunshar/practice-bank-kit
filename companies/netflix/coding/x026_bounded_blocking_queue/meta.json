@@ -1,0 +1,11 @@
+{
+  "id": "x026",
+  "slug": "bounded_blocking_queue",
+  "kind": "coding",
+  "title": "Bounded queue that blocks when full or empty",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a deque, one mutex and two condition variables (not_full, not_empty), each checked in a while loop. Every call takes O(1) time apart from blocking, and the space is O(capacity)."
+}

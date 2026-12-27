@@ -1,0 +1,11 @@
+{
+  "id": "a087",
+  "slug": "parking_lot_with_charging",
+  "kind": "coding",
+  "title": "Parking lot with EV charging",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one min-heap of free spot ids per (size, charger) group plus a plate-to-spot map, so park and leave each take O(log n) time with O(n) memory."
+}

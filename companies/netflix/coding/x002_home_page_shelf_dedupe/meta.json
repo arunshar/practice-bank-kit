@@ -1,0 +1,11 @@
+{
+  "id": "x002",
+  "slug": "home_page_shelf_dedupe",
+  "kind": "coding",
+  "title": "Remove repeated titles across home page shelves",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One pass with a page-wide set of visible titles plus a per-shelf set (a single set suffices when the whole page must be unique), O(N) expected time for N titles."
+}

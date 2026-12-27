@@ -1,0 +1,11 @@
+{
+  "id": "b036",
+  "slug": "digit_groups",
+  "kind": "coding",
+  "title": "Repeatedly replace digit groups with their sums",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Simulate the rounds, building each new string in one linear pass while len > k; for k >= 2 the lengths shrink geometrically, so the total is O(n) time over O(log n) rounds with O(n) space."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "g015",
+  "slug": "expression_tree_leaf_flip",
+  "kind": "coding",
+  "title": "Expression tree single-leaf mutation",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Cache subtree values in one pass, then push a top-down sensitivity flag through the tree. AND passes a flip when its sibling is True, OR when its sibling is False, and XOR and NOT always pass it. Each answer is the base root value XOR the leaf's flag, for O(n) time and O(n) space. The expected path recompute with early stop costs O(n + sum of depths).",
+  "keep": [
+    "AND",
+    "NOT",
+    "OR",
+    "XOR",
+    "leaf"
+  ]
+}

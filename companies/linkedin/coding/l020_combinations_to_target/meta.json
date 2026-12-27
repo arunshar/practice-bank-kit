@@ -1,0 +1,11 @@
+{
+  "id": "l020",
+  "slug": "combinations_to_target",
+  "kind": "coding",
+  "title": "Unique combinations that sum to a target (Combination Sum II)",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort, then backtrack with same-depth duplicate skipping and an early stop: O(n log n + N + S) time for N distinct partial combinations and output size S (loosely O(n * 2^n)), with O(n) extra space."
+}

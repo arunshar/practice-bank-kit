@@ -1,0 +1,11 @@
+{
+  "id": "a130",
+  "slug": "task_cooldown",
+  "kind": "coding",
+  "title": "Task Scheduler with a cooldown",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the labels and return max(N, (f-1)(n+1) + m), where f is the largest count and m is the number of labels tied for it: O(N) time and O(k) memory for k distinct labels."
+}

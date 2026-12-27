@@ -1,0 +1,11 @@
+{
+  "id": "c010",
+  "slug": "priority_task_scheduler",
+  "kind": "coding",
+  "title": "Scheduler that runs the highest-priority task and allows cancel",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Max-heap with lazy deletion, a per-insert ticket and an id-to-ticket map, rebuilt when over about half is stale: insert and execute O(log n) amortized, delete O(1) amortized, O(n) space."
+}

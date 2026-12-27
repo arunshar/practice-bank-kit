@@ -1,0 +1,11 @@
+{
+  "id": "m100",
+  "slug": "game_monetization_metrics",
+  "kind": "design",
+  "title": "Product metrics for a gaming monetization product",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Steer on 28-day retained net revenue with a driver tree and harm, trust and quality guardrails, computed from an append-only ledger through one metric registry, and check data against independent sources before naming a cause (about 500M events and 300K purchases per day, at most 30K aggregate rows per day)."
+}

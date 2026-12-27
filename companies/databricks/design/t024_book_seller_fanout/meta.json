@@ -1,0 +1,11 @@
+{
+  "id": "t024",
+  "slug": "book_seller_fanout",
+  "kind": "design",
+  "title": "Buy a book at the lowest price from many outside sellers",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 13,
+  "one_line": "Async API with a transactional outbox, a parallel price gather with a fixed 5 s deadline behind a per-seller gateway (rate limit, breaker, cache), then one idempotent price-capped order at a time with the seller charging a scoped token; up to 200 seller calls per request, done in under 20 s."
+}

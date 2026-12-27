@@ -1,0 +1,11 @@
+{
+  "id": "u098",
+  "slug": "travelers_per_city_triplet",
+  "kind": "coding",
+  "title": "Distinct travelers per three-city run",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group trips by traveler, sort by (timestamp, city), count each traveler's set of 3-city windows once, then sort the triplets: O(n log n) time, O(n) space."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "l048",
+  "slug": "log_priority_window",
+  "kind": "coding",
+  "title": "AI Coding: log processing by priority and time window in an existing codebase",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Create all levels in order, append each record and stable-sort by time in O(n log n); for the window, compute the start as at - at % w and filter in O(n + k log k), or keep records keyed by window number for repeated questions.",
+  "keep": [
+    "format_record",
+    "parse_log"
+  ]
+}

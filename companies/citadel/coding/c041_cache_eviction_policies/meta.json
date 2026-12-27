@@ -1,0 +1,11 @@
+{
+  "id": "c041",
+  "slug": "cache_eviction_policies",
+  "kind": "coding",
+  "title": "LRU cache, LFU cache, then a cache with its own eviction rule",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One shared cache class with three hooks. LRU uses a dict plus a linked list and LFU uses one list per use count, both O(1) average. The custom rule costs O(n) per eviction, and a score heap costs O(log n) amortized."
+}

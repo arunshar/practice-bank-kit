@@ -1,0 +1,11 @@
+{
+  "id": "s072",
+  "slug": "inform_time_hierarchy",
+  "kind": "coding",
+  "title": "Longest inform time in an employee hierarchy, with validation",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check manager ranges and the single root, walk down from the root once carrying elapsed time, and treat fewer than n visited employees as a cycle. O(n) time and O(n) space."
+}

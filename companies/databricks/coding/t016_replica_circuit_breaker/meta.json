@@ -1,0 +1,11 @@
+{
+  "id": "t016",
+  "slug": "replica_circuit_breaker",
+  "kind": "coding",
+  "title": "Circuit breaker with primary and replica failover",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lock only the admit and record steps, tag each call with a generation number so late results are ignored, and route over one breaker per server: O(1) per breaker step, O(s) per routed request, O(M) memory for the window variant."
+}

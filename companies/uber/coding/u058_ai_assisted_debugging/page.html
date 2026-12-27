@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Practice transfers</title>
+<h1>Practice transfers</h1>
+<form id="form">
+  <label>From <input name="from" value="ana"></label>
+  <label>To <input name="to" value="bo"></label>
+  <label>Dollars <input name="amount" value="19.99"></label>
+  <button>Send</button>
+</form>
+<p id="message"></p>
+<table><tbody id="rows"></tbody></table>
+<script src="/client.js"></script>
+<script>
+  const ACCOUNTS = ["ana", "bo", "cy"];
+
+  async function post(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, reply: await response.json() };
+  }
+
+  async function refresh() {
+    const rows = document.getElementById("rows");
+    const balances = await Promise.all(ACCOUNTS.map(async (id) => {
+      const response = await fetch("/accounts/" + encodeURIComponent(id));
+      return (await response.json()).balance_cents;
+    }));
+    rows.replaceChildren(...ACCOUNTS.map((id, index) => {
+      const row = document.createElement("tr");
+      for (const text of [id, balances[index] + " cents"]) {
+        row.appendChild(document.createElement("td")).textContent = text;
+      }
+      return row;
+    }));
+  }
+
+  document.getElementById("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.target.querySelector("button");
+    const message = document.getElementById("message");
+    button.disabled = true;
+    try {
+      const form = Object.fromEntries(new FormData(event.target));
+      const answer = await sendTransfer(post, form);
+      message.textContent = answer.reply.error || "Transfer " + answer.reply.transfer_id + " is done.";
+    } catch (error) {
+      message.textContent = error.message;
+    }
+    button.disabled = false;
+    refresh();
+  });
+
+  refresh();
+</script>

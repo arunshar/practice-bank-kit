@@ -1,0 +1,11 @@
+{
+  "id": "f045",
+  "slug": "most_events_attended",
+  "kind": "coding",
+  "title": "Maximum number of events that can be attended",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sweep the days with a min-heap of end days, attend the open event that ends first, and jump over idle days: O(n log n) time and O(n) space."
+}

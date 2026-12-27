@@ -1,0 +1,11 @@
+{
+  "id": "m052",
+  "slug": "cashback_bank",
+  "kind": "coding",
+  "title": "Online assessment: banking with cashback",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Credit due cashback at the start of every call from a first-in, first-out queue (the wait is fixed), and merge by linking account objects: O(1) amortized queue work per payment, O(log C) amortized owner lookup over C accounts ever created, and O(A log n) for top_spenders over A open accounts."
+}

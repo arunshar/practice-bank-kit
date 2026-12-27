@@ -1,0 +1,11 @@
+{
+  "id": "w009",
+  "slug": "repeated_letter_dictionary",
+  "kind": "coding",
+  "title": "Dictionary words behind a string with repeated letters",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shrink each run of the string once and keep the dictionary words equal to it, in O(n + k + L) time; the double-letter variant compares precomputed runs in the same bound."
+}

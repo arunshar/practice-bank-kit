@@ -1,0 +1,11 @@
+{
+  "id": "k023",
+  "slug": "crypto_trading_ui",
+  "kind": "design",
+  "title": "Frontend of a crypto trading platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge market data into 10 sequence-checked frames per second outside React, let the server decide every order status with an idempotent client order id, and build from four component layers. The cost is about 18.5 KB/s per screen and 2% of the main thread, assuming 2 ms per update."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w045",
+  "slug": "locks_and_hash_tables_basics",
+  "kind": "ml",
+  "title": "Spoken questions on locks, threads and hash tables",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Guard shared data with one RAII-held mutex, and replace the hash table with a direct-address array of 2^16 counters, for O(n + 2^16) time and O(2^16) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f079",
+  "slug": "rpc_layer_over_rest",
+  "kind": "design",
+  "title": "RPC abstraction over hand-written REST calls",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Contract-generated client and server stubs over a shared runtime (discovery, deadlines, budgeted retries, JSON or gRPC transport), with a server-side duplicate filter committed in the same transaction as the write; each keyed call adds one indexed insert, one update and no proxy hop."
+}

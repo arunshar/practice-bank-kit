@@ -1,0 +1,11 @@
+{
+  "id": "a069",
+  "slug": "valid_brackets",
+  "kind": "coding",
+  "title": "Valid parentheses",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with a stack of unclosed opening brackets, match each closer against the top, and require an empty stack at the end: O(n) time, O(n) worst-case space."
+}

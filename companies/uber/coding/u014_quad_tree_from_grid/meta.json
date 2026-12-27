@@ -1,0 +1,11 @@
+{
+  "id": "u014",
+  "slug": "quad_tree_from_grid",
+  "kind": "coding",
+  "title": "Construct a quad tree from a binary grid",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Build the four quarters first and merge four equal leaves into one leaf, which takes O(n^2) time and O(log n) extra space beyond the output."
+}

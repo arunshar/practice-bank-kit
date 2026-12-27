@@ -1,0 +1,11 @@
+{
+  "id": "p004",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "LRU cache with fewer writes and concurrent use",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A hash map plus a doubly linked list with one sentinel gives O(1) average get and put in O(capacity) space. Follow-ups use hit buffering, interval refresh, CLOCK, one mutex, shards, and CLOCK under a reader-writer lock."
+}

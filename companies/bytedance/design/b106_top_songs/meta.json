@@ -1,0 +1,11 @@
+{
+  "id": "b106",
+  "slug": "top_songs",
+  "kind": "design",
+  "title": "Top ten songs for each country in near real time",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Log keyed by user, stream dedup and two-stage counts per (country, song, 10-minute bucket), exact merge of per-shard top 50 lists, and in-memory charts: O(1) amortized per event, O(P log 50) rescan of P active pairs per refresh, O(1) per read."
+}

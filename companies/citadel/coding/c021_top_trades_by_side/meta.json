@@ -1,0 +1,11 @@
+{
+  "id": "c021",
+  "slug": "top_trades_by_side",
+  "kind": "coding",
+  "title": "Top ten buy trades and top ten sell trades",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the k best trades per side in a bounded heap with the worst kept trade on top, ranked by exact Decimal notional: O(n log k) time and O(k) extra space for selection."
+}

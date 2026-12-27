@@ -1,0 +1,11 @@
+{
+  "id": "g081",
+  "slug": "support_chat_virtual_agent",
+  "kind": "design",
+  "title": "Customer-support chat with a virtual agent and human escalation",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "WebSocket gateways plus a per-conversation ordered log keyed by conversation ID, a Spanner conversation row whose state machine moves by compare-and-set with a fencing epoch so each conversation has one owner, per-skill priority queues with a leader router and heartbeat presence, and a calibrated per-intent escalation scorer. The bot's LLM calls are the main cost, at about 2,300 per second at peak."
+}

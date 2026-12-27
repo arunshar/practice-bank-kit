@@ -1,0 +1,11 @@
+{
+  "id": "t015",
+  "slug": "linear_regression_fit",
+  "kind": "coding",
+  "title": "Linear regression trained with hand-written gradient descent",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Full-batch gradient descent on MSE, with both derivatives (2 times the mean of error times x, and 2 times the mean error) computed before either update: O(Tn) time and O(n + T) memory. A variant that collects five sums in one pass runs in O(n + T)."
+}

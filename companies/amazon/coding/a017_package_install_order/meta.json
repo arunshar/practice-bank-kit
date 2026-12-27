@@ -1,0 +1,11 @@
+{
+  "id": "a017",
+  "slug": "package_install_order",
+  "kind": "coding",
+  "title": "Install packages with dependencies or return the build order",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Iterative postorder DFS with visiting and visited sets, in O(V + E) time and O(V) extra space. The rerun follow-up reverses the edges and filters a full valid order, with O(V + E) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h019",
+  "slug": "duplicate_user_records",
+  "kind": "coding",
+  "title": "Account merge and duplicate user records",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass with a dictionary keyed by (attribute, value) labels records in O(nk) expected time and O(nk) space, and union-find with a stored smallest index handles the grouping and merge variants."
+}

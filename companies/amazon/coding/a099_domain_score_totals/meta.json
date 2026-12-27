@@ -1,0 +1,11 @@
+{
+  "id": "a099",
+  "slug": "domain_score_totals",
+  "kind": "coding",
+  "title": "Domain score accumulation",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Insert labels right to left into a trie, then walk down once with a running sum and record it at childless nodes: O(L) expected time and O(L) space, where L is the total number of characters."
+}

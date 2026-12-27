@@ -1,0 +1,11 @@
+{
+  "id": "l004",
+  "slug": "merge_nary_trees",
+  "kind": "coding",
+  "title": "Merge two N-ary trees by node key",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Walk matched node pairs with an explicit stack and index children by key, in expected O(n + m) time and O(n + m) space, plus O(sum of d log d) to sort siblings for the text output."
+}

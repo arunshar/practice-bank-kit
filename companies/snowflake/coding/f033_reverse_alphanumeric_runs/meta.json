@@ -1,0 +1,11 @@
+{
+  "id": "f033",
+  "slug": "reverse_alphanumeric_runs",
+  "kind": "coding",
+  "title": "Reverse each alphanumeric run in a string",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once for each maximal ASCII alphanumeric run and reverse it with two pointers, in O(n) time with O(n) space for the Python copy or O(1) extra space on a mutable list."
+}

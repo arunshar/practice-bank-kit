@@ -1,0 +1,11 @@
+{
+  "id": "p096",
+  "slug": "metric_range_aggregation",
+  "kind": "coding",
+  "title": "Metric collection with time range aggregation",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a per-key balanced tree (treap) ordered by time, with count, sum, min and max cached in each subtree, for O(log m) expected add and aggregate."
+}

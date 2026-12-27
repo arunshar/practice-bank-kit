@@ -1,0 +1,11 @@
+{
+  "id": "i027",
+  "slug": "longest_repeated_run",
+  "kind": "coding",
+  "title": "Longest run of one repeated character (LC 1446)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once, tracking the length of the run that ends at the current character and the best length so far: O(n) time, O(1) extra space, and linear time is the best possible worst case."
+}

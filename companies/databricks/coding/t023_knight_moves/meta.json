@@ -1,0 +1,11 @@
+{
+  "id": "t023",
+  "slug": "knight_moves",
+  "kind": "coding",
+  "title": "Minimum knight moves on an N x N board",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search with an early stop takes O(min(n^2, d^2)) time and space for an answer of d moves. A proved closed form with one corner exception takes O(1) arithmetic steps on an empty board with n >= 5."
+}

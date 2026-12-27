@@ -1,0 +1,11 @@
+{
+  "id": "f084",
+  "slug": "bulk_load_from_s3",
+  "kind": "design",
+  "title": "Bulk data load from S3 to a database",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Freeze a file manifest, stream chunks with parallel COPY into hidden per-shard staging tables, commit rows and a ledger row in one shard transaction for exactly-once effect, then verify and publish through one catalog version; 4 TB raw over 16 shards takes about 2.4 hours under assumed rates."
+}

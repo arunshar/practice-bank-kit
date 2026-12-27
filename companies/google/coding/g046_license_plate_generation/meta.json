@@ -1,0 +1,11 @@
+{
+  "id": "g046",
+  "slug": "license_plate_generation",
+  "kind": "coding",
+  "title": "License plate generation",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Skip whole groups of size 10^(L-j)*26^j, then split the remainder with one divmod into base-10 digit and base-26 letter parts: O(L) time and O(L) space per query."
+}

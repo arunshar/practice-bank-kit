@@ -1,0 +1,11 @@
+{
+  "id": "q042",
+  "slug": "topic_messaging_system",
+  "kind": "design",
+  "title": "Topic messaging system in the style of ROS",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Replicated registry for discovery, direct node-to-node links, and one history ring per topic with a cursor per reader and QoS profiles (publish is O(1) for KEEP_LAST, memory is O(depth) plus one cursor per reader), with small domains joined by gateways for scale."
+}

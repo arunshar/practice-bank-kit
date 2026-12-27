@@ -1,0 +1,11 @@
+{
+  "id": "u042",
+  "slug": "wildcard_file_system",
+  "kind": "coding",
+  "title": "In-memory file system with wildcard cd",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Carry a set of candidate directories through the path components, and let each \"*\" expand it with one visited-set traversal: O(L + p*n) time and O(L + n) space for a wildcard cd, O(L) for a plain cd."
+}

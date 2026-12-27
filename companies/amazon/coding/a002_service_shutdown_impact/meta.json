@@ -1,0 +1,11 @@
+{
+  "id": "a002",
+  "slug": "service_shutdown_impact",
+  "kind": "coding",
+  "title": "Services made unavailable by a shutdown",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Reverse the edges to map each dependency to its consumers, then run one BFS from all shut-down services together and leave the seeds out; O(V + E) time and space."
+}

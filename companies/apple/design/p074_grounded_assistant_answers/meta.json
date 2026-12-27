@@ -1,0 +1,11 @@
+{
+  "id": "p074",
+  "slug": "grounded_assistant_answers",
+  "kind": "design",
+  "title": "Grounded spoken answers for a voice assistant",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run tools, extract typed evidence with required facts, generate with value slots, verify each sentence, then format for voice with a template fallback; about 253 busy accelerators at an assumed 10,400 generated replies/s peak and a 1.4 s p95 to first audio."
+}

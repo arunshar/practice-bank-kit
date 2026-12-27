@@ -1,0 +1,11 @@
+{
+  "id": "q027",
+  "slug": "remove_prefix_strings",
+  "kind": "coding",
+  "title": "Remove strings that are prefixes of others",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the distinct strings and check only the next neighbor, in O((n + T) log n) time for T total characters; a trie gives O(n + T) expected time and handles streaming arrivals."
+}

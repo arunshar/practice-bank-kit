@@ -18,7 +18,29 @@ my-bank/
   reviews.csv              your review log (git ignores it)
 ```
 
-The tool finds the bank by searching upward from the current folder. The `--root` option and the `PRACTICEBANK_ROOT` environment variable name a bank directly.
+The tool finds the bank by searching upward from the current folder. The `--bank` option and the `PRACTICEBANK_ROOT` environment variable name a bank directly. `--root` is an older name for `--bank`.
+
+### Flat banks and projects with many banks
+
+A second layout leaves out the `bank/` level. A folder with a `bank.json` file is a flat bank, and its `coding/`, `design/` and `ml/` folders sit next to that file. The file holds one object, and its optional `name` appears in the title of the index.
+
+```text
+companies/
+  google/
+    bank.json              {"name": "Google"}
+    coding/<id>_<slug>/    the same files as in the classic layout
+    design/<id>_<slug>/
+    ml/<id>_<slug>/
+    INDEX.md
+    reviews.csv            your review log for this bank (git ignores it)
+```
+
+A project can hold its own bank and any number of flat banks in `companies/`. Each bank has its own ids, its own index and its own review log.
+
+- `practicebank --bank companies/google test g001` names the bank. A plain name such as `--bank google` also works when a parent folder holds `companies/google`.
+- A command that runs inside `companies/google` finds that bank, because the search stops at the first folder that is a bank.
+- `practicebank banks` lists the banks of the project, and `--json` prints their folders as a JSON list.
+- `practicebank --all-banks gates` runs `gates` for each bank in turn and fails when any bank fails. The option also works with `blank`, `test` and `index`.
 
 ## Modules
 
@@ -38,6 +60,8 @@ The tool finds the bank by searching upward from the current folder. The `--root
 
 Every test file imports names with `from solution import ...`. The worker decides which file answers to that module name.
 
+A question may have more test files next to `test_solution.py`. The runner adds every file named `test_*.py` in the question folder to the same run, and the blank generator reads the names that each of them imports.
+
 | Target | File | Expected result |
 |---|---|---|
 | `solution` | `solution.py` | Every test passes. |
@@ -45,6 +69,8 @@ Every test file imports names with `from solution import ...`. The worker decide
 | `candidate` | `ai_candidate.py` | At least one test fails until you fix the planted bugs. |
 
 The worker never puts the question folder on `sys.path`. A broken exercise therefore reports its own import error, and it can never pass because Python picked up `solution.py` by accident. For the same reason, a solution cannot import another file from its folder.
+
+Some tests start a process pool, and a new process imports modules by name. During a run, the worker therefore adds a temporary folder to `sys.path`. That folder holds a link named `solution.py` that points to the target, and one link per test file.
 
 Each run uses its own process with a time limit of 60 seconds, so an endless loop in one file cannot stop the whole run. A child process is not a security sandbox. Run only the banks that you trust.
 
@@ -64,7 +90,7 @@ The generator never keeps a docstring or a comment, because either one could des
 
 `practicebank gates` checks the first two conditions for every question and the other four for coding questions:
 
-1. `meta.json` has every required key and agrees with the folder name.
+1. `meta.json` has every required key and agrees with the folder name. A difficulty or a time limit may be `"unknown"`.
 2. Every required file exists, has text in it and holds no placeholder marker.
 3. `solution.py` passes every test.
 4. A fresh blank imports and fails at least one test.

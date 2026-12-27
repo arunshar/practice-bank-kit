@@ -1,0 +1,11 @@
+{
+  "id": "s087",
+  "slug": "random_forest",
+  "kind": "coding",
+  "title": "Random forest classifier from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bootstrap rows per tree, sample floor(sqrt(d)) features per node, find the best Gini split by one sort plus a sweep with exact integer scores, then take a majority vote: O(T k n log n (D+1)) expected training time and O(q T (D+1)) prediction for q test rows."
+}

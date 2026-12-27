@@ -1,0 +1,11 @@
+{
+  "id": "a155",
+  "slug": "ride_hailing",
+  "kind": "design",
+  "title": "Ride-hailing service like Uber",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Filter GPS writes by (session, seq) and movement (250,000 to 72,800 index updates per second), search Redis GEO keys sharded by H3 resolution 6 cell, and claim drivers with a conditional database write."
+}

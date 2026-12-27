@@ -1,0 +1,11 @@
+{
+  "id": "e005",
+  "slug": "timestamped_key_value_store",
+  "kind": "coding",
+  "title": "Timestamped key-value store with delete and restore",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sorted version list per key with deletion markers: set O(1) amortized, get and delete O(log n) by binary search, and restore copies the old values forward in O(K log n)."
+}

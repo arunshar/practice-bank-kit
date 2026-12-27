@@ -1,0 +1,11 @@
+{
+  "id": "w003",
+  "slug": "random_token_board",
+  "kind": "coding",
+  "title": "Random board with four connected token regions",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Grow all four regions together from random seeds with a capped number of retries, then fall back to cutting a snake path into runs and remixing region pairs with random spanning-tree cuts, in O(mn) time and space for four tokens."
+}

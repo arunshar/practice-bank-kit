@@ -1,0 +1,11 @@
+{
+  "id": "u050",
+  "slug": "ride_hailing_classes",
+  "kind": "coding",
+  "title": "Ride-hailing low-level design with runnable code",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A cell-grid search suggests nearby drivers, and a per-driver atomic check-and-reserve decides who wins. State changes take O(1) expected time, and one search takes O(m log k), where m is O(n) in the worst case."
+}

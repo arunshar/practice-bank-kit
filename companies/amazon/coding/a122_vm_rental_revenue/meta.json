@@ -1,0 +1,11 @@
+{
+  "id": "a122",
+  "slug": "vm_rental_revenue",
+  "kind": "coding",
+  "title": "Virtual machine rental revenue",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Max-heap for the largest stock plus one variable for the smallest positive stock runs in O(n + m log n); summing whole levels removes the dependence on m in O(n log n), or O(n + M) when stocks are at most M."
+}

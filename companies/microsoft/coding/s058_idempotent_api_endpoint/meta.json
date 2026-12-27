@@ -1,0 +1,11 @@
+{
+  "id": "s058",
+  "slug": "idempotent_api_endpoint",
+  "kind": "coding",
+  "title": "Idempotent API endpoint with an Idempotency-Key header",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Claim each (client, key) as running under a lock, run the handler outside it, let retries wait on a per-key event, and evict from a completion-order queue: expected O(L) per request of L bytes plus handler or wait time, with amortized O(1) eviction."
+}

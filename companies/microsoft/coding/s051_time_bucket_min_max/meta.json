@@ -1,0 +1,11 @@
+{
+  "id": "s051",
+  "slug": "time_bucket_min_max",
+  "kind": "coding",
+  "title": "Minimum and maximum per fixed time bucket in an event stream",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Floor-divide each timestamp to get its bucket start and widen one (min, max) pair per bucket in a hash map: O(N) expected time, O(B) space for B non-empty buckets. Ordered streams need O(1) extra space."
+}

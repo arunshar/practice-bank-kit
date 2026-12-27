@@ -1,0 +1,11 @@
+{
+  "id": "u054",
+  "slug": "point_quadtree",
+  "kind": "coding",
+  "title": "Quadtree for location points with range query",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Capacity-split quadtree with a depth cap and rectangle pruning: insert is O(h + c) amortized, and a query is about O(log n + k) for small areas on spread data and O(n) in the worst case."
+}

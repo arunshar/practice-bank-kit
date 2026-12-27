@@ -1,0 +1,11 @@
+{
+  "id": "x031",
+  "slug": "ad_click_aggregation",
+  "kind": "design",
+  "title": "Aggregate ad click events",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Kafka keyed by a server-issued impression_id feeds a Flink job that dedupes, applies versioned corrections, pre-aggregates and upserts window totals to an OLAP store, with a batch recount closing each day; work is O(1) per event and dedupe state is about 104 GB for 25 hours at 1 billion clicks per day."
+}

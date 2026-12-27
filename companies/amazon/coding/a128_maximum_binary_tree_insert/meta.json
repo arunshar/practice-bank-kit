@@ -1,0 +1,11 @@
+{
+  "id": "a128",
+  "slug": "maximum_binary_tree_insert",
+  "kind": "coding",
+  "title": "Maximum Binary Tree II",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the right edge past every larger node, then put the new node there with the old subtree on its left: O(length of the right edge) time, O(n) worst case, O(1) extra space."
+}

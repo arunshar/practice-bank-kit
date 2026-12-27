@@ -1,0 +1,11 @@
+{
+  "id": "k002",
+  "slug": "block_mining",
+  "kind": "coding",
+  "title": "Choose transactions for a block by fee and size",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Sort by exact fee per size and add what fits in O(n log n); with parents, repeatedly add the best-rate package of a transaction plus its missing ancestors, found by a parents-first walk, in O(n * packages added)."
+}

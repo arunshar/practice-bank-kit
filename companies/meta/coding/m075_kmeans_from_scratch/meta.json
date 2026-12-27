@@ -1,0 +1,11 @@
+{
+  "id": "m075",
+  "slug": "kmeans_from_scratch",
+  "kind": "coding",
+  "title": "Implement k-means clustering without provided tests",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lloyd's algorithm alternates nearest-center labels and mean updates in O(nkd) per iteration, with a defined empty-center repair, k-means++ seeding and restarts. It reaches a local optimum."
+}

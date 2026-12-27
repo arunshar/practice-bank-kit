@@ -1,0 +1,11 @@
+{
+  "id": "a093",
+  "slug": "edit_distance",
+  "kind": "coding",
+  "title": "Edit Distance with a reversal follow-up",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill a prefix-by-prefix DP table in O(mn) time (two rows give O(min(m,n)) memory); for one whole-string reversal take min(D(a,b), c + D(reverse(a),b)), still O(mn)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w058",
+  "slug": "mean_of_list",
+  "kind": "coding",
+  "title": "Arithmetic mean of a list",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Return 0 for an empty list, else sum(table) / len(table): O(n) time and O(1) extra space, optimal because every value must be read."
+}

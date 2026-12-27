@@ -1,0 +1,11 @@
+{
+  "id": "f038",
+  "slug": "letter_shuffles_in_text",
+  "kind": "coding",
+  "title": "Find all anagrams in a string",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A fixed-size sliding window keeps per-character need counts and one missing counter, which takes O(n + m) expected time and O(d) extra memory for d distinct pattern characters."
+}

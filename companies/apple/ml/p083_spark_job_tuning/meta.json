@@ -1,0 +1,11 @@
+{
+  "id": "p083",
+  "slug": "spark_job_tuning",
+  "kind": "ml",
+  "title": "Diagnose and speed up a slow Spark job",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find the slowest stage and its task spread, then read less, shuffle less, pick the right join, split hot keys and size partitions before touching memory; stage time is at least max(total task time / slots, longest task)."
+}

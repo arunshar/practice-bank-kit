@@ -1,0 +1,11 @@
+{
+  "id": "x029",
+  "slug": "ads_frequency_cap",
+  "kind": "design",
+  "title": "Limit how often a member sees an ad",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Keep one exact 30-day view log per member in Redis, check all caps in memory after one read, reserve winners with an atomic version check, and confirm through Kafka keyed by profile with Cassandra for rebuilds: O(V + C) per request for V views and C candidates."
+}

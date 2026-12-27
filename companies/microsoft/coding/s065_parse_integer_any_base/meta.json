@@ -1,0 +1,11 @@
+{
+  "id": "s065",
+  "slug": "parse_integer_any_base",
+  "kind": "coding",
+  "title": "Parse a string to a 32-bit integer in any base",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once and test magnitude > (limit - digit) // base before each multiply, with a sign-dependent limit, in O(n) time and O(1) extra space."
+}

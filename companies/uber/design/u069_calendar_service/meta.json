@@ -1,0 +1,11 @@
+{
+  "id": "u069",
+  "slug": "calendar_service",
+  "kind": "design",
+  "title": "Calendar service like Google Calendar",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep one canonical event per organizer calendar plus versioned guest entries, shard by calendar_id, store recurrence as local-time rules expanded on read, and flag conflicts with an O(n log n) sweep; fan-out, reminders and search run through an outbox."
+}

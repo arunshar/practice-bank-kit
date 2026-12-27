@@ -1,0 +1,11 @@
+{
+  "id": "g079",
+  "slug": "ai_agent_billing_token_limiter",
+  "kind": "design",
+  "title": "AI agent billing-token rate limiter (distributed token bucket)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Per-tenant hash-tagged Redis Lua script that lazily refills and atomically reserves (input estimate + max output) across tenant/key/agent/model buckets and daily quotas, then settles idempotently via a reservation state CAS. A reaper handles expiry, a DB ledger holds the truth, hot tenants get capacity leases, and a Redis outage falls back to bounded local buckets. O(k) per decision with k <= 8 keys and one round trip."
+}

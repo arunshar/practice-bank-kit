@@ -1,0 +1,11 @@
+{
+  "id": "n003",
+  "slug": "same_host_web_crawler",
+  "kind": "coding",
+  "title": "Crawl every page on one hostname, first serially and then concurrently",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "A single-thread BFS becomes a thread pool with one coordinator that owns the seen set and an in-flight count: n fetches, O(n + E) CPU work, and at most nL/W + DL fetch time."
+}

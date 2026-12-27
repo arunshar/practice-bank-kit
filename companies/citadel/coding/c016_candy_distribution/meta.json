@@ -1,0 +1,11 @@
+{
+  "id": "c016",
+  "slug": "candy_distribution",
+  "kind": "coding",
+  "title": "Fewest candies for children with ratings",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each child gets 1 + max(rising run from the left, rising run from the right), computed in two passes with O(n) time and O(n) memory; a one-pass version returns the total with O(1) memory."
+}

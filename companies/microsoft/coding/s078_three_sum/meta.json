@@ -1,0 +1,11 @@
+{
+  "id": "s078",
+  "slug": "three_sum",
+  "kind": "coding",
+  "title": "Three numbers that sum to zero",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort a copy, fix the smallest value, and scan the rest with two pointers while skipping repeats: O(n^2) time and O(n) extra space, which matches the worst-case output size."
+}

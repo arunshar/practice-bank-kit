@@ -1,0 +1,11 @@
+{
+  "id": "s066",
+  "slug": "hex_to_ipv4",
+  "kind": "coding",
+  "title": "Convert an 8-character hex string to a dotted IPv4 address",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Validate 8 hex characters, turn each pair into one byte with 16*high + low, and join the four decimals with dots; O(1) time and space because the input size is fixed."
+}

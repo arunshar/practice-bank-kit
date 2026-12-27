@@ -1,0 +1,11 @@
+{
+  "id": "s035",
+  "slug": "power_of_two_steps",
+  "kind": "coding",
+  "title": "Fewest power-of-two additions or subtractions to reach zero",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the bits from the low end, subtract 1 for low bits 01, add 1 for low bits 11 and shift on 0: O(log n) time and O(1) space (the count is the non-adjacent form weight)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o008",
+  "slug": "memory_allocator",
+  "kind": "coding",
+  "title": "Memory allocator with malloc and free",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Free gaps in a treap keyed by start address, with the longest gap stored per subtree, plus two boundary dictionaries for merging: O(log m) expected per malloc and free, O(m) space."
+}

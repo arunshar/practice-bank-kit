@@ -1,0 +1,11 @@
+{
+  "id": "p105",
+  "slug": "thread_safe_linked_list",
+  "kind": "coding",
+  "title": "Linked list with concurrent insert, delete and read",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hand-over-hand per-node locking on a sentinel linked list: insert at i is O(i), delete and read are O(n), with O(n) space, and one list-wide lock is the simple baseline."
+}

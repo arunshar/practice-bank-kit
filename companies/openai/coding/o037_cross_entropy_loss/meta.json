@@ -1,0 +1,11 @@
+{
+  "id": "o037",
+  "slug": "cross_entropy_loss",
+  "kind": "coding",
+  "title": "Cross-entropy loss with masking and label smoothing",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Select counted rows, compute log-softmax with a max shift and log1p, then take the weighted sum against the one-hot or smoothed target: O(N + MK) time and memory for N positions, M counted positions and K classes."
+}

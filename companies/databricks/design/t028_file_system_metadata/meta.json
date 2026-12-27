@@ -1,0 +1,11 @@
+{
+  "id": "t028",
+  "slug": "file_system_metadata",
+  "kind": "design",
+  "title": "Distributed file system metadata layer with strong consistency",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Key entries by (parent dir_id, name) in a strongly consistent transactional store, commit immutable chunked content with a compare-and-set on file_id, and delete a tree with a constant-size detach plus background cleanup; a lookup costs O(path depth) and a list costs O(page size)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a114",
+  "slug": "smallest_box_id",
+  "kind": "coding",
+  "title": "Smallest box id string with a remove and increment operation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan right to left, raise by one (capped at 9) every digit with a smaller digit after it, and output all digits from ten counters in O(n) time."
+}

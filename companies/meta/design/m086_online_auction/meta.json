@@ -1,0 +1,11 @@
+{
+  "id": "m086",
+  "slug": "online_auction",
+  "kind": "design",
+  "title": "Online auction with concurrent bids",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Partition a durable bid log by auction id with one in-order processor per partition, send the close command through the same partition, and push prices over SSE; each bid is O(1) work, and fan-out is O(watchers) at a capped 5 updates per second."
+}

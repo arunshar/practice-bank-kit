@@ -1,0 +1,11 @@
+{
+  "id": "a003",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "LRU cache with O(1) get and put",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "A hash map from key to node plus a doubly linked recency list with sentinels gives expected amortized O(1) get and put in O(C) space."
+}

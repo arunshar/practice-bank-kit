@@ -1,0 +1,11 @@
+{
+  "id": "u011",
+  "slug": "robot_charging_grid",
+  "kind": "coding",
+  "title": "Robot route with battery and charging cells",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "BFS legs between chargers grouped into fewest-charge layers, then one pass for the smallest longest leg and one for the fewest moves within it: O((K+1)·R·C) for K chargers."
+}

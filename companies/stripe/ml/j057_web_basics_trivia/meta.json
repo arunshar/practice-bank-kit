@@ -1,0 +1,11 @@
+{
+  "id": "j057",
+  "slug": "web_basics_trivia",
+  "kind": "ml",
+  "title": "Web fundamentals: async JavaScript, CSS classes and HTTP verbs",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep only the latest request with an AbortController plus an identity check (O(1) per response), compare CSS specificity as an ordered triple, and retry a payment POST only with an idempotency key."
+}

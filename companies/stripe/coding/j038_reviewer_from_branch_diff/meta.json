@@ -1,0 +1,11 @@
+{
+  "id": "j038",
+  "slug": "reviewer_from_branch_diff",
+  "kind": "coding",
+  "title": "Review assignment from a branch diff (JGit)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Diff the two snapshots, look up each changed path's owner in a dictionary, count per owner and take the smallest (-count, name): expected time linear in the snapshots, their contents and the CSV rows."
+}

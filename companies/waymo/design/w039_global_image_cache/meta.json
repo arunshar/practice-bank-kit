@@ -1,0 +1,11 @@
+{
+  "id": "w039",
+  "slug": "global_image_cache",
+  "kind": "design",
+  "title": "Global service for small images",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Cache immutable bytes by (image_id, version) and short-TTL version pointers at the edge, with a regional version table fed by the change log, so the single database sees at most about 250 image reads/s at 500k requests/s and staleness stays within 45 s."
+}

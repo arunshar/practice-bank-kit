@@ -1,0 +1,11 @@
+{
+  "id": "p014",
+  "slug": "plant_infection_days",
+  "kind": "coding",
+  "title": "Plant infection spread: days until stable",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Multi-source BFS by day layers with an infected-neighbor counter per healthy plant, O(mn) time and space; the sparse version takes expected O(F) for F finally infected plants."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o078",
+  "slug": "cheapest_shirt_colors",
+  "kind": "coding",
+  "title": "Cheapest daily shirt colors with no repeat on consecutive days",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dynamic programming over (day, color), filled from the last day with stored next-color choices: O(n) time, O(n) memory for the sequence (O(1) extra for the total only)."
+}

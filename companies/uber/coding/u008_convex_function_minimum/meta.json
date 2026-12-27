@@ -1,0 +1,11 @@
+{
+  "id": "u008",
+  "slug": "convex_function_minimum",
+  "kind": "coding",
+  "title": "Minimize a convex function by probing it",
+  "topic": "Linear algebra and optimization",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Golden-section search reuses one probe per cut and needs about log_1.618((b-a)/(2 eps)) + 1 calls (29 for width 1 and eps 1e-6). On integers, comparing g(mid) with g(mid+1) takes 2 log2 n calls, and the rectangle is exact in O(min(W,H) log max(W,H)) calls."
+}

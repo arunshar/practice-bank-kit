@@ -1,0 +1,11 @@
+{
+  "id": "l089",
+  "slug": "user_connection_path",
+  "kind": "coding",
+  "title": "Social graph: shortest path between two users",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search from both users, one full level at a time on the smaller side: O(V+E) time and space worst case, and usually far fewer users touched."
+}

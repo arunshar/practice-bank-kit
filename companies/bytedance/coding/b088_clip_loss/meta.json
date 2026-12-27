@@ -1,0 +1,11 @@
+{
+  "id": "b088",
+  "slug": "clip_loss",
+  "kind": "coding",
+  "title": "CLIP contrastive loss",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Normalize once, build one N by N scaled cosine matrix, and average stable log-sum-exp cross-entropy over its rows and columns with diagonal targets: O(N^2 d) time and O(N^2 + N d) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x035",
+  "slug": "playback_pipeline_scaling",
+  "kind": "design",
+  "title": "Scale a playback pipeline from 1 TB to 20 TB per day",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find stages that grew more than 20 times, then process only new data (each hourly run reads one hour, not 7 days), partition by event hour, compact, cluster by title, fix skew, serve summaries (28-day query drops from 11.2 TB to 2.4 GB), and check before publishing with snapshot rollback."
+}

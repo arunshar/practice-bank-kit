@@ -1,0 +1,11 @@
+{
+  "id": "h014",
+  "slug": "working_hours_register",
+  "kind": "coding",
+  "title": "Working hours register with promotions, salary and double pay",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Each employee is an outside/inside state machine whose finished sessions store their own pay, and grant periods nested in others are dropped so one binary search tests containment: O(1) events, O(E log n) ranking, O(k log G) salary."
+}

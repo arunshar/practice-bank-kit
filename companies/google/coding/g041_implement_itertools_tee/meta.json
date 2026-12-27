@@ -1,0 +1,14 @@
+{
+  "id": "g041",
+  "slug": "implement_itertools_tee",
+  "kind": "coding",
+  "title": "Implement Python's itertools.tee",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each source value once in a shared linked list (or indexed deque with per-position cursor counts) with one cursor per iterator, so nodes behind the slowest cursor are freed: O(1) per next, O(g + n) space.",
+  "keep": [
+    "_Shared"
+  ]
+}

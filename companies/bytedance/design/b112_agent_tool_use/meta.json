@@ -1,0 +1,11 @@
+{
+  "id": "b112",
+  "slug": "agent_tool_use",
+  "kind": "design",
+  "title": "Production agent that calls tools",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The model proposes calls and guarded code executes them over a durable event log, with top 8 of 500 tools retrieved per step (about 10,000 prompt tokens per step against 157,600 for the full catalog) and launches gated on verified task outcome."
+}

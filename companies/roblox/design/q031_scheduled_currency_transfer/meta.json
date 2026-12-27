@@ -1,0 +1,11 @@
+{
+  "id": "q031",
+  "slug": "scheduled_currency_transfer",
+  "kind": "design",
+  "title": "Scheduled transfer of virtual currency",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Store the schedule on the sender's balance shard so one local transaction marks it executed and debits it, then credit the receiver through an outbox with a dedupe row per transfer ID; about 12 row writes per transfer, sized for 500,000 due in one minute on 32 primaries."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f078",
+  "slug": "jira_bugs_to_ai_fixer",
+  "kind": "design",
+  "title": "Service that sends Jira bug tickets to an AI fixer",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Submit-then-poll state machine with the database as truth and an outbox-fed queue. AI slots are the bottleneck (60 slots give 120 runs per hour), attempt keys protect the AI submit, and a fixed branch per job prevents duplicate PRs."
+}

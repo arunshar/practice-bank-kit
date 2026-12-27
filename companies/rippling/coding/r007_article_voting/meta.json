@@ -1,0 +1,11 @@
+{
+  "id": "r007",
+  "slug": "article_voting",
+  "kind": "coding",
+  "title": "Article voting tracker with vote flips and top-K",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Send every vote through one old-to-new transition with (user, article) votes, scores and per-user flip lists: O(1) expected per vote, O(k) for recent flips by a backward slice, and O(N log k) for top-K with a size-k heap (a sorted ranking gives O(k) reads, a lazy heap gives O(log N) amortized votes)."
+}

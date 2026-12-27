@@ -1,0 +1,11 @@
+{
+  "id": "c056",
+  "slug": "out_of_order_stream",
+  "kind": "design",
+  "title": "Data stream whose items arrive out of order",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reorder per partition with a ring buffer for gapless sequence numbers (O(1) amortized per item) or a min-heap plus per-source watermark for event times (O(log b) per item, b = rate x wait), with explicit late, gap and quarantine outputs and replay from a raw log."
+}

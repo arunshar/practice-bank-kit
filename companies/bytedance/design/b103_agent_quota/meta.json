@@ -1,0 +1,11 @@
+{
+  "id": "b103",
+  "slug": "agent_quota",
+  "kind": "design",
+  "title": "Hierarchical quota system for an AI agent platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Reserve the worst case, then settle real usage idempotently, on one replicated single-writer shard per tenant with prepaid platform shares; each check is O(levels x limits), at most 20 counters per model call."
+}

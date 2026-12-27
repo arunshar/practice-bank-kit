@@ -1,0 +1,11 @@
+{
+  "id": "a054",
+  "slug": "queue_from_scratch",
+  "kind": "coding",
+  "title": "Queue without native data structures, with deletions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Singly linked nodes with head and tail pointers give O(1) enqueue and dequeue, delete(x) is an O(n) walk, and duplicate removal is an O(n^2) nested scan with O(1) extra space or expected O(n) with a helper set."
+}

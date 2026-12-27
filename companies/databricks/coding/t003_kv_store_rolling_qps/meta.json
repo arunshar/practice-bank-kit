@@ -1,0 +1,11 @@
+{
+  "id": "t003",
+  "slug": "kv_store_rolling_qps",
+  "kind": "coding",
+  "title": "Key-value store with rolling put and get QPS",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "Keep one entry per active second with a running count of earlier hits and binary search the window start: amortized O(1) hit, O(log D) load or QPS for any window, O(D) memory for D active seconds."
+}

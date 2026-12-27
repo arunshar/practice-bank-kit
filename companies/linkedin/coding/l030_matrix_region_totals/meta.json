@@ -1,0 +1,11 @@
+{
+  "id": "l030",
+  "slug": "matrix_region_totals",
+  "kind": "coding",
+  "title": "Matrix rectangle sums with updates (online assessment)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A 2-D Fenwick tree over a stored copy of the cells builds in O(RC) and answers each get and set in O(log R log C), with O(RC) memory."
+}

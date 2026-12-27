@@ -1,0 +1,11 @@
+{
+  "id": "p008",
+  "slug": "palindrome_score",
+  "kind": "coding",
+  "title": "Palindrome check and a 0 to 100 closeness score",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two pointers check the palindrome in O(n) time and O(1) space; the score blends 70% mirrored-pair rate and 30% edit score, using a furthest-reaching diagonal search in O(nk) for an edit budget k."
+}

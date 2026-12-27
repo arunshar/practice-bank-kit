@@ -1,0 +1,11 @@
+{
+  "id": "m028",
+  "slug": "cheapest_round_trip",
+  "kind": "coding",
+  "title": "Cheapest round trip from departure and return prices",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Scan return days left to right while carrying the earliest cheapest departure strictly before each one: O(n) time and O(1) extra space."
+}

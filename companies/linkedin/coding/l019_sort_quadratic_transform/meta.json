@@ -1,0 +1,11 @@
+{
+  "id": "l019",
+  "slug": "sort_quadratic_transform",
+  "kind": "coding",
+  "title": "Sort a sorted array after a quadratic transform",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers from both ends of the parabola, filling the output from the back when a >= 0 and from the front when a < 0, in O(n) time."
+}

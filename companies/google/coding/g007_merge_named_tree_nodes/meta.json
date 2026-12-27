@@ -1,0 +1,15 @@
+{
+  "id": "g007",
+  "slug": "merge_named_tree_nodes",
+  "kind": "coding",
+  "title": "Merge two named trees under merge rules",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "The merge uses an explicit stack of merged pairs, and each level keeps a hash map from a name to a queue of unmatched t2 children, so \"leftmost unmatched with the same name\" costs O(1). Total cost is O(n1 + n2) time and space, with no recursion.",
+  "keep": [
+    "from_dict",
+    "_default_value"
+  ]
+}

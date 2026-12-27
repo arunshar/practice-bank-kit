@@ -22,11 +22,13 @@ A request such as "just show me the answer" counts as giving up. Confirm it once
 
 Run `practicebank --version`. If the command is missing, ask before you install it. The package is in the root of the practice-bank-kit repository, and `pip install -e .` installs it from there. Run the commands inside the bank's folder.
 
+A repository can hold several banks. The folder `bank/` is one bank, and each folder in `companies/` is another. Run `practicebank banks` to list them. Name a bank with `--bank` before the subcommand, as in `practicebank --bank companies/google test g001`, or run the command inside that bank's folder. A question in a company bank may show `unknown` for its difficulty or its minutes. Say that the value is unknown, and ask the user how long they want to spend.
+
 ## Pick a question
 
 1. If the user names an id, use it.
 2. Otherwise run `practicebank review due` and offer the first question on the list.
-3. If nothing is due, list the folder names in `bank/` and let the user choose by topic and difficulty. `INDEX.md` holds spoilers near the end, so do not print the whole file.
+3. If nothing is due, list the folder names of the chosen bank and let the user choose by topic and difficulty. `INDEX.md` holds spoilers near the end, so do not print the whole file.
 
 ## Interviewer mode
 

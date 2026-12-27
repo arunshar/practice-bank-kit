@@ -1,0 +1,11 @@
+{
+  "id": "w037",
+  "slug": "car_cloud_commands",
+  "kind": "design",
+  "title": "Two-way messaging between robot cars and the cloud",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Separate the command and telemetry paths, send signed commands at least once with a durable on-car journal so each effect happens once, and let the car make the final safety decision (assumed 100,000 cars, 110,000 telemetry messages/s, 580 commands/s at peak)."
+}

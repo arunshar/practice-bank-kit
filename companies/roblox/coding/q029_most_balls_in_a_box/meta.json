@@ -1,0 +1,11 @@
+{
+  "id": "q029",
+  "slug": "most_balls_in_a_box",
+  "kind": "coding",
+  "title": "Most balls in one box by digit sum",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the range once and update the digit sum from ball to ball (add 1, subtract 9 per trailing nine) while counting per box, in O(n + D) time; a digit-by-digit count handles huge ranges in O(D^2)."
+}

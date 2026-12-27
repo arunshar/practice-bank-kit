@@ -1,0 +1,11 @@
+{
+  "id": "j033",
+  "slug": "bank_balance_reconciliation",
+  "kind": "coding",
+  "title": "Bank balance reconciliation from CSV",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the greatest-end-date row per (bank, account) in one scan, then compare the two monthly maps, in expected O(n + m) time and O(k) extra space."
+}

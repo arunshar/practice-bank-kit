@@ -1,0 +1,11 @@
+{
+  "id": "n002",
+  "slug": "duplicate_files",
+  "kind": "coding",
+  "title": "Find groups of duplicate files in a directory tree",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 20,
+  "one_line": "Bucket files by size, then by a hash of the first 1024 bytes, then by a chunked SHA-256 of the full content: O(n log n + 1024c + B) time and O(n) space, where c files share a size and B is the bytes that reach the full hash."
+}

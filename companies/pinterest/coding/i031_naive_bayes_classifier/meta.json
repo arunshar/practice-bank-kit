@@ -1,0 +1,11 @@
+{
+  "id": "i031",
+  "slug": "naive_bayes_classifier",
+  "kind": "coding",
+  "title": "Naive Bayes from given formulas",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Learn each class's prior, means and floored variances once, then take the argmax of summed log scores: O(nd) training and O(Cd) per query."
+}

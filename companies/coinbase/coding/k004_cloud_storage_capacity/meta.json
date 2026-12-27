@@ -1,0 +1,11 @@
+{
+  "id": "k004",
+  "slug": "cloud_storage_capacity",
+  "kind": "coding",
+  "title": "Cloud storage with user capacity and file compression",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Two dictionaries with one store helper and one drop helper keep each user's used space current, so calls are expected O(1); a capacity cut heapifies the user's K files and pops E of them in O(K + E log K)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j031",
+  "slug": "account_lock_scheduler",
+  "kind": "coding",
+  "title": "Account scheduler with locks and automatic pick",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep one heap of lock ends and one heap of free accounts by last use, with outdated entries skipped lazily: O(log n) amortized per acquire or automatic pick and O(n) space."
+}

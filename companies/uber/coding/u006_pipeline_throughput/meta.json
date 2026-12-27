@@ -1,0 +1,11 @@
+{
+  "id": "u006",
+  "slug": "pipeline_throughput",
+  "kind": "coding",
+  "title": "Maximize pipeline throughput under a scaling budget",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Binary search the target throughput and check the summed cost of floor((T-1)/t[i]) steps per service, in O(n log U) time and O(1) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p079",
+  "slug": "os_concurrency_drill",
+  "kind": "ml",
+  "title": "OS fundamentals and concurrency drill",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "This is a spoken drill, so no complexity applies: give a one-breath answer per concept, then move from single-core interleaving to multi-core visibility, ordering, coherence and lock design."
+}

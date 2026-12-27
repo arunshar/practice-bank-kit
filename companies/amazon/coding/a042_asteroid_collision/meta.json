@@ -1,0 +1,11 @@
+{
+  "id": "a042",
+  "slug": "asteroid_collision",
+  "kind": "coding",
+  "title": "Asteroid collision",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the survivors on a stack and let each left-mover fight the right-movers on top, in O(n) time and O(n) space (O(1) extra space for the in-place version)."
+}

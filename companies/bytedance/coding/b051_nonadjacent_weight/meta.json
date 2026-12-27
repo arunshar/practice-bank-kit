@@ -1,0 +1,11 @@
+{
+  "id": "b051",
+  "slug": "nonadjacent_weight",
+  "kind": "coding",
+  "title": "Largest total weight of non-adjacent nodes",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Tree DP that keeps two values per node (picked and left out) runs in O(n) time; the small general graph variant uses a bitmask DP over allowed vertices with fewer than 4 * 2^(n/2) states."
+}

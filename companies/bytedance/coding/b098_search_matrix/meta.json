@@ -1,0 +1,11 @@
+{
+  "id": "b098",
+  "slug": "search_matrix",
+  "kind": "coding",
+  "title": "Search a 2D matrix with sorted rows and columns",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk from the top right corner and drop one row or one column per comparison, in O(m + n) time and O(1) space, with at most m + n - 1 cells read."
+}

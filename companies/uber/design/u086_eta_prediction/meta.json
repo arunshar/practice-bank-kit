@@ -1,0 +1,11 @@
+{
+  "id": "u086",
+  "slug": "eta_prediction",
+  "kind": "design",
+  "title": "ETA prediction",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A routing-engine baseline plus a learned log-residual model with P50, P90 and mean heads, served in one batched call (50 ms p99 target) with a routing-only fallback and judged by switchback tests; scoring cost is linear in the number of legs."
+}

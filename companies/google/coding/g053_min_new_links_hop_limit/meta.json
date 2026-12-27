@@ -1,0 +1,11 @@
+{
+  "id": "g053",
+  "slug": "min_new_links_hop_limit",
+  "kind": "coding",
+  "title": "Minimum new connections for a hop-limited network",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "No hop limit (or ttl >= n-1): components minus 1 via union-find in O(n + m α(n)). ttl = 1: n(n-1)/2 minus the distinct normalized links in O(m). Middle ttl is NP-hard diameter augmentation, so the code gives an exact search for small n and a hub upper bound."
+}

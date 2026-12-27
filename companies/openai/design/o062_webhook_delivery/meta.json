@@ -1,0 +1,11 @@
+{
+  "id": "o062",
+  "slug": "webhook_delivery",
+  "kind": "design",
+  "title": "Webhook delivery system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Durable event log, cached fan-out and tasks keyed by endpoint, with per-endpoint limits, circuit breakers and backlog tables, sized for 60,000 events/s and 144,000 HTTP attempts/s at peak."
+}

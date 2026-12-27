@@ -1,0 +1,11 @@
+{
+  "id": "b096",
+  "slug": "similar_arrays",
+  "kind": "coding",
+  "title": "Fewest operations to make two arrays similar",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort both arrays by (parity, value), pair them in order, sum the positive differences and divide by 2: O(n log n) time and O(n) space, or O(n + R) with counting when the value range R is small."
+}

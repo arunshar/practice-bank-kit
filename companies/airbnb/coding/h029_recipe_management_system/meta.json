@@ -1,0 +1,11 @@
+{
+  "id": "h029",
+  "slug": "recipe_management_system",
+  "kind": "coding",
+  "title": "Recipe manager with search, sorting and users",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one dictionary by ID and one from casefolded name to ID, with all writes through one check-then-write helper: writes are O(k), search is O(R + m log m) by scan or O(m log m) with an ingredient index, and listing is O(R log R)."
+}

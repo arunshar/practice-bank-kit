@@ -1,0 +1,11 @@
+{
+  "id": "o006",
+  "slug": "tree_cluster_messages",
+  "kind": "coding",
+  "title": "Count machines and map the topology of a tree cluster by message passing",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 13,
+  "one_line": "Each machine asks its children, stores one answer per child, and sends one combined answer up: 2(n-1) messages (proved minimal without losses) and 2h hops. Task 3 adds request ids, saved answers and parent retries."
+}

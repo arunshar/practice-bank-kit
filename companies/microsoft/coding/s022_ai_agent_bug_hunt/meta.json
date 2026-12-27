@@ -1,0 +1,11 @@
+{
+  "id": "s022",
+  "slug": "ai_agent_bug_hunt",
+  "kind": "coding",
+  "title": "AI agent round: find planted bugs in a small project, then persist its data to disk",
+  "topic": "AI-usage and collaboration probes",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Turn each rule into a failing test and a minimal fix, then save with a checksummed temp file, fsync and atomic rename in O(n log n + tags); the variant adds a write-ahead log with one flushed record per change."
+}

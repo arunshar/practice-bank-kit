@@ -1,0 +1,11 @@
+{
+  "id": "c058",
+  "slug": "correlation_range_and_sampling",
+  "kind": "ml",
+  "title": "Range of a correlation, and turning uniform samples into another distribution",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "corr(Y,Z) lies in ab ± sqrt((1-a^2)(1-b^2)), about [0.4585, 0.9815] for 0.8 and 0.9, and Box-Muller maps two uniforms to two standard normals in O(1) time."
+}

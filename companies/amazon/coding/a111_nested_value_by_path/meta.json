@@ -1,0 +1,11 @@
+{
+  "id": "a111",
+  "slug": "nested_value_by_path",
+  "kind": "coding",
+  "title": "Get a nested value by a path string",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the path once into typed steps (string key or integer position), then walk the object in a loop with type and bounds checks, in O(L) expected time and O(L) space for a path of length L."
+}

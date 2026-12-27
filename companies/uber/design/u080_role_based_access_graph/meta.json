@@ -1,0 +1,11 @@
+{
+  "id": "u080",
+  "slug": "role_based_access_graph",
+  "kind": "design",
+  "title": "Role-based access control in a graph database",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Tenant-scoped User-HAS_ROLE-Role-GRANTS{action}-Resource graph with a bounded two-hop check from the user, O(roles per user, at most 200), per-hop caches invalidated by an ordered change stream, a strict leader path for revocation, and a staged reversible migration."
+}

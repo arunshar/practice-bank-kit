@@ -1,0 +1,11 @@
+{
+  "id": "b019",
+  "slug": "fewest_removals",
+  "kind": "coding",
+  "title": "Fewest intervals to delete so that none overlap",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort by end and keep each interval that starts at or after the last kept end; the answer is n minus the number kept, in O(n log n) time and O(n) space."
+}

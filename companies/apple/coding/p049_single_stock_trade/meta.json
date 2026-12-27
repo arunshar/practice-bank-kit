@@ -1,0 +1,11 @@
+{
+  "id": "p049",
+  "slug": "single_stock_trade",
+  "kind": "coding",
+  "title": "Best profit from one stock trade (LC 121)",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fix the sell day and keep the lowest earlier price in one pass, which takes O(n) time and O(1) space."
+}

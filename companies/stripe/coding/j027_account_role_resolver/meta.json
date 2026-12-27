@@ -1,0 +1,11 @@
+{
+  "id": "j027",
+  "slug": "account_role_resolver",
+  "kind": "coding",
+  "title": "Role resolver over an account hierarchy (RBAC)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Store each role only where it was assigned: walk up the parent links for effective roles in O(h + m), and walk down from the direct grants with a visited set for a user's accounts in O(k) before sorting, after an O(n + A) build."
+}

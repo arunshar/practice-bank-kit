@@ -1,0 +1,11 @@
+{
+  "id": "h004",
+  "slug": "cloud_file_storage",
+  "kind": "coding",
+  "title": "In-memory file storage with users, capacity and compression",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One record per file and per user, with every storage change charged as a signed delta to the owner: O(1) expected per call, search O(F + M log M)."
+}

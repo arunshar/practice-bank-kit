@@ -1,0 +1,11 @@
+{
+  "id": "c006",
+  "slug": "terminal_battleship",
+  "kind": "coding",
+  "title": "Two-player Battleship game that runs in a terminal",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Map each cell to its ship and each attacked cell to its outcome, count hits per ship and ships afloat, and check everything before any change: attack is expected O(1), placing a ship of length L is expected O(L), a view is O(RC), and storage is O(S + A)."
+}

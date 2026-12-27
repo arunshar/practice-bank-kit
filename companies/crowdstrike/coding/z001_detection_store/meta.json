@@ -1,0 +1,11 @@
+{
+  "id": "z001",
+  "slug": "detection_store",
+  "kind": "coding",
+  "title": "Detection store that hands out records by risk score",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map from ID to the current version plus a heap on (-score, version) with stale entries skipped and periodic rebuild: put and get_next are O(log n) amortized, with space bounded by the peak number of waiting records."
+}

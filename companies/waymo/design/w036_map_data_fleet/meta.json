@@ -1,0 +1,11 @@
+{
+  "id": "w036",
+  "slug": "map_data_fleet",
+  "kind": "design",
+  "title": "Fleet that collects map data",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Split a small, strongly consistent control plane (leased, fenced assignments; coverage counted on accepted directed segments) from a large data plane (depot-first resumable chunk uploads straight to object storage, immutable lineage, versioned map releases with pointer rollback), sized at an assumed 1,000 vehicles and 900 TB/day."
+}

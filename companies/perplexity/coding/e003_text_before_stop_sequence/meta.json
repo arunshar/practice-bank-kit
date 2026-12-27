@@ -1,0 +1,11 @@
+{
+  "id": "e003",
+  "slug": "text_before_stop_sequence",
+  "kind": "coding",
+  "title": "Return text before the first stop sequence, then handle a stream",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Part 1 keeps the smallest str.find start over all stops. The stream uses an Aho-Corasick automaton that compares the earliest complete stop with the earliest start still in progress, in O(N + M) time with at most L - 1 held characters."
+}

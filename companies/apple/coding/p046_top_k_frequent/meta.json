@@ -1,0 +1,11 @@
+{
+  "id": "p046",
+  "slug": "top_k_frequent",
+  "kind": "coding",
+  "title": "Top K frequent elements, then large data and streams",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count with a hash map, place each value in the bucket indexed by its count, and read the buckets from the top: O(n) expected time and O(n) space."
+}

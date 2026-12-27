@@ -1,0 +1,11 @@
+{
+  "id": "b007",
+  "slug": "word_ladder",
+  "kind": "coding",
+  "title": "Shortest chain of one-letter word changes",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over words whose neighbours come from position-pattern buckets that are deleted after first use, in O(N * L^2) time and space."
+}

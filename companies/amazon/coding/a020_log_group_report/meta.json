@@ -1,0 +1,11 @@
+{
+  "id": "a020",
+  "slug": "log_group_report",
+  "kind": "coding",
+  "title": "Log aggregation and group-by report",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Make one pass with an event-id set and nested category-to-user totals, then take the top k per category with a heap, in O(n + C log C + g log(k+1)) expected time and O(d + g) space."
+}

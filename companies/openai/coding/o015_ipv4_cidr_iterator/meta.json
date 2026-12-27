@@ -1,0 +1,11 @@
+{
+  "id": "o015",
+  "slug": "ipv4_cidr_iterator",
+  "kind": "coding",
+  "title": "IPv4 and CIDR iterator in five parts",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Convert the address to an integer once, then move a cursor by a signed step inside inclusive [low, high] block bounds: O(1) time per address and O(1) memory."
+}

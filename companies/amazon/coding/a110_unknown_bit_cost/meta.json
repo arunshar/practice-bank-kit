@@ -1,0 +1,11 @@
+{
+  "id": "a110",
+  "slug": "unknown_bit_cost",
+  "kind": "coding",
+  "title": "Minimum cost to resolve unknowns in a 0/1 string",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A swap argument shows that the unknowns can be sorted (zeros first when cost_01 <= cost_10, ones first otherwise), so one scan scores the k+1 split points in O(n) time."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m049",
+  "slug": "metric_threshold_monitor",
+  "kind": "coding",
+  "title": "Script that warns after repeated threshold breaches",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read one line at a time, keep a single breach counter and return at breach x: O(characters read) time and O(longest line) memory."
+}

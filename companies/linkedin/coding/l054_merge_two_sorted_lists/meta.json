@@ -1,0 +1,11 @@
+{
+  "id": "l054",
+  "slug": "merge_two_sorted_lists",
+  "kind": "coding",
+  "title": "Merge two sorted linked lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare the two front nodes, link the smaller one after a tail pointer behind a dummy node, then attach the rest: O(m + n) time and O(1) extra space."
+}

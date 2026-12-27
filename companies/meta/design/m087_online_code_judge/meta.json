@@ -1,0 +1,11 @@
+{
+  "id": "m087",
+  "slug": "online_code_judge",
+  "kind": "design",
+  "title": "Online code judge with a contest leaderboard",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Durable submit plus outbox and leased queues feed one microVM per submission on about 2,400 warm slots; standings are recomputed from verdicts in PostgreSQL and ranked in a Redis sorted set with O(log n) updates and rank reads."
+}

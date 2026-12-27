@@ -1,0 +1,11 @@
+{
+  "id": "q039",
+  "slug": "virtual_currency_wallet",
+  "kind": "design",
+  "title": "Wallet for virtual currency",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Append-only double-entry ledger plus a stored balance updated in one owner-sharded transaction, with two-step outbox transfers deduplicated by unique journal IDs; about 5,800 peak movements/s on 32 shards, and hot sellers credited in batches of 100."
+}

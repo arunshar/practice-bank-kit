@@ -1,0 +1,11 @@
+{
+  "id": "m034",
+  "slug": "cooking_workstation_schedule",
+  "kind": "coding",
+  "title": "Cooking steps on typed workstations",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Topological sort for feasibility in O(N+E), a longest-tail-first event simulation in O(N log N + E) checked against a chain/load lower bound, and exact branch and bound (exponential, because the minimum makespan is NP-hard) when the bound is not met."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g026",
+  "slug": "bookshelf_crud_bookmarks",
+  "kind": "coding",
+  "title": "Bookshelf CRUD with bookmark tracking (object-oriented design)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A hash map from id to a private record gives O(1) CRUD. Every page change (shrink, insert, delete) is a non-decreasing map on page numbers, so one helper updates all m bookmarks in O(m). A sorted (page, label) list answers next-bookmark queries in O(log m)."
+}

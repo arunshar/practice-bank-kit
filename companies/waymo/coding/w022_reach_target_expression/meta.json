@@ -1,0 +1,11 @@
+{
+  "id": "w022",
+  "slug": "reach_target_expression",
+  "kind": "coding",
+  "title": "Expression from three numbers that hits a target",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split on the last operator over ranges (subsets if order is free), keep one expression per reachable value, and look up the needed right value at the top split: exponential, about O(n * E(n-1)) with E(n) = Catalan(n-1) * 3^(n-1)."
+}

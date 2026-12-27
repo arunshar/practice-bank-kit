@@ -1,0 +1,11 @@
+{
+  "id": "b122",
+  "slug": "rag_agents_quiz",
+  "kind": "ml",
+  "title": "Spoken drill on RAG, agents, MCP, Kafka and storage",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Spoken quiz: answer each topic with definition, mechanism, number, failure and fix, so no algorithm or complexity applies."
+}

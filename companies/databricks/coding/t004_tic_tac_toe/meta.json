@@ -1,0 +1,11 @@
+{
+  "id": "t004",
+  "slug": "tic_tac_toe",
+  "kind": "coding",
+  "title": "Generalized tic-tac-toe with an automatic player",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Check only the 4 lines through the last mark, walking both ways, for an O(K) win check per move (O(MN) with the required board print); the computer player wins, blocks, or picks at random in O(MN) per turn."
+}

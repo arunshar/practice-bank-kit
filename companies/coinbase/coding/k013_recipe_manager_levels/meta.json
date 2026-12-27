@@ -1,0 +1,11 @@
+{
+  "id": "k013",
+  "slug": "recipe_manager_levels",
+  "kind": "coding",
+  "title": "Recipe management system in four levels",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy the name-to-size map on each change and store that copy as the version, so GET and ROLLBACK are O(1) and a change is O(R). The compact variant stores one change per version in a parent tree, so a change is O(1) and a rollback is O(V) in the worst case."
+}

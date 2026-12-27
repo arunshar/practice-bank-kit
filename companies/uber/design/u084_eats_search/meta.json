@@ -1,0 +1,11 @@
+{
+  "id": "u084",
+  "slug": "eats_search",
+  "kind": "design",
+  "title": "Food delivery search for restaurants and dishes",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Filter to deliverable restaurants by geo cell first, run hybrid lexical plus embedding retrieval with a live open/availability overlay, then score about 300 candidates with boosted trees for completed orders (about 6M scores per second at the 20K QPS peak, P95 under 300 ms)."
+}

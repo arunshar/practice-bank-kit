@@ -1,0 +1,11 @@
+{
+  "id": "d002",
+  "slug": "dasher_picker_debugging",
+  "kind": "coding",
+  "title": "Debugging round: dasher picker and load balancer",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 27,
+  "one_line": "Repair the picker by checking three invariants, with tail-fills-gap removal in O(1) per operation, then use a sorted hash ring with virtual nodes and an O(log(nv)) lookup."
+}

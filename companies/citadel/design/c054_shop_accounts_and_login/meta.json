@@ -1,0 +1,11 @@
+{
+  "id": "c054",
+  "slug": "shop_accounts_and_login",
+  "kind": "design",
+  "title": "Online shop with a focus on user login",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Opaque session cookies backed by PostgreSQL with a 60-second Redis cache, Argon2id behind rate limits, and an ownership filter in every cart and order query; each request costs one O(1) session lookup."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p102",
+  "slug": "lonely_numbers",
+  "kind": "coding",
+  "title": "Values that appear once and have no adjacent value",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count values in a hash map, keep those with count 1 and no n-1 or n+1 key, then sort only the m survivors: expected O(n + m log m) time, O(n) space."
+}

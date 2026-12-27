@@ -1,0 +1,11 @@
+{
+  "id": "g012",
+  "slug": "robot_status_dedup_logger",
+  "kind": "coding",
+  "title": "Robot status message deduplication window and logger rate limiter with out-of-order timestamps",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Robot version: a hash map of last display time per message, where hidden events never update it, at O(1) per event. Out-of-order logger: a sorted list of allowed timestamps per message, blocked when bisect finds a record in [t-10, t], at O(log k) search per call."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t008",
+  "slug": "referral_revenue",
+  "kind": "coding",
+  "title": "Revenue tracker with referrals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Sorted set of (total, id) keys next to a list of totals: O(log n) expected insert (move the referrer's key) and O(log n + k) lowest-k query."
+}

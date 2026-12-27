@@ -1,0 +1,11 @@
+{
+  "id": "i046",
+  "slug": "long_history_user_model",
+  "kind": "design",
+  "title": "ML design: user model for histories of up to 160,000 events",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Background jobs compress up to 160,000 events into a fixed 400-token bundle (256 recent events, 64 sessions, 64 long-term interests, 16 negative interests) that one small encoder reads per request and candidate ads attend over, so online cost is O(400^2) per request plus O(400) per candidate and does not depend on history length."
+}

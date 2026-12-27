@@ -1,0 +1,11 @@
+{
+  "id": "u077",
+  "slug": "structured_data_storage",
+  "kind": "design",
+  "title": "Distributed file system for structured data",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "HDFS-style split of a Raft-replicated metadata service from checksummed 128 MB block storage, with pipelined 3x replication on two racks, sealed files, exposure-first repair and bounded-wait locality scheduling. About 27 GB of metadata serves 10 PB on 450 nodes."
+}

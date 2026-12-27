@@ -1,0 +1,11 @@
+{
+  "id": "b040",
+  "slug": "seller_scheduler",
+  "kind": "coding",
+  "title": "Task scheduler with seller tiers and turns",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three FIFO priority queues per seller plus a deque rotation that holds each seller with work exactly once, with the remaining quota kept between calls: O(1) average per call and O(T) space (a heap per seller gives O(log m) for arbitrary priorities)."
+}

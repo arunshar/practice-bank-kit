@@ -1,0 +1,11 @@
+{
+  "id": "c059",
+  "slug": "oa_code_reading_and_systems",
+  "kind": "ml",
+  "title": "Code reading and systems theory quiz",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Name the property each item tests and reject options by counterexample: Fisher-Yates is the fair shuffle (O(n) time, O(1) space), a single scan finds the maximum (O(n), O(1)), and the systems items turn on idempotency, lock order, fencing tokens and R+W>N."
+}

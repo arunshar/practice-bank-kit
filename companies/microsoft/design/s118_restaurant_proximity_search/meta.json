@@ -1,0 +1,11 @@
+{
+  "id": "s118",
+  "slug": "restaurant_proximity_search",
+  "kind": "design",
+  "title": "Restaurant proximity search for food delivery",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "In-memory S2 cell index per region: cover the circle with about 20 ranges, check exact distance, apply live state filters, and keep the top 200 in a heap, for O(C + M + H log k) per query."
+}

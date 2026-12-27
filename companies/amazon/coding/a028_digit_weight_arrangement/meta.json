@@ -1,0 +1,11 @@
+{
+  "id": "a028",
+  "slug": "digit_weight_arrangement",
+  "kind": "coding",
+  "title": "Rearrange digit weights so neighbors sum to at most 9",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count the ten weights, start with the largest, and keep placing the largest remaining weight that is at most 9 minus the previous one: O(n) time and O(1) extra space, proved by a reversal argument."
+}

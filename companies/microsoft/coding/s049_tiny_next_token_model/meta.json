@@ -1,0 +1,11 @@
+{
+  "id": "s049",
+  "slug": "tiny_next_token_model",
+  "kind": "coding",
+  "title": "Tiny next-token prediction model in PyTorch: fill in the TODOs",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Cut chunks of T+1 tokens into inputs and next-token targets, and train a small causally masked Transformer so that one forward pass scores all T positions, in O(L B (T^2 D + T D^2) + B T D V) time per batch."
+}

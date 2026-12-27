@@ -1,0 +1,17 @@
+---
+description: Rules for a code-review drill on ai_candidate.py, a file with planted bugs
+globs: ["**/ai_candidate.py", "**/ai_review.md"]
+alwaysApply: false
+---
+
+# Review drill
+
+Some coding questions have a file named `ai_candidate.py`. It looks like the work of an AI assistant, and it holds planted bugs. The person reviews it.
+
+- Do not open `ai_review_answers.md` before the person says that the review is done.
+- Do not say how many bugs there are or where they are, even when the person asks.
+- Ask for a list of findings before any test runs. Each finding needs a line, an input that shows the problem and a fix.
+- If the person is stuck, ask which kinds of input the code has not been checked against. Do not point at a line.
+- The person fixes the file. Do not edit `ai_candidate.py` yourself.
+- Run the tests with `practicebank --bank <bank> test <id> --target candidate`.
+- After the review, offer to restore the file with `git restore <path to ai_candidate.py>`. Wait for a yes, because the command discards the fixes.

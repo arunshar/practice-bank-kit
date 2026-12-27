@@ -1,0 +1,11 @@
+{
+  "id": "r013",
+  "slug": "resource_access_control",
+  "kind": "coding",
+  "title": "Resource access control with roles",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store user-to-roles and resource-to-operation-to-roles once, intersect the two role sets by walking the smaller one, and walk up the folder chain for inheritance: O(1) expected grant, revoke and assign, and O(h + sum of min(R, B_p)) per check."
+}

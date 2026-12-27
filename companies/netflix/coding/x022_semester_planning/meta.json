@@ -1,0 +1,11 @@
+{
+  "id": "x022",
+  "slug": "semester_planning",
+  "kind": "coding",
+  "title": "Fewest semesters to finish all courses",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Topological sort level by level, one semester per level, in O(n + m) time and space; with a cap of k courses, a layered bitmask search over finished sets gives the exact minimum in O(n * 3^n) worst case for n up to 15."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b027",
+  "slug": "task_scheduler",
+  "kind": "coding",
+  "title": "Task scheduler ordered by start time",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A min-heap of (timestamp, sequence, ID) plus a map from ID to its current sequence number gives lazy deletion: add O(log m), remove O(1) average, and pop k in O((k + s) log m) with s stale records skipped."
+}

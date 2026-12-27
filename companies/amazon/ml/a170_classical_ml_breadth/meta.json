@@ -1,0 +1,11 @@
+{
+  "id": "a170",
+  "slug": "classical_ml_breadth",
+  "kind": "ml",
+  "title": "Classical ML breadth oral questions",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "This is an oral breadth round with no algorithm or complexity: give a one-breath definition, a short derivation (Gaussian likelihood gives squared loss, Bernoulli gives log loss, four Adam lines), one intuition and one limitation per topic."
+}

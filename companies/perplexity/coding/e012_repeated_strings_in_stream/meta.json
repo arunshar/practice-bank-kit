@@ -1,0 +1,11 @@
+{
+  "id": "e012",
+  "slug": "repeated_strings_in_stream",
+  "kind": "coding",
+  "title": "Drop exact and near-duplicate strings from a stream",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A hash set drops exact repeats in O(L) expected time per string, and an inverted index from character 3-grams to kept strings counts shared grams for an exact Jaccard threshold test in O(Ls + P) per string, where P is the total length of the id lists it touches."
+}

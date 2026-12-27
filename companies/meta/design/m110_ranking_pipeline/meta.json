@@ -1,0 +1,11 @@
+{
+  "id": "m110",
+  "slug": "ranking_pipeline",
+  "kind": "design",
+  "title": "Ranking and recommendation pipeline",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Funnel of multi-source retrieval (3,000 of 420M posts), a distilled pre-ranker (400), a calibrated multi-task ranker and a greedy re-ranker (20), with features logged at serving and user-level A/B tests. Heavy scoring costs O(400) per request."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a104",
+  "slug": "message_latency",
+  "kind": "coding",
+  "title": "Message latency from send and receive logs",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash join on (type, id) using earliest send and receive times, then sort the k matches by (id, type): O(n + m + k log k) expected time, O(distinct sent messages) space."
+}

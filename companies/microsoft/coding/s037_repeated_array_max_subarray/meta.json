@@ -1,0 +1,11 @@
+{
+  "id": "s037",
+  "slug": "repeated_array_max_subarray",
+  "kind": "coding",
+  "title": "Maximum subarray sum, then over K concatenations",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run Kadane over at most two copies by indexing modulo n, then add (K-2)*S when the copy total S is positive: O(n) time and O(1) space for any K."
+}

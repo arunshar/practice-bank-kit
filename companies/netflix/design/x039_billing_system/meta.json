@@ -1,0 +1,11 @@
+{
+  "id": "x039",
+  "slug": "billing_system",
+  "kind": "design",
+  "title": "Billing system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded PostgreSQL by account with unique constraints for one period, invoice, payment and live attempt, PSP calls keyed by attempt id, an append-only ledger, an outbox and daily three-way reconciliation; sized for about 753 attempts per second on the worst day with 1,500 provisioned."
+}

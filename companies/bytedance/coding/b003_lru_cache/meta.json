@@ -1,0 +1,11 @@
+{
+  "id": "b003",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "LRU cache with expiry, LFU and other extensions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "A hash map from key to node plus a hand-written doubly linked list in recency order gives O(1) average get and put with O(n) space."
+}

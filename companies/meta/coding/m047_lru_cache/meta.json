@@ -1,0 +1,11 @@
+{
+  "id": "m047",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "Cache that evicts the least recently used key",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A hash map from key to node plus a doubly linked list in order of last use gives O(1) expected get and put with O(capacity) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a121",
+  "slug": "merge_sorted_in_place",
+  "kind": "coding",
+  "title": "Merge two sorted arrays in place",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge from the back with one pointer per array so no unread value is overwritten: O(m+n) time and O(1) extra space."
+}

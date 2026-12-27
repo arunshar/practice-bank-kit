@@ -1,0 +1,11 @@
+{
+  "id": "m064",
+  "slug": "subarray_reaching_target",
+  "kind": "coding",
+  "title": "Subarray that sums to a target: existence and longest length",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Look up (prefix sum minus target) among earlier prefix sums, using a set for existence and a first-position map for the longest length: O(n) expected time, O(n) space."
+}

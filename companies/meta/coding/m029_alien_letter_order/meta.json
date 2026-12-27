@@ -1,0 +1,11 @@
+{
+  "id": "m029",
+  "slug": "alien_letter_order",
+  "kind": "coding",
+  "title": "Letter order of an unknown alphabet",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Build precedence edges from the first difference of each neighboring word pair, then run Kahn's topological sort, in O(C + n) time for C total characters and n words."
+}

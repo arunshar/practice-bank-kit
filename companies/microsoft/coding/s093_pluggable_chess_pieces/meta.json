@@ -1,0 +1,11 @@
+{
+  "id": "s093",
+  "slug": "pluggable_chess_pieces",
+  "kind": "coding",
+  "title": "Interface for plug-in chess pieces",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A MoveRule interface with separate attacks and moves, data-driven step and slide rules, and a catalog that maps kinds to rules; listing one piece's moves costs O(k + d) for k threatened squares and d directions."
+}

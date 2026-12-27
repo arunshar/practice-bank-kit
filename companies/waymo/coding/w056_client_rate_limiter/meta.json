@@ -1,0 +1,11 @@
+{
+  "id": "w056",
+  "slug": "client_rate_limiter",
+  "kind": "coding",
+  "title": "Rate limiter per client",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A token bucket per client, refilled on demand under a per-client lock, takes O(1) expected time per call and O(clients) space."
+}

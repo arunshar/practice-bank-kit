@@ -1,0 +1,11 @@
+{
+  "id": "c023",
+  "slug": "obfuscated_cpp_refactor",
+  "kind": "coding",
+  "title": "Rewrite an unclear C++ function",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the code as the best single buy-then-sell profit and rewrite it as one pass that tracks the running minimum and best rise, O(n) time and O(1) extra space."
+}

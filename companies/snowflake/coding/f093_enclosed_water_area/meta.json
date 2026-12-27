@@ -1,0 +1,11 @@
+{
+  "id": "f093",
+  "slug": "enclosed_water_area",
+  "kind": "coding",
+  "title": "Total area of the inland lakes in a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search from every edge water cell and count the water left unreached: O(RC) time and O(RC) space (a row-by-row union-find variant uses O(C) space)."
+}

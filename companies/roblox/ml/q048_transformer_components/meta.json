@@ -1,0 +1,11 @@
+{
+  "id": "q048",
+  "slug": "transformer_components",
+  "kind": "ml",
+  "title": "Explain the parts of a Transformer and what each one does",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Explain each Transformer part by how it is built and what breaks without it (attention, heads, positions, layer norm, feed-forward, residuals, masks). One block costs about 12Td^2 + 2T^2d multiply-adds and has about 12d^2 weights."
+}

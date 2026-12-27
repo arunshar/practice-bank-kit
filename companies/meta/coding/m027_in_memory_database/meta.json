@@ -1,0 +1,11 @@
+{
+  "id": "m027",
+  "slug": "in_memory_database",
+  "kind": "coding",
+  "title": "Online assessment: in-memory database with TTL and history",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Nested dictionaries with an expiry per value and one shared expiry check, snapshots that store the remaining lifetime, and a sorted log per field with binary search: O(1) expected reads and writes, O(F + r log r) scans, O(N) backup, O(log h) get_when."
+}

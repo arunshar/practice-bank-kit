@@ -1,0 +1,11 @@
+{
+  "id": "s101",
+  "slug": "rotting_oranges",
+  "kind": "coding",
+  "title": "Rotting oranges",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One breadth-first search starts from all rotten oranges at once and keeps a fresh counter, with one layer per minute, in O(mn) time and O(mn) space."
+}

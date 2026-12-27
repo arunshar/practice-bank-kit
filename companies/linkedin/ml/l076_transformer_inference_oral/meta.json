@@ -1,0 +1,11 @@
+{
+  "id": "l076",
+  "slug": "transformer_inference_oral",
+  "kind": "ml",
+  "title": "Transformer complexity, KV cache, GQA and FlashAttention",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Derive prefill O(BLd^2 + BL^2 d) and cached decoding O(Bd^2 + BLd) per layer, then show that GQA cuts the KV cache by h/h_kv and FlashAttention cuts HBM traffic with unchanged O(BL^2 d) arithmetic."
+}

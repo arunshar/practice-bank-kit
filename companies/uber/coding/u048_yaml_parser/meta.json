@@ -1,0 +1,11 @@
+{
+  "id": "u048",
+  "slug": "yaml_parser",
+  "kind": "coding",
+  "title": "Simplified YAML parser that prints JSON",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a stack of open blocks by indent plus one open slot for a missing value, with an iterative parser and printer: O(n) parsing, O(n log k) for sorted keys, O(n) space."
+}

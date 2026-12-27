@@ -1,0 +1,11 @@
+{
+  "id": "i001",
+  "slug": "escape_room_race",
+  "kind": "coding",
+  "title": "Escape room race with room headcounts and a leaderboard",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Keep one arrival-ordered doubly linked list per room plus a linked list of occupied rooms, which gives O(1) moves and headcounts and O(min(k, m)) getTop with O(n + m) space."
+}

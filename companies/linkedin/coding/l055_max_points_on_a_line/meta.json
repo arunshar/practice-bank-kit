@@ -1,0 +1,11 @@
+{
+  "id": "l055",
+  "slug": "max_points_on_a_line",
+  "kind": "coding",
+  "title": "Most points on one straight line",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fix each point as an anchor and group the later points by gcd-reduced, sign-fixed direction in a hash map, in expected O(n^2 log C) time and O(n) space."
+}

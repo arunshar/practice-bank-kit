@@ -1,0 +1,11 @@
+{
+  "id": "p081",
+  "slug": "tls_handshake",
+  "kind": "ml",
+  "title": "How TLS 1.3 sets up a secure connection",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Full TLS 1.3 handshake in one round trip: ephemeral ECDHE and HKDF give the keys, the certificate plus CertificateVerify prove identity, Finished confirms the transcript, AEAD protects the records, and 0-RTT is only for replay-safe requests."
+}

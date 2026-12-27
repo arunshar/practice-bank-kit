@@ -1,0 +1,11 @@
+{
+  "id": "h032",
+  "slug": "boxes_keys_candies",
+  "kind": "coding",
+  "title": "Boxes, keys and candies",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first reachability with an immutable Box class: a box opens on whichever comes second, finding it or getting its key, in O(n + m) average time and space for n boxes and m listed keys and children (the report also sorts the locked ids)."
+}

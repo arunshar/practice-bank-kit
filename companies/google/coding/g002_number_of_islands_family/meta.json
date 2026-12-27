@@ -1,0 +1,14 @@
+{
+  "id": "g002",
+  "slug": "number_of_islands_family",
+  "kind": "coding",
+  "title": "Number of Islands family (LC 200), with streaming, lakes and diagonal variants",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Row-order scan with iterative BFS counts components in O(RC) time and O(RC) space. Union-Find gives near O(1) amortized per streaming add-land. Lakes are water components that miss the border.",
+  "keep": [
+    "parse_image"
+  ]
+}

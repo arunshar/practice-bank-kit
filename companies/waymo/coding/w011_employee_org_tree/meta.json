@@ -1,0 +1,11 @@
+{
+  "id": "w011",
+  "slug": "employee_org_tree",
+  "kind": "coding",
+  "title": "Employee tree with subtree score and capped insertion",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store manager, reports and score maps, find the spot by level-by-level search and add one up the manager chain: SCORE and PARENT O(1), ADD O(s + d); a treap over the preorder tour makes ADD and SCORE O(log N) expected."
+}

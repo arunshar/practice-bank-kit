@@ -1,0 +1,11 @@
+{
+  "id": "p036",
+  "slug": "task_manager",
+  "kind": "coding",
+  "title": "Task manager with priorities",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map with the true state and a heap of (-priority, -taskId) with lazy deletion: add and edit O(log(n+q)), rmv O(1), execTop O(log(n+q)) amortized, space O(n+q)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u009",
+  "slug": "nested_expression_evaluator",
+  "kind": "coding",
+  "title": "Evaluate nested add and sub expressions",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Read the text once with an explicit stack of open calls, where each comma or closing bracket belongs to the innermost open call: O(n) time and O(depth) space."
+}

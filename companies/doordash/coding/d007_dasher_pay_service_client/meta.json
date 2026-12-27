@@ -1,0 +1,11 @@
+{
+  "id": "d007",
+  "slug": "dasher_pay_service_client",
+  "kind": "coding",
+  "title": "Dasher pay behind a mock order service",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort the orders by start and add only the part after the latest covered end, in O(n log n) time and O(n) space, behind a thin fetching client. The per-order variant scans sorted activities with an open-order count."
+}

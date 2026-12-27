@@ -1,0 +1,11 @@
+{
+  "id": "m008",
+  "slug": "friend_recommendation",
+  "kind": "coding",
+  "title": "Friend recommendation on a user graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Walk two hops from the user, count each candidate once per shared friend, drop the user and existing friends, and keep the top k with a heap: O(sum of friends' degrees + C log k) per query, or O(m + C log k) from raw pairs."
+}

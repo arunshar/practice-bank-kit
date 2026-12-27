@@ -1,0 +1,11 @@
+{
+  "id": "o064",
+  "slug": "search_and_rag_design",
+  "kind": "design",
+  "title": "Search and RAG design, spoken round",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two-tower encoder trained with InfoNCE and filtered hard negatives, hybrid BM25 plus IVF-PQ retrieval over 1B chunks, fusion, boosted trees (400 to 50), cross-encoder, then a gated and cited LLM answer; planned at 2,400 QPS and 215 ms p95 for results."
+}

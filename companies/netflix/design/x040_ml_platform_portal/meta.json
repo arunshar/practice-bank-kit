@@ -1,0 +1,11 @@
+{
+  "id": "x040",
+  "slug": "ml_platform_portal",
+  "kind": "design",
+  "title": "Web portal for an ML platform",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The portal is a control plane: Postgres holds the registry, approvals and serving pointers, ClickHouse holds about 8,333 monitoring points/s (21.6 billion per 30 days, assuming 5,000 deployed models) with hourly rollups, SDKs use REST, the browser uses thin GraphQL, and rollback is a pointer move."
+}

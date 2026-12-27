@@ -1,0 +1,11 @@
+{
+  "id": "s057",
+  "slug": "fifteen_puzzle",
+  "kind": "coding",
+  "title": "15-puzzle: fewest moves to the solved state",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reject unsolvable boards with an O(n) parity check, then run A* with the tile grid-distance estimate: O(N(n + n log N)) time and O(N n) space for N generated boards of n cells; IDA* is the low-memory variant."
+}

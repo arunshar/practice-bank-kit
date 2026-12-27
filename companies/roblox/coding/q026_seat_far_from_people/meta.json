@@ -1,0 +1,11 @@
+{
+  "id": "q026",
+  "slug": "seat_far_from_people",
+  "kind": "coding",
+  "title": "Seat with the largest distance to the closest person",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once and score each gap between people (half the width inside, the full distance at the two ends), in O(n) time and O(1) extra space."
+}

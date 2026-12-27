@@ -1,0 +1,11 @@
+{
+  "id": "b082",
+  "slug": "histogram_rectangle",
+  "kind": "coding",
+  "title": "Largest rectangle in a histogram",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a stack of bar indices with increasing heights, and measure each bar's widest rectangle when a bar that is not taller pops it. Time is O(n) and space is O(n)."
+}

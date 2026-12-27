@@ -1,0 +1,11 @@
+{
+  "id": "m033",
+  "slug": "largest_island_area",
+  "kind": "coding",
+  "title": "Largest island area in a grid",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the grid and run one iterative flood fill per unvisited island, marking cells as they are added; O(RC) time and O(RC) space (a row-by-row union-find variant uses O(C) space)."
+}

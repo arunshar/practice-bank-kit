@@ -1,0 +1,11 @@
+{
+  "id": "i056",
+  "slug": "highly_active_users",
+  "kind": "coding",
+  "title": "Share of highly active users per country (SQL)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Aggregate in three levels (user-day distinct surfaces, then user day count and best day, then country with conditional counts); O(n log n) sort-based or expected O(n) hashed over the n rows in the window."
+}

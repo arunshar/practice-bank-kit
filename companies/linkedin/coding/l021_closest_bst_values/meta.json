@@ -1,0 +1,11 @@
+{
+  "id": "l021",
+  "slug": "closest_bst_values",
+  "kind": "coding",
+  "title": "K values in a binary search tree closest to a target",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Iterative in-order walk with a k-size sliding window in O(n) time and O(h + k) space; on a balanced tree, predecessor and successor stacks take the closer top k times in O(log n + k)."
+}

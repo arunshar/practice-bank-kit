@@ -1,0 +1,11 @@
+{
+  "id": "h033",
+  "slug": "property_group_combination",
+  "kind": "coding",
+  "title": "Pick properties for a group with the least spare capacity",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take-or-skip search with pruning on the tuple (total capacity, count), O(2^n) worst case; a table of the fewest properties per total below G solves long lists in O(n*G)."
+}

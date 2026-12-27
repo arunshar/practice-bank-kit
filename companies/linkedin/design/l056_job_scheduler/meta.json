@@ -1,0 +1,11 @@
+{
+  "id": "l056",
+  "slug": "job_scheduler",
+  "kind": "design",
+  "title": "Distributed job scheduler, calendar service or CI/CD scheduler",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Keep one relational row per task as the source of truth, let workers pull under compare-and-swap leases with epochs, and release DAG dependents in one transaction (O(V+E) validation, O(out-degree) release)."
+}

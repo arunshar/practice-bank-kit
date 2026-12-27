@@ -1,0 +1,11 @@
+{
+  "id": "a115",
+  "slug": "schema_validation",
+  "kind": "coding",
+  "title": "Recursive schema validation",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compile the schema once into one rule object per form, run the rules on an explicit stack and store a verdict per (rule, value) pair inside unions: O(S*N) worst case, linear in the data for a fixed schema."
+}

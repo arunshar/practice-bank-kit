@@ -1,0 +1,11 @@
+{
+  "id": "n028",
+  "slug": "prompt_playground",
+  "kind": "design",
+  "title": "Design a prompt playground as a product",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Use one Postgres database (traffic is below 1 request per second) with immutable versions, inline bodies up to 64 KB, and larger bodies as an object-storage snapshot plus one patch, so any version needs at most two reads. Share links are separate rows checked on the server, with 60-second signed CDN URLs."
+}

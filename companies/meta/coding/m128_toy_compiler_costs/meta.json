@@ -1,0 +1,11 @@
+{
+  "id": "m128",
+  "slug": "toy_compiler_costs",
+  "kind": "coding",
+  "title": "Infer the instruction costs of a toy compiler",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Treat each test file as a linear equation in the five operator costs, solve by exact elimination (noting that '=' cannot be separated without copy lines), then parse once: O(L + m*k^2) with k = 5."
+}

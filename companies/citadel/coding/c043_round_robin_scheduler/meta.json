@@ -1,0 +1,11 @@
+{
+  "id": "c043",
+  "slug": "round_robin_scheduler",
+  "kind": "coding",
+  "title": "Round-robin task scheduler",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Simulate turn by turn with a FIFO queue plus arrivals sorted by time, in O(n log n + S) time for S turns and O(n) extra memory; the finish-times-only variant takes O(n log n) whatever the burst sizes."
+}

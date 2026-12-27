@@ -1,0 +1,11 @@
+{
+  "id": "f013",
+  "slug": "stream_with_changing_blacklist",
+  "kind": "coding",
+  "title": "Stream filter with a changing blacklist",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A hash set of blocked values plus a hash set of every arrived value (blocked arrivals included) gives O(1) expected time per call, with O(blocked + distinct arrived) memory."
+}

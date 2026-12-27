@@ -1,0 +1,11 @@
+{
+  "id": "j030",
+  "slug": "dataset_join",
+  "kind": "coding",
+  "title": "Dataset join over CSV-style rows (joinDataSet)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Read the right table once into a dictionary from key to a list of its rows, then walk the left rows in order and emit one row per match (or a filled or skipped row): O(L + R + output) expected time, O(R) extra space."
+}

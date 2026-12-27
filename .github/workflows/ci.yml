@@ -38,3 +38,35 @@ jobs:
       - run: make install
       - run: make test
       - run: make gates
+
+  banks:
+    runs-on: ubuntu-latest
+    outputs:
+      companies: ${{ steps.list.outputs.companies }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e .
+      - id: list
+        run: |
+          echo "companies=$(python -m practicebank banks --json | python -c 'import json,sys; print(json.dumps([b for b in json.load(sys.stdin) if b != "."]))')" >> "$GITHUB_OUTPUT"
+
+  company-gates:
+    needs: banks
+    if: ${{ needs.banks.outputs.companies != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        bank: ${{ fromJSON(needs.banks.outputs.companies) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: make install-banks
+      # A shared runner is slower than a laptop, so each question gets three minutes.
+      - run: make gates BANK=${{ matrix.bank }} TIMEOUT=180

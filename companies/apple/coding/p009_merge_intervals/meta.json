@@ -1,0 +1,11 @@
+{
+  "id": "p009",
+  "slug": "merge_intervals",
+  "kind": "coding",
+  "title": "Merge overlapping intervals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort by start and extend or close the last merged block in one pass, in O(n log n) time and O(n) space (O(n + U) for integers in a small range U)."
+}

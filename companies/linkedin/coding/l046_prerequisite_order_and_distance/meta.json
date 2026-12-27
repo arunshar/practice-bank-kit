@@ -1,0 +1,11 @@
+{
+  "id": "l046",
+  "slug": "prerequisite_order_and_distance",
+  "kind": "coding",
+  "title": "Order tasks by prerequisites, then find the distance between two nodes",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Kahn's algorithm gives the order and detects cycles in O(n + m) time and space, and the distance follow-up uses BFS (or DFS with saved results on an acyclic graph) in O(n + m)."
+}

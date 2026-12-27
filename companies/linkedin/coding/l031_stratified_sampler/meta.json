@@ -1,0 +1,11 @@
+{
+  "id": "l031",
+  "slug": "stratified_sampler",
+  "kind": "coding",
+  "title": "Class-balanced sampler from bucketed JSON",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the non-empty labels and their examples in lists, then draw a uniform class position and a uniform example position: O(C + N) setup and O(1) expected time per sample."
+}

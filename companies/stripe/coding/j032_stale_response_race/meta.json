@@ -1,0 +1,11 @@
+{
+  "id": "j032",
+  "slug": "stale_response_race",
+  "kind": "coding",
+  "title": "Stale response race in a React data component",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give each effect run its own token (AbortController, or a sequence number when requests cannot be cancelled), turn it off in the cleanup, and write data, error and loading behind one token check; O(1) time per event and O(1) panel state."
+}

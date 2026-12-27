@@ -1,0 +1,11 @@
+{
+  "id": "d001",
+  "slug": "dasher_pay",
+  "kind": "coding",
+  "title": "Dasher pay from delivery events",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 38,
+  "one_line": "Base: sweep sorted events with an open-order count and a second index over peak windows, O(n + w). Settlement variant: pair events by id and sum inclusive durations times the rate, expected O(n)."
+}

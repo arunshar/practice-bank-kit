@@ -1,0 +1,14 @@
+{
+  "id": "x020",
+  "slug": "streaming_analytics_sql",
+  "kind": "coding",
+  "title": "Streaming data model, SQL and event deduplication",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Star-style model with SCD Type 2 plan history and an idempotent load, SQL that filters by time and aggregates once (one pass over R rows plus sorting T groups), and dedup with a set plus an expiry queue in O(1) average amortized time and O(ids in window) space, or an LRU/TTL cache with a fixed capacity.",
+  "keep": [
+    "open_database"
+  ]
+}

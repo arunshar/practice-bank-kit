@@ -1,0 +1,11 @@
+{
+  "id": "f041",
+  "slug": "popular_search_terms",
+  "kind": "coding",
+  "title": "Top-K search terms counted once per user",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Drop repeated (user, term) pairs with a set, count pairs per term, then select with a size-k heap: O(n + T log k) expected time and O(D) space, for n searches, T terms and D distinct pairs."
+}

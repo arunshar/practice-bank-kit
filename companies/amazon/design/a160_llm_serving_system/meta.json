@@ -1,0 +1,11 @@
+{
+  "id": "a160",
+  "slug": "llm_serving_system",
+  "kind": "design",
+  "title": "LLM serving system",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A gateway and a prefix-and-load-aware router feed 4-GPU replicas that run continuous batching, a paged KV cache and chunked prefill. The assumed 200 requests/s peak needs 36 replicas, or 54 to survive the loss of one zone."
+}

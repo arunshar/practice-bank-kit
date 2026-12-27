@@ -1,0 +1,11 @@
+{
+  "id": "b024",
+  "slug": "memory_allocator",
+  "kind": "coding",
+  "title": "Simulate a memory allocator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Store only maximal free runs, keep each run's aligned usable length in a sparse max segment tree and find neighbors by start/end dictionaries: O(n + R log n) setup (R initial runs) and O(log n) per alloc or erase."
+}

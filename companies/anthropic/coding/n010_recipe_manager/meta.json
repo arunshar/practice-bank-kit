@@ -1,0 +1,11 @@
+{
+  "id": "n010",
+  "slug": "recipe_manager",
+  "kind": "coding",
+  "title": "Four-level recipe manager with users and version history",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Keep an append-only version list per recipe plus a map from lower-cased current name to ID, with one checked save helper: O(k) add or edit, O(1) rollback, O(R + m log m) search plus output."
+}

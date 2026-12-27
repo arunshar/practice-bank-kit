@@ -1,0 +1,11 @@
+{
+  "id": "p084",
+  "slug": "react_frontend_concepts",
+  "kind": "ml",
+  "title": "React and frontend concepts",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Answer each prompt from React's execution model (schedule, render, commit, paint, effects), where keyed reconciliation costs O(n) against about O(n^3) for a general tree diff."
+}

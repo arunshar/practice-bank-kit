@@ -1,0 +1,11 @@
+{
+  "id": "c014",
+  "slug": "task_prerequisite_order",
+  "kind": "coding",
+  "title": "Order tasks so that prerequisites come first",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Kahn's algorithm (count unmet prerequisites, output tasks that reach zero, a short output means a cycle) in O(V + E) time and space."
+}

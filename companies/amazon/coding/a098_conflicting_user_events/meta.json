@@ -1,0 +1,11 @@
+{
+  "id": "a098",
+  "slug": "conflicting_user_events",
+  "kind": "coding",
+  "title": "Find conflicting events per user",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group by user, sort by time and slide a window stored per region so same-region events are skipped in one step: O(n log n + P) expected time for P conflicting pairs and O(n) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l010",
+  "slug": "alert_monitor",
+  "kind": "coding",
+  "title": "Alert monitor with a rolling count, severity histogram and next higher volume",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A queue of per-second counts with a running total, three counters for the latest alert's hour, at most 15 minute counts and a stack of unanswered minutes: O(1) amortized record and count, O(1) histogram, O(15) spike query, bounded memory."
+}

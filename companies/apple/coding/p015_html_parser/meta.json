@@ -1,0 +1,11 @@
+{
+  "id": "p015",
+  "slug": "html_parser",
+  "kind": "coding",
+  "title": "HTML parser with a deliberately vague prompt",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the input once with a stack of open elements to build the tree, then answer queries with an iterative DFS; O(n) average time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w024",
+  "slug": "suffix_repeat_string",
+  "kind": "coding",
+  "title": "Decode groups with a repeat count after them",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one shared output list and a stack of group start positions, and repeat the tail when a group closes, in O(N + M) time for input length N and output length M."
+}

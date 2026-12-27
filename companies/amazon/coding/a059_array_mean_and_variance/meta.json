@@ -1,0 +1,11 @@
+{
+  "id": "a059",
+  "slug": "array_mean_and_variance",
+  "kind": "coding",
+  "title": "Mean and variance in NumPy, then maximum likelihood",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compute the mean, center with keepdims, and average the squared deviations in two passes: O(N) time and O(N) extra memory, or O(1) memory with a mergeable running version. The normal MLE divides by N."
+}

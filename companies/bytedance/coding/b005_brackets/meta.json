@@ -1,0 +1,11 @@
+{
+  "id": "b005",
+  "slug": "brackets",
+  "kind": "coding",
+  "title": "Validate a string of brackets",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One left-to-right scan with a stack of the closing brackets still needed takes O(n) time and O(n) worst-case space."
+}

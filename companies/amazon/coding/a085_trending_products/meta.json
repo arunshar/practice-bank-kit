@@ -1,0 +1,11 @@
+{
+  "id": "a085",
+  "slug": "trending_products",
+  "kind": "coding",
+  "title": "Top-K trending products in a time window",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary-search the time-ordered log for the window, count it in a hash map and keep a size-k min-heap (O(1) amortized per write, O(log n + m + d log k) per query); for read-heavy traffic with fixed windows, keep an ordered ranking per window so a read costs O(k) plus due expiry."
+}

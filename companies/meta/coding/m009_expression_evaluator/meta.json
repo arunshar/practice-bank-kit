@@ -1,0 +1,11 @@
+{
+  "id": "m009",
+  "slug": "expression_evaluator",
+  "kind": "coding",
+  "title": "Evaluate an arithmetic expression string",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One scan keeps a finished sum and one open signed term, in O(n) time and O(1) extra space; parentheses, unary minus, ^ and custom operators use an iterative operator stack with a precedence table in O(n) steps."
+}

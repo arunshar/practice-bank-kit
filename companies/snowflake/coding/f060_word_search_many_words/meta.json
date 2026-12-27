@@ -1,0 +1,11 @@
+{
+  "id": "f060",
+  "slug": "word_search_many_words",
+  "kind": "coding",
+  "title": "Word search II",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Put the words in a trie and run one pruned backtracking search from every cell: O(S + RC * 3^L) worst-case time and O(S + L) extra space, with S total word characters and L the longest usable word."
+}

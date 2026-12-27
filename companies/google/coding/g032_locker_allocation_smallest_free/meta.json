@@ -1,0 +1,11 @@
+{
+  "id": "g032",
+  "slug": "locker_allocation_smallest_free",
+  "kind": "coding",
+  "title": "Locker allocation system that hands out the smallest free locker",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Min-heap of freed lockers plus a never-used counter and a user-to-locker hash map gives the smallest free locker in O(log N) per operation, O(Q log N) total, O(min(N,Q)) space."
+}

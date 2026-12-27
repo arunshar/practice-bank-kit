@@ -1,0 +1,11 @@
+{
+  "id": "p071",
+  "slug": "voting_api",
+  "kind": "design",
+  "title": "Online voting system API",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A unique key on (poll_id, user_id) and a conditional striped counter update in one transaction give O(1) work per vote, and cached snapshots serve results after an O(options x stripes) rebuild."
+}

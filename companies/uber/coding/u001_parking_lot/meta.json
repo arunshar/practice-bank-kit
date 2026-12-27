@@ -1,0 +1,11 @@
+{
+  "id": "u001",
+  "slug": "parking_lot",
+  "kind": "coding",
+  "title": "Multi-level parking lot object design",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Each level keeps free slots by type in lazily cleaned min-heaps plus a plate-to-slots map: park is O(L + log s) amortized, unpark is O(k log s) for k slots, counts are O(1), and a bus uses an O(s + L) scan for five consecutive car slots."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p003",
+  "slug": "number_of_islands",
+  "kind": "coding",
+  "title": "Number of islands",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Scan the grid and run a BFS flood from each unvisited land cell in O(RC) time and space; the union-find variant counts land cells minus successful unions in O(RC α(RC))."
+}

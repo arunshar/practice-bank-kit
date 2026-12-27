@@ -24,7 +24,7 @@ def test_find_bank_reports_a_missing_bank(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     with pytest.raises(BankError, match="no bank found"):
         find_bank()
-    with pytest.raises(BankError, match="has no bank/ folder"):
+    with pytest.raises(BankError, match="is not a bank"):
         find_bank(tmp_path)
 
 

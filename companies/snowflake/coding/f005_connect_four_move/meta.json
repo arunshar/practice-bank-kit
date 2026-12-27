@@ -1,0 +1,11 @@
+{
+  "id": "f005",
+  "slug": "connect_four_move",
+  "kind": "coding",
+  "title": "Connect Four: does this move win",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Walk both ways from the target on each of the four axes, share one count per axis, and stop at 4: at most 24 neighbor reads, O(1) time and memory (O(k) time for line length k)."
+}

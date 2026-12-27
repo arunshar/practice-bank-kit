@@ -1,0 +1,11 @@
+{
+  "id": "k003",
+  "slug": "banking_system_levels",
+  "kind": "coding",
+  "title": "Banking system in four levels",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "User objects linked by a merge forest, a sorted (-spending, id) list for O(k) rankings, a due-time heap at O(log P) per payment, and one shared log for O(h log h + m) histories."
+}

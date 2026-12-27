@@ -1,0 +1,11 @@
+{
+  "id": "d042",
+  "slug": "ordering_chatbot",
+  "kind": "design",
+  "title": "Ordering chatbot: post-training and evaluation",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A small open-source LLM with a QLoRA adapter (SFT, then DPO) emits schema-limited tool calls, while code owns option limits, prices and allergen checks; launch is gated on exact cart match and about 3,000 zero-failure allergy cases. Big-O complexity does not apply."
+}

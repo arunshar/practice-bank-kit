@@ -1,0 +1,11 @@
+{
+  "id": "b012",
+  "slug": "longest_unique",
+  "kind": "coding",
+  "title": "Longest substring with all distinct characters",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sliding window with a map of each character's latest index, where the left edge jumps to max(left, previous + 1): O(n) expected time and O(min(n, alphabet size)) space."
+}

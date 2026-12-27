@@ -1,0 +1,11 @@
+{
+  "id": "h038",
+  "slug": "consecutive_numbers_sum",
+  "kind": "coding",
+  "title": "Consecutive numbers sum",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Loop over the run length k while k(k+1)/2 <= n and count k when it divides n - k(k-1)/2, in O(sqrt(n)) time and O(1) space."
+}

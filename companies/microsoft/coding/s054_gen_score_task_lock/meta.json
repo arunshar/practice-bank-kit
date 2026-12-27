@@ -1,0 +1,11 @@
+{
+  "id": "s054",
+  "slug": "gen_score_task_lock",
+  "kind": "coding",
+  "title": "Task lock that orders gen and score tasks by id",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one mutex with per-id gen state and a per-id condition, and queue gens before scores (or park blocked scores until their gen ends) so workers cannot deadlock; coordination is O(n) expected time and O(n) space for n tasks."
+}

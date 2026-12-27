@@ -1,0 +1,11 @@
+{
+  "id": "m092",
+  "slug": "message_queue",
+  "kind": "design",
+  "title": "Distributed queue service like Kafka",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Partitioned append-only logs with leader and in-sync-set replication (3 copies, min 2 in sync), pull consumers that commit offsets, Raft metadata and tiered storage; appends are O(1), and offset lookup is a binary search on a sparse index plus a scan of a few KB."
+}

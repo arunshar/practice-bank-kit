@@ -1,0 +1,11 @@
+{
+  "id": "b057",
+  "slug": "ring_queue",
+  "kind": "coding",
+  "title": "Queue built from scratch without library containers",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Ring buffer with a head index and a size gives O(1) push and pop in O(k) space; the growable ring is amortized O(1), and linked fixed-size blocks with one spare never move an element and leave at most 3B - 2 idle cells."
+}

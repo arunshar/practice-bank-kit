@@ -1,0 +1,11 @@
+{
+  "id": "h018",
+  "slug": "linked_list_intersection",
+  "kind": "coding",
+  "title": "Intersection of two linked lists that may have cycles",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Find each list's ending with Floyd's slow and fast pointers, then compare last nodes or walk one lap of the cycle; the first shared node comes from the cycle entries plus a two-pointer walk, in O(n + m) time and O(1) space."
+}

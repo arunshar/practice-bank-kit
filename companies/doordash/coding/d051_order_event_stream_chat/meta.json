@@ -1,0 +1,11 @@
+{
+  "id": "d051",
+  "slug": "order_event_stream_chat",
+  "kind": "coding",
+  "title": "Event stream app with REST endpoints and an AI chat component",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Push events over SSE with consecutive integer ids, replay the k events after Last-Event-ID (O(k) to connect, O(c) to deliver to c clients), send a reload block on a gap or restart, and merge by id in the client."
+}

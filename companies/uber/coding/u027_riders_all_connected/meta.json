@@ -1,0 +1,11 @@
+{
+  "id": "u027",
+  "slug": "riders_all_connected",
+  "kind": "coding",
+  "title": "Earliest time all riders become connected",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Collect all riders first, then merge rides in time order with union-find and return the timestamp when one group remains, in O(E α(N)) time. Blocks use link lifetimes on a segment tree with an undoable union-find, in O(E log E log N)."
+}

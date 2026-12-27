@@ -1,0 +1,11 @@
+{
+  "id": "s008",
+  "slug": "beam_search_decoder",
+  "kind": "coding",
+  "title": "Greedy and beam search decoding for a language model stub",
+  "topic": "ML coding from scratch",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Greedy argmax loop, then a pool of K beams cut each step with a size-K min-heap (finished beams stay frozen in the pool): O(KV log K) per step and at most 1 + K(L-1) model calls."
+}

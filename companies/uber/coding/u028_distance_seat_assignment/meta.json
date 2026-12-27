@@ -1,0 +1,11 @@
+{
+  "id": "u028",
+  "slug": "distance_seat_assignment",
+  "kind": "coding",
+  "title": "Seat assignment that maximizes distance (no leaving)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a max-heap of the gaps between seated neighbors, keyed by distance floor(w/2) and then seat index; each call pops one gap and pushes its two halves, for O(log m) time per call and O(m) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a102",
+  "slug": "fewest_bills_and_coins",
+  "kind": "coding",
+  "title": "Fewest bills and coins for an amount",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Convert to integer cents and take the largest value first, O(k) for k = 8 values (proved optimal for this set); a limited drawer needs dynamic programming over the amount, O(A * sum of log stock)."
+}

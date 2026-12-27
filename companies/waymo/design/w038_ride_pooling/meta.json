@@ -1,0 +1,11 @@
+{
+  "id": "w038",
+  "slug": "ride_pooling",
+  "kind": "design",
+  "title": "Shared-ride system in real time",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run one planner per city in 2 s rounds: filter reachable vehicles with a spatial index, try all pickup and drop-off insertions in O(K·m³) per request, solve a min-cost assignment, and commit with version-checked transactions."
+}

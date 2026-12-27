@@ -1,0 +1,11 @@
+{
+  "id": "g045",
+  "slug": "lc674_lc3738_subarray_round",
+  "kind": "coding",
+  "title": "LC 674 / LC 3738 subarray coding round",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Part 1 uses a one-pass running-length scan in O(n) time and O(1) space. Part 2 (one replacement) builds left and right run arrays and tries join-left, join-right and bridge for each index in O(n) time, or a three-state DP in O(1) space."
+}

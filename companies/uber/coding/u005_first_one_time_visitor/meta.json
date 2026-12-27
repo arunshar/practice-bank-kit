@@ -1,0 +1,11 @@
+{
+  "id": "u005",
+  "slug": "first_one_time_visitor",
+  "kind": "coding",
+  "title": "First visitor who has come exactly once",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Doubly linked list of one-time customers in arrival order plus a map from ID to node (or a repeat mark): visit is O(1) expected, the query is O(1) worst case, and space is O(d) for d distinct customers."
+}

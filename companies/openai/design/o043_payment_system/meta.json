@@ -1,0 +1,11 @@
+{
+  "id": "o043",
+  "slug": "payment_system",
+  "kind": "design",
+  "title": "Payment system or coffee-shop ordering",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 34,
+  "one_line": "Synchronous hold with intent saved before the PSP call, unique keys and guarded updates on sharded PostgreSQL, a partial index feeding all-day batch segments sealed at 10pm, and a double-entry ledger with three-way reconciliation; 30,000 commits/s at 10,000 TPS on 32 shards."
+}

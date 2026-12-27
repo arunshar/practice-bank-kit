@@ -1,0 +1,11 @@
+{
+  "id": "s080",
+  "slug": "time_from_digits",
+  "kind": "coding",
+  "title": "Valid 24-hour times from four digits: the latest one, or how many",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check all 4! = 24 digit orders, keep valid (hour, minute) pairs in a set, and take its maximum for the latest time or its size for the count: O(1) time and space."
+}

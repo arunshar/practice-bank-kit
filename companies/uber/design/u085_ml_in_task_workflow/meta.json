@@ -1,0 +1,11 @@
+{
+  "id": "u085",
+  "slug": "ml_in_task_workflow",
+  "kind": "design",
+  "title": "Where ML and LLMs help in a task and evidence workflow",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep generation (schema-constrained LLM intake and template-grounded guides), verification (rules, then small vision models, then a VLM per checklist item) and decisions (calibrated cost-based accept, resubmit or review) separate, with a 1% random audit; no algorithmic complexity applies."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f050",
+  "slug": "warehouse_query_revenue",
+  "kind": "coding",
+  "title": "Virtual warehouse: maximum revenue in K minutes",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take the maximum of floor(k / duration[i]) * revenue[i] in one scan, in O(n) time and O(1) space."
+}

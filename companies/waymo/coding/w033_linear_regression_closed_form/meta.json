@@ -1,0 +1,11 @@
+{
+  "id": "w033",
+  "slug": "linear_regression_closed_form",
+  "kind": "coding",
+  "title": "Linear regression in closed form",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Center X and y, solve the d by d normal equations with np.linalg.solve, and recover the intercept from the means, in O(nd^2 + d^3) time."
+}

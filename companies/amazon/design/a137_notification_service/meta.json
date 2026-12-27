@@ -1,0 +1,11 @@
+{
+  "id": "a137",
+  "slug": "notification_service",
+  "kind": "design",
+  "title": "Notification service with burst traffic and tenant limits",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Make one idempotent durable write and return 202, relay it through an outbox to queues per channel and priority, and deliver at least once with tenant token buckets, jittered retries and a dead-letter queue (a 200,000/s burst for 5 minutes drains in about 25 minutes at 75,000/s)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p045",
+  "slug": "valid_sudoku",
+  "kind": "coding",
+  "title": "Validate a partly filled Sudoku board",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the cells once and keep the digits seen per row, column and box; O(n^2) expected time and O(n^2) space for side n, constant for 9 by 9."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a103",
+  "slug": "event_filter_routing",
+  "kind": "coding",
+  "title": "Filter JSON events and route them to queues",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse each filter once into a composable condition tree and each event once, then test, collect unique queues and deliver in O(L + C*p) expected time per event; index demanded exact values to skip most filters at large scale.",
+  "keep": [
+    "parse_json"
+  ]
+}

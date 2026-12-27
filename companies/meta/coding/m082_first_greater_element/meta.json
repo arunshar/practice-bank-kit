@@ -1,0 +1,11 @@
+{
+  "id": "m082",
+  "slug": "first_greater_element",
+  "kind": "coding",
+  "title": "Position of the first value above k in sorted data",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on a half-open range for the first index with values[i] > k takes O(log n) time and O(1) memory, and its worst-case read count matches the lower bound ceil(log2(n+1))."
+}

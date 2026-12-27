@@ -1,0 +1,11 @@
+{
+  "id": "r015",
+  "slug": "common_ancestors",
+  "kind": "coding",
+  "title": "Common ancestors of two nodes in a directed acyclic graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reverse the edges, search upward from a and from b with visited sets that exclude the start, then scan labels for the intersection: O(n + m) time and space."
+}

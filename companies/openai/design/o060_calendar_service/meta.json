@@ -1,0 +1,11 @@
+{
+  "id": "o060",
+  "slug": "calendar_service",
+  "kind": "design",
+  "title": "Calendar service (Google Calendar-like)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shard by calendar, index entries by month so each view reads a few cached buckets, and sync devices with a per-calendar change number: signal, then pull changes since the last number."
+}

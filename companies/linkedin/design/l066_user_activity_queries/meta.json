@@ -1,0 +1,11 @@
+{
+  "id": "l066",
+  "slug": "user_activity_queries",
+  "kind": "design",
+  "title": "User activity collection with recent-activity queries",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Append events to a durable log keyed by user, write them idempotently to a wide-column store partitioned by (user, day) and sorted by event time descending, and answer a window query by reading and merging k partitions in O(k p log k) for page size p (k is at most 2 for a normal user)."
+}

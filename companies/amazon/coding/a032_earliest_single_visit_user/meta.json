@@ -1,0 +1,11 @@
+{
+  "id": "a032",
+  "slug": "earliest_single_visit_user",
+  "kind": "coding",
+  "title": "Earliest user who visited exactly once",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a set of all seen users plus an ordered hash map of users with exactly one login: O(1) expected per login, O(1) for the earliest user, O(X) for the first X, and O(d) space for d distinct users."
+}

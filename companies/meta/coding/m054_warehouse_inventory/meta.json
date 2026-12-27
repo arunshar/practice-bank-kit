@@ -1,0 +1,11 @@
+{
+  "id": "m054",
+  "slug": "warehouse_inventory",
+  "kind": "coding",
+  "title": "Online assessment: inventory and warehouses",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a live total, a movement counter and a min-heap of expiry lots per (warehouse, item), and let transfer re-insert the lots that a removal takes: O(log B) per add, O(1 + k log B) per removal or transfer of k lots, O(1) expected per quantity read plus lazy expiry."
+}

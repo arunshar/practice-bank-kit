@@ -1,0 +1,11 @@
+{
+  "id": "i007",
+  "slug": "subtree_deletion",
+  "kind": "coding",
+  "title": "Delete a subtree in a parent-index forest and compact the array",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Invert the parent links into child lists, mark the target's subtree with an explicit stack, then number the survivors and translate each parent index: O(n) time and O(n) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j040",
+  "slug": "factory_selection_cost",
+  "kind": "coding",
+  "title": "Factory selection at the lowest total cost",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Layered dynamic programming over the rows, with two sorted sweeps that split the absolute difference by side: O(N log k) time and O(k) space for the total (the direct pairwise version is O(R k^2))."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s055",
+  "slug": "parse_email_log",
+  "kind": "coding",
+  "title": "Parse email addresses from a log string in one scan",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A one-pass scanner keeps a mode, a comment depth and an escape flag, and removes duplicates with a set: O(n) expected time, O(longest record + distinct addresses) space."
+}

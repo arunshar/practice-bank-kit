@@ -1,0 +1,11 @@
+{
+  "id": "l033",
+  "slug": "deleted_path_impact",
+  "kind": "coding",
+  "title": "Services affected by deleted paths",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Put listed paths in a trie by path part and BFS over services, treating each bad output like a deleted path (O(T + S log S) for the combined set), then run Kahn's sort with a heap for each distinct deleted path (repeats the search per path, up to O(WS) writer, output and reader combinations each)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a081",
+  "slug": "book_title_lookup",
+  "kind": "coding",
+  "title": "Book title lookup with extra or missing spaces",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash index from each title's spaceless form to the original titles gives O(m) expected lookup per query of m characters; the reported word rule is word break by table in O(m + nL^2)."
+}

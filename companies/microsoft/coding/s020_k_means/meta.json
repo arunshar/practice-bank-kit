@@ -1,0 +1,11 @@
+{
+  "id": "s020",
+  "slug": "k_means",
+  "kind": "coding",
+  "title": "K-means clustering from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Lloyd's iteration with an expanded-square distance matrix for assignment and a bincount update: O(NKD) time per iteration, O(TNKD) in total, and O(NK + ND) memory."
+}

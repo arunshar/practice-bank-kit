@@ -1,0 +1,11 @@
+{
+  "id": "u007",
+  "slug": "longest_bounded_difference",
+  "kind": "coding",
+  "title": "Longest window whose spread stays within a limit",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two pointers with two monotonic deques of indices (window max and window min), dropping the older front while the spread exceeds the limit: O(n) time, O(n) worst-case space."
+}

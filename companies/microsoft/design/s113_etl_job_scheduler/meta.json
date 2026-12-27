@@ -1,0 +1,11 @@
+{
+  "id": "s113",
+  "slug": "etl_job_scheduler",
+  "kind": "design",
+  "title": "Job scheduler for long-running ETL pipelines",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A relational database holds DAG state with leases and epochs, supervisors re-attach to live engine jobs by a fixed key, and each attempt writes privately before one transaction publishes output and releases children (O(V+E) cycle check, about 17 task starts per second at peak)."
+}

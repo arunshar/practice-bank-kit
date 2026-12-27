@@ -1,0 +1,11 @@
+{
+  "id": "a074",
+  "slug": "registration_slots",
+  "kind": "coding",
+  "title": "Schedule car registrations evenly across office slots",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "List the open one-hour slots, then give each slot floor or ceil of n/S with one divmod and cut the waiting list into consecutive pieces: O(D + H + S + n) time for D days, H holidays, S slots and n cars."
+}

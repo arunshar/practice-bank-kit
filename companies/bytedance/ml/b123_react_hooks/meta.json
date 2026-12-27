@@ -1,0 +1,11 @@
+{
+  "id": "b123",
+  "slug": "react_hooks",
+  "kind": "ml",
+  "title": "React hooks questions and a code review",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Explain useEffect as synchronization after commit, then review a snippet for missing dependencies, stale closures, missing cleanup, races and loops. A useMemo filter costs O(n) per recompute and one O(d) comparison of its d dependencies per render."
+}

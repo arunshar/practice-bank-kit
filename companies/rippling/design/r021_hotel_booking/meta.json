@@ -1,0 +1,11 @@
+{
+  "id": "r021",
+  "slug": "hotel_booking",
+  "kind": "design",
+  "title": "Hotel booking over external inventory",
+  "topic": "system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Cache availability for search, recheck live on the hotel page, and let the supplier's booking call decide, with a saved attempt before each call, a stable idempotency reference, and reconciliation of unknown results (about 1,160 searches/s and 23 bookings/s at peak, both assumed)."
+}

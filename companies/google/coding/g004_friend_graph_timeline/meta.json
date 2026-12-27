@@ -1,0 +1,11 @@
+{
+  "id": "g004",
+  "slug": "friend_graph_timeline",
+  "kind": "coding",
+  "title": "Friend graph with a timeline of friend and unfriend events",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Base: sort events, union-find with a component counter, O(E log E + E α(N)). Unfriend and pairwise queries: offline segment tree over time with a rollback DSU, O((E log m + Q) log N). Diameter ≤ k: binary search (monotone only for friend-only logs) with all-pairs BFS checks."
+}

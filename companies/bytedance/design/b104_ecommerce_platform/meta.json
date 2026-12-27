@@ -1,0 +1,11 @@
+{
+  "id": "b104",
+  "slug": "ecommerce_platform",
+  "kind": "design",
+  "title": "E-commerce platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "The design caches the browse path and runs orders as an idempotent saga over sharded SQL, with an atomic conditional stock hold per SKU (O(1) row updates per order line), expiry that voids payment before releasing stock, and token admission plus batched holds for hot SKUs."
+}

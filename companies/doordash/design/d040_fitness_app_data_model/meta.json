@@ -1,0 +1,11 @@
+{
+  "id": "d040",
+  "slug": "fitness_app_data_model",
+  "kind": "design",
+  "title": "Data model and daily active users for a fitness app",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build an event fact table and a one-row-per-active-user-per-local-date table, so DAU is a distinct count by local date; a 28-day count then reads about 280 million rows, compared with 8.4 billion raw events."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m050",
+  "slug": "change_directory_path",
+  "kind": "coding",
+  "title": "Resolve the path after a cd command",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the directory names on a stack, load cwd first only when the argument is relative, and pop on \"..\": O(L) time and O(L) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w001",
+  "slug": "kmeans_numpy",
+  "kind": "coding",
+  "title": "K-means from scratch in NumPy",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Lloyd's algorithm with broadcast (n, k) distances and argmin, np.add.at plus bincount for the means, farthest-point re-seeding and a labels-unchanged stop: O(T n k d) time, O(n k d) memory, or O(n k) with the expanded square."
+}

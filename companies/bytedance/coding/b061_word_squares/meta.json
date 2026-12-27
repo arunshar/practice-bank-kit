@@ -1,0 +1,11 @@
+{
+  "id": "b061",
+  "slug": "word_squares",
+  "kind": "coding",
+  "title": "Build every word square, unknown variant",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Row-by-row backtracking over a prefix tree with look-ahead on every open column: O(N L log N + T L) time for T tried words (T at most 2N^L for N >= 2), and O(N L + L^2) extra space."
+}

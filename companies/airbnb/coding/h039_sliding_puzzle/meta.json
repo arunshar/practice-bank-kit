@@ -1,0 +1,11 @@
+{
+  "id": "h039",
+  "slug": "sliding_puzzle",
+  "kind": "coding",
+  "title": "Sliding puzzle on a 2 by 3 board",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search over board arrangements as flat tuples gives the fewest moves in O(n * n!) time and space for n cells, which is at most 360 visited states on a 2 by 3 board."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a149",
+  "slug": "legacy_log_upload",
+  "kind": "design",
+  "title": "Distributed log upload through a legacy API",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Agents send chunks through a gateway to Kafka, and paused-partition workers upload merged 4 MB files with saved intent, a rate limit and lookup after timeouts; this needs 12.5 legacy calls/s on average and 37.5 at peak against a 50/s budget."
+}

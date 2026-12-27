@@ -1,0 +1,11 @@
+{
+  "id": "l014",
+  "slug": "lfu_cache",
+  "kind": "coding",
+  "title": "LFU cache",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Key-to-node map plus one doubly linked list per use count and a minimum-count cursor gives O(1) average get and put with O(n) space."
+}

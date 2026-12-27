@@ -1,0 +1,11 @@
+{
+  "id": "i015",
+  "slug": "lru_and_lfu_caches",
+  "kind": "coding",
+  "title": "AI-assisted round: add LRU and LFU caches to an existing codebase",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "LRU uses one OrderedDict in order of use, and LFU uses one OrderedDict per use count plus a tracked lowest count, so get and put take O(1) average time with O(n) space."
+}

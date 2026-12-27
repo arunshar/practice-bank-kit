@@ -1,0 +1,11 @@
+{
+  "id": "l065",
+  "slug": "error_message_counter",
+  "kind": "design",
+  "title": "Error message counter",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fingerprint and count errors on each host every 10 seconds, send count records through Kafka to an idempotent bucket aggregator and a columnar store, and rank by summing buckets per group; load is O(hosts x distinct errors) and does not follow the raw event rate."
+}

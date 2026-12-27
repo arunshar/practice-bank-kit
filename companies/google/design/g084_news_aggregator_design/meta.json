@@ -1,0 +1,11 @@
+{
+  "id": "g084",
+  "slug": "news_aggregator_design",
+  "kind": "design",
+  "title": "News aggregator system design",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The design pulls articles through an idempotent queue pipeline (adaptive polling, fetch, parse, SimHash dedup, then online ANN story clustering), writes to Bigtable plus shared Redis topic indexes, and serves feeds through a CDN with read-time two-tower plus tree ranking and snapshot cursor pagination. Ingest is about 12 articles/s on average, feeds are about 3.5k req/s at peak, and storage grows about 10 GB a day."
+}

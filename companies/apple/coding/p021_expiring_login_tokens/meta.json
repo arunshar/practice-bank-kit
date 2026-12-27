@@ -1,0 +1,11 @@
+{
+  "id": "p021",
+  "slug": "expiring_login_tokens",
+  "kind": "coding",
+  "title": "Authentication manager with expiring tokens (LC 1797 style)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An ordered map from token id to expiry stays sorted because the lifetime is constant and time increases, so expired tokens leave from the front in amortized O(1) per call with O(valid tokens) entries."
+}

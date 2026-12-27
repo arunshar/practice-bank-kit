@@ -1,0 +1,11 @@
+{
+  "id": "f012",
+  "slug": "string_command_calculator",
+  "kind": "coding",
+  "title": "Calculator driven by string commands, with user functions",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Reduce each function body or nested operand to one affine pair (a, b) and store it, so N program steps and M outer calls take O(N + M) arithmetic operations, while expansion is exponential."
+}

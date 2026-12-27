@@ -1,0 +1,11 @@
+{
+  "id": "s033",
+  "slug": "ship_capacity",
+  "kind": "coding",
+  "title": "Minimum ship capacity to deliver packages within D days",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search the capacity between the heaviest weight and the total weight with a greedy day count, in O(n log S) time and O(1) extra space."
+}

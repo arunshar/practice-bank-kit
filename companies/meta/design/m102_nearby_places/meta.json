@@ -1,0 +1,11 @@
+{
+  "id": "m102",
+  "slug": "nearby_places",
+  "kind": "design",
+  "title": "Recommend nearby places",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Geohash candidates with neighbor cells (about 1,000), exact vector match inside the area, pre-rank to 200, multi-task rank, then re-rank to 20, with movement-based refresh and a user-randomized A/B test on successful sessions."
+}

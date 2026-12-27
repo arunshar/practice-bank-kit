@@ -1,0 +1,11 @@
+{
+  "id": "o014",
+  "slug": "data_labeling_scheduler",
+  "kind": "coding",
+  "title": "Data labeling task scheduler",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Fix the (task, human) grid, count models row by row, and shift by one after every m/gcd(h, m) rows, which is fair per task, per human and overall in O(t*h) time; restricted pairs use equitable bipartite edge coloring in O(E(E+m))."
+}

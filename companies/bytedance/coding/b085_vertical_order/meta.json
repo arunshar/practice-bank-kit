@@ -1,0 +1,14 @@
+{
+  "id": "b085",
+  "slug": "vertical_order",
+  "kind": "coding",
+  "title": "Vertical order traversal of a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One level-order walk carries each node's column number and appends values to per-column lists, then reads the unbroken column range from minimum to maximum, in O(n) expected time and O(n) space.",
+  "keep": [
+    "build_tree"
+  ]
+}

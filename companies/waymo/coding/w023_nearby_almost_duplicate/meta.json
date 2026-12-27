@@ -1,0 +1,11 @@
+{
+  "id": "w023",
+  "slug": "nearby_almost_duplicate",
+  "kind": "coding",
+  "title": "Nearby indices with nearby values",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window of the last k values in buckets of width t+1, checking three buckets per value: O(n) expected time and O(min(n, k)) space for k >= 1."
+}

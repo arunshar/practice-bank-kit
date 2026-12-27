@@ -1,0 +1,11 @@
+{
+  "id": "s050",
+  "slug": "sft_sample_packing",
+  "kind": "coding",
+  "title": "Pack prompt and answer pairs into fixed-length training sequences",
+  "topic": "ML coding from scratch",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Place pairs longest first into the lowest row with room (max tree) to fix the row count, then re-deal them into the emptiest row (heap) and keep that plan if the fill gap shrinks: O(T + n log n + K*S) time for T tokens, n pairs, K rows of length S."
+}

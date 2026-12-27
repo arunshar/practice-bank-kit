@@ -1,0 +1,11 @@
+{
+  "id": "g049",
+  "slug": "lowest_bid_auction",
+  "kind": "coding",
+  "title": "Lowest-bid auction system (heap-backed object-oriented design)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The base version uses a min-heap of (amount, seq, id, bidder): a bid costs O(log n) and a peek costs O(1), with ties going to the earliest bid. The bounded-range follow-up uses bucket counts, so bids and queries cost O(1) and space is O(R). Removing an auction uses a removed-id set with lazy deletion on a global heap, so removal is O(1) and cleanup is amortized O(log n)."
+}

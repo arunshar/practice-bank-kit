@@ -1,0 +1,11 @@
+{
+  "id": "w041",
+  "slug": "search_autocomplete_service",
+  "kind": "design",
+  "title": "Search autocomplete system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Replicated in-memory radix tree with precomputed top-10 lists per busy prefix, plus a trending index and denylist merged at read time; lookup is O(L) in prefix length plus a small constant merge."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "n005",
+  "slug": "stock_price_agent",
+  "kind": "coding",
+  "title": "Write a tool-calling agent loop for stock price questions",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Hand-written loop that branches on stop_reason, runs all calls of a response in parallel and returns their results in one user message: d+1 model calls for a chain of d dependent lookups, 2 with superset or batch fetching, and 1 when the model submits a plan that code executes."
+}

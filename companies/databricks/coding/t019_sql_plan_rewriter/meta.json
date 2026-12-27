@@ -1,0 +1,11 @@
+{
+  "id": "t019",
+  "slug": "sql_plan_rewriter",
+  "kind": "coding",
+  "title": "SQL query plan rewriter",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split predicates at AND and carry the pieces down the plan in one top-down pass, with safe-move rules per node. The cost is O(n + c*h*s) for n nodes, c conditions, height h and condition size s, plus column-set work."
+}

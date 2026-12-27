@@ -1,0 +1,11 @@
+{
+  "id": "d019",
+  "slug": "validate_cart",
+  "kind": "coding",
+  "title": "Validate a cart",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group lines by item, load all item data in one call, then run a list of small checks on each item's total and collect every error: O(n + d*r) expected time for n lines, d items and r checks, and O(n) space."
+}

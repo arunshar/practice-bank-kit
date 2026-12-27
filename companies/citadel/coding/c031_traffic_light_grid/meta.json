@@ -1,0 +1,11 @@
+{
+  "id": "c031",
+  "slug": "traffic_light_grid",
+  "kind": "coding",
+  "title": "Wait or go at the lights of a grid",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Backward dynamic programming on the expected remaining wait, with a wait threshold equal to the gap between the two neighbor values, in O(n^2) time and O(n) memory for the start value alone."
+}

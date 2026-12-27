@@ -1,0 +1,11 @@
+{
+  "id": "f082",
+  "slug": "service_metrics_platform",
+  "kind": "design",
+  "title": "Distributed metrics system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Agents push batches through stateless gateways into a replicated log that feeds sharded time-series nodes (two owners per partition), with compactor rollups and a resolution-aware query layer; it is sized for 10M series, 1M samples/s on average and 5M at peak."
+}

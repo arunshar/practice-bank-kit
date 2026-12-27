@@ -1,0 +1,11 @@
+{
+  "id": "g057",
+  "slug": "next_word_predictor",
+  "kind": "coding",
+  "title": "Next-word predictor with O(1) prediction",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash map of pair counts plus an eagerly maintained best follower for each word, updated with one comparison per increment because counts only rise. Process costs O(1) expected per pair, predict costs O(1), and space is O(P+V)."
+}

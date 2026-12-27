@@ -1,0 +1,11 @@
+{
+  "id": "k027",
+  "slug": "ml_multiple_choice_topics",
+  "kind": "ml",
+  "title": "Six multiple-choice questions on ML basics",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "This is a concept answer bank with no algorithm or complexity: 11 concepts on precision and recall, ensembles, PCA against LDA, and bias and variance, plus a six-question practice set with a key and 25 rapid-fire items."
+}

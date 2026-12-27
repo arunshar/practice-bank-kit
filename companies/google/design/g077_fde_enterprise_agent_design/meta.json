@@ -1,0 +1,11 @@
+{
+  "id": "g077",
+  "slug": "fde_enterprise_agent_design",
+  "kind": "design",
+  "title": "FDE enterprise agent design (interviewer plays a small-company CEO)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Scope one high-volume workflow (4 support ticket types) as a 6-week draft-and-approve pilot with numeric gates, a code state-machine harness over per-system MCP tools bound to verified customer ID, and a deterministic grounding verifier; about 220 runs/day costs about $14/day, so the hard parts are correctness and permissions."
+}

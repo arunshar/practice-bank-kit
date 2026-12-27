@@ -1,0 +1,11 @@
+{
+  "id": "j018",
+  "slug": "split_tender_payments",
+  "kind": "coding",
+  "title": "Split tender payments with gift cards, surcharges and refunds",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Per-customer min-heap of gift cards keyed by (no expiry, valid_before, card_id) with expired cards dropped for good, sorted ZIP ranges with binary search, and a per-charge record for refunds: O((n+m) log(n+m)) time and O(n+m) space."
+}

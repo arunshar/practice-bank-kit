@@ -1,0 +1,11 @@
+{
+  "id": "c064",
+  "slug": "conditioned_uniforms",
+  "kind": "ml",
+  "title": "Uniform variables seen through conditioning",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat U(0,a) as U(0,1) given X<a: the comparison is 1-a/(2b) for a<=b and b/(2a) for a>b, and Z=AV has CDF z(1-ln z), density -ln z and mean 1/4 (closed form, no algorithm)."
+}

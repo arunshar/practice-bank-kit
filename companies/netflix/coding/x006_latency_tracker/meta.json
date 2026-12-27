@@ -1,0 +1,11 @@
+{
+  "id": "x006",
+  "slug": "latency_tracker",
+  "kind": "coding",
+  "title": "Thread-safe latency tracker with a P99 query",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep samples in timestamp order behind one lock, copy the window slice under the lock and run quickselect outside it: O(log n + d) per write plus amortized O(1) eviction (d = retained samples newer than a late arrival), O(log n + W) expected per query, O(n) space."
+}

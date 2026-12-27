@@ -1,0 +1,11 @@
+{
+  "id": "s041",
+  "slug": "delete_and_earn",
+  "kind": "coding",
+  "title": "Delete and earn: maximum points with neighbor values removed",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Weight each distinct value by value times count, then run a take/skip DP over each run of consecutive values found with the count table: O(n) expected time and O(k) space for k distinct values."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u049",
+  "slug": "restaurant_status_api",
+  "kind": "coding",
+  "title": "Restaurant open status and delivery zone APIs",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep open positions and disjoint merged delivery stretches in sorted lists: O(log n) comparisons per opening and range query (plus an O(n) list shift on insert), and O(1) for the zone count."
+}

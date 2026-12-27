@@ -1,0 +1,11 @@
+{
+  "id": "b041",
+  "slug": "docstring_names",
+  "kind": "coding",
+  "title": "Rewrite snake_case names inside backticks as camelCase",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split the line at backticks, convert the lowercase names in each odd-index part before the last part, and join again, in O(n) time and O(n) space."
+}

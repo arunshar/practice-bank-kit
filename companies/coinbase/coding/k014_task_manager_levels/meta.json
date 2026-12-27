@@ -1,0 +1,11 @@
+{
+  "id": "k014",
+  "slug": "task_manager_levels",
+  "kind": "coding",
+  "title": "Task management system with priorities, quotas and expiring assignments",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each user's uncompleted assignments stay sorted by end time, so binary search splits expired from active: assign and complete take O(log m + a), and the top-n listing takes O(N log n), or O(n) with a sorted ranking."
+}

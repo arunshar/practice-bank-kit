@@ -1,0 +1,11 @@
+{
+  "id": "u033",
+  "slug": "median_two_arrays",
+  "kind": "coding",
+  "title": "Median of two sorted arrays",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search the cut position in the shorter list so that both left sides hold half of the values: O(log(min(m, n))) time and O(1) space."
+}

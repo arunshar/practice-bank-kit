@@ -1,0 +1,11 @@
+{
+  "id": "m084",
+  "slug": "news_feed",
+  "kind": "design",
+  "title": "Personalized news feed",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Hybrid fan-out: push post ids to active followers of normal accounts, pull celebrity posts at read time, then filter and rank in two stages (about 800 to 100 candidates) within a 170 ms budget against the 200 ms p95 target."
+}

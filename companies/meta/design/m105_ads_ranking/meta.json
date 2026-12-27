@@ -1,0 +1,11 @@
+{
+  "id": "m105",
+  "slug": "ads_ranking",
+  "kind": "design",
+  "title": "Ads ranking system",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Four-stage funnel (10M ads to 2,000 to 300 to 3) with a multi-task DCN-V2 and MMoE ranker, a calibration layer and a total-value auction, costing about 348M heavy scores per second at the assumed peak."
+}

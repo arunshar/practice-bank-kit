@@ -1,0 +1,11 @@
+{
+  "id": "m017",
+  "slug": "bst_range_sum",
+  "kind": "coding",
+  "title": "Sum of search tree values in a range, then average and repeated queries",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Pruned iterative walk of the search tree in O(m + h) time and O(h) space for one range; an in-order list with prefix sums answers repeated queries in O(log n) after an O(n) build."
+}

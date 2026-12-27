@@ -1,0 +1,11 @@
+{
+  "id": "u063",
+  "slug": "parking_lot_app",
+  "kind": "coding",
+  "title": "React parking lot app",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pure reducer validates the plate and picks the lowest free spot from the latest state, so fast clicks cannot double-allocate. Each action costs O(V) for V parked vehicles, and the grid and counts are derived in O(F*S)."
+}

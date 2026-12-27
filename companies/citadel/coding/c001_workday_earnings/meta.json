@@ -1,0 +1,11 @@
+{
+  "id": "c001",
+  "slug": "workday_earnings",
+  "kind": "coding",
+  "title": "Best pay after changing at most k days off into workdays",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Pay is W*wage + (W - blocks)*bonus, so use min(k, zeros) changes and fill the shortest inner gaps first, in O(n + g log g) time and O(g) space."
+}

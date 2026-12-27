@@ -1,0 +1,11 @@
+{
+  "id": "w029",
+  "slug": "visible_people_queue",
+  "kind": "coding",
+  "title": "Visible people in a queue",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan from back to front with a decreasing stack, count the shorter heights popped and add one if a taller person remains: O(n) time and O(n) space."
+}

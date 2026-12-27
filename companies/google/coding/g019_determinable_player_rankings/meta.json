@@ -1,0 +1,11 @@
+{
+  "id": "g019",
+  "slug": "determinable_player_rankings",
+  "kind": "coding",
+  "title": "Players whose rankings can be determined from match results",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Model results as a DAG, build the forward and backward transitive closures as bitsets in topological order, and keep players whose two counts sum to N-1. Cost is O(N+M) bitset ORs, or O((N+M)N/w) word operations."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x018",
+  "slug": "completion_buckets",
+  "kind": "coding",
+  "title": "Count viewers per movie by completion bucket",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the largest pct per (user, movie) in a hash map, then tally four buckets per movie and sort the ids: O(n + m log m) expected time and O(p) space for p distinct pairs."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g027",
+  "slug": "bounded_knapsack_unit_weight",
+  "kind": "coding",
+  "title": "Bounded knapsack variant with unit weights",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Unit weights make all slots interchangeable, so the answer is the sum of the W largest positive copies. Weighted quickselect finds it in expected O(n) time, sort-greedy takes O(n log n), and the DP baseline takes O(n*W)."
+}

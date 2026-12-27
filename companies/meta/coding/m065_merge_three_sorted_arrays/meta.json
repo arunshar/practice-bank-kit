@@ -1,0 +1,11 @@
+{
+  "id": "m065",
+  "slug": "merge_three_sorted_arrays",
+  "kind": "coding",
+  "title": "Merge three sorted arrays without duplicates",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one pointer per list, append the smallest current value, and move every pointer past all copies of it: O(n1+n2+n3) time and O(u) memory for u distinct values."
+}

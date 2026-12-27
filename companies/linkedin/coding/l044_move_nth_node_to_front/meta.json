@@ -1,0 +1,11 @@
+{
+  "id": "l044",
+  "slug": "move_nth_node_to_front",
+  "kind": "coding",
+  "title": "Move the nth node of a linked list to the front",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk n - 2 steps to the node before the target, unlink the target and link it before the head: O(n) time and O(1) extra space."
+}

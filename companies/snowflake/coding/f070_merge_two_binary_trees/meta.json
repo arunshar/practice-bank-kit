@@ -1,0 +1,11 @@
+{
+  "id": "f070",
+  "slug": "merge_two_binary_trees",
+  "kind": "coding",
+  "title": "Merge two binary trees",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk both trees together with an explicit stack of position pairs and build a new summed node per position: O(n + m) time, O(h) extra space."
+}

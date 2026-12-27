@@ -1,0 +1,11 @@
+{
+  "id": "a040",
+  "slug": "cinema_ticket_price",
+  "kind": "coding",
+  "title": "Extensible cinema ticket price calculator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A calculator that holds only the formula reads price rules by label from an injected catalog, uses exact arithmetic and rounds once half up, in O(k + j) expected time for k add-ons and j adjustments."
+}

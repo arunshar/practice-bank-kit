@@ -1,0 +1,11 @@
+{
+  "id": "a071",
+  "slug": "merge_three_sorted_arrays",
+  "kind": "coding",
+  "title": "Merge three sorted arrays without duplicates",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three pointers take the smallest front value and skip it if it equals the last output, in O(N) time and O(1) extra space; a min-heap handles k arrays in O(k + N log k)."
+}

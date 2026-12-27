@@ -1,0 +1,11 @@
+{
+  "id": "s038",
+  "slug": "halve_array_by_values",
+  "kind": "coding",
+  "title": "Fewest distinct values whose removal halves the array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count each value and take the most frequent values until ceil(n/2) elements are gone: O(n + u log u) with a sort, or O(n) time and O(u) space by grouping values by count."
+}

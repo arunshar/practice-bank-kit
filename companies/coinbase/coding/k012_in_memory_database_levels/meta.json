@@ -1,0 +1,11 @@
+{
+  "id": "k012",
+  "slug": "in_memory_database_levels",
+  "kind": "coding",
+  "title": "In-memory database in levels",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dictionary of dictionaries with an absolute expiry per value, backups that store the remaining lifetime, and a per-field log with binary search for historical reads: O(1) expected set/get/delete, O(F + r log r) scan, O(N) backup, O(log h) historical read."
+}

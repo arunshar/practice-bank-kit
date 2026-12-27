@@ -1,0 +1,11 @@
+{
+  "id": "b105",
+  "slug": "ticket_sale",
+  "kind": "design",
+  "title": "Ticket sale for a sudden rush of buyers",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An edge waiting room admits about 250 buyers/s, and PostgreSQL alone decides stock through conditional updates on 10 buckets plus a hold state machine with a sweeper, so load stays flat with crowd size and each hold or release is O(1) row updates in the usual case."
+}

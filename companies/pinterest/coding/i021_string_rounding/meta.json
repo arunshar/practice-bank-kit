@@ -1,0 +1,11 @@
+{
+  "id": "i021",
+  "slug": "string_rounding",
+  "kind": "coding",
+  "title": "Implement round() on a string, then round to a given precision",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse to sign, digits and exponent, cut the digit string at the target place, apply the tie rule and carry from the right, in O(n + L) time and space for input length n and output length L."
+}

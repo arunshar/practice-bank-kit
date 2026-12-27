@@ -1,0 +1,11 @@
+{
+  "id": "g030",
+  "slug": "cutting_ribbons_binary_search",
+  "kind": "coding",
+  "title": "Cutting Ribbons (LC 1891 style), largest equal piece length",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on the answer: L in [1, max(boards)] with the monotone check sum(w // L) >= K, O(n log M) time and O(1) space. The real variant bisects with lo kept feasible."
+}

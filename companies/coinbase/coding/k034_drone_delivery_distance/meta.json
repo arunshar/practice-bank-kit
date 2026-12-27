@@ -1,0 +1,11 @@
+{
+  "id": "k034",
+  "slug": "drone_delivery_distance",
+  "kind": "coding",
+  "title": "Drone delivery along a line with charging stations",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort the stations and simulate by jumping from station to station, skipping those already passed: O(n log n) time (O(n) if pre-sorted), O(n) space for the sorted copy, with a run time that does not grow with target."
+}

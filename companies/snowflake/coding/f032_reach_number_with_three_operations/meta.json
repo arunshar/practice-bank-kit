@@ -1,0 +1,11 @@
+{
+  "id": "f032",
+  "slug": "reach_number_with_three_operations",
+  "kind": "coding",
+  "title": "Turn one number into another with add, double and halve",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split a down to 1, double once if b is even, then add 2 until b: O(log a + b) time and output. A bitwise build that holds twice the prefix of b gives an O(log a + log b) list."
+}

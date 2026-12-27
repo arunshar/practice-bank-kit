@@ -1,0 +1,14 @@
+{
+  "id": "p040",
+  "slug": "tree_vertical_order",
+  "kind": "coding",
+  "title": "Binary tree vertical order traversal",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS carries a column number with each node and appends each value to its column's list, then reads the gap-free column range from smallest to largest, in O(n) expected time with an O(w) queue.",
+  "keep": [
+    "build_tree"
+  ]
+}

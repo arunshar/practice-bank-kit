@@ -1,0 +1,11 @@
+{
+  "id": "a075",
+  "slug": "network_cable_moves",
+  "kind": "coding",
+  "title": "Minimum cable moves to connect a network",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Return -1 if m < n-1, otherwise count groups with union-find and return groups minus 1, in O(m * alpha(n)) time and O(n) space."
+}

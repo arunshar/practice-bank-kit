@@ -1,0 +1,11 @@
+{
+  "id": "d039",
+  "slug": "customer_review_page",
+  "kind": "design",
+  "title": "Customer review page for the engineering manager track",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep reviews in one relational store served from a versioned cache and build a cited AI summary offline with tiered refresh; page reads are O(1) on a cache hit and summary cost grows with stores due, not with page views."
+}

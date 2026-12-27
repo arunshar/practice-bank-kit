@@ -1,0 +1,11 @@
+{
+  "id": "c030",
+  "slug": "streaming_variance",
+  "kind": "coding",
+  "title": "Variance-like formula, then streaming and distributed versions",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep count, mean and sum of squared deviations: the Welford update is O(1) per value, a pairwise merge combines machines in O(1) each, and total work is O(n) with O(1) state."
+}

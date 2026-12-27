@@ -1,0 +1,11 @@
+{
+  "id": "m015",
+  "slug": "string_containing_another",
+  "kind": "coding",
+  "title": "Find a string that contains another string from the list",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A trie of all entries with failure links (Aho-Corasick) finds the first containing entry in O(T) expected time and O(T) space, where T is the total number of characters."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p042",
+  "slug": "roman_to_integer",
+  "kind": "coding",
+  "title": "Roman numeral to integer (LC 13)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once and subtract a symbol when the one directly after it is larger, otherwise add it: O(n) time, and O(1) extra space in the one-pass stream version."
+}

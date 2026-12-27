@@ -1,0 +1,11 @@
+{
+  "id": "s074",
+  "slug": "find_anagrams",
+  "kind": "coding",
+  "title": "Find all words that are anagrams of a target, with a key design",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare a tuple of 26 letter counts for each word with the target's tuple, in O(T) time for T total characters with a fixed alphabet and non-empty words."
+}

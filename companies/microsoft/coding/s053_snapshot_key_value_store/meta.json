@@ -1,0 +1,11 @@
+{
+  "id": "s053",
+  "slug": "snapshot_key_value_store",
+  "kind": "coding",
+  "title": "Key-value store with snapshots and versioned reads",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Path-copied binary tree over permanent key slots: snapshot and branch are O(1), and reads and writes are O(log K) regardless of how many snapshots exist."
+}

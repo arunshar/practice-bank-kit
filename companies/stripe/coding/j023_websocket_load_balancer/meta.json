@@ -1,0 +1,11 @@
+{
+  "id": "j023",
+  "slug": "websocket_load_balancer",
+  "kind": "coding",
+  "title": "Jupyter WebSocket load balancer",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Hash maps for active connections and notebook ties, per-server insertion-ordered dicts, and a min-heap of (load, server) pairs that skips stale entries: O(T + (R + P) log(T + R + P)) for T servers, R commands and P placements."
+}

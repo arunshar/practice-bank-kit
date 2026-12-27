@@ -1,0 +1,11 @@
+{
+  "id": "f023",
+  "slug": "closest_person_and_cake",
+  "kind": "coding",
+  "title": "Closest person and cake in a ternary array",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One scan keeps the latest person and latest cake index, in O(n) time and O(1) memory. The closest-pair-first follow-up uses a heap of adjacent pairs with linked neighbors, in O(n + m log m) time for m people and cakes."
+}

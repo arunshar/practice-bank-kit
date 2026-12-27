@@ -1,0 +1,11 @@
+{
+  "id": "m101",
+  "slug": "harmful_content_detection",
+  "kind": "design",
+  "title": "Detect harmful content and weapon sales",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "A cheap shared encoder scores every item and passes about 1% to a multimodal multi-label model, whose calibrated per-policy scores drive versioned rules for removal, review or allow, trained on weak plus clean labels with active learning (assumed load: 1B posts per day, about 35,000 per second at peak)."
+}

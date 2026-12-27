@@ -1,0 +1,11 @@
+{
+  "id": "x004",
+  "slug": "weighted_cache",
+  "kind": "coding",
+  "title": "Cache with a total weight limit",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "A hash map with a running total and a max-heap by weight, using versioned lazy deletion and heap rebuilds: get is O(1) expected, put is O(log n) amortized, and space is O(n). The LRU version by weight is O(1) amortized."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a026",
+  "slug": "streaming_median",
+  "kind": "coding",
+  "title": "Median of a data stream",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two balanced heaps (max-heap for the lower half, min-heap for the upper half) give O(log n) add, O(1) median and O(n) space. Counters over a bounded range of R ints give O(1) add and O(R) query, with overflow lists for outliers."
+}

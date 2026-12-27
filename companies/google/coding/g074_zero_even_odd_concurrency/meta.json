@@ -1,0 +1,11 @@
+{
+  "id": "g074",
+  "slug": "zero_even_odd_concurrency",
+  "kind": "coding",
+  "title": "Zero-Even-Odd concurrency (LC 1116)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three semaphores pass a single print token (zero starts with it, zero hands it to odd or even by parity of i, number threads hand it back), O(n) time and O(1) space."
+}

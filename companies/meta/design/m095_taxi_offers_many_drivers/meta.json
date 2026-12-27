@@ -1,0 +1,11 @@
+{
+  "id": "m095",
+  "slug": "taxi_offers_many_drivers",
+  "kind": "design",
+  "title": "Taxi requests that several drivers can accept",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Region-sharded relational state machine: accepts insert independent offer rows, and pick and confirm are single-shard conditional transactions on the request and driver rows, with timed holds (about 5,640 core transactions per second at an assumed 10M requests per day)."
+}

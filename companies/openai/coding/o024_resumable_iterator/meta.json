@@ -1,0 +1,11 @@
+{
+  "id": "o024",
+  "slug": "resumable_iterator",
+  "kind": "coding",
+  "title": "Resumable iterator for one, two and three dimensions",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Compose iterators so the state is [part index, inner iterator state]: a full pass takes O(N + rows + layers), and saving or resuming takes O(number of dimensions)."
+}

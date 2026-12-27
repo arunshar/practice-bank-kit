@@ -1,0 +1,11 @@
+{
+  "id": "s042",
+  "slug": "grouped_binary_substrings",
+  "kind": "coding",
+  "title": "Count substrings with equal grouped zeros and ones",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with the previous and current run lengths and add min(a, b) at each run boundary, plus the last pair after the loop: O(n) time, O(1) space."
+}

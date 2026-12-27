@@ -1,0 +1,11 @@
+{
+  "id": "o045",
+  "slug": "online_chess_platform",
+  "kind": "design",
+  "title": "Online chess platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 20,
+  "one_line": "One matcher per pool pairs players from a rating-sorted list with a heap of widening times (about 16 tickets scanned per join), and one fenced owner per game commits each move to PostgreSQL before acknowledging it, with a subtraction clock and one timer per game (O(1) clock work per move)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m085",
+  "slug": "post_search",
+  "kind": "design",
+  "title": "Search over posts, with AND and OR queries",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Use a document-sharded inverted index with a searchable memory segment, evaluate the AND/OR tree in each shard with skip-based sorted iterators (AND about O(m log(n/m)), OR O(P log t)), stop early on newest-first ids, and merge the top K at a broker."
+}

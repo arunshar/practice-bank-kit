@@ -1,0 +1,11 @@
+{
+  "id": "l018",
+  "slug": "maximum_subarray_product",
+  "kind": "coding",
+  "title": "Maximum product subarray",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass that keeps both the largest and the smallest product of a subarray ending at each position, in O(n) time and O(1) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q012",
+  "slug": "piano_keys_widget",
+  "kind": "coding",
+  "title": "Six piano keys in plain HTML, CSS and JavaScript",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep separate keyboard-held and mouse-held note sets and show a key as active when either set holds it: O(1) state update per event, O(k) to list the active notes."
+}

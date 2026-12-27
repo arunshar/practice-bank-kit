@@ -1,0 +1,11 @@
+{
+  "id": "x014",
+  "slug": "config_metadata_query",
+  "kind": "coding",
+  "title": "Query engine over JSON configuration metadata",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Inverted index from (path, typed scalar) to name sets, with defaults stored once and a direct check only for same-item conditions: build O(S*D), an equality lookup O(D) plus the output, and O(N) for complements (defaults, $not, $exists false)."
+}

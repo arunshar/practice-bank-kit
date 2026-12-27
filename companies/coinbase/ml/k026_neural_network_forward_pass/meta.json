@@ -1,0 +1,11 @@
+{
+  "id": "k026",
+  "slug": "neural_network_forward_pass",
+  "kind": "ml",
+  "title": "Fill in the output of a small neural network",
+  "topic": "Deep learning basics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Compute z = Wx + b and then the activation, layer by layer, and invert sigmoid with the logit for missing values. The cost is O(sum of n_{l-1} * n_l) per row."
+}

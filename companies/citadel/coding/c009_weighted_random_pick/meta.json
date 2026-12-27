@@ -1,0 +1,11 @@
+{
+  "id": "c009",
+  "slug": "weighted_random_pick",
+  "kind": "coding",
+  "title": "Random pick by weight with insert and delete",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Fenwick tree over weight prefix sums with a gap-free slot array (swap with last on remove): O(log n) insert, remove and sample, O(n) space; the uniform phone version is O(1) average with an array and a dictionary."
+}

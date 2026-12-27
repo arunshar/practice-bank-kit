@@ -1,0 +1,11 @@
+{
+  "id": "f056",
+  "slug": "word_dictionary_codec",
+  "kind": "coding",
+  "title": "Serialize and deserialize a dictionary trie",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the ordered depth-first walk of the trie as letters (down), a word mark and an up mark, then replay it with one path: O(T) time to serialize and O(L + T) to deserialize, with text length L at most 3P + 1 for T total letters and P distinct prefixes."
+}

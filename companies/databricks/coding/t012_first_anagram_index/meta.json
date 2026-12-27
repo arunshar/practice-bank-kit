@@ -1,0 +1,11 @@
+{
+  "id": "t012",
+  "slug": "first_anagram_index",
+  "kind": "coding",
+  "title": "First anagram occurrence (anagrammed indexOf)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Slide a window of the query's length and track how many query characters are still missing: O(n + m) expected time and O(d) extra space, where d is the number of distinct query characters."
+}

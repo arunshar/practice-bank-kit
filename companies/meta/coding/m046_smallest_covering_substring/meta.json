@@ -1,0 +1,11 @@
+{
+  "id": "m046",
+  "slug": "smallest_covering_substring",
+  "kind": "coding",
+  "title": "Smallest substring that covers another string",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window with per-character owed counts and one missing total, where both edges only move forward: O(n + m) time and O(k) space for k distinct characters in t."
+}

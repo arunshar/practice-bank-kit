@@ -1,0 +1,11 @@
+{
+  "id": "b089",
+  "slug": "top_k_frequent",
+  "kind": "coding",
+  "title": "Top K frequent elements",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count with a hash table, group the values into buckets indexed by count, and walk down from the highest count: expected O(n) time and O(n) space."
+}

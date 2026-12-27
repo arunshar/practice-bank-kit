@@ -1,0 +1,11 @@
+{
+  "id": "o042",
+  "slug": "time_based_key_value_store",
+  "kind": "coding",
+  "title": "Time-based key-value store with a production test plan",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A dictionary maps each key to sorted time and value lists, so a write is an O(1) amortized append and a read is an O(log n) binary search. An injected clock and one lock make it testable and thread-safe."
+}

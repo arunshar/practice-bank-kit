@@ -1,0 +1,11 @@
+{
+  "id": "a064",
+  "slug": "repeat_customers",
+  "kind": "coding",
+  "title": "Count customers who visit on two or more dates",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one map entry per customer (first processed date, or a counted mark) and add one when a different date first appears: expected O(n) time and O(m) memory for m customers."
+}

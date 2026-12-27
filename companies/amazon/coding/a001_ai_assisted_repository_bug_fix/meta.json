@@ -1,0 +1,11 @@
+{
+  "id": "a001",
+  "slug": "ai_assisted_repository_bug_fix",
+  "kind": "coding",
+  "title": "Fix a buggy repository with an AI assistant (online assessment part 2)",
+  "topic": "AI-usage and collaboration probes",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 42,
+  "one_line": "Reproduce one failing test, halve the request path to localize the defect (about log2 m checks for m steps), apply the smallest patch and rerun the suite; the loan create, fund and repay calls are O(1) expected and listing loans is O(n)."
+}

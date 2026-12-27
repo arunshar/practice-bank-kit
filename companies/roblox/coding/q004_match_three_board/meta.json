@@ -1,0 +1,11 @@
+{
+  "id": "q004",
+  "slug": "match_three_board",
+  "kind": "coding",
+  "title": "Match-3 board: list the matches, clear and drop, then repeat until stable",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Split each row and column into maximal runs, mark all matched cells before changing any, then compact each column from the bottom: O(mn) time and space per round, and O((R+1)mn) for R rounds until stable."
+}

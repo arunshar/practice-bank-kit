@@ -1,0 +1,11 @@
+{
+  "id": "t005",
+  "slug": "cidr_firewall",
+  "kind": "coding",
+  "title": "Ordered IP and CIDR firewall rules",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Parse each rule to an integer range and take the first match in O(n); for block queries and many rules, sweep the boundaries with a min-heap of rule positions in O(n log n), then answer each query by binary search in O(log n)."
+}

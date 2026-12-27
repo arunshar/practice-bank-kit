@@ -1,0 +1,11 @@
+{
+  "id": "g022",
+  "slug": "bottleneck_path_swim_water",
+  "kind": "coding",
+  "title": "Path that minimizes the maximum cell (Swim in Rising Water family), with safety and mouse-and-cat variants",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dijkstra keyed on the running maximum (new = max(cost, h[next])) gives O(RC log RC) time and O(RC) space. The safety variant filters edges by the threshold first, and the mouse-and-cat variant flips to a max-heap on the running min of cat distance."
+}

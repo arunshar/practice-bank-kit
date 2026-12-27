@@ -1,0 +1,11 @@
+{
+  "id": "l077",
+  "slug": "skewed_connection_metric",
+  "kind": "ml",
+  "title": "One simple metric for a skewed distribution of connection counts",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The headline metric is the share of all connection counts held by the top 1% of members, with Gini as support. Both come from sorting the k grouped rows in O(k log k) and scanning them in O(k)."
+}

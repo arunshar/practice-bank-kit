@@ -1,0 +1,11 @@
+{
+  "id": "c048",
+  "slug": "random_symbol_from_stream",
+  "kind": "coding",
+  "title": "Uniform random symbol from a stream of unknown length",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one symbol and a count, and replace the symbol with arrival n with chance exactly 1/n: O(1) time per arrival and O(1) stored symbols in one pass."
+}

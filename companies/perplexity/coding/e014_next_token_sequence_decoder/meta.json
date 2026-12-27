@@ -1,0 +1,11 @@
+{
+  "id": "e014",
+  "slug": "next_token_sequence_decoder",
+  "kind": "coding",
+  "title": "Sequence decoder that keeps the best partial sequences",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Beam search that keeps the best K sequences over all parents with a size-K min-heap per step: O(L K V log K) time plus at most 1 + K(L-1) model calls."
+}

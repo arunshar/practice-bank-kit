@@ -1,0 +1,11 @@
+{
+  "id": "a008",
+  "slug": "extensible_file_search",
+  "kind": "coding",
+  "title": "Extensible recursive file search",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "An iterative depth-first traversal with a visited set of folder identities, kept separate from composable filters with an AND filter, in expected O(V + E + P) time (sorting each disk folder adds a log factor)."
+}

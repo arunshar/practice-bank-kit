@@ -1,0 +1,11 @@
+{
+  "id": "s017",
+  "slug": "balanced_permutation",
+  "kind": "coding",
+  "title": "Prefix values 1 to k that fill a contiguous block of a permutation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Track the smallest and largest index of the values 1..k as k grows; character k is 1 exactly when right - left + 1 == k, in O(n) time and O(n) space."
+}

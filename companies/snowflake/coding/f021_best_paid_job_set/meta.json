@@ -1,0 +1,11 @@
+{
+  "id": "f021",
+  "slug": "best_paid_job_set",
+  "kind": "coding",
+  "title": "Maximum profit in job scheduling",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort jobs by end time, then best[i] = max(best[i-1], best[c_i] + profit_i) with binary search for c_i, in O(n log n) time and O(n) space."
+}

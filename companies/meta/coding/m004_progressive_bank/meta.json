@@ -1,0 +1,11 @@
+{
+  "id": "m004",
+  "slug": "progressive_bank",
+  "kind": "coding",
+  "title": "Online assessment: progressive banking system",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Run due events lazily from a min-heap at the start of every call and binary-search a per-account balance log: O(log P) per scheduled payment, O(log H) per past-balance query."
+}

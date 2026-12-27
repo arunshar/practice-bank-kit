@@ -1,0 +1,11 @@
+{
+  "id": "m076",
+  "slug": "frequent_words_in_file",
+  "kind": "coding",
+  "title": "Top N frequent words in a file",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count words line by line in a hash map, then pick the best n with a size-n heap keyed by (-count, word): expected O(C + d log n) time for C characters and d different words."
+}

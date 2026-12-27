@@ -1,0 +1,11 @@
+{
+  "id": "r029",
+  "slug": "costliest_chocolate",
+  "kind": "coding",
+  "title": "Product with the highest price per weight from a paginated API",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read pages one at a time and keep the best variant by integer cross multiplication (ties go to the smaller productNumber): max(1,P) calls, O(V) comparisons, memory for one page plus one variant."
+}

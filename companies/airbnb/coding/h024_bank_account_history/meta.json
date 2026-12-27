@@ -1,0 +1,11 @@
+{
+  "id": "h024",
+  "slug": "bank_account_history",
+  "kind": "coding",
+  "title": "Bank account with time-range history",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Append to a time-sorted list with running balances and binary search the range ends: O(1) amortized writes, O(log n) balance, O(log n + k) history, O(n) space."
+}

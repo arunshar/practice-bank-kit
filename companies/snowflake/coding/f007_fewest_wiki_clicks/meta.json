@@ -1,0 +1,11 @@
+{
+  "id": "f007",
+  "slug": "fewest_wiki_clicks",
+  "kind": "coding",
+  "title": "Shortest click path between wiki pages",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Breadth-first search over the link API, with a visited set and a target check at discovery: at most V API calls, O(V + E) local time and O(V) space. One predecessor per page gives the route."
+}

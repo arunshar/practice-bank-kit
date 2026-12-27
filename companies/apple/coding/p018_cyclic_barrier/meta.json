@@ -1,0 +1,11 @@
+{
+  "id": "p018",
+  "slug": "cyclic_barrier",
+  "kind": "coding",
+  "title": "Reusable cyclic barrier",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep an arrival count and a generation number under one mutex and condition variable, and wait until the generation changes: O(1) barrier state, O(P) work per round of P threads."
+}

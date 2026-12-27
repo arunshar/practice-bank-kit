@@ -1,0 +1,11 @@
+{
+  "id": "s006",
+  "slug": "merge_intervals",
+  "kind": "coding",
+  "title": "Merge intervals, with a variant that reports overlapping originals",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Sort by start and scan once against the running end, and keep the members of each group of two or more for the overlap report: O(n log n) time, O(n) space."
+}

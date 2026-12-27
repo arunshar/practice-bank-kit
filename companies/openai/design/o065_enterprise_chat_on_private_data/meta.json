@@ -1,0 +1,11 @@
+{
+  "id": "o065",
+  "slug": "enterprise_chat_on_private_data",
+  "kind": "design",
+  "title": "ChatGPT Enterprise on customer data",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Per-workspace isolated hybrid retrieval with permission filters inside the search plus a final registry check, then reranking and a cited LLM answer; fine-tuning is only for style, and generation dominates cost (about 167 replicas at an assumed 500 turns per second)."
+}

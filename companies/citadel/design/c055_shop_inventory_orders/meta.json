@@ -1,0 +1,11 @@
+{
+  "id": "c055",
+  "slug": "shop_inventory_orders",
+  "kind": "design",
+  "title": "Shop stock and orders without overselling",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One relational transaction inserts the order under an idempotency key and then runs a conditional UPDATE (available >= q), with advisory cached reads. Work is O(1) per order, one SKU row is serial at roughly 670 orders per second under the stated assumptions, and buckets or a batching single writer handle hot SKUs."
+}

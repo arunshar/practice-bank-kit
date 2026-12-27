@@ -1,0 +1,17 @@
+{
+  "id": "o012",
+  "slug": "durable_key_value_store",
+  "kind": "coding",
+  "title": "Durable key-value store with custom serialization",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "Write each string as a 4-byte length plus its UTF-8 bytes and decode with one moving position, O(total bytes) time and space; cut the final bytes into 1 KB files with a metadata count written last.",
+  "keep": [
+    "deserialize_int",
+    "deserialize_str",
+    "serialize_int",
+    "serialize_str"
+  ]
+}

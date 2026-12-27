@@ -1,0 +1,11 @@
+{
+  "id": "g085",
+  "slug": "offline_first_sync_client",
+  "kind": "design",
+  "title": "Offline-first client for a data editing system (note sync editor)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write each edit and its outbox row to SQLite in one transaction. Push with stable client op ids, so retries and lost responses are idempotent on the server. Detect conflicts with a server integer version and base version (optimistic concurrency), then resolve with a field-level three-way merge or a conflict copy. Store deletes as tombstones and handle an expired cursor with snapshot reconciliation. Each local write is O(1), and each sync costs O(pending ops after coalescing)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p048",
+  "slug": "zigzag_tree_levels",
+  "kind": "coding",
+  "title": "Binary tree zigzag level order (LC 103)",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the tree level by level with each row kept left to right, and reverse only the copied values of every second level: O(n) time and O(w) extra space for the widest level w."
+}

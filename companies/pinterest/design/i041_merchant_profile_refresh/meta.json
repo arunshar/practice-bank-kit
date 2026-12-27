@@ -1,0 +1,11 @@
+{
+  "id": "i041",
+  "slug": "merchant_profile_refresh",
+  "kind": "design",
+  "title": "Design a merchant profile system fed by outside sources",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one due-time row per merchant and source, claimed by per-source async workers only after they get a rate-limit permit, then resolve observations by a fixed precedence and publish through an outbox (about 118 fetches/s for 10M merchants, one indexed claim per batch)."
+}

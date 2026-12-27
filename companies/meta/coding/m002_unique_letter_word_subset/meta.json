@@ -1,0 +1,11 @@
+{
+  "id": "m002",
+  "slug": "unique_letter_word_subset",
+  "kind": "coding",
+  "title": "Choose words with no repeated letters to cover the most characters",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 16,
+  "one_line": "Turn words into bit masks and branch on the rarest counted letter (one word covers it or none does), counting the target down with bounds and remembered failures; exponential in the at most 26 counted letters in the worst case."
+}

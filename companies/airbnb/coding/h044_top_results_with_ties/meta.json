@@ -1,0 +1,11 @@
+{
+  "id": "h044",
+  "slug": "top_results_with_ties",
+  "kind": "coding",
+  "title": "Top results with ties in SQL",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Aggregate to one total per listing, let the tie rule pick ROW_NUMBER, RANK or DENSE_RANK, and filter in an outer query: O(B + M log M) expected time and O(M) space for B bookings and M listings."
+}

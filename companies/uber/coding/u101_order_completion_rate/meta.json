@@ -1,0 +1,11 @@
+{
+  "id": "u101",
+  "slug": "order_completion_rate",
+  "kind": "coding",
+  "title": "Completion rate for a slice of orders, then root cause",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the rows once and keep two counts (matching and completed matching), returning 0.0 for an empty slice: O(n) time, O(1) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x030",
+  "slug": "resilient_file_system",
+  "kind": "design",
+  "title": "File system that recovers after a crash",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Copy-on-write chunks plus a checksummed write-ahead log with group commit, checkpoints and LSN versions; replay is linear in the log since the last checkpoint (about 6 s for 600,000 records at an assumed 100,000 records/s), and production replicates the log across three zones with Raft."
+}

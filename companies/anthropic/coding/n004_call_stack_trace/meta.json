@@ -1,0 +1,11 @@
+{
+  "id": "n004",
+  "slug": "call_stack_trace",
+  "kind": "coding",
+  "title": "Rebuild call stacks from a trace, and events from sampled stacks",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 14,
+  "one_line": "Replay the trace with one stack; for samples, close and open frames below the longest common prefix and store each open frame's birth sample for the N-sample rule, in O(total frames) time and O(depth) state."
+}

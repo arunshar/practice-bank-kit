@@ -1,0 +1,11 @@
+{
+  "id": "a013",
+  "slug": "word_grid_path",
+  "kind": "coding",
+  "title": "Word Search: trace one word in a letter grid",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Backtracking depth-first search from each cell with mark and unmark, letter-count pruning and a rarer-end start: O(RC * 3^L) worst-case time and O(L) search space plus letter counts (the general problem is NP-complete)."
+}

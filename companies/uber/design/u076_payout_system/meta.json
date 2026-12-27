@@ -1,0 +1,11 @@
+{
+  "id": "u076",
+  "slug": "payout_system",
+  "kind": "design",
+  "title": "Uber payout system",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Append-only ledger plus one atomic transaction that claims a recipient's open entries and creates a uniquely keyed payout with an outbox row; timeouts stay unknown until resolved by query or same-key retry, with daily three-way reconciliation (about 347 payouts/s, limited by the provider)."
+}

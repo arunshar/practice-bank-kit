@@ -1,0 +1,11 @@
+{
+  "id": "q046",
+  "slug": "game_recommendation",
+  "kind": "design",
+  "title": "Recommend games to a user",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "A retrieval, ranking and page-building funnel: two-tower plus simple sources cut 500K games to about 600, a multi-task ranker scores them (about 10.4M scores/s at peak), and rules build 60 cards within an assumed 200 ms p95."
+}

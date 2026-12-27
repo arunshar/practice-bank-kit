@@ -1,0 +1,11 @@
+{
+  "id": "l070",
+  "slug": "skills_graph",
+  "kind": "design",
+  "title": "Skills graph extraction and ranking pipeline",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A small tagger, a retrieve-then-score linker with NIL, a calibrated edge model and a LambdaMART ranker run on stream and batch paths, with human-approved skill discovery; about 7.6B tokens per day and 4,560 GPU hours per full backfill under stated assumptions."
+}

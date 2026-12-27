@@ -1,0 +1,11 @@
+{
+  "id": "s019",
+  "slug": "resumable_weighted_dataloader",
+  "kind": "coding",
+  "title": "Resumable batch dataloader with weighted sources",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Earliest-deadline scheduling with integer counts keeps every source at its exact share rounded down or up, and the state is three integers per source: O(B*n) per batch, O(n) to save or load."
+}

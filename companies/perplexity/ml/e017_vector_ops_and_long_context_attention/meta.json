@@ -1,0 +1,11 @@
+{
+  "id": "e017",
+  "slug": "vector_ops_and_long_context_attention",
+  "kind": "ml",
+  "title": "Map-reduce vector operations and attention over long contexts",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reduce each block to a mergeable state (max, sum of shifted exponentials, weighted value sum) and divide once: exact attention in O(L^2 d) time, with tile-sized score memory or O(Ld/P) memory per device on a ring."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l016",
+  "slug": "function_run_time",
+  "kind": "coding",
+  "title": "Inclusive and exclusive time of a function from logs",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass charges each gap between neighboring log lines to the function on top of the stack (exclusive) and to the target while it has an open call (inclusive), in O(n) time and O(call depth) space."
+}

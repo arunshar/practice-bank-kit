@@ -1,0 +1,11 @@
+{
+  "id": "u032",
+  "slug": "grid_query_points",
+  "kind": "coding",
+  "title": "Maximum number of points from grid queries",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Grow one region from the top-left with a min-heap, store the open-cell count per level, and binary search each query: O(N log N + Q log N) time, O(N) space."
+}

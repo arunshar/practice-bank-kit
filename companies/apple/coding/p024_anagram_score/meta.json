@@ -1,0 +1,11 @@
+{
+  "id": "p024",
+  "slug": "anagram_score",
+  "kind": "coding",
+  "title": "Anagram check with an imperfection score",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare character counts: the score is the number of shared characters divided by the longer length, in O(n + m) expected time and O(k) space for k distinct characters."
+}

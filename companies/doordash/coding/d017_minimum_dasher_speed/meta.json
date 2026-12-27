@@ -1,0 +1,11 @@
+{
+  "id": "d017",
+  "slug": "minimum_dasher_speed",
+  "kind": "coding",
+  "title": "Slowest speed that still meets the deadline",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on the speed from 1 to the largest workload W, checking the sum of rounded-up hours per order: O(N log W) time, O(1) extra space."
+}

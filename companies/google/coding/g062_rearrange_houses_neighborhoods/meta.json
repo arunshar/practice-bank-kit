@@ -1,0 +1,11 @@
+{
+  "id": "g062",
+  "slug": "rearrange_houses_neighborhoods",
+  "kind": "coding",
+  "title": "Rearrange houses in neighborhoods",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count each value, then place values in ascending order. Each value goes into the c_v rows with the most free slots, taken from a max-heap. The greedy is exact by the constructive Gale-Ryser argument, so a failure means no arrangement exists, and rows come out sorted. Time O(N log R + D log D), space O(N)."
+}

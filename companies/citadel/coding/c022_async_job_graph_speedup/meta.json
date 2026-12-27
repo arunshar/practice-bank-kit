@@ -1,0 +1,14 @@
+{
+  "id": "c022",
+  "slug": "async_job_graph_speedup",
+  "kind": "coding",
+  "title": "Speed up an asynchronous Python job graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Visit jobs in topological order, let each single-parent job inherit its parent's group head, then join the steps and rewrite parents by group: O(n + m) time and space.",
+  "keep": [
+    "run_jobs"
+  ]
+}

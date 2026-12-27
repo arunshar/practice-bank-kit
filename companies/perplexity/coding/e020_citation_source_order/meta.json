@@ -1,0 +1,11 @@
+{
+  "id": "e020",
+  "slug": "citation_source_order",
+  "kind": "coding",
+  "title": "List the citations in paragraphs and order the sources by first use",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Match [n] markers in order and keep an insertion-ordered dictionary of source strings, renumbering in one regex substitution: O(T + S) expected time for T text characters and S total length of cited sources."
+}

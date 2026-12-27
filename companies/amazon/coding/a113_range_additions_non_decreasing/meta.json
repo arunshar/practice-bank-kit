@@ -1,0 +1,11 @@
+{
+  "id": "a113",
+  "slug": "range_additions_non_decreasing",
+  "kind": "coding",
+  "title": "Cheapest range additions to reach a non-decreasing array",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sum the drops max(0, a[i-1] - a[i]) between neighbors, because an operation of size x repairs at most x of one gap and a suffix addition reaches that bound, in O(n) time and O(1) space."
+}

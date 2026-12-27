@@ -1,0 +1,11 @@
+{
+  "id": "g056",
+  "slug": "nested_list_weight_sum",
+  "kind": "coding",
+  "title": "Nested List Weight Sum (LC 339) with a string-parsing follow-up",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One traversal that adds value*depth to a running total: recursive DFS O(n) time and O(d) stack, BFS O(n) time and O(w) space, and a one-pass string state machine O(L) time and O(1) space that flushes at a comma, at ']' before the depth drops, and at the end."
+}

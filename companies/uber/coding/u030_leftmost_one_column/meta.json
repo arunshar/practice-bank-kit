@@ -1,0 +1,11 @@
+{
+  "id": "u030",
+  "slug": "leftmost_one_column",
+  "kind": "coding",
+  "title": "Leftmost column with at least a one",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk from the top right corner, moving left on a 1 and down on a 0, in at most m + n - 1 reads, O(m + n) time and O(1) space."
+}

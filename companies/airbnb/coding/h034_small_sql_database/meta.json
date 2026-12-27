@@ -1,0 +1,11 @@
+{
+  "id": "h034",
+  "slug": "small_sql_database",
+  "kind": "coding",
+  "title": "Small in-memory SQL database",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Check the filter once into a three-valued row test, then scan: O(n*p + m*k) per select. An optional hash index cuts the scan to the matching bucket for equality filters."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g043",
+  "slug": "jump_game",
+  "kind": "coding",
+  "title": "Jump Game (reach the last index)",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Greedy farthest-reach scan, because reachable indices always form a prefix: O(n) time and O(1) space. Minimum jumps uses level-window BFS in O(n) time and O(1) space."
+}

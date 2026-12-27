@@ -1,0 +1,11 @@
+{
+  "id": "h040",
+  "slug": "flatten_nested_list",
+  "kind": "coding",
+  "title": "Flatten a nested list",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the input once with an explicit stack of half-read lists, which takes O(N) time for N items (integers plus inner lists) and O(D) extra space for nesting depth D, plus the output."
+}

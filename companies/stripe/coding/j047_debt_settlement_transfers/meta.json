@@ -1,0 +1,11 @@
+{
+  "id": "j047",
+  "slug": "debt_settlement_transfers",
+  "kind": "coding",
+  "title": "Debt settlement with the fewest transfers",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reduce the entries to net balances, then use a bitmask DP that finds the most zero-sum groups g, so the answer is n - g in O(m + n 2^n) time and O(2^n) space."
+}

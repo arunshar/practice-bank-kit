@@ -1,0 +1,11 @@
+{
+  "id": "c051",
+  "slug": "metrics_alerting",
+  "kind": "design",
+  "title": "Metrics collection and alerting for a machine fleet",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Host agents push to a replicated log that feeds a time-series store and a streaming alert path (1,680 ms budget against 2 s), with separate 1 s heartbeats judged by two of three zones; sized at 1.9M samples/s and 10M series."
+}

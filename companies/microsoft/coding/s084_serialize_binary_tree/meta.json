@@ -1,0 +1,11 @@
+{
+  "id": "s084",
+  "slug": "serialize_binary_tree",
+  "kind": "coding",
+  "title": "Serialize and deserialize a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the tree in preorder with # for each missing child, then rebuild it left to right with an explicit stack of open child positions, in O(n) time and O(n) space."
+}

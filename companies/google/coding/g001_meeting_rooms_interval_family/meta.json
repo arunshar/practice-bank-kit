@@ -1,0 +1,11 @@
+{
+  "id": "g001",
+  "slug": "meeting_rooms_interval_family",
+  "kind": "coding",
+  "title": "Meeting Rooms and interval scheduling family (LC 253 and its disguises)",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 8,
+  "one_line": "The room count is the largest number of meetings active at one instant. Find it by sorting by start and keeping a min-heap of end times, or by sweeping +1/-1 events with ends ordered before starts. Cost is O(n log n) time and O(n) space, and the sort is a lower bound because element distinctness reduces to this problem."
+}

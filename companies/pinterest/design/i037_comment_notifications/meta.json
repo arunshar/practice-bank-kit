@@ -1,0 +1,11 @@
+{
+  "id": "i037",
+  "slug": "comment_notifications",
+  "kind": "design",
+  "title": "Design a comment notification service for Pin owners",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Record each comment event once, then let one per-recipient policy state machine (enter aggregate mode at 6 comments in 10 minutes, exit at 2 or fewer) choose a single push, a combined notice or a digest under one shared push cap; micro-batching cuts a hot owner from 1,000 events/s to 2 transactions/s."
+}

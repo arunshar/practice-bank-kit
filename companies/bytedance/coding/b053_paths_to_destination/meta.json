@@ -1,0 +1,11 @@
+{
+  "id": "b053",
+  "slug": "paths_to_destination",
+  "kind": "coding",
+  "title": "Does every walk from a source end at the destination",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An iterative depth-first search with three vertex states rejects reachable cycles and wrong dead ends in O(n + m) time and space."
+}

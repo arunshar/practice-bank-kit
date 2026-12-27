@@ -1,0 +1,11 @@
+{
+  "id": "s103",
+  "slug": "rate_limiter",
+  "kind": "design",
+  "title": "Rate limiter design at 100K requests per second",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Token bucket per key, updated by one atomic Redis Lua script on 6 sharded primaries (200K calls per second), with a deny cache, token leases and per-rule fail-open or fail-closed; O(1) time and two numbers per key."
+}

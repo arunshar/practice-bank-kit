@@ -1,0 +1,11 @@
+{
+  "id": "a118",
+  "slug": "order_ad_time_gap",
+  "kind": "coding",
+  "title": "Smallest time gap between a user's orders and ad events",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers per user, always advancing the earlier event: O(n + m) time and O(1) extra space, or O(s log l) by binary search when one stream is far shorter."
+}

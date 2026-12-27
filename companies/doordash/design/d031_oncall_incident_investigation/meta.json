@@ -1,0 +1,11 @@
+{
+  "id": "d031",
+  "slug": "oncall_incident_investigation",
+  "kind": "design",
+  "title": "On-call incident investigation",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Size the harm, communicate, mitigate with a narrow reversible action before root cause, find the cause by comparing affected orders with a normal cohort, then repair idempotently and write a blameless post-mortem (no algorithmic complexity applies)."
+}

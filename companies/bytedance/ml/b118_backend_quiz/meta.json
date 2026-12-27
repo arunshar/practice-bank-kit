@@ -1,0 +1,11 @@
+{
+  "id": "b118",
+  "slug": "backend_quiz",
+  "kind": "ml",
+  "title": "Spoken backend fundamentals: indexes, caches, CAP, messaging",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Answer each spoken question with mechanism, one number, a failure case and the cost of the choice, across 20 concepts (for example B+ tree lookup O(log_F N), hash map plus packed array O(1) amortized)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p100",
+  "slug": "image_filter_from_scratch",
+  "kind": "coding",
+  "title": "Apply a filter to an image without library convolution",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pad once, then loop over the few kernel cells and add weighted shifted slices of the image: O(HW kH kW) time and O(HW) extra memory (FFT or two 1-D passes are cheaper for large or separable kernels)."
+}

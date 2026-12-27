@@ -1,0 +1,11 @@
+{
+  "id": "c039",
+  "slug": "game_2048_moves",
+  "kind": "coding",
+  "title": "Moves of the game 2048 and a 64-bit board code",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Shift each line in one pass toward the wall with a merge-once flag, in O(n^2) per move, and pack tile exponents at 4 bits per cell into 64 bits; row lookup tables then make a move four table reads."
+}

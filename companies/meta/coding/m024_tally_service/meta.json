@@ -1,0 +1,11 @@
+{
+  "id": "m024",
+  "slug": "tally_service",
+  "kind": "coding",
+  "title": "Tally service: record events and count a time range",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Circular array of B+1 running totals over time buckets: O(1) range query, O(1) bump into the newest bucket and O(B) memory; the rolling 60-minute variant uses a fixed ring of (minute, count) slots with O(1) time and space."
+}

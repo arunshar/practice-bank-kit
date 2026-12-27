@@ -1,0 +1,11 @@
+{
+  "id": "h022",
+  "slug": "ski_path_score",
+  "kind": "coding",
+  "title": "Ski path with the best score",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "DP over the best score at each node in topological order (Kahn), O(V + E) time and O(V + E) space."
+}

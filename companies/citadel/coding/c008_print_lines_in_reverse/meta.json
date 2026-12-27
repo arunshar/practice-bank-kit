@@ -1,0 +1,11 @@
+{
+  "id": "c008",
+  "slug": "print_lines_in_reverse",
+  "kind": "coding",
+  "title": "Print the lines of a file from last to first",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Read fixed-size blocks backwards from the end, keep only the end offset of the current line, and re-read long lines in pieces: O(F) time, at most 2F+1 bytes read, O(1) extra memory for a fixed buffer."
+}

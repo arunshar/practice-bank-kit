@@ -1,0 +1,11 @@
+{
+  "id": "q047",
+  "slug": "game_genre_classification",
+  "kind": "design",
+  "title": "Classify every game into a genre, starting from nothing",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build a small trusted test set and combined weak labels, then train a calibrated, abstaining fusion model over frozen text, image, structure and behavior features. Batch and event scoring takes about 24 GPU minutes per day for 120K changed games, and consumers read versioned probabilities."
+}

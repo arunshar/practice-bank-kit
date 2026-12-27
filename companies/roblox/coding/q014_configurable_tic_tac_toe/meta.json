@@ -1,0 +1,11 @@
+{
+  "id": "q014",
+  "slug": "configurable_tic_tac_toe",
+  "kind": "coding",
+  "title": "Tic-tac-toe board of any size in React",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the board rows and the current player in one state object updated by one pure reducer: O(n^2) to create the board, O(n) component work per React click (one row copied), O(1) per click in the Python model."
+}

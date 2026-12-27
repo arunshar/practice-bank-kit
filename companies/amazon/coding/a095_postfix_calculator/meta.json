@@ -1,0 +1,11 @@
+{
+  "id": "a095",
+  "slug": "postfix_calculator",
+  "kind": "coding",
+  "title": "Postfix notation calculator",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the tokens once and keep the unused values on a stack, so each operator takes the top two: O(n) time and O(d) stack space, where d is the largest number of waiting values."
+}

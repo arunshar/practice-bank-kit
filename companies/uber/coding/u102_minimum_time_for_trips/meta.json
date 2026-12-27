@@ -1,0 +1,11 @@
+{
+  "id": "u102",
+  "slug": "minimum_time_for_trips",
+  "kind": "coding",
+  "title": "Minimum time to complete a number of trips",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search the smallest T with sum(T // time[i]) >= total_trips, in O(n log(min(time) * total_trips)) time and O(1) extra space."
+}

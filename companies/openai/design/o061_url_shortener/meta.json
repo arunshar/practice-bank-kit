@@ -1,0 +1,11 @@
+{
+  "id": "o061",
+  "slug": "url_shortener",
+  "kind": "design",
+  "title": "URL shortener",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Random 7-character Base62 codes are the primary key of a partitioned key-value store with an atomic insert-if-absent, and redirects use a local cache, then Redis, then the store with a status and expiry check and a 302, so each create or redirect is an O(1) key operation."
+}

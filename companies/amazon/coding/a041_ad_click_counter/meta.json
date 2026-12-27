@@ -1,0 +1,11 @@
+{
+  "id": "a041",
+  "slug": "ad_click_counter",
+  "kind": "coding",
+  "title": "Recent ad-click counter",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A shared deque plus a per-ad count map gives amortized O(1) per call and O(A) memory for a fixed window; per-ad sorted times with binary search give O(log n_ad) queries when k varies, and late clicks need ordered insertion plus an expiry heap."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q003",
+  "slug": "component_build_order",
+  "kind": "coding",
+  "title": "Build order from dependency declarations with a fixed tie-break",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Kahn's algorithm finds each component's wave number, then a pass in declaration order fills the waves without a sort, in O(T) expected time for T input strings (the no-waves variant uses a heap keyed by row index, O(T + V log V))."
+}

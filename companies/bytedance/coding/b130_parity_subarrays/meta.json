@@ -1,0 +1,11 @@
+{
+  "id": "b130",
+  "slug": "parity_subarrays",
+  "kind": "coding",
+  "title": "Count contiguous subarrays whose parity alternates",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sum, over each right end, the length of the alternating run ending there: O(n) time and O(1) extra space."
+}

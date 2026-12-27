@@ -1,0 +1,11 @@
+{
+  "id": "g105",
+  "slug": "device_event_score_ranking",
+  "kind": "coding",
+  "title": "Device event deduplication and ranking by best 300-second window",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Remove duplicate (device, timestamp, value) tuples with a set, sort each device's events by time, slide a two-pointer [t, t+300) window for the max sum, then sort by (-score, device_id): O(n log n) time, O(n) space."
+}

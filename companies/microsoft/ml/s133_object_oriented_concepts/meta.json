@@ -1,0 +1,11 @@
+{
+  "id": "s133",
+  "slug": "object_oriented_concepts",
+  "kind": "ml",
+  "title": "Object-oriented concepts: abstract classes, polymorphism, vtables and idempotency",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give two-sentence spoken answers: an interface is a contract and an abstract class shares state, a virtual call costs one vptr per object plus two loads and an indirect call (O(1)), and idempotency means f(f(s)) = f(s), enforced by a request key stored atomically with the effect."
+}

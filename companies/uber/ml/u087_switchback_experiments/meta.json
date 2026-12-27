@@ -1,0 +1,11 @@
+{
+  "id": "u087",
+  "slug": "switchback_experiments",
+  "kind": "ml",
+  "title": "Switchback experiment design",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Randomize region-by-time blocks in pairs matched on hour and weekday, drop a washout after each switch, analyze one row per block with clustered errors plus a randomization test, and size the test with N = 4(1.96+0.84)^2 sigma^2/delta^2 blocks."
+}

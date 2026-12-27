@@ -1,0 +1,11 @@
+{
+  "id": "h053",
+  "slug": "notification_system",
+  "kind": "design",
+  "title": "Design a notification system for events and batches",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Two front halves (outbox-driven events and snapshot-and-chunk campaigns) feed shared channel workers with separate queues and quota shares, at-least-once with keyed deduplication; 17.4k/s event peak plus 13.9k/s paced bulk."
+}

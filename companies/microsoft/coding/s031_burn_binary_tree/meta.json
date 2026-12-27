@@ -1,0 +1,14 @@
+{
+  "id": "s031",
+  "slug": "burn_binary_tree",
+  "kind": "coding",
+  "title": "Time for fire to spread through a binary tree with parent pointers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS from the target over left, right and parent links; the largest distance is the answer, in O(n) time and O(n) space (an O(1)-space variant is included).",
+  "keep": [
+    "build_tree"
+  ]
+}

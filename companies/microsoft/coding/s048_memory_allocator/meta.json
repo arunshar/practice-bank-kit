@@ -1,0 +1,11 @@
+{
+  "id": "s048",
+  "slug": "memory_allocator",
+  "kind": "coding",
+  "title": "Contiguous memory allocator with allocate and free",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "First fit over a doubly linked block list with split and two-sided join: allocate O(blocks), free O(1) expected; size-class free lists make allocate O(1) in most calls."
+}

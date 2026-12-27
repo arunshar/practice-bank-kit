@@ -1,0 +1,11 @@
+{
+  "id": "b077",
+  "slug": "grid_fuel",
+  "kind": "coding",
+  "title": "Cheapest grid path with fuel and recharge cells",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dijkstra over (cell, fuel left) that keeps one best-fuel value per cell to drop dominated states: O(RCK log(RCK)) time and O(RCK) space, with K = min(F, RC-1) + 1."
+}

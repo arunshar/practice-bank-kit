@@ -1,0 +1,11 @@
+{
+  "id": "t034",
+  "slug": "robotaxi_ride_app",
+  "kind": "design",
+  "title": "Ride-hailing app for self-driving cars",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One durable trip state machine and one transaction per trip-car match, with numbered missions to cars and 2-second matching rounds. A scan over at most 1,000 cars per area is enough, so no spatial index is needed at this scale."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m070",
+  "slug": "run_length_vector_dot_product",
+  "kind": "coding",
+  "title": "Dot product of run-length encoded vectors",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk both run lists with two pointers and add overlap * a * b for each stretch, in O(m + n) time and O(1) extra space for m and n runs."
+}

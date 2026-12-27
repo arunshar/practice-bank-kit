@@ -1,0 +1,11 @@
+{
+  "id": "s025",
+  "slug": "largest_overlap_team",
+  "kind": "coding",
+  "title": "Largest valid team from overlapping work shifts",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For each core [s, e], the team size is (starts <= e) minus (ends < s), found by binary search in separately sorted starts and ends: O(n log n) time and O(n) space."
+}

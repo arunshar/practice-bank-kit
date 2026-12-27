@@ -1,0 +1,11 @@
+{
+  "id": "m081",
+  "slug": "substring_n_distinct",
+  "kind": "coding",
+  "title": "Longest substring with exactly N distinct characters",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window with a hash map of character counts, recording a window only when it holds exactly N keys: O(L) expected time and O(min(N, L)) extra memory."
+}

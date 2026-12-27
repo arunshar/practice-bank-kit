@@ -1,0 +1,11 @@
+{
+  "id": "m021",
+  "slug": "mouse_and_cheese",
+  "kind": "coding",
+  "title": "Mouse and cheese: collect the most reward on a grid path",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Right/down grid: keep the best total from above or left for each cell, O(mn) time and O(n) memory; unknown maze: DFS on relative coordinates that undoes every step and turn, O(V) with at most 2(V-1) moves."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r024",
+  "slug": "package_tracking_widget",
+  "kind": "design",
+  "title": "Package tracking widget for an email inbox",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Asynchronous extraction from the mail change log, webhooks plus adaptive polling into a shared Package record, and one precomputed view document per user, so a widget read is a single key lookup and mail delivery waits for nothing new."
+}

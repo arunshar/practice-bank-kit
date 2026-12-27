@@ -1,0 +1,11 @@
+{
+  "id": "f039",
+  "slug": "grep_with_context",
+  "kind": "coding",
+  "title": "Grep with context lines",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once and track the first unwritten line, so overlapping contexts merge in O(n) bookkeeping plus the substring search. The stream version keeps only the last `before` unwritten lines."
+}

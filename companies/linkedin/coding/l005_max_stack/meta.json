@@ -1,0 +1,11 @@
+{
+  "id": "l005",
+  "slug": "max_stack",
+  "kind": "coding",
+  "title": "Max stack with popMax",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "A doubly linked list in push order plus a heap keyed on (value, serial) with lazy deletion and rebuilds gives O(log N) push and amortized O(log N) pop and popMax, O(1) top and peekMax, and O(N) space."
+}

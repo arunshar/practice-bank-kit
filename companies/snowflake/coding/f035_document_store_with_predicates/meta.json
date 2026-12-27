@@ -1,0 +1,11 @@
+{
+  "id": "f035",
+  "slug": "document_store_with_predicates",
+  "kind": "coding",
+  "title": "Document store with predicate queries",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse the predicate to postfix with an operator stack, evaluate it on a per-file word set in O(L) expected time, and evaluate the same postfix form on inverted-index file sets for GetAllFiles in O(L + mF) worst case plus sorting."
+}

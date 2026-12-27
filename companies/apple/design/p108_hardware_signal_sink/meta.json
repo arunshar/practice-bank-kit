@@ -1,0 +1,11 @@
+{
+  "id": "p108",
+  "slug": "hardware_signal_sink",
+  "kind": "design",
+  "title": "Sink service from hardware signals to object storage",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Confirm after a replicated-log append, buffer and write idempotent batch objects (64 MB or 60 s), advance the offset only after the write, then compact and dedupe. Work is O(1) per signal and memory is bounded by the flush triggers."
+}

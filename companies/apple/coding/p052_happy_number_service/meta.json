@@ -1,0 +1,11 @@
+{
+  "id": "p052",
+  "slug": "happy_number_service",
+  "kind": "coding",
+  "title": "Happy number service at very high traffic",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Precompute the answers below 1,000, apply the digit-square step until the value is below 1,000 (at most two steps for 64-bit input), then read the table: O(d) time for d digits and 1,000 bytes of shared read-only memory."
+}

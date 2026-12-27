@@ -1,0 +1,11 @@
+{
+  "id": "g089",
+  "slug": "ml_system_design_round",
+  "kind": "design",
+  "title": "ML system design round (recommendation, chatbot, image classifier and related prompts)",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Four-stage funnel: multi-source retrieval (two-tower with log-Q sampled softmax over a PQ-compressed ANN index plus co-watch, fresh and subscriptions), then a distilled light ranker, then a multi-task DNN heavy ranker (BCE plus watch-time-weighted logistic loss with a position-debias tower), then a safety and diversity re-ranker. It serves about 350K peak QPS within a 200 ms p99 budget split by stage, with three-way cold start (content prior, bandit exploration, collaborative takeover) and skew, drift and rollback monitoring."
+}

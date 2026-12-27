@@ -1,0 +1,11 @@
+{
+  "id": "a163",
+  "slug": "support_chatbot",
+  "kind": "design",
+  "title": "Customer support AI chatbot",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An orchestrator grounds the LLM in approved passages and session-scoped live tools, checks each sentence before release, and uses a calibrated cost-based score to answer or hand off (about 580 turns/s at peak, first checked sentence within 2.5 s at p95)."
+}

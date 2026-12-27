@@ -1,0 +1,11 @@
+{
+  "id": "m005",
+  "slug": "tree_columns_and_side_views",
+  "kind": "coding",
+  "title": "Binary tree vertical order and side views",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "BFS over (node, column) pairs with a column map and min/max column, plus the last node of each BFS level for the right side view: O(n) time and O(w) extra space, where w is the widest level."
+}

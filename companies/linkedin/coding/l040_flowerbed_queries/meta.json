@@ -1,0 +1,11 @@
+{
+  "id": "l040",
+  "slug": "flowerbed_queries",
+  "kind": "coding",
+  "title": "Can Place Flowers with many queries",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One greedy left-to-right scan finds the maximum number of flowers that can be added in O(m) time and O(1) extra space, and each query is then one O(1) comparison."
+}

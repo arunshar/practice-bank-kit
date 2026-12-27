@@ -1,0 +1,11 @@
+{
+  "id": "s122",
+  "slug": "product_price_update_api",
+  "kind": "design",
+  "title": "Product price update API with one change per 24 hours",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One row-locked transaction checks the idempotency key and then the 24 hour rule, an outbox feeds versioned Redis entries and precomputed CDN bundles, and checkout reads the primary; each update is O(1) and a launch view needs about 1 bundle read instead of 100 lookups."
+}

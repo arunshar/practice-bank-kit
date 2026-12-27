@@ -1,0 +1,11 @@
+{
+  "id": "s092",
+  "slug": "online_shopping_orders",
+  "kind": "coding",
+  "title": "Online shopping class design with order status transitions",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A lookup table for the legal status moves plus single-owner classes (catalog, inventory with all-or-nothing hold, payment contract, service that checks status, then moves money, then records); O(k) expected time per order of k products and O(1) per status rule."
+}

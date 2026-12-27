@@ -1,0 +1,11 @@
+{
+  "id": "l064",
+  "slug": "distributed_kv_store",
+  "kind": "design",
+  "title": "Internal distributed key-value store for a small company",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash-range shards, each a three-replica Raft group across zones, with a separate control plane and client-cached shard maps; a write costs one majority round trip and a linearizable read uses a batched ReadIndex check."
+}

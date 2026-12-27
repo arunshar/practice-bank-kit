@@ -1,0 +1,11 @@
+{
+  "id": "u040",
+  "slug": "snake_grid_swaps",
+  "kind": "coding",
+  "title": "Sort a numbered grid into snake order with adjacent swaps",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill the snake target row by row, sliding each value sideways in its current row and then up its column, in O(n^3) time and O(n^2) extra space, which matches an n^3/4 worst-case lower bound on swaps up to a constant."
+}

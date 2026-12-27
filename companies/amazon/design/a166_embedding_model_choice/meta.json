@@ -1,0 +1,11 @@
+{
+  "id": "a166",
+  "slug": "embedding_model_choice",
+  "kind": "design",
+  "title": "Choose between a small and a large embedding model",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Baseline small plus hybrid search, choose by a paired offline test (exact, ANN, full pipeline) and a guarded A/B test, and price model and vector size separately, since index memory grows as chunks x dimensions x bytes."
+}

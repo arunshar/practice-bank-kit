@@ -1,0 +1,11 @@
+{
+  "id": "k035",
+  "slug": "card_form_from_mockup",
+  "kind": "coding",
+  "title": "Card with an input and validation, built to a mockup",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store only the text, touched flag, request status and server message, and derive every other UI field while rendering; each keystroke costs O(L) for text length L."
+}

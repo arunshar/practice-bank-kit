@@ -1,0 +1,11 @@
+{
+  "id": "b065",
+  "slug": "longest_increasing",
+  "kind": "coding",
+  "title": "Longest increasing subsequence, two solutions",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the smallest last value for each subsequence length and place each value by binary search, in O(n log n) time and O(n) memory, with the O(n^2) end-at-index dynamic program as the second solution."
+}

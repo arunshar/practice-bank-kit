@@ -1,0 +1,11 @@
+{
+  "id": "b102",
+  "slug": "metrics_dashboard",
+  "kind": "design",
+  "title": "Low-latency metrics dashboard with alerts",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A durable log feeds independent live-aggregation, raw-store, rollup and alert consumers, with mergeable latency histograms and precomputed group rollups, so the main 24-hour p99 query reads about 14,400 histograms (5.8 MB) instead of 2.88M (576 MB)."
+}

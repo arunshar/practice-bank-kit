@@ -1,0 +1,11 @@
+{
+  "id": "w016",
+  "slug": "segment_squares",
+  "kind": "coding",
+  "title": "Count squares formed by line segments",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge intervals per line, sweep x to find the P intersection points, then count bottom-left/top-right corner pairs on each diagonal with a Fenwick tree: O((n+m) log(n+m) + P log P), P <= nm, plus up to O(m^2) list shifts in the Python sweep."
+}

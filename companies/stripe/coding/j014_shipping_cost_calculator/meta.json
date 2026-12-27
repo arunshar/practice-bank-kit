@@ -1,0 +1,11 @@
+{
+  "id": "j014",
+  "slug": "shipping_cost_calculator",
+  "kind": "coding",
+  "title": "Shipping cost calculator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Combine units per product, then price each quantity tier in one step (units inside times cost, or a fixed cost once), in O(L + P T log T) time; a quoter with stored sums and binary search answers each order in O(L + P log T)."
+}

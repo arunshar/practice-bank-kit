@@ -1,0 +1,11 @@
+{
+  "id": "m083",
+  "slug": "time_based_key_value_store",
+  "kind": "coding",
+  "title": "Key-value store with timestamped reads",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a sorted time list per key, append on write in O(1) amortized, and binary search for the last time at or before the query in O(log n)."
+}

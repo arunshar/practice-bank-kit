@@ -1,0 +1,11 @@
+{
+  "id": "u097",
+  "slug": "elevator_stairs_balance",
+  "kind": "coding",
+  "title": "Balance elevator time and stair time under an energy limit",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Binary search for the sign change of (elevator time - stair time) over the valid suffix of m and compare the two neighbors: O(n log n), or O(min(n, sqrt c) log n) by grouping equal-cost floors."
+}

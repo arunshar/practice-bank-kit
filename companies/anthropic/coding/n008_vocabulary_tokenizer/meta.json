@@ -1,0 +1,11 @@
+{
+  "id": "n008",
+  "slug": "vocabulary_tokenizer",
+  "kind": "coding",
+  "title": "Longest-match tokenizer with unknown-token handling",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "The interview answer is a loop bounded by the longest token (O(nL) lookups, UNK excluded). A trie walk takes O(nL) and stops early, and a trie with fallback links takes O(n) and also handles streaming."
+}

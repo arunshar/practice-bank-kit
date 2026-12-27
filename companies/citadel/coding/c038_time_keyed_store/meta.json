@@ -1,0 +1,11 @@
+{
+  "id": "c038",
+  "slug": "time_keyed_store",
+  "kind": "coding",
+  "title": "Key-value store that reads the past",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a hash map from each key to parallel time and value lists: an in-order set is an O(1) amortized append, and get is an O(log m) binary search over that key's m records, with O(n) memory."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p106",
+  "slug": "zero_duplicates_then_sort",
+  "kind": "coding",
+  "title": "Zero out repeated values, then sort by hand",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Zero later copies with a hash set, then heap sort: O(n log n) time (comparison lower bound) and O(n) extra space, or O(n + K) with a presence table for values in 0..K."
+}

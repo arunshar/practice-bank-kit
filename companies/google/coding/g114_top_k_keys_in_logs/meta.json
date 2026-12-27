@@ -1,0 +1,11 @@
+{
+  "id": "g114",
+  "slug": "top_k_keys_in_logs",
+  "kind": "coding",
+  "title": "Top K most frequent keys in large logs",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Count with a hash map, then select from the U distinct keys with a size-k min-heap (O(U log k)), buckets by count (O(n)) or three-block quickselect (O(U) expected). Spill sorted runs or partition by key hash when the map does not fit in memory."
+}

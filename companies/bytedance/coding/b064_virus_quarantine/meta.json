@@ -1,0 +1,11 @@
+{
+  "id": "b064",
+  "slug": "virus_quarantine",
+  "kind": "coding",
+  "title": "Quarantine a spreading virus on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Simulate each day with one flood fill per region in O((RC)^1.5) total time, or keep only region frontiers with union-find for O(RC alpha(RC)) time and O(RC) space."
+}

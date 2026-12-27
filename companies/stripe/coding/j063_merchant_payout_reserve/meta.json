@@ -1,0 +1,11 @@
+{
+  "id": "j063",
+  "slug": "merchant_payout_reserve",
+  "kind": "coding",
+  "title": "Merchant payout reserve calculator with per-source policies",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Look up each source's policy (else default) in a dictionary, cap rate times amount per source, then sum exactly and round once: expected O(n+m) time and O(n+m) space."
+}

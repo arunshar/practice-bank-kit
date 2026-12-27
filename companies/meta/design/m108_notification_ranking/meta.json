@@ -1,0 +1,11 @@
+{
+  "id": "m108",
+  "slug": "notification_ranking",
+  "kind": "design",
+  "title": "Rank notifications from several sources",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Predict calibrated incremental effects per outcome with a shared multi-task model, convert them to one value unit minus interruption cost, and send the best candidate only if it beats the slot price under an atomic hard cap; scoring is O(n) per user for n waiting candidates (about 1.85M scorings per second at the assumed peak)."
+}

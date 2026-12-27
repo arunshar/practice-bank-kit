@@ -1,0 +1,11 @@
+{
+  "id": "j008",
+  "slug": "incident_alert_monitor",
+  "kind": "coding",
+  "title": "Incident monitor: raise and clear error alerts",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Keep a FIFO queue, rolling totals and an active-alert set per merchant, and re-check all of that merchant's error codes on each log: O(n * s log s + E log E) time for s <= 200 codes and E events, O(n + E) space."
+}

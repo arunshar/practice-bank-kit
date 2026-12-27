@@ -1,0 +1,11 @@
+{
+  "id": "a072",
+  "slug": "shortest_path_print",
+  "kind": "coding",
+  "title": "Print the shortest path in a graph",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS with one parent per node, rebuilt from target to source, in O(n + m) time and space; Dijkstra in O(n + m log m) for nonnegative weights."
+}

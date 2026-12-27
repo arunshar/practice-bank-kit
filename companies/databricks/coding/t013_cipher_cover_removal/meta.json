@@ -1,0 +1,11 @@
+{
+  "id": "t013",
+  "slug": "cipher_cover_removal",
+  "kind": "coding",
+  "title": "Cipher cover interval editing",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk the intervals and subtract sizes until the index falls inside one, then keep the non-empty left and right parts, in O(n) time; a treap with subtree covered counts gives O(log n) expected time per edit."
+}

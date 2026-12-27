@@ -1,0 +1,11 @@
+{
+  "id": "g059",
+  "slug": "labeled_tree_prefix_path_count",
+  "kind": "coding",
+  "title": "Path counting in a character-labeled graph for every prefix of a string",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run a pruned iterative DFS from every node that matches s[0]. It steps only to neighbors whose letter matches the next character and never steps back to the parent, which keeps every path simple in a tree. It adds one to ans[depth-1] at each step. Time is O(n^2) worst case, independent of len(s), and space is O(n + len(s))."
+}

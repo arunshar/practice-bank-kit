@@ -1,0 +1,11 @@
+{
+  "id": "l028",
+  "slug": "distinct_in_huge_sorted_array",
+  "kind": "coding",
+  "title": "Count distinct values in a huge sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Jump from run to run with a binary search for each run's right edge, in O(k log n) time and O(1) space. Galloping improves this to O(k + k log(n/k))."
+}

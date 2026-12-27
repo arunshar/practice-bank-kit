@@ -1,0 +1,11 @@
+{
+  "id": "j011",
+  "slug": "task_subtask_csv_printer",
+  "kind": "coding",
+  "title": "Task and subtask CSV hierarchy printer",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Index the rows by ID, link children in a second pass, then print in preorder with an explicit stack that carries each line's prefix, in expected O(input characters + output characters) time."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "d015",
+  "slug": "open_restaurants_in_range",
+  "kind": "coding",
+  "title": "Open restaurants within range of a city",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass that checks is_open before the range check makes at most 2n remote calls with O(n) local work; the slow-call version makes one range check per distinct city, then open checks only for in-range restaurants, on a bounded pool with a deadline."
+}

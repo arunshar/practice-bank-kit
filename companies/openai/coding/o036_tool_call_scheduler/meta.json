@@ -1,0 +1,11 @@
+{
+  "id": "o036",
+  "slug": "tool_call_scheduler",
+  "kind": "coding",
+  "title": "Dependency-aware tool-call scheduler for several agents with a global concurrency limit",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Event simulation with prerequisite counts, a ready min-heap by (agent, tool) and a running min-heap by end time: O(N log N + E) time, O(N + E) space. The threaded dispatcher keeps the same state behind one lock."
+}

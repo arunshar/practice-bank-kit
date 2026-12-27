@@ -1,0 +1,11 @@
+{
+  "id": "k009",
+  "slug": "reorderable_list_and_blog_posts",
+  "kind": "coding",
+  "title": "Frontend assessment with a reorderable list and sorted blog posts",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Copy the list once, then remove and insert for each move in O(n); derive the sorted posts from raw state with a stable id tie-break in O(n log n), and accept only the latest request's answer."
+}

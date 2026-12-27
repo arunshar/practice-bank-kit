@@ -1,0 +1,11 @@
+{
+  "id": "k018",
+  "slug": "longest_character_run",
+  "kind": "coding",
+  "title": "Longest run of one character",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One left-to-right scan tracks the current run and the best run, with >= so the rightmost run wins a tie: O(n) time, O(1) extra space."
+}

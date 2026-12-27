@@ -1,0 +1,11 @@
+{
+  "id": "w010",
+  "slug": "task_cooldown_runtime",
+  "kind": "coding",
+  "title": "Total run time with a cooldown per task type",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fixed order: keep the last start time per type in a hash map and start each task at max(worker free, last start + gap), in O(n) time and O(k) space. Any order: max(n, (m-1)*gap + number of types tied at the top count), in O(n)."
+}

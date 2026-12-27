@@ -1,0 +1,11 @@
+{
+  "id": "p012",
+  "slug": "chain_node_count",
+  "kind": "coding",
+  "title": "Count the nodes in a chain from any node",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the start node, walk left to null, then walk right from the start to null: O(n) time and O(1) extra space."
+}

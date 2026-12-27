@@ -1,0 +1,11 @@
+{
+  "id": "m062",
+  "slug": "values_only_one_user_has",
+  "kind": "coding",
+  "title": "Values that only the current user has",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy the current user's values into a hash set, delete every value seen under another user, then sort: O(n + M + K log K) average time and O(C) extra space, where C is the current user's value count."
+}

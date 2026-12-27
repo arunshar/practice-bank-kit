@@ -1,0 +1,11 @@
+{
+  "id": "l060",
+  "slug": "typeahead_suggestions",
+  "kind": "design",
+  "title": "Type-ahead suggestions",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Range-sharded sorted phrase array with stored top-100 lists only for prefixes with over 100 matches, a streaming delta overlay and a light personal ranker; lookup is O(L log N) for a rare prefix or O(L) for a stored one, then at most about 150 candidates are ranked."
+}

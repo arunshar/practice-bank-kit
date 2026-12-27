@@ -1,0 +1,11 @@
+{
+  "id": "g070",
+  "slug": "tournament_win_probability",
+  "kind": "coding",
+  "title": "Tournament win probability by bracket round",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "DP over rounds: w_r(i) = w_{r-1}(i) * sum over the opposite half-block j of w_{r-1}(j) * P[i][j]. This takes O(N^2) time (matching the cost of reading P) and O(N) space, and the same table gives every team's answer."
+}

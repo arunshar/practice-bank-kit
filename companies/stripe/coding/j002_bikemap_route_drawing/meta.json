@@ -1,0 +1,11 @@
+{
+  "id": "j002",
+  "slug": "bikemap_route_drawing",
+  "kind": "coding",
+  "title": "Bikemap integration: map API calls and route drawing",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 19,
+  "one_line": "Convert coordinates only at the file and API edges, draw ten-segment (eleven-point) paths that share endpoints, and scan the track points for each landmark: O(n) to draw and O(mn) for m landmarks."
+}

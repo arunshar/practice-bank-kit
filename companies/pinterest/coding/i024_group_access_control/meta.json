@@ -1,0 +1,11 @@
+{
+  "id": "i024",
+  "slug": "group_access_control",
+  "kind": "coding",
+  "title": "Access control over a group hierarchy",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store only direct grants per entity plus parent links, and walk from the group to the root on a check: O(1) expected grant and revoke, O(depth) check."
+}

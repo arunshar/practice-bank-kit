@@ -1,0 +1,15 @@
+{
+  "id": "g020",
+  "slug": "mahjong_winning_hand",
+  "kind": "coding",
+  "title": "Mahjong winning hand detection with 14 tiles",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a 34-slot count array and backtrack on the smallest remaining tile, which must be the pair, start a triplet, or start a same-suit run. That gives at most 3^5 states, which is O(1) for 14 tiles, with O(34) space.",
+  "keep": [
+    "parse",
+    "tile"
+  ]
+}

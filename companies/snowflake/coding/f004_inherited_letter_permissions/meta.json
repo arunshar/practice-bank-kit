@@ -1,0 +1,11 @@
+{
+  "id": "f004",
+  "slug": "inherited_letter_permissions",
+  "kind": "coding",
+  "title": "Inherited allow and disallow letter sets on a DAG",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Process nodes in topological order with one allow bitmask and one disallow bitmask per node, and subtract only for the output: O((V+E)*ceil(sigma/w)) propagation plus O(V*sigma) output."
+}

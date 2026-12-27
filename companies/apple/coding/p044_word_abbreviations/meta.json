@@ -1,0 +1,11 @@
+{
+  "id": "p044",
+  "slug": "word_abbreviations",
+  "kind": "coding",
+  "title": "Shortest unique word abbreviations (LC 527)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group words by length, first letter and last letter, then walk a counting trie to the first prefix that no other word shares, in O(S) expected time and O(S) space for S total letters."
+}

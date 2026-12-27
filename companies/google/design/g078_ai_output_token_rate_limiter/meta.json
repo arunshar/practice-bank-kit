@@ -1,0 +1,11 @@
+{
+  "id": "g078",
+  "slug": "ai_output_token_rate_limiter",
+  "kind": "design",
+  "title": "AI output-token rate limiter for streaming text generation",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reserve a small lease atomically per owner in Redis Lua, extend it in 256-token chunks with prefetch, use a bounded overdraft and a quota_exhausted finish reason for the short final request, and settle idempotently by request_id. This cuts store load from 25M to about 150k calls/s, and overspend is capped at concurrent streams x overdraft."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p062",
+  "slug": "ad_lookup_latency",
+  "kind": "design",
+  "title": "Lower the read latency of an ad lookup service",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build one versioned denormalized record per ad through a transactional outbox, and serve it by L1, then L2, then a key-value store, so each lookup is an O(1) key read and each advertiser edit fans out to its ads up to a size limit."
+}

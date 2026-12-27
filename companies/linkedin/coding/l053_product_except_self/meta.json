@@ -1,0 +1,11 @@
+{
+  "id": "l053",
+  "slug": "product_except_self",
+  "kind": "coding",
+  "title": "Product of array except self",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A forward pass stores the left products in the result and a backward pass multiplies in the right products, in O(n) time and O(1) extra space with no division."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s119",
+  "slug": "ad_impression_reconciliation",
+  "kind": "design",
+  "title": "Reconcile and aggregate ad impression records",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat each source row as a claim, resolve claims into one canonical record per impression with an order-independent per-field rule, and count from it with live stream totals plus batch-finalized generations; work is linear in claims (about 3.2 billion per day assumed)."
+}

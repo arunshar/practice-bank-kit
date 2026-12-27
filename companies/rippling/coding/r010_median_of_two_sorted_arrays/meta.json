@@ -1,0 +1,11 @@
+{
+  "id": "r010",
+  "slug": "median_of_two_sorted_arrays",
+  "kind": "coding",
+  "title": "Median of two sorted arrays",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Binary search for the cut position in the shorter array, with one comparison per step, in O(log(min(m, n))) time and O(1) extra space."
+}

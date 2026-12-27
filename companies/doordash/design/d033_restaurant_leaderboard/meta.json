@@ -1,0 +1,11 @@
+{
+  "id": "d033",
+  "slug": "restaurant_leaderboard",
+  "kind": "design",
+  "title": "Live top ten restaurants over the past hour",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Exact two-stage streaming count: remove repeats and pre-add by event ID, then keep one-second buckets plus a running total per restaurant (O(1) amortized per update, state bounded by events in the hour), and merge each task's local top ten."
+}

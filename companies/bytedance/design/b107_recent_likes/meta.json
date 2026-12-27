@@ -1,0 +1,11 @@
+{
+  "id": "b107",
+  "slug": "recent_likes",
+  "kind": "design",
+  "title": "Like counts and top posts in the last minute",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-stage stream counter over the like store's change log: 60 one-second buckets per post and region, closed-time marks for exact snapshots at time T, and exact top lists merged from single-owner partitions, at O(log n) per change and about 2 s of delay."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u083",
+  "slug": "shopping_cart",
+  "kind": "design",
+  "title": "Shopping cart for food delivery or e-commerce",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each cart is one versioned document in a durable key-value store with a Redis read cache, a 10-minute price quote, a stock hold at order placement, and an idempotent checkout workflow. The planned peak is 25,000 edits/s, 100,000 views/s and about 1,700 checkouts/s."
+}

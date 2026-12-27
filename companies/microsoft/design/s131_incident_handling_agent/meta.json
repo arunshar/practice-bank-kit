@@ -1,0 +1,11 @@
+{
+  "id": "s131",
+  "slug": "incident_handling_agent",
+  "kind": "design",
+  "title": "Incident-handling agent for different roles",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Investigate each incident once into access-labeled facts, filter by role in plain code before a model writes each view, and cache per role, so model calls grow with roles x versions and not with readers."
+}

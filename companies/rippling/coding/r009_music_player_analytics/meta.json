@@ -1,0 +1,11 @@
+{
+  "id": "r009",
+  "slug": "music_player_analytics",
+  "kind": "coding",
+  "title": "Music player analytics with unique listeners",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep one listener set per song and a 3-entry newest-first list per user for O(1) plays, and use a size-k heap for the top K in O(S log k) over S songs."
+}

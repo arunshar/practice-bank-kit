@@ -1,0 +1,11 @@
+{
+  "id": "b054",
+  "slug": "all_paths_cycles",
+  "kind": "coding",
+  "title": "List all simple paths and all simple cycles in a directed graph",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Backtracking DFS that steps only to nodes a backward search shows can still reach the goal, with cycles rooted at their smallest node: O((n+m)(1+L_p)) for paths and O((n+m)(n+L_c)) for cycles, where L is the output size in nodes."
+}

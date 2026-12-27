@@ -1,0 +1,11 @@
+{
+  "id": "w012",
+  "slug": "hexdump_ascii_preview",
+  "kind": "coding",
+  "title": "Hex dump with ASCII preview",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Step through the data 16 bytes at a time and format each slice as offset, joined hex bytes and preview, in O(n) time with O(n) output."
+}

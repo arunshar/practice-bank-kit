@@ -1,0 +1,11 @@
+{
+  "id": "w034",
+  "slug": "logistic_regression_training",
+  "kind": "coding",
+  "title": "Logistic regression trained with gradient descent",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Full-batch gradient descent on the convex mean log loss computed from the scores with logaddexp, with gradient X^T(p - y)/n, takes O(nd) per step and O(Tnd) in total."
+}

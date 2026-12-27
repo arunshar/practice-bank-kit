@@ -1,0 +1,11 @@
+{
+  "id": "a157",
+  "slug": "credit_card_system",
+  "kind": "design",
+  "title": "Object-oriented credit card system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The account owns the limit, and one row-locked transaction per account handles hold, capture and repayment over an append-only ledger with idempotency keys. Authorization is O(number of rules), and closing a statement is O(entries in the cycle)."
+}

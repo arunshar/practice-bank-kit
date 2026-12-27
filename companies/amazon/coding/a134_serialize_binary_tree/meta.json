@@ -1,0 +1,11 @@
+{
+  "id": "a134",
+  "slug": "serialize_binary_tree",
+  "kind": "coding",
+  "title": "Serialize and Deserialize a Binary Tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the tree in preorder with a marker for each missing child and read it back with a stack of open child positions, in O(n) time, with O(h) stack space."
+}

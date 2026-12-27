@@ -1,0 +1,11 @@
+{
+  "id": "p069",
+  "slug": "mobile_analytics_events",
+  "kind": "design",
+  "title": "Mobile app analytics event collection",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A disk-backed client queue sends at-least-once batches to a replicated log, a stream job dedupes by event ID for live OLAP, and a daily lake job finalizes counts; sized for 200K events/s peak, 5B events/day and about 200 GB of 24-hour dedupe state."
+}

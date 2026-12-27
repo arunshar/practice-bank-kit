@@ -1,0 +1,11 @@
+{
+  "id": "f010",
+  "slug": "snowcal_interpreter",
+  "kind": "coding",
+  "title": "SnowCal mini language interpreter",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Reduce each function body to one pair (a, b) meaning a*x + b, computed on first call with an explicit stack and cycle check, for O(n) arithmetic operations and O(n) stored items."
+}

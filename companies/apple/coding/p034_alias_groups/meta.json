@@ -1,0 +1,11 @@
+{
+  "id": "p034",
+  "slug": "alias_groups",
+  "kind": "coding",
+  "title": "Alias group mapping",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Union-find over the words with union by size, then one global sort to fill each group: O(N alpha(W) + W log W) expected time and O(W) space for N pairs and W distinct words."
+}

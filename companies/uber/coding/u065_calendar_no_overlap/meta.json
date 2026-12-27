@@ -1,0 +1,11 @@
+{
+  "id": "u065",
+  "slug": "calendar_no_overlap",
+  "kind": "coding",
+  "title": "Booking calendar that rejects overlaps",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep disjoint bookings sorted by start and check only the two neighbors found by binary search: O(log n) check, O(n) worst-case list insert (O(log n) with a balanced tree), O(n) space."
+}

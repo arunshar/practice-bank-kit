@@ -1,0 +1,11 @@
+{
+  "id": "s011",
+  "slug": "min_fuel_cost",
+  "kind": "coding",
+  "title": "Minimum fuel cost to drive across a road network",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Dijkstra over (city, cheapest price seen) states with dominance pruning and an early stop at B, in O(E*P*log V) time for P distinct prices."
+}

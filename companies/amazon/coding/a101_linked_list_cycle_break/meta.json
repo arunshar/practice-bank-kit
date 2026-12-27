@@ -1,0 +1,11 @@
+{
+  "id": "a101",
+  "slug": "linked_list_cycle_break",
+  "kind": "coding",
+  "title": "Detect and break a linked-list cycle",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Floyd's two pointers find a meeting node, a second pointer from the head finds the entry, and one lap finds the last node to cut, in O(n) time and O(1) extra memory."
+}

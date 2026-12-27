@@ -1,0 +1,11 @@
+{
+  "id": "u022",
+  "slug": "increasing_path_queries",
+  "kind": "coding",
+  "title": "Strictly increasing grid paths for repeated target lookups",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One BFS from the fixed top-left cell stores a parent per cell and the nearest reached cell per value: O(mn) preparation and space, then O(L) expected per find for a path of L values."
+}

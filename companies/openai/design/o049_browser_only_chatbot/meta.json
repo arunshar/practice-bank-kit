@@ -1,0 +1,11 @@
+{
+  "id": "o049",
+  "slug": "browser_only_chatbot",
+  "kind": "design",
+  "title": "ChatGPT-style chatbot with browser-only chat state",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Keep the transcript in JavaScript memory, resend trimmed history each turn to a stateless backend that relays the model as SSE over fetch, and render only the live message in 50 ms batches; upload grows as O(n^2) in turns."
+}

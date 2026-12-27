@@ -1,0 +1,11 @@
+{
+  "id": "s081",
+  "slug": "max_xor_product",
+  "kind": "coding",
+  "title": "Maximum XOR product",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the free bits from high to low, set equal bits to 1 on both sides, and give each differing 1 to the smaller side: O(n) time, O(1) space."
+}

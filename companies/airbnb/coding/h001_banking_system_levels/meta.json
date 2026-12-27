@@ -1,0 +1,11 @@
+{
+  "id": "h001",
+  "slug": "banking_system_levels",
+  "kind": "coding",
+  "title": "Four-level banking system with scheduled payments and account merge",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Settle all due events from a min-heap before every call, log each balance change per id, and link merged account objects: O(log P) per scheduled payment, O(1) expected merge, O(log H) past-balance lookup, and O(A log n) ranking."
+}

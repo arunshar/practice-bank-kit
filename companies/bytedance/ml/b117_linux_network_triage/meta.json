@@ -1,0 +1,11 @@
+{
+  "id": "b117",
+  "slug": "linux_network_triage",
+  "kind": "ml",
+  "title": "Spoken Linux and networking troubleshooting round",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Oral triage method: check scope and recent changes, state a hypothesis, split the path in half (about log2 n checks for n components), restore service, then fix the root cause; the log script is O(n) time and O(k) memory for k paths."
+}

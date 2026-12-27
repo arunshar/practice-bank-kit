@@ -1,0 +1,11 @@
+{
+  "id": "h027",
+  "slug": "object_field_manager",
+  "kind": "coding",
+  "title": "In-memory object manager with prefix scan and field expiry",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Nested dictionaries hold each value with its start and end, and one expiry check serves timed reads, listing and cleanup: O(1) expected single-field calls, O(F + r log r) prefix scan, O(N) cleanup, O(N + r log r) listing."
+}

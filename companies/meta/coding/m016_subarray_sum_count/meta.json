@@ -1,0 +1,11 @@
+{
+  "id": "m016",
+  "slug": "subarray_sum_count",
+  "kind": "coding",
+  "title": "Count subarrays whose sum equals k",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Prefix sums with a hash map of counts that starts at {0: 1}, in O(n) expected time and O(n) memory."
+}

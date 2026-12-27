@@ -1,0 +1,11 @@
+{
+  "id": "s015",
+  "slug": "org_chart_report_count",
+  "kind": "coding",
+  "title": "Org chart report count with edge updates and moves",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Store each person's organization size from one bottom-up pass, so count_reports is O(1), and repair sizes along the old and new manager chains, so add_edge and move are O(depth). An Euler tour in a treap gives O(log n) expected for every operation."
+}

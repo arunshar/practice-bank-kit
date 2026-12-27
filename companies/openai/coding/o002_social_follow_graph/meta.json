@@ -1,0 +1,11 @@
+{
+  "id": "o002",
+  "slug": "social_follow_graph",
+  "kind": "coding",
+  "title": "Social network follow graph with timestamps, snapshots and recommendations",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 23,
+  "one_line": "Sorted per-pair event history with binary search gives check in O(log H), a reverse index gives followers, and a two-hop count with a size-k heap gives recommend in O((F + W) log H + C log k); snapshots use a deep copy, then copy-on-write."
+}

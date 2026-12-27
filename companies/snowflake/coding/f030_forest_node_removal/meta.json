@@ -1,0 +1,11 @@
+{
+  "id": "f030",
+  "slug": "forest_node_removal",
+  "kind": "coding",
+  "title": "Delete a node from a forest stored as a parent array",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Repair each survivor's parent in the old numbering, then subtract one from every number above the deleted node, in a single O(n) time pass with O(1) memory beyond the output (the optional validity check uses O(n) memory)."
+}

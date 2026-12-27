@@ -1,0 +1,11 @@
+{
+  "id": "l047",
+  "slug": "tournament_second_minimum",
+  "kind": "coding",
+  "title": "Second smallest value in a tournament tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk from the root to the champion's leaf and keep the smallest sibling that lost to it, which takes O(log L) time and O(1) space."
+}

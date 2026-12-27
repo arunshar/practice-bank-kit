@@ -1,0 +1,11 @@
+{
+  "id": "d049",
+  "slug": "live_dasher_tracking_page",
+  "kind": "coding",
+  "title": "Live dasher tracking page fed by a server event stream (AI-assisted)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the last applied event id and apply only this order's events with a larger id: O(1) per event, O(n) for n events, O(1) extra state."
+}

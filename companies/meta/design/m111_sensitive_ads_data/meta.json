@@ -1,0 +1,11 @@
+{
+  "id": "m111",
+  "slug": "sensitive_ads_data",
+  "kind": "design",
+  "title": "Ads for a sensitive vertical, focused on data collection",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A fail-closed policy gate runs before ranking, immutable consent-stamped event logs feed stream and batch paths, and a stratified random audit needs about 46,000 labels where simple random sampling needs about 384,000."
+}

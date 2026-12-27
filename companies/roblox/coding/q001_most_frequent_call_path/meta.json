@@ -1,0 +1,11 @@
+{
+  "id": "q001",
+  "slug": "most_frequent_call_path",
+  "kind": "coding",
+  "title": "Most frequent call path in function trace logs, with a threaded follow-up",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "Store each call path as a trie node, move to the child on enter and to the parent on return, and update the best node online on a strictly larger key, in expected O(input characters) time and O(distinct paths) nodes at any depth."
+}

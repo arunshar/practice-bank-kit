@@ -1,0 +1,11 @@
+{
+  "id": "b033",
+  "slug": "tree_from_records",
+  "kind": "coding",
+  "title": "Build a binary tree from parent and child records",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one hash map from value to node and a set of child values, link each record in one pass, and return the only value that is never a child, in expected O(n) time and O(n) space."
+}

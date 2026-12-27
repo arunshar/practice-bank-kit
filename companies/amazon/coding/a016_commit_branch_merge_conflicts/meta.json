@@ -1,0 +1,11 @@
+{
+  "id": "a016",
+  "slug": "commit_branch_merge_conflicts",
+  "kind": "coding",
+  "title": "Merge two commit branches with the fewest priority conflicts",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Count each branch's fixed inner conflicts once, then run a DP over the two prefix lengths with running counters for cross-branch conflicts: O(nm + n log n + m log m) time, O(n + m) space."
+}

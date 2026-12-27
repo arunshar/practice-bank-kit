@@ -1,0 +1,11 @@
+{
+  "id": "d021",
+  "slug": "path_key_value_store",
+  "kind": "coding",
+  "title": "Key-value store with directory paths",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store the paths as a tree with a dictionary of children per node, so create, set, get and remove each take expected O(L) time in the path length L, and the leaf check is one emptiness test."
+}

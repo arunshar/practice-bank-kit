@@ -1,0 +1,11 @@
+{
+  "id": "d037",
+  "slug": "price_mismatch_incident",
+  "kind": "design",
+  "title": "Wrong merchant prices block couriers at checkout",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pause the faulty item in a narrow scope, then free Dashers through capped, idempotent per-order limit adjustments under one row lock and a ledger; each swipe or adjustment is a constant-time keyed update."
+}

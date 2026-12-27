@@ -1,0 +1,11 @@
+{
+  "id": "s117",
+  "slug": "share_link_rewards",
+  "kind": "design",
+  "title": "Product pages with tracked share links and click rewards",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Edge-cached 302 redirects with asynchronous click counting, plus one ordered reward worker per campaign that dedupes, numbers visitors and writes winners in a single transaction, O(1) work per eligible visit and bounded by interval x max_rewards visitors."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o067",
+  "slug": "solver_restart_strategy",
+  "kind": "ml",
+  "title": "Restart strategy for a solver with random solving time",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "A fixed cutoff minimizing E[min(T,c)]/F(c) is optimal for a known distribution (O(n log n) from samples); mixing in a Luby schedule, which costs O(V log V) on any distribution, protects the worst case."
+}

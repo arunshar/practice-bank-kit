@@ -1,0 +1,11 @@
+{
+  "id": "b037",
+  "slug": "comment_tree",
+  "kind": "coding",
+  "title": "Nest a flat list of comments",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy each comment into an id-to-node hash map, attach each node to its parent or the root list in a second pass, and count the nodes reached from the roots to find cycles: expected O(n) time and O(n) space."
+}

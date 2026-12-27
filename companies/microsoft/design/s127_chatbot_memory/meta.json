@@ -1,0 +1,11 @@
+{
+  "id": "s127",
+  "slug": "chatbot_memory",
+  "kind": "design",
+  "title": "Long-term memory and personalization for a chatbot",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build typed facts and session summaries in the background, read a prepared per-user profile on every turn, and run an exact per-user search on about 30% of turns (one user's partition stays near 2,000 vectors); settle conflicts at write time and measure benefit with a randomized holdout."
+}

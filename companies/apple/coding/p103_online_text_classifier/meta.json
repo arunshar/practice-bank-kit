@@ -1,0 +1,11 @@
+{
+  "id": "p103",
+  "slug": "online_text_classifier",
+  "kind": "coding",
+  "title": "Train a text classifier on a labeled stream",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash tokens into a fixed table, mean-pool, linear softmax and one SGD step per record: O(L + TD + DC) time per record (L is text length) and O(VD + DC) model memory."
+}

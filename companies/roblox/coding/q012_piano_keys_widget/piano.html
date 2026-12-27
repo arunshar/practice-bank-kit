@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano keys</title>
+<style>
+  .piano { display: flex; gap: 4px; }
+  .key {
+    width: 60px; height: 200px;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 12px; box-sizing: border-box;
+    border: 1px solid #333; border-radius: 0 0 6px 6px;
+    background: #fff; color: #222; font: 18px sans-serif;
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  /* The interviewer provides this rule. This one is a stand-in. */
+  .key.active { background: #4a90d9; color: #fff; }
+</style>
+</head>
+<body>
+<div class="piano" id="piano"></div>
+<script>
+  const NOTES = ["C", "D", "E", "F", "G", "A"];
+  const piano = document.getElementById("piano");
+  const elements = new Map();       // note -> element
+  const keyboardHeld = new Set();   // notes held by the keyboard
+  const mouseHeld = new Set();      // notes held by the mouse
+  const startedBy = new Map();      // physical key (event.code) -> note it started
+
+  for (const note of NOTES) {
+    const element = document.createElement("div");
+    element.className = "key";
+    element.textContent = note;
+    element.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      releaseMouse();               // covers a release that the page never saw
+      mouseHeld.add(note);
+      renderKey(note);
+    });
+    piano.appendChild(element);
+    elements.set(note, element);
+  }
+
+  // This is the only function that touches the active class.
+  function renderKey(note) {
+    const active = keyboardHeld.has(note) || mouseHeld.has(note);
+    elements.get(note).classList.toggle("active", active);
+  }
+
+  function noteFor(event) {
+    const note = event.key.toUpperCase();
+    return elements.has(note) ? note : null;
+  }
+
+  function releaseMouse() {
+    mouseHeld.clear();
+    NOTES.forEach(renderKey);
+  }
+
+  function releaseKeyboard() {
+    keyboardHeld.clear();
+    startedBy.clear();
+    NOTES.forEach(renderKey);
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;  // Ctrl+C is a shortcut
+    const note = noteFor(event);
+    if (note === null) return;
+    keyboardHeld.add(note);         // a repeated keydown changes nothing
+    startedBy.set(event.code, note);
+    renderKey(note);
+  });
+
+  window.addEventListener("keyup", (event) => {
+    // macOS browsers can skip a letter's keyup while Command is down.
+    if (event.key === "Meta") { releaseKeyboard(); return; }
+    // Shift or Option can change event.key during a hold, but not event.code.
+    const note = startedBy.get(event.code);
+    if (note === undefined) return;
+    startedBy.delete(event.code);
+    keyboardHeld.delete(note);
+    renderKey(note);
+  });
+
+  // The listener is on window, so a release away from the key still counts.
+  window.addEventListener("mouseup", (event) => {
+    if (event.button === 0) releaseMouse();
+  });
+
+  window.addEventListener("blur", () => {
+    releaseMouse();
+    releaseKeyboard();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "l042",
+  "slug": "find_leaves_of_tree",
+  "kind": "coding",
+  "title": "Collect the leaves of a binary tree layer by layer",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group nodes by height from the bottom in one iterative postorder pass, O(n) time and space; the graph variants peel layers with Kahn-style counts in O(V + E)."
+}

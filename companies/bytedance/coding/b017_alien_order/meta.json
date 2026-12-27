@@ -1,0 +1,11 @@
+{
+  "id": "b017",
+  "slug": "alien_order",
+  "kind": "coding",
+  "title": "Recover the letter order of an unknown alphabet",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Take one edge from the first difference of each neighboring word pair, reject a longer word before its own prefix, then run Kahn's topological sort: O(C + N) expected time for C characters in N words, and O(V + E) extra space."
+}

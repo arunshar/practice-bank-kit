@@ -1,0 +1,11 @@
+{
+  "id": "a123",
+  "slug": "equal_frequency_blocks",
+  "kind": "coding",
+  "title": "Most equal-frequency blocks for every prefix",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give each prefix an id for its gcd-reduced character counts, then for each block length walk its multiples until the id changes, in O(nd + n log n) expected time for d distinct characters."
+}

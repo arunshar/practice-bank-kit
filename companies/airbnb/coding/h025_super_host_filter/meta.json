@@ -1,0 +1,11 @@
+{
+  "id": "h025",
+  "slug": "super_host_filter",
+  "kind": "coding",
+  "title": "Find super hosts from listing reviews",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass keeps the rating sum, review count and latest date per listing, then each host is checked with exact comparisons: O(n) expected time plus sorting the answers, O(hosts + listings) space."
+}

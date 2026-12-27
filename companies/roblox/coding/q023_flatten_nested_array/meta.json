@@ -1,0 +1,11 @@
+{
+  "id": "q023",
+  "slug": "flatten_nested_array",
+  "kind": "coding",
+  "title": "Flatten a nested array",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read the input once with an explicit stack of half-read lists: O(N) time and O(D) extra space plus the output, for N items and nesting depth D."
+}

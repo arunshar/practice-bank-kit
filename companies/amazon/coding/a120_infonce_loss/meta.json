@@ -1,0 +1,11 @@
+{
+  "id": "a120",
+  "slug": "infonce_loss",
+  "kind": "coding",
+  "title": "Write the InfoNCE loss",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat InfoNCE as softmax cross-entropy over the N by N score matrix with the diagonal as the target, computed from score gaps with log1p and log-sum-exp, in O(N^2 d) time and O(N^2 + Nd) space."
+}

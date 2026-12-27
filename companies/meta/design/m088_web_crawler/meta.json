@@ -1,0 +1,11 @@
+{
+  "id": "m088",
+  "slug": "web_crawler",
+  "kind": "design",
+  "title": "Distributed web crawler or flight price aggregator",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Host-partitioned URL frontier with leased, deadline-bound fetches, idempotent event stages and Bloom, SHA-256 and SimHash deduplication; O(log H) dispatch per fetch for H active hosts, at about 3,860 pages per second on average and 7,700 at peak (assumed volumes)."
+}

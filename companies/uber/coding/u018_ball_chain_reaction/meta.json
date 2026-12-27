@@ -1,0 +1,11 @@
+{
+  "id": "u018",
+  "slug": "ball_chain_reaction",
+  "kind": "coding",
+  "title": "Minimum triggers to absorb all balls by chain reaction",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count connected components by testing every pair with exact squared distances and union-find, O(n^2 alpha(n)) time and O(n) space. The row and column variant takes O(n log n) with sorted neighbors."
+}

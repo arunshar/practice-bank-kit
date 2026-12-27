@@ -1,0 +1,11 @@
+{
+  "id": "b069",
+  "slug": "k_replacements",
+  "kind": "coding",
+  "title": "Longest run of one letter after at most k replacements",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A sliding window that never shrinks, with letter counts and a highest count that is never lowered, runs in O(n) expected time and O(min(n, alphabet)) space."
+}

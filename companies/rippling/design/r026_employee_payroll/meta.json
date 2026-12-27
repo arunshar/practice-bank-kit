@@ -1,0 +1,11 @@
+{
+  "id": "r026",
+  "slug": "employee_payroll",
+  "kind": "design",
+  "title": "Employee payroll system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A pure, versioned pay calculator feeds one transactional approval step and one bank payment step guarded by unique keys; compute is linear in paychecks (about 333 per second for an assumed 600,000-paycheck peak in 30 minutes)."
+}

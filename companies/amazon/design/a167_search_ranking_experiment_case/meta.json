@@ -1,0 +1,11 @@
+{
+  "id": "a167",
+  "slug": "search_ranking_experiment_case",
+  "kind": "design",
+  "title": "Search, ranking and experimentation case study",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A funnel of two-tower plus keyword retrieval (1,500), a light ranker (200), a LambdaMART then deep multi-task heavy ranker (50) and rules, decided by a powered user-level A/B test (brand ads: composite the name, then verify pixels); cost grows with items scored per stage, while ANN retrieval avoids scoring all 200M products."
+}

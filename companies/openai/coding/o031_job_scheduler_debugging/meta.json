@@ -1,0 +1,11 @@
+{
+  "id": "o031",
+  "slug": "job_scheduler_debugging",
+  "kind": "coding",
+  "title": "Debug a Python job scheduler and add regression tests",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Trace one job from submit to final status, write a failing test per report, then fix it: catch exceptions into FAILED, wrap the async worker in a task and await each job; the heap gives O(log n) submit and pop."
+}

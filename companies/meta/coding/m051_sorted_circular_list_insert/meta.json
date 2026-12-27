@@ -1,0 +1,11 @@
+{
+  "id": "m051",
+  "slug": "sorted_circular_list_insert",
+  "kind": "coding",
+  "title": "Insert into a sorted circular linked list",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the loop once and splice into the first gap that fits (ordinary gap, max-to-min drop, or full trip when all values are equal), in O(n) time and O(1) extra space."
+}

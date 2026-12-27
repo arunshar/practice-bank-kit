@@ -1,0 +1,11 @@
+{
+  "id": "p080",
+  "slug": "java_backend_screen",
+  "kind": "ml",
+  "title": "Java and backend fundamentals screen",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Answer Java facts in about 30 seconds (definition, consequence, trap) and structure the backend trade-offs as clarify, measure, options by cost, recommendation; this is a spoken quiz, so no algorithmic complexity applies."
+}

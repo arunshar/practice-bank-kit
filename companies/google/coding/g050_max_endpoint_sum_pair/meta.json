@@ -1,0 +1,11 @@
+{
+  "id": "g050",
+  "slug": "max_endpoint_sum_pair",
+  "kind": "coding",
+  "title": "Maximum endpoint contribution in an array (total minus middle)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The middle terms cancel, so total minus middle equals arr[i] + arr[j]. One pass keeps a running prefix maximum at its earliest index to satisfy the smallest-pair tie rule. O(n) time, O(1) space."
+}

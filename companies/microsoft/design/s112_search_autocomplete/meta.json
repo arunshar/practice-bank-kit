@@ -1,0 +1,11 @@
+{
+  "id": "s112",
+  "slug": "search_autocomplete",
+  "kind": "design",
+  "title": "Search autocomplete (typeahead)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Build an immutable radix tree offline with the top 10 stored per busy prefix, replicate it in memory with a trending overlay and a read-time denylist, and answer each lookup in O(L + k) for prefix length L."
+}

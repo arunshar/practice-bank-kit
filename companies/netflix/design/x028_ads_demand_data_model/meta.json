@@ -1,0 +1,11 @@
+{
+  "id": "x028",
+  "slug": "ads_demand_data_model",
+  "kind": "design",
+  "title": "Data model for advertiser demand",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Normalized relational setup store keyed by advertiser (tenant), frozen approved versions of bid plus targeting with an activation history for rollback, a compiled in-memory serving index, and date-partitioned events that carry config_version. Setup reads are index lookups within one tenant, and reports scan small rollups."
+}

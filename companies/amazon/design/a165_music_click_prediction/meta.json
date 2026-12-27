@@ -1,0 +1,11 @@
+{
+  "id": "a165",
+  "slug": "music_click_prediction",
+  "kind": "design",
+  "title": "Music recommendation and click-through-rate modeling",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sparse logistic baseline, then a deep and cross ranker with gated content, behavior and ID song vectors and two-hash tail tables, judged by per-request AUC, calibration and a listener-randomized test; ranking costs O(candidates) per request, about 4.6M scores per second at the assumed peak."
+}

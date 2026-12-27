@@ -1,0 +1,11 @@
+{
+  "id": "j046",
+  "slug": "support_task_assignment",
+  "kind": "coding",
+  "title": "Worker task assignment on a support platform",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One min-heap of (load, input position) per distinct needed skill set, with old entries refreshed only at the top because loads only grow, plus an account-to-workers map: O(W + T log W) for Part 1 and O(K(Ws + (W + T) log W) + T*H*s) worst case for Parts 2 to 4."
+}

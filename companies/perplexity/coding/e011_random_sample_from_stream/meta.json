@@ -1,0 +1,11 @@
+{
+  "id": "e011",
+  "slug": "random_sample_from_stream",
+  "kind": "coding",
+  "title": "Uniform random sample from a stream, with an empirical check",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reservoir sampling (Algorithm R) in O(n) time and O(k) memory, plus a repeated-trial chi-square check with the (n-1)/(n-k) correction, in O(Tn) time."
+}

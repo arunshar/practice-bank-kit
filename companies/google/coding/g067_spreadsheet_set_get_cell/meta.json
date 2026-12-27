@@ -1,0 +1,11 @@
+{
+  "id": "g067",
+  "slug": "spreadsheet_set_get_cell",
+  "kind": "coding",
+  "title": "Spreadsheet set_cell and get_cell",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Part 1 is an O(1) hash map. For formulas, treat the sheet as a dependency graph: lazy reads use a memoized DFS with three-color cycle detection, costing O(V+E) over the reachable cells. Eager reads cost O(1) from cached values plus reverse edges. An eager write checks reachability for a cycle before changing anything, then recomputes the affected cells with Kahn's algorithm in O(A+E_A)."
+}

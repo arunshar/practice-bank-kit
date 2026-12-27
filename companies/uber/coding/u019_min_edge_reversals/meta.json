@@ -1,0 +1,11 @@
+{
+  "id": "u019",
+  "slug": "min_edge_reversals",
+  "kind": "coding",
+  "title": "Minimum edge reversals to root a directed tree",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Re-rooting on the tree: count wrong-way edges for one root, then change the cost by plus or minus 1 per edge when the root moves, in one iterative walk with O(n) time and space."
+}

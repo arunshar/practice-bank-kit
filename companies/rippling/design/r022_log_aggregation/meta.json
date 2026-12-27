@@ -1,0 +1,11 @@
+{
+  "id": "r022",
+  "slug": "log_aggregation",
+  "kind": "design",
+  "title": "Logging and log aggregation system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Host agents with a disk spool send to Kafka, which feeds independent search, count/alert and tail consumers; search uses columnar segments with Bloom filters in object storage and a transactional PostgreSQL catalog (17.28 TB/day raw, about 2.5 TB/day stored)."
+}

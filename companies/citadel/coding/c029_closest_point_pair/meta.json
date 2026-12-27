@@ -1,0 +1,11 @@
+{
+  "id": "c029",
+  "slug": "closest_point_pair",
+  "kind": "coding",
+  "title": "Closest two points in a plane",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort by x, solve each half, merge by y and scan the strip near the split line with at most seven partners per point: O(n log n) time and O(n) memory."
+}

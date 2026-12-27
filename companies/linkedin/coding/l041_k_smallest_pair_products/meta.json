@@ -1,0 +1,11 @@
+{
+  "id": "l041",
+  "slug": "k_smallest_pair_products",
+  "kind": "coding",
+  "title": "K smallest products from two sorted arrays",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A min-heap merges the sorted product rows and opens each row only when needed, in O(k log min(k, m)) time and O(min(k, m)) space, where m is the shorter array's length."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "h035",
+  "slug": "document_redaction",
+  "kind": "coding",
+  "title": "Document redaction with a replacement dictionary",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the original document once, taking the leftmost-longest key from a trie in O(T + nL + r); reversed-key Aho-Corasick makes it O(T + n + r)."
+}

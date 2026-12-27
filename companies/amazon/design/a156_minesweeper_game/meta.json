@@ -1,0 +1,11 @@
+{
+  "id": "a156",
+  "slug": "minesweeper_game",
+  "kind": "design",
+  "title": "Design a game you enjoy (Minesweeper)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A pure Board rules class with a BFS flood opening (O(R x C) total per game) sits behind a stateless, server-authoritative service that saves each game as one versioned item with conditional writes and builds results from a change stream."
+}

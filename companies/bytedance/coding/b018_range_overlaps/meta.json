@@ -1,0 +1,11 @@
+{
+  "id": "b018",
+  "slug": "range_overlaps",
+  "kind": "coding",
+  "title": "Overlaps between two interval lists",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers: the overlap is [max start, min end], then drop the interval that ends first; O(m + n) time and O(1) extra space."
+}

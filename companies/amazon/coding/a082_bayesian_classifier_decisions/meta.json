@@ -1,0 +1,11 @@
+{
+  "id": "a082",
+  "slug": "bayesian_classifier_decisions",
+  "kind": "coding",
+  "title": "Bayesian classifier with decisions under different scenarios",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count once in O(nd), score each label in log space in O(Cd), then pick the action with the smallest expected cost for each scenario in O(SAC), reusing the same evidence for all scenarios."
+}

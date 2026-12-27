@@ -1,0 +1,11 @@
+{
+  "id": "u003",
+  "slug": "robot_by_blocker_distances",
+  "kind": "coding",
+  "title": "Find robots by distances to the nearest blockers",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Two opposite sweeps fill the four blocker-distance tables, where each cell reuses its neighbor's distance, in O(RC) time and space; grouping robots by their four distances then answers each further query in O(1 + matches) expected time."
+}

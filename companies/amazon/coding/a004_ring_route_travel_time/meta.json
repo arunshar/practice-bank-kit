@@ -1,0 +1,11 @@
+{
+  "id": "a004",
+  "slug": "ring_route_travel_time",
+  "kind": "coding",
+  "title": "Total travel time around a ring of stops",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Prefix sums give each hub a clockwise position, and each leg costs min(clockwise, full loop minus clockwise), in O(m + k) time and O(m) space."
+}

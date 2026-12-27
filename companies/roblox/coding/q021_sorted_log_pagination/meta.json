@@ -1,0 +1,11 @@
+{
+  "id": "q021",
+  "slug": "sorted_log_pagination",
+  "kind": "coding",
+  "title": "Cursor pagination over sorted logs",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Encode the last returned (timestamp, id) key in an opaque cursor, binary search for the first strictly greater key, and copy the page: O(log n + m) time per call for m returned entries."
+}

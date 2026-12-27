@@ -1,0 +1,11 @@
+{
+  "id": "o057",
+  "slug": "iot_log_platform",
+  "kind": "design",
+  "title": "IoT log collection and reporting platform",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Devices buffer numbered logs on disk and resend until a replicated stream confirms them; per-device sequence ranges drop repeats (about 2 GB of state against 1.7 TB for an id table), event-time buckets absorb late logs, and versioned desired settings carry collection requests to offline devices."
+}

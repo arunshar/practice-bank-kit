@@ -1,0 +1,11 @@
+{
+  "id": "n022",
+  "slug": "pull_request_review",
+  "kind": "coding",
+  "title": "Review and improve pull requests with an AI coding tool",
+  "topic": "AI-usage and collaboration probes",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Review all four pull requests worst finding first, prove each serious claim with a failing test, then fix the most harmful one (tool approval) and verify it; reading is O(L) for L changed lines, and the main fixes are O(n)."
+}

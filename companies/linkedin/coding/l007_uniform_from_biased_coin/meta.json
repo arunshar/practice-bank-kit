@@ -1,0 +1,11 @@
+{
+  "id": "l007",
+  "slug": "uniform_from_biased_coin",
+  "kind": "coding",
+  "title": "Uniform 0 to 6 sampler from a biased coin",
+  "topic": "Probability and statistics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Pair unequal biased flips into fair bits, pack three bits, and reject 7; the mean cost is 24/(7p(1-p)) coin calls, with O(1) space and no worst-case bound."
+}

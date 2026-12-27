@@ -1,0 +1,15 @@
+{
+  "id": "u016",
+  "slug": "eats_cart_pricing",
+  "kind": "coding",
+  "title": "Food delivery cart and pricing engine",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pricing rules sorted by stage read a context and return receipt rows, and versioned cart writes plus a frozen receipt make checkout safe to retry. A quote takes O(L log L + C log C + R) time.",
+  "keep": [
+    "Coupon",
+    "Customization"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s070",
+  "slug": "most_visited_track_position",
+  "kind": "coding",
+  "title": "Most visited position on a numbered track",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Record +1 at each run's low end and -1 just past its high end in a difference array, then take prefix sums and keep the first strict maximum, in O(n + k) time and O(n) space."
+}

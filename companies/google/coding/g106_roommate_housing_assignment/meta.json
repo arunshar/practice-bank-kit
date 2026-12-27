@@ -1,0 +1,11 @@
+{
+  "id": "g106",
+  "slug": "roommate_housing_assignment",
+  "kind": "coding",
+  "title": "Housing assignment that satisfies the most roommate preferences",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give the most live-alone people their own smallest apartments while the rest still fit, then pair up everyone else in the largest remaining ones: O(P + A log A) time, O(P + A) space."
+}

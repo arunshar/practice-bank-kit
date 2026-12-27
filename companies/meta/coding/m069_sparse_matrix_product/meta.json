@@ -1,0 +1,11 @@
+{
+  "id": "m069",
+  "slug": "sparse_matrix_product",
+  "kind": "coding",
+  "title": "Multiply two sparse matrices",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Row-by-row product (Gustavson): each nonzero a[i][t] scales the kept nonzeros of row t of b into output row i, in O(mk + kn + mn + P) time, where P is the number of nonzero products."
+}

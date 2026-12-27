@@ -1,0 +1,11 @@
+{
+  "id": "j045",
+  "slug": "accept_language_resolver",
+  "kind": "coding",
+  "title": "HTTP Accept-Language resolver",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Look up each server tag, its hyphen prefixes and \"*\" in a dictionary of header entries, let the most specific hit set the quality, then sort by quality, header position and server order: expected O(N + S*K*L + S log S) time."
+}

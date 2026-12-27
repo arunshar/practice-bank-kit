@@ -1,0 +1,11 @@
+{
+  "id": "q016",
+  "slug": "highest_earning_experience",
+  "kind": "coding",
+  "title": "Experience with the highest running profit",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map of true totals plus a heap of (-total, name) with lazy deletion of stale entries: O(log u) per update, amortized O(log u) per query, O(u) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x043",
+  "slug": "attention_lora_vit",
+  "kind": "ml",
+  "title": "Attention, LoRA, optimizers and vision transformers",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give a one-breath answer, then the reason and the math: attention is O(T^2 d) with unit-variance scaling by sqrt(d_k), LoRA needs about 2N + 16n bytes against 16N for full fine-tuning, and ViT tokens grow as HW/P^2."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w020",
+  "slug": "search_box_debounce",
+  "kind": "coding",
+  "title": "Autocomplete search box with debounce",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one pending (time + delay, query) pair, emit it only when its time is strictly less than the next event time, and emit the last one at the end: O(n) time and O(1) extra space beyond the output."
+}

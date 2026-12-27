@@ -1,0 +1,11 @@
+{
+  "id": "g028",
+  "slug": "calculator_with_parentheses",
+  "kind": "coding",
+  "title": "Calculator with parentheses",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Single left-to-right pass with a stack of signed terms per bracket level (+/- push, * and / edit the last term) and an explicit frame stack for brackets and unary signs, O(n) time and O(n) space, no recursion."
+}

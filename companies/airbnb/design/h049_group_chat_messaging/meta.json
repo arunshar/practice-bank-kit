@@ -1,0 +1,11 @@
+{
+  "id": "h049",
+  "slug": "group_chat_messaging",
+  "kind": "design",
+  "title": "Design a group chat and messaging system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Commit each message to a per-chat sequenced durable log, use WebSocket pub/sub as a best-effort fast path with gap detection and cursor sync, and pick push (O(members) pointer writes per message) or pull (O(1) per message) by chat size and rate."
+}

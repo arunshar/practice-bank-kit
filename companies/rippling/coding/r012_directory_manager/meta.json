@@ -1,0 +1,11 @@
+{
+  "id": "r012",
+  "slug": "directory_manager",
+  "kind": "coding",
+  "title": "File system directory manager",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The solution stores a tree with one child dictionary per directory, parent links and a reference to the current directory, so create and unlink take O(1) expected time and list takes O(k log k); an index from name to entries plus sorted names makes find O(1 + c*h) for c same-name candidates at tree depth h."
+}

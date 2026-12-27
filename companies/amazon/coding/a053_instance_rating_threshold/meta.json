@@ -1,0 +1,11 @@
+{
+  "id": "a053",
+  "slug": "instance_rating_threshold",
+  "kind": "coding",
+  "title": "Largest k with at least k instances rated k or higher",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Clamp each rating to n, count in n+1 buckets, and walk k down from n with a running total until the total reaches k: O(n) time and O(n) space (the sort version is O(n log n))."
+}

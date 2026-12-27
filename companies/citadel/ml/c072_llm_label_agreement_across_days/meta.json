@@ -1,0 +1,11 @@
+{
+  "id": "c072",
+  "slug": "llm_label_agreement_across_days",
+  "kind": "ml",
+  "title": "How many days of noisy LLM labels to combine",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Signal-plus-noise model with Spearman-Brown: N >= c(1-r)/(r(1-c)) = 99/19, so 6 days per average, computed in O(1). The report's 16 does not follow from its own equation."
+}

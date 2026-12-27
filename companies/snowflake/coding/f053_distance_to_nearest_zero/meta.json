@@ -1,0 +1,11 @@
+{
+  "id": "f053",
+  "slug": "distance_to_nearest_zero",
+  "kind": "coding",
+  "title": "01 Matrix: distance to the nearest zero",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run one breadth-first search from all zeros at once, in O(mn) time and O(mn) memory; a two-pass dynamic program gives the same distances with O(1) extra memory."
+}

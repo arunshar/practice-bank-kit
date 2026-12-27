@@ -1,0 +1,11 @@
+{
+  "id": "u012",
+  "slug": "tournament_rounds",
+  "kind": "coding",
+  "title": "Single-elimination tournament rounds",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Simulate each round over the survivors only; the list halves every round, so the total is O(n) time, which matches the output size."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "q002",
+  "slug": "request_rate_limiter",
+  "kind": "coding",
+  "title": "Rate limiter over a moving time window, then limits per user and per experience",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 12,
+  "one_line": "Keep a deque of accepted timestamps per window (one map of deques per field), drop expired entries from the front, check every window, then append only on acceptance: O(n) time for Parts 1 and 2, O(nd) for d fields."
+}

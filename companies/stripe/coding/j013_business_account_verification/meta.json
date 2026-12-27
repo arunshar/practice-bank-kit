@@ -1,0 +1,11 @@
+{
+  "id": "j013",
+  "slug": "business_account_verification",
+  "kind": "coding",
+  "title": "Business account verification (KYC) from CSV",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Stream rows with a CSV parser through one ordered table of (error code, check) rules and compare word sets for the 50% name match, in expected O(N) time for N input characters."
+}

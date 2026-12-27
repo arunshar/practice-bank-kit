@@ -1,0 +1,11 @@
+{
+  "id": "b049",
+  "slug": "shared_ptr",
+  "kind": "coding",
+  "title": "Build a simple shared pointer in C++",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each handle holds a target pointer and a pointer to a shared heap control block with the owner count, and both assignments build a temporary and swap; each operation takes O(1) time, with O(1) extra space per target."
+}

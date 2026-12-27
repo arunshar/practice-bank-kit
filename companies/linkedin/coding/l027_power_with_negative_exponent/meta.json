@@ -1,0 +1,11 @@
+{
+  "id": "l027",
+  "slug": "power_with_negative_exponent",
+  "kind": "coding",
+  "title": "Pow(x, n) with negative exponents",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary exponentiation (take the reciprocal of the base for negative n, then square and halve): O(log |n|) time, with O(1) space for the loop and O(log |n|) stack for the recursion."
+}

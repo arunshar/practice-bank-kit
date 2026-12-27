@@ -1,0 +1,11 @@
+{
+  "id": "u026",
+  "slug": "deep_equality",
+  "kind": "coding",
+  "title": "Deep equality of two structs or classes",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk both values in step with an explicit stack and union-find over matched objects, in O(n alpha(n)) expected time and O(n) space, so cycles and shared references are safe."
+}

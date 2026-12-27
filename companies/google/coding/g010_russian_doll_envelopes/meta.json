@@ -1,0 +1,11 @@
+{
+  "id": "g010",
+  "slug": "russian_doll_envelopes",
+  "kind": "coding",
+  "title": "Russian doll envelopes (LC 354)",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort by width ascending and height descending on ties, then take a strict LIS on the heights with patience-sort bisect_left. This runs in O(n log n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a148",
+  "slug": "product_search",
+  "kind": "design",
+  "title": "Product search with filters at Amazon scale",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Denormalized SKU index sharded by product hash, fed by outbox/CDC with per-owner versions and a fast in-memory path for price and stock; each query fans out to 64 shards (about 2.7M shard queries/s at an assumed 60k QPS peak), then merges, reranks and checks live price and stock."
+}

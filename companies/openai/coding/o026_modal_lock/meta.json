@@ -1,0 +1,11 @@
+{
+  "id": "o026",
+  "slug": "modal_lock",
+  "kind": "coding",
+  "title": "ModalLock and FairModalLock",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a FIFO queue of same-mode groups under one mutex, and let the last release hand the lock directly to the front group, which gives O(1) amortized work per call, one wake-up per blocked acquire and O(n) space."
+}

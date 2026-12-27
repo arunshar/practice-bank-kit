@@ -1,0 +1,11 @@
+{
+  "id": "w014",
+  "slug": "misused_lock_debug",
+  "kind": "coding",
+  "title": "Find and fix a misused lock",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pass the mutex by pointer and hold it with one scoped RAII guard over both the check and the update, for O(1) time and space per move; the per-depot variant takes the lower index first."
+}

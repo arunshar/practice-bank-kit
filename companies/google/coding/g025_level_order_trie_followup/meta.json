@@ -1,0 +1,14 @@
+{
+  "id": "g025",
+  "slug": "level_order_trie_followup",
+  "kind": "coding",
+  "title": "Binary tree level-order traversal with a trie follow-up",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS with a queue-size snapshot per level gives O(n) time and O(w) space. The same BFS on a trie lists stored words by length, and trie operations cost O(L).",
+  "keep": [
+    "build_tree"
+  ]
+}

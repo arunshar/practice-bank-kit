@@ -1,0 +1,11 @@
+{
+  "id": "s039",
+  "slug": "image_region_sizes",
+  "kind": "coding",
+  "title": "Sizes of connected foreground regions in a binary image",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan in row-major order and run one queue-based search per unvisited foreground pixel, marking pixels on entry and appending each size: O(RC) time and O(RC) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s096",
+  "slug": "kth_missing_positive",
+  "kind": "coding",
+  "title": "Kth missing positive number",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search for the first index p where numbers[p] - (p + 1) >= k, then return k + p, in O(log n) time and O(1) space."
+}

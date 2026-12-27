@@ -1,0 +1,11 @@
+{
+  "id": "l039",
+  "slug": "list_intersection",
+  "kind": "coding",
+  "title": "Intersection node of two linked lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers each walk their own list and then the other list, so they meet at the first shared node or at None after at most m + n + 1 steps, in O(m + n) time and O(1) space."
+}

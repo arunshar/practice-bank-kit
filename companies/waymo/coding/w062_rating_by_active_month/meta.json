@@ -1,0 +1,11 @@
+{
+  "id": "w062",
+  "slug": "rating_by_active_month",
+  "kind": "coding",
+  "title": "Ratings in the first and third active month by city",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "DENSE_RANK each user's year-month, then take a conditional AVG of ride ratings for months 1 and 3 per city; typically O(n log n) time and O(n) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "l022",
+  "slug": "random_string_set",
+  "kind": "coding",
+  "title": "Set of strings with O(1) insert, remove and random pick",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a gap-free list plus a string-to-index dictionary, and remove by moving the last string into the hole: O(1) expected amortized insert and remove, O(1) expected getRandom, O(n) space (hashing adds O(L) per string)."
+}

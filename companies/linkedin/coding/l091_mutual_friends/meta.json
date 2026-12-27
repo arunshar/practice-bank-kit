@@ -1,0 +1,11 @@
+{
+  "id": "l091",
+  "slug": "mutual_friends",
+  "kind": "coding",
+  "title": "Social graph: find mutual friends",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a friend set per user, walk the smaller set and test the larger one, then sort: expected O(min(d_a, d_b) + r log r) time and O(r) space for r mutual friends."
+}

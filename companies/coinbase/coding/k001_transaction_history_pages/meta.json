@@ -1,0 +1,11 @@
+{
+  "id": "k001",
+  "slug": "transaction_history_pages",
+  "kind": "coding",
+  "title": "Filter transaction history and return it in pages",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Sort by (time, id), keep one sorted key list per user and currency combination, and binary search to an opaque (time, id) cursor, which gives O(log n + k) per page of k rows."
+}

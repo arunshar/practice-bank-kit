@@ -1,0 +1,11 @@
+{
+  "id": "b046",
+  "slug": "smaller_after",
+  "kind": "coding",
+  "title": "Count smaller values to the right of each element",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan right to left with a Fenwick tree over value ranks and query ranks below the current one, in O(n log n) time and O(n) space."
+}

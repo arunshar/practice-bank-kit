@@ -1,0 +1,11 @@
+{
+  "id": "x016",
+  "slug": "listening_history",
+  "kind": "coding",
+  "title": "Listening history with add, remove and clear",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash map of live records plus an ordered list that sorts and merges only the new records on a read: add O(log n) amortized, remove O(k) amortized for k records, read O(n + p log p) with p pending records, clear O(1) steps."
+}

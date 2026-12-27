@@ -1,0 +1,11 @@
+{
+  "id": "i016",
+  "slug": "hiking_rest_stops",
+  "kind": "coding",
+  "title": "Minimize the longest hiking stretch with exactly k rest stops",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search the longest-stretch limit between max(times) and sum(times), and accept a limit when a greedy scan needs at most k stops: O(n log S) time, O(1) extra space."
+}

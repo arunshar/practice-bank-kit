@@ -1,0 +1,11 @@
+{
+  "id": "m045",
+  "slug": "fewest_bracket_insertions",
+  "kind": "coding",
+  "title": "Fewest insertions to make parentheses valid",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once, count openers still waiting and closers with no free opener, and return their sum: O(n) time and O(1) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "j022",
+  "slug": "snakeyaml_library_debugging",
+  "kind": "coding",
+  "title": "SnakeYAML library debugging (Java)",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Check the value at each layer border (scanner, resolver, constructor, composer) to find the faulty layer in about log2(k) stops, and the repaired loader reads a document of n characters in O(n) time and space."
+}

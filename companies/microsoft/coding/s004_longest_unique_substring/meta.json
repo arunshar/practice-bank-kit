@@ -1,0 +1,11 @@
+{
+  "id": "s004",
+  "slug": "longest_unique_substring",
+  "kind": "coding",
+  "title": "Longest substring without repeating characters, returning the substring",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "One-pass sliding window that jumps the left end past the last index of a repeated character and stores the best start and length: O(n) expected time, O(min(n, A)) space."
+}

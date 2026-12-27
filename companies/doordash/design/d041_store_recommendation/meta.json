@@ -1,0 +1,11 @@
+{
+  "id": "d041",
+  "slug": "store_recommendation",
+  "kind": "design",
+  "title": "Restaurant and store recommendation",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Filter by location and availability, retrieve about 500 stores with a two-tower model plus other channels, rank them with a calibrated GBDT that can later become a multi-task neural model, and combine conversion with ETA cost in a tunable utility. Exact retrieval is O(S*d) over the S stores in range, and ranking is O(C) model calls for C candidates, within a 150 ms p99 budget."
+}

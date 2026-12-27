@@ -1,0 +1,11 @@
+{
+  "id": "f073",
+  "slug": "distributed_key_value_store",
+  "kind": "design",
+  "title": "Distributed key-value store",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Hash-range shards run as three-zone Raft groups. Large values go to separate blob files before a small pointer commits, so a key lock covers only the version check and pointer swap, and a large read has amplification close to 1."
+}

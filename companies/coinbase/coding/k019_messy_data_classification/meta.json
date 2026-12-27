@@ -1,0 +1,11 @@
+{
+  "id": "k019",
+  "slug": "messy_data_classification",
+  "kind": "coding",
+  "title": "Pair programming on classification with messy data",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Clean with fixed rules, hold out rows, learn features inside each fold, and keep the fewest AUC-ranked features within 0.01 of the best cross-validated logistic regression: O(d n log n) ranking plus O(T(nk^2 + k^3)) per training run."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m003",
+  "slug": "card_triples_fifteen",
+  "kind": "coding",
+  "title": "Card game: clear the deck with triples that sum to 15",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Take the draw that leaves the most disjoint sum-15 triples among all remaining cards (table plus undealt), using a memoized search over nine value counts: at most 13 draws per call and at most 5^9 shared states, about 0.2 ms per game."
+}

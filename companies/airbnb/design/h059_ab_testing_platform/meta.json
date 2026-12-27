@@ -1,0 +1,11 @@
+{
+  "id": "h059",
+  "slug": "ab_testing_platform",
+  "kind": "design",
+  "title": "Design an A/B testing platform",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Local O(1) assignment by salted hash (layer slot, then variant bucket) from a cached versioned config, with exposure logged at the point of change and a daily first-exposure join feeding SRM checks and significance tests."
+}

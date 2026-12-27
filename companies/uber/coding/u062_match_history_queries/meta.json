@@ -1,0 +1,11 @@
+{
+  "id": "u062",
+  "slug": "match_history_queries",
+  "kind": "coding",
+  "title": "Schema and SQL for tournament match records",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store one row per player per match with a copied played_at, so index (player_id, played_at, match_id) gives the latest L matches in O(L log M) without a sort. The bracket reads a unique (tournament, round, match_no) index, and top-K win rate is a time-range search plus grouping in O(log M + r log r)."
+}

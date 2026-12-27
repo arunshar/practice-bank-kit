@@ -1,0 +1,11 @@
+{
+  "id": "w006",
+  "slug": "regular_expression_matching",
+  "kind": "coding",
+  "title": "Regular expression matching with dot and star",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Bottom-up DP over (characters used, pattern elements used), keeping two rows: O(n*m) time and O(m) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "k010",
+  "slug": "bagging_classifier",
+  "kind": "coding",
+  "title": "Bagging classifier from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Draw n row numbers with replacement for each of B learners, fit a new tree on each sample and take a majority vote; training is O(B * D * d * n log n) for tree depth D, and one prediction is O(d + B * D)."
+}

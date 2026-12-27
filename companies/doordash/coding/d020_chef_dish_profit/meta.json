@@ -1,0 +1,11 @@
+{
+  "id": "d020",
+  "slug": "chef_dish_profit",
+  "kind": "coding",
+  "title": "Assign chefs to dishes for the most profit",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort dishes by difficulty and chefs by skill, then sweep once with a running best profit, in O(n log n + m log m) time and O(n + m) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i058",
+  "slug": "lighthouse_beams",
+  "kind": "coding",
+  "title": "Cells lit by lighthouse beams on a grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk every beam and stop at any (cell, direction) state already seen, which costs O(RC + K) time before sorting for an R by C grid and K beam entries."
+}

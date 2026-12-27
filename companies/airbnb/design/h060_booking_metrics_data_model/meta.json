@@ -1,0 +1,11 @@
+{
+  "id": "h060",
+  "slug": "booking_metrics_data_model",
+  "kind": "design",
+  "title": "Data model for cumulative booking metrics",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Append-only booking events become signed changes in a sparse guest-day fact with running totals, plus month-end and recent dense snapshots. An all-guest as-of read costs one checkpoint plus at most 30 days, and SCD Type 2 is used only for attributes."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m098",
+  "slug": "microblog_with_search",
+  "kind": "design",
+  "title": "Microblog with posting, timelines and search",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hybrid fanout: push post ids to inboxes (about 200 inserts per post), merge broadcast celebrity posts at read time, search a time-ordered inverted index in 40 partitions, and hide deleted posts at one hydration step."
+}

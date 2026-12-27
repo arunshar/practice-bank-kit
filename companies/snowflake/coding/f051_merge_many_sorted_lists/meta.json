@@ -1,0 +1,11 @@
+{
+  "id": "f051",
+  "slug": "merge_many_sorted_lists",
+  "kind": "coding",
+  "title": "Merge K sorted lists",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the k list heads in a min-heap keyed by (value, list index) and relink the nodes, in O(k + N log k) time and O(k) extra memory."
+}

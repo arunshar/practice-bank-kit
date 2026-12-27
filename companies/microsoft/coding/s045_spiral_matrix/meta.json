@@ -1,0 +1,11 @@
+{
+  "id": "s045",
+  "slug": "spiral_matrix",
+  "kind": "coding",
+  "title": "Spiral matrix traversal, counterclockwise and fill follow-ups",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Four shrinking boundaries with a second check before the last two sides: O(mn) time and O(1) extra space, with the same loop for counterclockwise order and an O(n^2) fill."
+}

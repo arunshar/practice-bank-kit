@@ -1,0 +1,11 @@
+{
+  "id": "l029",
+  "slug": "k_closest_in_sorted_array",
+  "kind": "coding",
+  "title": "K closest elements in a sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search for the start of the length-k window with the signed test x - A[mid] > A[mid+k] - x, in O(log(n - k + 1) + k) time and O(1) extra space."
+}

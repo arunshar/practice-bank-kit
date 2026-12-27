@@ -1,0 +1,11 @@
+{
+  "id": "s106",
+  "slug": "dependent_upstream_aggregation",
+  "kind": "design",
+  "title": "Low-latency aggregation over slow dependent services",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep change-stream-fed local copies of A and B in Service C and join them at read time with two key lookups (planned at about 10 ms each, O(1) lookups plus a 20-row range read), because B alone already uses the 500 ms budget; System D becomes one more adapter, view and registry entry."
+}

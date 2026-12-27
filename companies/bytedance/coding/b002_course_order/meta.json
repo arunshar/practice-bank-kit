@@ -1,0 +1,11 @@
+{
+  "id": "b002",
+  "slug": "course_order",
+  "kind": "coding",
+  "title": "Course prerequisites: feasibility and a valid order",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 10,
+  "one_line": "Kahn's algorithm with indegree counts and a queue, where a short order means a cycle: O(n + m) time and space. A min-heap gives the smallest order in O(m + n log n)."
+}

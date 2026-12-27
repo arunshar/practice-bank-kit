@@ -1,0 +1,11 @@
+{
+  "id": "t010",
+  "slug": "file_encryption_cost",
+  "kind": "coding",
+  "title": "Count and cheaply encrypt the files in a directory tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Bottom-up tree DP: each directory takes the cheaper of one directory call (T_req + total files * T_file) and the sum of its children's best costs, with 0 when nothing is unencrypted; O(n) time, O(n) space in the iterative code (O(h) stack in the recursive version)."
+}

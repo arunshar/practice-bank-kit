@@ -1,0 +1,11 @@
+{
+  "id": "u013",
+  "slug": "tree_serialization",
+  "kind": "coding",
+  "title": "Serialize and rebuild a binary tree, then an N-ary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Write the tree in preorder with a marker per missing child (binary) or value:child_count records (N-ary), and rebuild with an explicit stack in O(n) time and O(n) space."
+}

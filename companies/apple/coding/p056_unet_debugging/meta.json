@@ -1,0 +1,11 @@
+{
+  "id": "p056",
+  "slug": "unet_debugging",
+  "kind": "coding",
+  "title": "Debug a PyTorch UNet",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Work backward from the 388 output to the 572 input, trace shapes and channels stage by stage, and fix the first mismatch each time; O(d) time for depth d."
+}

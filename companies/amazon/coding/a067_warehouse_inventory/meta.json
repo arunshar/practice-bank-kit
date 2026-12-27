@@ -1,0 +1,11 @@
+{
+  "id": "a067",
+  "slug": "warehouse_inventory",
+  "kind": "coding",
+  "title": "Warehouse inventory with growing requirements",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep unit counters per item, per type in each warehouse and per type in each region, all updated through one write path: expected O(1) add, remove and count, O(k) for the lowest-stock type among k candidates."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p077",
+  "slug": "rag_chatbot",
+  "kind": "design",
+  "title": "Chatbot with retrieval-augmented generation",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hybrid keyword and vector retrieval with access filters, cross-encoder reranking of 50 candidates, an evidence gate, cited generation and a per-sentence support check; about 10M chunks (10.3 GB 8-bit index), 250 turns/s peak, first checked sentence in about 1.45 s at p95."
+}

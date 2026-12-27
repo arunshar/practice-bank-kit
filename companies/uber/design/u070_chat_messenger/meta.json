@@ -1,0 +1,11 @@
+{
+  "id": "u070",
+  "slug": "chat_messenger",
+  "kind": "design",
+  "title": "One-to-one chat messenger",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "WebSocket gateways plus a chat service that commits message, per-conversation sequence, dedupe and outbox records in one transaction before replying, then delivers asynchronously through Kafka and Redis session routing with sync as the repair path (about 231K sends per second at peak, one partition range read per history page)."
+}

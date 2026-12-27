@@ -1,0 +1,11 @@
+{
+  "id": "a092",
+  "slug": "sigmoid_softmax_attention",
+  "kind": "coding",
+  "title": "Sigmoid, softmax and attention from scratch",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a two-branch sigmoid in O(1), a max-shifted softmax in O(n), and scaled dot-product attention that applies softmax only over the visible keys in O(mn(d+v))."
+}

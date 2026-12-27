@@ -1,0 +1,11 @@
+{
+  "id": "c071",
+  "slug": "alpha_factor_research_checks",
+  "kind": "ml",
+  "title": "Checks on an alpha factor and on the model that uses it",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Block look-ahead with point-in-time data and truncation tests, set IC and ICIR cutoffs from significance and trial count, and validate with purged walk-forward splits and a deflated Sharpe ratio."
+}

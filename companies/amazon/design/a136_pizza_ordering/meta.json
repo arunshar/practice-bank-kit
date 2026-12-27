@@ -1,0 +1,11 @@
+{
+  "id": "a136",
+  "slug": "pizza_ordering",
+  "kind": "design",
+  "title": "Pizza ordering and fulfillment system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One authoritative order state machine in a regional relational database, driven by idempotent payment, kitchen and driver events, with bounded station pools and conditional capacity reservations for store routing; the coding-variant simulation runs in O(P log P) time and O(P) space for P pizzas."
+}

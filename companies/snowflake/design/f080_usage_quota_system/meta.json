@@ -1,0 +1,11 @@
+{
+  "id": "f080",
+  "slug": "usage_quota_system",
+  "kind": "design",
+  "title": "Quota management system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use reserve-then-commit budgets with one fenced leader per account partition (in-memory counters, 5 ms durable batches, O(levels) work per check), Redis token buckets for rate limits, and usage events for drift repair."
+}

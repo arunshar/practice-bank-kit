@@ -1,0 +1,11 @@
+{
+  "id": "i048",
+  "slug": "generalization_and_regularization",
+  "kind": "ml",
+  "title": "Rapid-fire quiz: overfitting, bias, variance and regularization",
+  "topic": "Classical ML and the bias-variance trade-off",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Answer each concept in 30 to 60 seconds with a definition, a mechanism and one numeric example, and rule out data and pipeline causes before blaming overfitting; complexity does not apply."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a143",
+  "slug": "file_watcher",
+  "kind": "design",
+  "title": "File watcher for millions of files",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Per-host agents compare native notifications with a local index, commit index and spool atomically, and publish versioned events to Kafka keyed by file; periodic scans repair losses, with O(changes) event work and O(files) scan work."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a033",
+  "slug": "fewest_bulk_replacements",
+  "kind": "coding",
+  "title": "Fewest bulk replacements to make values contiguous",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Values with overlapping first-to-last spans must merge, so the answer is distinct values minus overlap groups, found in one O(n) walk with O(k) space."
+}

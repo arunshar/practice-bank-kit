@@ -1,0 +1,11 @@
+{
+  "id": "o018",
+  "slug": "recent_chat_activity",
+  "kind": "coding",
+  "title": "Recent message counts and active chats from an event stream",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "One shared deque of minute buckets plus a running total per (user, chat) pair gives amortized O(1) events, O(1) queries and O(WK) memory for K pairs in a W-minute window; late events use buckets keyed by minute with a min-heap, at O(log W) amortized."
+}

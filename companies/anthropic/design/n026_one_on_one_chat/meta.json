@@ -1,0 +1,11 @@
+{
+  "id": "n026",
+  "slug": "one_on_one_chat",
+  "kind": "design",
+  "title": "Design a one-on-one chat system",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 14,
+  "one_line": "Commit each message with a per-conversation sequence and a durable idempotency key on a store sharded by conversation_id, confirm to the sender, then push through Redis Pub/Sub with ack-based retry and a user_chats sync on reconnect (35K sends per second at peak, one range read per reconnect)."
+}

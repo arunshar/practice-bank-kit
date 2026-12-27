@@ -1,0 +1,11 @@
+{
+  "id": "a035",
+  "slug": "uptime_after_one_repair",
+  "kind": "coding",
+  "title": "Longest uptime run after one fixed-length repair",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Slide a block of k slots and add the ones on its left and right to k, in O(n) time and O(1) extra space."
+}

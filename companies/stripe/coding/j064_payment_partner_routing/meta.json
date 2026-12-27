@@ -1,0 +1,11 @@
+{
+  "id": "j064",
+  "slug": "payment_partner_routing",
+  "kind": "coding",
+  "title": "Payment partner routing (balanced and percentage-based)",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep per-group counts and pick the max of w*n - count*W (O(k) per request); with fixed availability the picks repeat every W/gcd requests (k for equal turns), so batch routing is O(S + N + sum over groups of min(N_g, P_g)*k_g)."
+}

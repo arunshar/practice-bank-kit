@@ -1,0 +1,11 @@
+{
+  "id": "s029",
+  "slug": "pizza_price_calculator",
+  "kind": "coding",
+  "title": "Pizza price calculator and how to grow it into a real shop",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Look up the size price in a dictionary, add 2 times the number of toppings and 5 for a premium crust, and return None for an unknown size, in O(1) expected time and space."
+}

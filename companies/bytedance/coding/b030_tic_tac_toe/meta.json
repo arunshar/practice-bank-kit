@@ -1,0 +1,11 @@
+{
+  "id": "b030",
+  "slug": "tic_tac_toe",
+  "kind": "coding",
+  "title": "Tic-tac-toe game-over check on an n by n board",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Scan the 2n+2 lines and check for a full board in O(n^2) time, which is optimal on a raw board for n >= 3. The stateful class keeps signed line sums for O(1) expected time per move."
+}

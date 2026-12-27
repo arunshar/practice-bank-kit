@@ -1,0 +1,11 @@
+{
+  "id": "o041",
+  "slug": "adaptive_calibration_error",
+  "kind": "coding",
+  "title": "Model calibration: loss bounds and Adaptive Calibration Error",
+  "topic": "Evaluation and experiment design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Loss bounds are [0, ln 10] when correct and [ln 2, inf) when wrong. ACE sorts each class column once and reads equal-count bins from running sums, in O(K N log N) time."
+}

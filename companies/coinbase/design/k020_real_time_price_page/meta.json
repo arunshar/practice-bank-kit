@@ -1,0 +1,11 @@
+{
+  "id": "k020",
+  "slug": "real_time_price_page",
+  "kind": "design",
+  "title": "Page with real-time asset prices",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Feeds go through a log partitioned by asset into an aggregator, and WebSocket gateways hold all latest prices and send each browser only its changed visible rows once per second, so output is O(connections x changed visible rows), about 340 times less than sending every tick at the assumed peak."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a049",
+  "slug": "nested_comment_thread",
+  "kind": "coding",
+  "title": "Print comments as a nested thread",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group comments by parent id in one pass, then walk depth first in preorder with an explicit stack and count visits to detect loops: O(n + output size) expected time, O(n) space for the order."
+}

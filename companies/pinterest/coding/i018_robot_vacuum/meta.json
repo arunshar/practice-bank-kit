@@ -1,0 +1,11 @@
+{
+  "id": "i018",
+  "slug": "robot_vacuum",
+  "kind": "coding",
+  "title": "Robot vacuum on an eight-direction grid",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over an eight-direction neighbor helper with a visited table, seeded with both starts for the two-vacuum union: O(rows * cols) time and space. The coordinated plan is BFS over (position, position, visited mask), O(81 * K^2 * 2^K) for K cells, capped at 10 cells."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a146",
+  "slug": "fleet_deployment",
+  "kind": "design",
+  "title": "Fleet deployment and orchestration system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A reconciler moves each fleet toward a desired version stored in a relational database, while pull-based agents use per-host generations, a conditional start claim, a global unavailable limit and staged health gates; about 3,333 heartbeats per second and 5 TB of artifact traffic in the largest rollout, with state writes growing linearly in host attempts."
+}

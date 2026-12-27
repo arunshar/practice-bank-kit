@@ -1,0 +1,11 @@
+{
+  "id": "b044",
+  "slug": "sparse_multiply",
+  "kind": "coding",
+  "title": "Multiply two sparse matrices",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store the nonzero pairs of each row of B, then add each nonzero A[i][t] times row t of B into row i of C, in O(mk + kn + mn + T) time, where T is the number of nonzero products."
+}

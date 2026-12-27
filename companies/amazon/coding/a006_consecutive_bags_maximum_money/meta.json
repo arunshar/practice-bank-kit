@@ -1,0 +1,11 @@
+{
+  "id": "a006",
+  "slug": "consecutive_bags_maximum_money",
+  "kind": "coding",
+  "title": "Maximum money from k consecutive bag positions",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Sort the segments, store prefix totals, and use binary search to score only windows aligned to a segment start or a segment end, in O(n log n) time and O(n) memory."
+}

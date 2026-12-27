@@ -1,0 +1,11 @@
+{
+  "id": "f043",
+  "slug": "top_selling_books",
+  "kind": "coding",
+  "title": "K top selling books",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a dictionary of totals plus a sorted list of the top k. Sales only raise totals, so only the updated book can enter the list, which gives O(k) expected per update and O(n) space."
+}

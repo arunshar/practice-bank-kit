@@ -1,0 +1,11 @@
+{
+  "id": "u039",
+  "slug": "next_palindrome",
+  "kind": "coding",
+  "title": "Smallest palindrome at or above a number",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mirror the left half onto the right, and if the result is below n, add 1 to the left half and mirror again: O(L) time and O(L) space for L digits."
+}

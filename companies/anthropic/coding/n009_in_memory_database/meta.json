@@ -1,0 +1,11 @@
+{
+  "id": "n009",
+  "slug": "in_memory_database",
+  "kind": "coding",
+  "title": "Four-level in-memory database with TTL and time travel",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Store each field with its absolute expiry behind one expiry rule (O(1) expected point commands, O(F + r log r) scans), save the remaining TTL in backups (O(N)), and binary search a per-field change log for GET_WHEN (O(log h))."
+}

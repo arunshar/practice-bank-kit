@@ -1,0 +1,11 @@
+{
+  "id": "g023",
+  "slug": "sliding_avg_drop_k_largest",
+  "kind": "coding",
+  "title": "Sliding-window average after removing the K largest values",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each slide adds one value and removes one, so keep the k largest apart from the rest, either in two lazy heaps (works on streams) or in Fenwick trees over compressed values that answer a sum of the m smallest query, for O(n log n) time."
+}

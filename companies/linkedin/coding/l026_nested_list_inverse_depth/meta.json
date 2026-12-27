@@ -1,0 +1,11 @@
+{
+  "id": "l026",
+  "slug": "nested_list_inverse_depth",
+  "kind": "coding",
+  "title": "Nested list sum weighted by inverse depth",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One walk with an explicit stack of iterators collects the plain sum S, the depth-weighted sum T and the deepest integer depth D, then returns (D + 1) * S - T in O(N) time and O(nesting depth) space."
+}

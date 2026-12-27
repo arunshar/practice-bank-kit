@@ -1,0 +1,11 @@
+{
+  "id": "p027",
+  "slug": "tree_nodes_at_distance_k",
+  "kind": "coding",
+  "title": "All nodes at distance K in a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Record each node's parent, then run BFS from the target and return layer K, in O(n) time and O(n) space. The variant without a parent map keeps only the root-to-target path and uses O(h) space."
+}

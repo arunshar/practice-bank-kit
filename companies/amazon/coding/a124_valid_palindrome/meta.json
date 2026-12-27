@@ -1,0 +1,11 @@
+{
+  "id": "a124",
+  "slug": "valid_palindrome",
+  "kind": "coding",
+  "title": "Valid Palindrome",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers move inward over the original string, skip characters that are not ASCII letters or digits, and compare in lowercase, in O(n) time and O(1) extra memory."
+}

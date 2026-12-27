@@ -1,0 +1,11 @@
+{
+  "id": "d012",
+  "slug": "refund_decision_outcomes",
+  "kind": "coding",
+  "title": "Evaluate a refund decision tree for many requests",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse each node once and walk each request from root to leaf with type-strict comparisons, O(N + Q(K + H)); for deep trees, an edge centroid split with merged per-field path rules gives O(N log N + Q K log N)."
+}

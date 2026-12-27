@@ -1,0 +1,11 @@
+{
+  "id": "a119",
+  "slug": "abusive_book_detection",
+  "kind": "coding",
+  "title": "Detect abusive books in a reading event stream",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For time-ordered events, keep per book the set of users who have reached 10% and two counters (abusive, total), judge each event before updating the set, and compare in whole numbers: O(n) expected time plus sorting the output, O(pairs) space."
+}

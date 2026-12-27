@@ -1,0 +1,11 @@
+{
+  "id": "a116",
+  "slug": "segment_intersections",
+  "kind": "coding",
+  "title": "All pairwise intersection points of line segments",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "An exact cross-product test on every pair takes O(n^2) time, which matches the worst-case output size up to the final sort, and a Bentley-Ottmann sweep handles sparse inputs with O((n + k) log n) comparisons."
+}

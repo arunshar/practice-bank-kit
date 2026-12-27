@@ -1,0 +1,11 @@
+{
+  "id": "m060",
+  "slug": "distinct_count_sorted",
+  "kind": "coding",
+  "title": "Count distinct values in a sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Jump from the start of each run to the next with doubling steps plus binary search: O(K + K log(n/K)) reads, at most 2n, O(1) memory."
+}

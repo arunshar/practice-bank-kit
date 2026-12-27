@@ -1,0 +1,11 @@
+{
+  "id": "p097",
+  "slug": "dedupe_array_three_stages",
+  "kind": "coding",
+  "title": "Deduplicate an unsorted integer array in three stages",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stages 1 and 2 use a hash set in O(n) average time, and stage 3 uses a hand-written heap sort plus compaction in O(n log n) time with O(1) extra space beyond the copy."
+}

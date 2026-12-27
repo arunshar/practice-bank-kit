@@ -1,0 +1,11 @@
+{
+  "id": "t021",
+  "slug": "house_robber",
+  "kind": "coding",
+  "title": "House robber series",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the best totals from one and two houses back in a single pass, for O(n) time and O(1) space. The ring takes two such passes, and the tree keeps take and skip totals per node in O(n) time and space."
+}

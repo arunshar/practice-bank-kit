@@ -1,0 +1,11 @@
+{
+  "id": "a125",
+  "slug": "max_sum_bst",
+  "kind": "coding",
+  "title": "Maximum Sum BST in a Binary Tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Process children before parents and pass up the smallest value, largest value and sum of each BST subtree (or a not-a-BST mark), in O(n) time and O(n) space."
+}

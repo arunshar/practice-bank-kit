@@ -1,0 +1,11 @@
+{
+  "id": "b038",
+  "slug": "rotation_pairs",
+  "kind": "coding",
+  "title": "Count pairs of numbers that are digit rotations",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use the smallest digit rotation, kept as fixed-width text, as a hash key and add the count of earlier matches: O(n d^2) expected time with d at most 10, and O(u d) space for u distinct keys."
+}

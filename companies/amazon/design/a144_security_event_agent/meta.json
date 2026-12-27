@@ -1,0 +1,11 @@
+{
+  "id": "a144",
+  "slug": "security_event_agent",
+  "kind": "design",
+  "title": "AI agent system for security event detection at 1 TB per day",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Flink rules, windows and light models scan all 10^9 events per day (116 MB/s peak), a correlator groups about 10^4 signals into 10^3 incidents, and a read-only agent behind a policy gateway investigates only those incidents."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "o022",
+  "slug": "shard_rebalance",
+  "kind": "coding",
+  "title": "Rebalance shards with overlapping key ranges",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Sort by start, keep `limit` lanes in a min-heap of ends and trim each shard's start to the earliest free lane, then extend the furthest-reaching shard across each hole: O(n log n) time, O(n) space, with proven least movement."
+}

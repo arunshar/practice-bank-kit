@@ -1,0 +1,11 @@
+{
+  "id": "e007",
+  "slug": "clickstream_data_investigation",
+  "kind": "coding",
+  "title": "Clickstream data investigation in a notebook",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort by (prefix, integer suffix) in O(n log n) comparisons, then stream the JSONL once, keep click and row counts per UTC day, and flag low-CTR days with a median and MAD rule in O(N) time and O(days) memory."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i013",
+  "slug": "shortest_column_stacking",
+  "kind": "coding",
+  "title": "Stack items into the shortest column",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a min-heap of (current height, column index), which breaks ties to the left: O(k + n log k) time and O(k) extra space. Two running totals suffice for two columns, and viewport questions use binary search per column."
+}

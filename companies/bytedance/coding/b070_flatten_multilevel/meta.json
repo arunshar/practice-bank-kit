@@ -1,0 +1,14 @@
+{
+  "id": "b070",
+  "slug": "flatten_multilevel",
+  "kind": "coding",
+  "title": "Flatten a multilevel doubly linked list and skip empty nodes",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hook the rest of each level behind the child list's tail, detach every node and append only non-empty ones: O(n) time, O(1) extra space, no recursion.",
+  "keep": [
+    "is_none"
+  ]
+}

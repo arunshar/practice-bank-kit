@@ -1,0 +1,11 @@
+{
+  "id": "l067",
+  "slug": "recruiter_outreach_message",
+  "kind": "design",
+  "title": "Personal recruiter outreach message generator",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Fixed pipeline: fetch four inputs in parallel, rank cited fact cards from one profile, make one prompted LLM call, check each sentence, then the recruiter edits and sends (about 560 drafts/s peak, p95 under 4 s, under planning assumptions)"
+}

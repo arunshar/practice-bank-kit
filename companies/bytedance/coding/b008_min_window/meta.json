@@ -1,0 +1,11 @@
+{
+  "id": "b008",
+  "slug": "min_window",
+  "kind": "coding",
+  "title": "Shortest window that covers a target string",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sliding window with needed counts and a counter of unmet distinct characters, O(|S| + |T|) expected time and O(distinct characters of T) space; a 128-entry array makes the bound strict for ASCII."
+}

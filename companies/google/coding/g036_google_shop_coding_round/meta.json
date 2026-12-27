@@ -1,0 +1,11 @@
+{
+  "id": "g036",
+  "slug": "google_shop_coding_round",
+  "kind": "coding",
+  "title": "Google Shop coding round",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Reconstructed Google Shop: hash-merge checkout with divmod promotions in O(L), prefix-sum range queries in O(1) after an O(n) build, a prefix-sum hash map for exact-target windows in O(n), and two-sum for the gift pair in O(m)."
+}

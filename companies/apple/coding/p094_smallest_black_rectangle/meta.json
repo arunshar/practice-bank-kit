@@ -1,0 +1,11 @@
+{
+  "id": "p094",
+  "slug": "smallest_black_rectangle",
+  "kind": "coding",
+  "title": "Smallest rectangle around the black pixels (LC 302)",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The black region is connected, so its rows and columns project to unbroken runs, and a binary search finds each of the four edges in O(m log n + n log m)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f085",
+  "slug": "fault_tolerant_cloud_queue",
+  "kind": "design",
+  "title": "Fault-tolerant cloud queue",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sharded work queue with three-zone Raft replicas (OK after two disk flushes), leases with attempt-numbered receipts, producer dedup and a dead-letter queue, giving at-least-once delivery. About 36 brokers for an assumed 300,000 messages per second at peak."
+}

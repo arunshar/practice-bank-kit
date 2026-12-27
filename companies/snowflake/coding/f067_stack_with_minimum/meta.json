@@ -1,0 +1,11 @@
+{
+  "id": "f067",
+  "slug": "stack_with_minimum",
+  "kind": "coding",
+  "title": "Min stack",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each value with the minimum of everything at or below it, so push, pop, top and getMin all take O(1) time (push amortized) with O(n) space."
+}

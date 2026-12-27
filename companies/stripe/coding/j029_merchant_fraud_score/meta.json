@@ -1,0 +1,11 @@
+{
+  "id": "j029",
+  "slug": "merchant_fraud_score",
+  "kind": "coding",
+  "title": "Merchant fraud score",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass keeps a score per merchant plus a count and sum per (merchant, customer) and a count per (merchant, customer, hour), in O(n + m log m) expected time and O(n + m) space."
+}

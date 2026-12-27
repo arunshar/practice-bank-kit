@@ -1,0 +1,11 @@
+{
+  "id": "n032",
+  "slug": "llm_inference_api",
+  "kind": "design",
+  "title": "Design an LLM inference API with batched GPU serving",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 22,
+  "one_line": "Full service: continuous batching, paged KV cache, chunked prefill and load-aware prefix routing, with 36 four-GPU replicas at peak and 54 to survive a zone loss. Fixed-batch service: one shared batcher that closes at 100 requests or 50 ms, with a floor of 10 GPUs, 14 planned and 21 across three zones. Eight-GPU variant: atomic reservation with drain and aging."
+}

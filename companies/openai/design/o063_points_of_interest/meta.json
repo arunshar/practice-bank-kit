@@ -1,0 +1,11 @@
+{
+  "id": "o063",
+  "slug": "points_of_interest",
+  "kind": "design",
+  "title": "Points of interest search (Yelp-like)",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Geohash cell cover plus exact distance check over load-split geographic buckets held in memory, with per-cell sorted lists and an upper-bound heap for early-stopping top-k (about 1.2 buckets per search, and work grows with entries examined instead of all places in the radius)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p057",
+  "slug": "file_sync_storage",
+  "kind": "design",
+  "title": "File sync and object storage",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Content-addressed 4 MB blocks in a separate byte plane, single-shard commits per namespace with an ordered change log, sequence-only WebSocket push, and a parent-revision check that keeps conflicted copies. A small edit sends O(changed blocks), and sharing a folder is one O(1) metadata write."
+}

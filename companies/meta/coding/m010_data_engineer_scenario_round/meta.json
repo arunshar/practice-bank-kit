@@ -1,0 +1,11 @@
+{
+  "id": "m010",
+  "slug": "data_engineer_scenario_round",
+  "kind": "coding",
+  "title": "Data engineer round: one scenario through modeling, SQL and Python",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Repair the SQL by keeping a known grain at each step (refunds summed per tip, zero-filled days, 7-row window per creator), then sort each viewer's tips and slide a 24-hour window in O(n log n) time."
+}

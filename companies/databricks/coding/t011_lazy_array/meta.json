@@ -1,0 +1,11 @@
+{
+  "id": "t011",
+  "slug": "lazy_array",
+  "kind": "coding",
+  "title": "Lazy array with recorded transformations",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Each mapped array keeps a parent link, one function and a per-position dict of finished values: map is O(1), a first get is O(k) for chain length k, and index_of makes at most (p+1)k function calls for a first match at position p."
+}

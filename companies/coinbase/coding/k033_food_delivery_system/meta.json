@@ -1,0 +1,11 @@
+{
+  "id": "k033",
+  "slug": "food_delivery_system",
+  "kind": "coding",
+  "title": "Food delivery system in levels",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Keep the best price and distance per item (O(1) find queries), group orders by id and index them by time with running totals (O(log N) analytics), and select the top k in the window with a heap (O(W log k) for orders, O(W + I log k) for items)."
+}

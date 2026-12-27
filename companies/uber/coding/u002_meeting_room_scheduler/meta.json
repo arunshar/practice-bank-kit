@@ -1,0 +1,11 @@
+{
+  "id": "u002",
+  "slug": "meeting_room_scheduler",
+  "kind": "coding",
+  "title": "Meeting room scheduler and minimum rooms",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Scheduler: sorted starts per room with binary search on the two neighboring bookings, O(R log m) search plus a list insert; fewest rooms and room assignment: sort plus sweep or two heaps, O(n log n) time and O(n) space."
+}

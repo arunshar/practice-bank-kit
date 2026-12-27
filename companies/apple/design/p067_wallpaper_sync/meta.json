@@ -1,0 +1,11 @@
+{
+  "id": "p067",
+  "slug": "wallpaper_sync",
+  "kind": "design",
+  "title": "Cross-device wallpaper sync",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sync a tiny per-slot record separately from immutable image bytes, using a local-first outbox, a server revision with a hybrid logical clock for last-writer-wins, resumable versioned chunks, a tiered cache, and background decode with a main-thread commit; each change costs O(1) metadata and one download per peer device."
+}

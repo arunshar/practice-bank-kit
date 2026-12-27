@@ -1,0 +1,11 @@
+{
+  "id": "h043",
+  "slug": "seven_day_streak_users",
+  "kind": "coding",
+  "title": "Users with impressions on seven consecutive days in SQL",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Gaps and islands: take distinct user-days, group by user and (date minus ROW_NUMBER), keep groups with at least 7 rows; O(n log n) time, O(m) space for m distinct user-days."
+}

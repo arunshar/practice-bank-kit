@@ -1,0 +1,11 @@
+{
+  "id": "l079",
+  "slug": "cicd_package_domain_oral",
+  "kind": "ml",
+  "title": "Spoken CI/CD and package management questions",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "This is a spoken answer bank of 14 CI/CD and package management concepts, led by the four reported questions (monorepo versions, flaky tests, push or pull, live build logs), so no algorithmic complexity applies."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f083",
+  "slug": "blob_store_without_duplicates",
+  "kind": "design",
+  "title": "S3-style blob storage with deduplication",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Map names to content rows keyed by (account, SHA-256, size), take a reference row before the name commits, and let the sweeper delete by blob_id only under an exclusive lock with no references. PUT and DELETE cost O(1) metadata transactions plus O(file size) hashing."
+}

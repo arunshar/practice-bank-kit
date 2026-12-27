@@ -1,0 +1,11 @@
+{
+  "id": "a036",
+  "slug": "copy_list_with_random_pointers",
+  "kind": "coding",
+  "title": "Deep-copy a linked list with random pointers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Create all copies first in a map from original node to copy, then link both pointers through the map: expected O(n) time and O(n) extra memory (interleaving the copies gives O(n) time and O(1) extra memory)."
+}

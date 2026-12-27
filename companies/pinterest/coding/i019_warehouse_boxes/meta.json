@@ -1,0 +1,11 @@
+{
+  "id": "i019",
+  "slug": "warehouse_boxes",
+  "kind": "coding",
+  "title": "Put Boxes Into the Warehouse (LC 1564)",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take prefix minima of the room heights and fill the deepest room first with the shortest box that fits (tallest box first from room 0 for total height), in O(n log n + m) time."
+}

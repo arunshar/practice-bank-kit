@@ -1,0 +1,11 @@
+{
+  "id": "h052",
+  "slug": "job_scheduler_payments",
+  "kind": "design",
+  "title": "Design a job scheduler, extended to payment jobs",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sharded SQL holds the truth and a queue holds due work; workers claim by conditional update, save intent before sending with a fixed provider key, and resolve UNKNOWN outcomes by query, sized for 10M jobs/day and a 2,000/s provider limit."
+}

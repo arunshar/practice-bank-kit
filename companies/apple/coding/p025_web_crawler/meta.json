@@ -1,0 +1,11 @@
+{
+  "id": "p025",
+  "slug": "web_crawler",
+  "kind": "coding",
+  "title": "Multithreaded web crawler",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One coordinator owns the seen set and an in-flight count while a pool of W threads downloads each page once: O(n + E) CPU work, O(n log n) to sort the output, and at most nL/W + DL download time."
+}

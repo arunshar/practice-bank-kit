@@ -1,0 +1,11 @@
+{
+  "id": "f046",
+  "slug": "circular_queue",
+  "kind": "coding",
+  "title": "Design a circular queue",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A fixed array with a head index and a stored size, where offset i lives in cell (head + i) mod k: O(1) per operation and O(k) space."
+}

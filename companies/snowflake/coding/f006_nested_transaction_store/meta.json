@@ -1,0 +1,11 @@
+{
+  "id": "f006",
+  "slug": "nested_transaction_store",
+  "kind": "coding",
+  "title": "Key-value store with nested transactions",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "One dict of changes per open transaction, with a marker for deletes: get is O(1 + depth), set and delete are O(1), and commit is O(k) for k changed keys. An undo-log version makes get O(1) at any depth."
+}

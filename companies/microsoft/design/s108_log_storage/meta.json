@@ -1,0 +1,11 @@
+{
+  "id": "s108",
+  "slug": "log_storage",
+  "kind": "design",
+  "title": "Massive write-heavy log storage with live tailing",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash file ids to replicated partitions, group-commit batches to a shared WAL and flush 8 MB extents tracked in a catalog, then tail committed offsets over SSE through shared gateways, with Kafka taking over buffering and fan-out; upstream tail reads per file are O(gateways), not O(readers)."
+}

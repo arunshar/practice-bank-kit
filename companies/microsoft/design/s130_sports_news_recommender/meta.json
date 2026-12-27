@@ -1,0 +1,11 @@
+{
+  "id": "s130",
+  "slug": "sports_news_recommender",
+  "kind": "design",
+  "title": "Local sports news recommendations with question answering",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One content pipeline feeds a filtered multi-source feed ranked by boosted trees, and a hybrid-search answer path that checks each cited sentence before streaming; feed cost is about 400 scored candidates per request and answer cost is one short model call per cache miss."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p019",
+  "slug": "lock_from_scratch",
+  "kind": "coding",
+  "title": "Lock without built-in primitives",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take the lock in one atomic test-and-set or compare-and-swap step and back off while waiting: O(1) uncontended acquire and release with O(1) shared state (the fixed-thread bakery variant is O(n))."
+}

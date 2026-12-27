@@ -1,0 +1,11 @@
+{
+  "id": "h017",
+  "slug": "cascading_sum_keys",
+  "kind": "coding",
+  "title": "Key store with cascading sum keys",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep every value ready and push each difference times its repeat count through a reverse index in topological order: O(1) reads and O(V_a + E_a) writes over the affected keys. The fast-write variant stores formulas with a versioned memo and has O(1) amortized set_value."
+}

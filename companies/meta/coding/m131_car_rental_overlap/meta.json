@@ -1,0 +1,11 @@
+{
+  "id": "m131",
+  "slug": "car_rental_overlap",
+  "kind": "coding",
+  "title": "Accept or reject reservations for one rental car",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep accepted closed date ranges sorted by start and binary-search each request, checking only its two neighbors: O(n log n) comparisons and O(n) space (O(n^2) worst-case element shifts with a Python list; a balanced tree removes them)."
+}

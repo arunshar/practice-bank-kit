@@ -1,0 +1,11 @@
+{
+  "id": "p058",
+  "slug": "log_processing",
+  "kind": "design",
+  "title": "Log processing with real-time error and keyword counts",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Agents ship numbered batches to a replicated partitioned log read by independent count, alert and archive consumers; counting is O(1) per event (O(text length) for keywords) with absolute-value bucket writes, and rolling queries sum a fixed number of small buckets per key."
+}

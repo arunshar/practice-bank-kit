@@ -1,0 +1,11 @@
+{
+  "id": "m073",
+  "slug": "sgd_from_scratch",
+  "kind": "coding",
+  "title": "Simplified stochastic gradient descent by hand",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mini-batch SGD with a hand-derived gradient that shares one error term per row across all features: O(n d) time per epoch, O(d) parameter space plus O(n) for the shuffled index list."
+}

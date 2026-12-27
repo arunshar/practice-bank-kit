@@ -1,0 +1,11 @@
+{
+  "id": "s097",
+  "slug": "friend_connection",
+  "kind": "coding",
+  "title": "Whether two people are connected through friendships",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over a dictionary of friends in both directions, O(p + m) expected time and space, with union-find when friendships arrive between queries."
+}

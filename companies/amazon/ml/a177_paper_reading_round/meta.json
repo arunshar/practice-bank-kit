@@ -1,0 +1,11 @@
+{
+  "id": "a177",
+  "slug": "paper_reading_round",
+  "kind": "ml",
+  "title": "Paper reading round",
+  "topic": "Experiment design and paper critique on the spot",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Read for the main claim, test it against the evidence, and bring a 2-minute summary, one derivation, three weaknesses with experiments and two behavioral stories. Algorithmic complexity does not apply, and preparation takes about 15 of the 48 hours."
+}

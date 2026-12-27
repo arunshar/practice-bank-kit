@@ -1,0 +1,11 @@
+{
+  "id": "m113",
+  "slug": "logic_puzzles_time",
+  "kind": "ml",
+  "title": "Logic puzzles about time: burning ropes and sleep hours",
+  "topic": "Probability and statistics",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Light rope A at both ends and rope B at one end, then light B's other end when A burns out (30 + 15 = 45 min). Sleep is (9 - 20) mod 24 = 13 hours, or 1 hour on a 12-hour analog alarm. Both take constant work."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u047",
+  "slug": "adjacent_cell_word_search",
+  "kind": "coding",
+  "title": "Word search through adjacent cells",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Depth-first search with backtracking from each matching cell, pruned by letter counts and by starting at the rarer end, in O(RC * 3^L) worst-case time and O(L + distinct letters) extra space."
+}

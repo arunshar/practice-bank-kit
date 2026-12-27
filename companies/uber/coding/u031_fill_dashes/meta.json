@@ -1,0 +1,11 @@
+{
+  "id": "u031",
+  "slug": "fill_dashes",
+  "kind": "coding",
+  "title": "Fill dashes with an adjacent letter",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan each dash's four original neighbors into a new grid (minimum letter for the tie rule), O(mn) time; the nearest-letter version is a multi-source BFS that keeps the smallest letter per layer, also O(mn)."
+}

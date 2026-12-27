@@ -1,0 +1,11 @@
+{
+  "id": "o050",
+  "slug": "image_sharing_dedup",
+  "kind": "design",
+  "title": "Image storage and sharing with content deduplication",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Clients upload directly to a fresh object key, the server verifies SHA-256, and one transaction adopts or reuses the blob row; a delete commits with a cleanup event that locks the blob, checks for remaining references and removes one exact key. Each commit does O(log n) indexed work, and hashing is O(file size)."
+}

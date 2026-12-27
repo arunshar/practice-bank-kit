@@ -1,0 +1,11 @@
+{
+  "id": "a031",
+  "slug": "connected_groups_count",
+  "kind": "coding",
+  "title": "Count connected groups",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Union-find with union by size and path halving starts at n groups and subtracts one per joining link, in O(n + m α(n)) time and O(n) space."
+}

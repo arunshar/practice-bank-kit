@@ -1,0 +1,11 @@
+{
+  "id": "g086",
+  "slug": "llm_review_summarization",
+  "kind": "design",
+  "title": "Solutions design: LLM review-ingestion and summarization platform with trust and safety",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Event log, then encrypted raw store, PII scrubber, layered screening (normalize, classify injection/safety/spam, MinHash dedup) and debounced per-product regeneration. A tool-less LLM sits behind a gateway with fallback, and every summary passes schema, citation and grounding checks. A lineage table drives deletion and staleness. About 58 reviews/s average (580 peak) and about 4B input tokens/day."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s079",
+  "slug": "bandwidth_allocation",
+  "kind": "coding",
+  "title": "Serve the most requests within a bandwidth limit",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "0/1 knapsack with a one-row table filled from high to low bandwidth: O(n * total_bandwidth) time and O(total_bandwidth) space."
+}

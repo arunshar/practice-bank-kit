@@ -1,0 +1,11 @@
+{
+  "id": "p010",
+  "slug": "k_means_clustering",
+  "kind": "coding",
+  "title": "Vectorized K-means in NumPy or PyTorch",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Lloyd's iteration with distances from |x|^2 - 2x.c + |c|^2 and a bincount update, in O(TNKD) time and O(NK + ND) memory"
+}

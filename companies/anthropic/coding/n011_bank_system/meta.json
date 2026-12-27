@@ -1,0 +1,11 @@
+{
+  "id": "n011",
+  "slug": "bank_system",
+  "kind": "coding",
+  "title": "Four-level bank with held transfers, cashback and account merge",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 6,
+  "one_line": "Settle due events from a FIFO queue at the start of every call, point transfers and payments at account objects joined by merge links, and keep time-sorted histories: O(1) expected updates plus due events, O(log H) past balance, O(H) merge, O(A log n) ranking."
+}

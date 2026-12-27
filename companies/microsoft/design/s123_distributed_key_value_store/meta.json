@@ -1,0 +1,11 @@
+{
+  "id": "s123",
+  "slug": "distributed_key_value_store",
+  "kind": "design",
+  "title": "Distributed key-value store",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Hash keys into 512 shards, each a three-zone Raft group with cached client routing and an off-path control plane; adding 3 nodes to 21 moves only 12.5% of replicas, and node failover takes about 2 to 3 seconds."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "a005",
+  "slug": "amazon_locker",
+  "kind": "coding",
+  "title": "Amazon Locker package assignment and pickup",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Smallest-fit allocation from one min-heap of free compartments per size, a code-to-package hash map, and an expiry-ordered OrderedDict: O(log C) deposit and pickup, O(1 + k) to mark k packages overdue."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p032",
+  "slug": "closest_pairs_sorted_array",
+  "kind": "coding",
+  "title": "K closest value pairs in a sorted array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge the n - 1 sorted rows (i, i+1), (i, i+2), ... with a min-heap keyed by (distance, i, j), in O(n + k log n) time and O(n) extra space."
+}

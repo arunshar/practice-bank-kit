@@ -1,0 +1,11 @@
+{
+  "id": "b075",
+  "slug": "nary_path_sums",
+  "kind": "coding",
+  "title": "Count target-sum paths in an N-ary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "DFS with a counter of root-to-node prefix sums, restored on leaving each subtree: expected O(n) time and O(h) space."
+}

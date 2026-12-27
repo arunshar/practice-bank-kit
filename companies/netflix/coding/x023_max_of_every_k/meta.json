@@ -1,0 +1,11 @@
+{
+  "id": "x023",
+  "slug": "max_of_every_k",
+  "kind": "coding",
+  "title": "Maximum of every k neighbors",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a deque of indices with strictly decreasing values, so the front is the window maximum: O(n) time and O(k) extra space."
+}

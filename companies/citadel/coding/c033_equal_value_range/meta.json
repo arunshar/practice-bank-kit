@@ -1,0 +1,11 @@
+{
+  "id": "c033",
+  "slug": "equal_value_range",
+  "kind": "coding",
+  "title": "Find all elements equal to K in a sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run two boundary searches over positions (first element not less than K, first element greater than K) in O(log n) time and O(1) space, and use lower_bound(next value of K) only when the type has a next value."
+}

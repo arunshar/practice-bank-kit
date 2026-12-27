@@ -1,0 +1,11 @@
+{
+  "id": "s076",
+  "slug": "stock_two_transactions",
+  "kind": "coding",
+  "title": "Best stock profit with one transaction, then with at most two",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass keeps the best balance at four steps (first buy, first sell, second buy, second sell), in O(n) time and O(1) space; with one transaction it reduces to the lowest price so far."
+}

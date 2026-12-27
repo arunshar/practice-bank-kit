@@ -1,0 +1,11 @@
+{
+  "id": "b060",
+  "slug": "sorted_array_to_bst",
+  "kind": "coding",
+  "title": "Height-balanced search tree from a sorted array",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Make the middle value the root and recurse on half-open index ranges: O(n) time and O(log n) stack space."
+}

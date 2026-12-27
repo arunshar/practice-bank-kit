@@ -1,0 +1,11 @@
+{
+  "id": "c046",
+  "slug": "star_wildcard_matching",
+  "kind": "coding",
+  "title": "Match a string against a pattern with a star",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan with two indices and retry only from the newest star, in O(n(L+1) + m) time and O(1) space (L is the longest piece after a star); a piecewise KMP version takes O(n + m) time and O(m) space."
+}

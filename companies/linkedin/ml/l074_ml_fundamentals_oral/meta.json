@@ -1,0 +1,11 @@
+{
+  "id": "l074",
+  "slug": "ml_fundamentals_oral",
+  "kind": "ml",
+  "title": "Spoken ML fundamentals: deep learning parts, training basics and probability",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "Give a one-breath answer, then the formula or derivation on request, across activations, loss, Adam, calibration, training basics, probability and stochastic processes. This is a spoken round, so no algorithmic complexity applies."
+}

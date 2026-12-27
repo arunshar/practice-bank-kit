@@ -1,0 +1,11 @@
+{
+  "id": "m099",
+  "slug": "analytics_pipeline",
+  "kind": "design",
+  "title": "Data pipeline from ingestion to consumption",
+  "topic": "system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Durable log into raw, clean and analytics layers with idempotent merges by event id, event-date partitions, a 48-hour late window and check-before-publish; streaming serves only the 2-minute live charts, and daily summaries cut dashboard scans about 830 times (20 PB to 24 TB per day, assumed traffic)."
+}

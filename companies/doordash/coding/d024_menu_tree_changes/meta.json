@@ -1,0 +1,11 @@
+{
+  "id": "d024",
+  "slug": "menu_tree_changes",
+  "kind": "coding",
+  "title": "Count changed nodes between two menu trees",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk both trees together with an explicit stack, matching each matched pair's children by key in a dictionary, for expected O(n + m) time and O(n + m) space."
+}

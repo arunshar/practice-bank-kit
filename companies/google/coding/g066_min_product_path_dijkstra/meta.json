@@ -1,0 +1,11 @@
+{
+  "id": "g066",
+  "slug": "min_product_path_dijkstra",
+  "kind": "coding",
+  "title": "Shortest path that minimizes the product of edge weights (Dijkstra variant)",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dijkstra with multiplication as the combine step (source starts at 1, valid because every weight is at least 1, the same as nonnegative log weights), exact big integers, O((n+m) log n) time and O(n+m) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "b084",
+  "slug": "subarray_sum_k",
+  "kind": "coding",
+  "title": "Count subarrays that sum to k",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with a hash map of earlier prefix-sum counts and add seen[prefix - k] at each end, in O(n) expected time and O(n) space."
+}

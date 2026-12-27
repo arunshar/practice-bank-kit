@@ -1,0 +1,11 @@
+{
+  "id": "p007",
+  "slug": "unit_conversion",
+  "kind": "coding",
+  "title": "Unit conversion",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Label every unit once with its system and its amount per reference unit, then answer a query as amount[target] / amount[source]: O(n) for the tree form and O(N + Q) expected for the query form."
+}

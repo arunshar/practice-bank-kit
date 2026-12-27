@@ -1,0 +1,11 @@
+{
+  "id": "f042",
+  "slug": "cheapest_flights_with_stop_limit",
+  "kind": "coding",
+  "title": "Cheapest flights within K stops",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bellman-Ford limited to R = min(k+1, n-1) rounds, with separate old and new rows, takes O(R(n+E)) time and O(n) working space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r001",
+  "slug": "delivery_driver_billing",
+  "kind": "coding",
+  "title": "Delivery driver billing with payments and peak active drivers",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 13,
+  "one_line": "Store whole cent-second charges in running totals (O(1) reads), pay from a min-heap by end time (O(log n) amortized per delivery), and merge intervals per driver before a sweep for the 24-hour peak (O(log n + k log k))."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g058",
+  "slug": "server_rack_bin_packing",
+  "kind": "coding",
+  "title": "Pack servers into the fewest racks under bandwidth and power limits",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Exact bitmask DP over placed-server sets that fills racks one at a time. For each mask it keeps the fewest racks and the Pareto frontier of open-rack (bw, power) loads, in O(2^n * n * F) time. Iterative deepening backtracking from the volume lower bound is a fast alternative, and the 1D case collapses to the O(2^n * n) (racks, load) DP."
+}

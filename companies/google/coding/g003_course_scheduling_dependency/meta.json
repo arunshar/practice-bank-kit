@@ -1,0 +1,11 @@
+{
+  "id": "g003",
+  "slug": "course_scheduling_dependency",
+  "kind": "coding",
+  "title": "Course scheduling and dependency variants (topological ordering family)",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Kahn's topological sort with in-degrees and a queue is the core of every variant: layered for semesters, multi-source BFS damage spread then Kahn or BFS for damaged nodes, 0-1 BFS for fewest broken nodes, and adjacent-pair edges for merging sequences. All run in O(V + E) time and space."
+}

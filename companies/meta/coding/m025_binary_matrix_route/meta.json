@@ -1,0 +1,11 @@
+{
+  "id": "m025",
+  "slug": "binary_matrix_route",
+  "kind": "coding",
+  "title": "Shortest route through a binary matrix, with the route printed",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Run breadth-first search with one stored parent per cell, then walk back from the goal and reverse: O(RC) time and O(RC) memory, with a variant that stores one byte per cell."
+}

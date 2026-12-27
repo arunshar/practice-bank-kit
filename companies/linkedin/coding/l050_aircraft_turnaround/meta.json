@@ -1,0 +1,11 @@
+{
+  "id": "l050",
+  "slug": "aircraft_turnaround",
+  "kind": "coding",
+  "title": "AI Coding: aircraft turnaround with runways and gates",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Serve requests in (time, aircraft id) order and book from one (free time, id) heap per resource type, in O(R + G + n(log n + log R + log G)) time."
+}

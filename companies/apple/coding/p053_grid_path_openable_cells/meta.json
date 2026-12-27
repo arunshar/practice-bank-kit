@@ -1,0 +1,11 @@
+{
+  "id": "p053",
+  "slug": "grid_path_openable_cells",
+  "kind": "coding",
+  "title": "Shortest grid path when blocked cells can open",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS over open cells in O(mn) time and space; with up to k clears, BFS on (cell, clears used) with dominance pruning in O(mn * min(k+1, m+n)); cells that open over time use incremental distance repair with O(1) queries from a fixed start."
+}

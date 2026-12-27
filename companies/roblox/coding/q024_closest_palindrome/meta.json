@@ -1,0 +1,11 @@
+{
+  "id": "q024",
+  "slug": "closest_palindrome",
+  "kind": "coding",
+  "title": "Closest palindrome to a number",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mirror the left half to get the nearest palindrome above and below n, return the nearer one with ties going to the smaller, in O(L) time and space for L digits."
+}

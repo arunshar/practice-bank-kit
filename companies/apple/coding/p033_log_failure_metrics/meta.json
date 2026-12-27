@@ -1,0 +1,11 @@
+{
+  "id": "p033",
+  "slug": "log_failure_metrics",
+  "kind": "coding",
+  "title": "Parse access logs and report failure metrics",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Make one streaming pass that splits each line on a single space, checks each field strictly and keeps three counters: O(L) time for L characters, and O(longest line) extra space on a stream."
+}

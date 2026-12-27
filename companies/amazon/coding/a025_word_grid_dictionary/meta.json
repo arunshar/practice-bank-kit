@@ -1,0 +1,11 @@
+{
+  "id": "a025",
+  "slug": "word_grid_dictionary",
+  "kind": "coding",
+  "title": "Word Search II: find all dictionary words in a letter grid",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk the board and a trie of the words together with backtracking and trie pruning: O(S) to build, O(RC * 3^L) worst-case search, O(S + L) extra space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f066",
+  "slug": "reverse_string_in_place",
+  "kind": "coding",
+  "title": "Reverse a string in place",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Swap the characters at both ends and move inward until the indices meet, which takes O(n) time and O(1) extra memory."
+}

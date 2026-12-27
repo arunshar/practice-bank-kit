@@ -1,0 +1,11 @@
+{
+  "id": "o030",
+  "slug": "delayed_number_guessing",
+  "kind": "coding",
+  "title": "Guess a number when each response is one call late",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Place each new guess inside the larger side of the waiting guess with a Fibonacci-like split (capacity = previous two + 1): about 1.44 log2 n calls (43 for n = 10^9), proven worst-case optimal, no repeats, O(log n) time and O(1) space."
+}

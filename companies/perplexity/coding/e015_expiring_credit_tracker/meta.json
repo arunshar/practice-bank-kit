@@ -1,0 +1,11 @@
+{
+  "id": "e015",
+  "slug": "expiring_credit_tracker",
+  "kind": "coding",
+  "title": "Credit tracker with expiring credits",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Replay events in time order with a min-heap of valid credits keyed by expiry plus a debt counter: O(n log n) per query, or O(log n) amortized per call when calls arrive in time order."
+}

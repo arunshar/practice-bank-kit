@@ -1,0 +1,11 @@
+{
+  "id": "w043",
+  "slug": "training_and_evaluation_basics",
+  "kind": "ml",
+  "title": "Spoken check of training and evaluation basics",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Spoken answer bank covering losses, optimizers, regularization, evaluation and data problems, with derivations, worked numbers, follow-ups and 25 rapid-fire questions. It is a discussion question, so algorithmic complexity does not apply."
+}

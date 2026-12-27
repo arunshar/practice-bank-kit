@@ -1,0 +1,11 @@
+{
+  "id": "s047",
+  "slug": "lowest_common_ancestor",
+  "kind": "coding",
+  "title": "Lowest common ancestor in a search tree, then in any binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Search tree: walk down to the first node where the targets split, O(h) time and O(1) space. Any binary tree: postorder search in O(n) time and O(h) stack, or a parent map in O(n) time and space for deep trees."
+}

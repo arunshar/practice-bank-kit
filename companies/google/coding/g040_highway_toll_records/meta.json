@@ -1,0 +1,11 @@
+{
+  "id": "g040",
+  "slug": "highway_toll_records",
+  "kind": "coding",
+  "title": "Highway toll record processing with a directed fare table",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass over the records with a hash map from plate to last checkpoint, adding fare[prev][cur] for every record after a plate's first. This runs in O(N^2 + M) time with O(P) extra space and needs a 64-bit total."
+}

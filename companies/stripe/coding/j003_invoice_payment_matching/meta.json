@@ -1,0 +1,11 @@
+{
+  "id": "j003",
+  "slug": "invoice_payment_matching",
+  "kind": "coding",
+  "title": "Invoice and payment reconciliation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 15,
+  "one_line": "One pass keeps the invoice with the smallest (match level, due date) pair: O(n) time and O(1) extra space, which meets the lower bound of reading every invoice."
+}

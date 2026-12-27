@@ -1,0 +1,11 @@
+{
+  "id": "x044",
+  "slug": "javascript_async_basics",
+  "kind": "ml",
+  "title": "JavaScript promises, closures and the event loop",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Answer bank for promises vs async/await with error handling, closures, and the event loop: synchronous code runs first, then all microtasks, then one macrotask. Parallel awaits cost max(t_i), and sequential awaits cost sum(t_i)."
+}

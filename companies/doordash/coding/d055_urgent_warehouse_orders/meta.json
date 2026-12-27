@@ -1,0 +1,11 @@
+{
+  "id": "d055",
+  "slug": "urgent_warehouse_orders",
+  "kind": "coding",
+  "title": "The two warehouse orders to pack first by courier arrival time",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Skip failed ETAs and keep the two smallest (eta, order_id) pairs in one pass: O(n log k), so O(n) for k = 2; the service form runs lookups in a bounded pool under one deadline."
+}

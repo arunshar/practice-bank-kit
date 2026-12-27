@@ -1,0 +1,11 @@
+{
+  "id": "i032",
+  "slug": "linear_regression_training",
+  "kind": "coding",
+  "title": "Linear regression training loop",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compute each row's error once, reuse it for every derivative, average over n, then update all parameters together: O(E*n*d) time for E epochs, O(d) extra space plus O(E) for the loss history."
+}

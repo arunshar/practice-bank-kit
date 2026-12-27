@@ -1,0 +1,11 @@
+{
+  "id": "m097",
+  "slug": "ride_sharing",
+  "kind": "design",
+  "title": "Ride sharing system",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep driver positions in an in-memory hexagonal-cell index (about 500K updates/s), match in 2-second minimum-cost batches per market, and reserve drivers with conditional updates in a market-sharded relational database (about 1.3K offers/s)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "c045",
+  "slug": "process_slot_allocations",
+  "kind": "coding",
+  "title": "Count allocations with no process twice in a row",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The count is k * (k-1)^(n-1) mod 1e9+7, computed by repeated squaring in O(log n) multiplications and O(1) memory."
+}

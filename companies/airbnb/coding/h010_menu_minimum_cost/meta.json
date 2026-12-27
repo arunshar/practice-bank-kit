@@ -1,0 +1,11 @@
+{
+  "id": "h010",
+  "slug": "menu_minimum_cost",
+  "kind": "coding",
+  "title": "Menu bundles at the lowest total cost",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep the cheapest order for each set (bitmask) of wanted foods and process the deduplicated bundles in menu order: O(F + u log u + u * 2^k * k) time and O(2^k * k) space for k wanted foods, u distinct bundles and F food names."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p011",
+  "slug": "run_length_decoding",
+  "kind": "coding",
+  "title": "Run-length string decoding with tests",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan once with an index, read each letter and its optional digits (missing means 1, zero means none), collect the runs and join once: O(n + L) time and space."
+}

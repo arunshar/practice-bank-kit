@@ -1,0 +1,11 @@
+{
+  "id": "o009",
+  "slug": "monster_battle",
+  "kind": "coding",
+  "title": "Monster team battle simulation in three parts",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 11,
+  "one_line": "Monster/Team classes with one battle loop and a pluggable attacker rule; forward-only positions skip dead monsters, with one stable sorted attacker list per target type: O(n + k) for Parts 1 and 2, O(t n log n + k) for Part 3 (n monsters, k attacks, t target types)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i049",
+  "slug": "gradients_and_training",
+  "kind": "ml",
+  "title": "Rapid-fire quiz: gradients, activations, normalization and learning rate",
+  "topic": "Deep learning basics",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Vanishing gradients hit the input-side layers hardest, because the backward product of weights and activation slopes is longest there. ReLU-type activations, residual paths, normalization and a rate below 2/lambda_max keep training stable. This is a spoken quiz, so it has no code complexity."
+}

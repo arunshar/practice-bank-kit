@@ -1,0 +1,11 @@
+{
+  "id": "l024",
+  "slug": "valid_number_string",
+  "kind": "coding",
+  "title": "Validate a numeric string",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk one index left to right (optional minus, digits, optional point and digits) and require it to end exactly at the end of the string, in O(n) time and O(1) extra space."
+}

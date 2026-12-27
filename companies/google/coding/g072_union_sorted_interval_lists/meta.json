@@ -1,0 +1,11 @@
+{
+  "id": "g072",
+  "slug": "union_sorted_interval_lists",
+  "kind": "coding",
+  "title": "Union of sorted interval lists",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-pointer merge that always takes the smaller start and extends or appends against the last output interval, O(n+m) time and O(1) extra space. K lists use a min-heap in O(N log K)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f017",
+  "slug": "copy_subtree_sums",
+  "kind": "coding",
+  "title": "Write subtree sums of one tree into a second tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk both trees together children-first and write node value plus the two child sums into the second tree, in O(n) time and O(n) space with an explicit stack (O(h) with recursion)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w005",
+  "slug": "vehicle_maintenance_ready",
+  "kind": "coding",
+  "title": "Vehicle readiness from maintenance events",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sort by time with end before open on ties, then replay with a set of active types that must be empty at the end: O(n log n) time (O(n) if already sorted), O(n) space."
+}

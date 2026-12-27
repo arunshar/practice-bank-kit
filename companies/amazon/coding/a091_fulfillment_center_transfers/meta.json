@@ -1,0 +1,11 @@
+{
+  "id": "a091",
+  "slug": "fulfillment_center_transfers",
+  "kind": "coding",
+  "title": "Fulfillment centers that can transfer inventory",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run one BFS from the destination up to the hop limit, then keep the other centers with positive stock, in O(n + m) time and space plus a sort of the answer."
+}

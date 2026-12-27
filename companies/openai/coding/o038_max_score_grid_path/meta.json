@@ -1,0 +1,11 @@
+{
+  "id": "o038",
+  "slug": "max_score_grid_path",
+  "kind": "coding",
+  "title": "Maximum-score grid path with limited jumps",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bottom-up DP over (row, column, jumps left) in O(R*C*K) time and O(C*K) memory for the score, storing a (score, ways) pair for the count and all row tables for the path."
+}

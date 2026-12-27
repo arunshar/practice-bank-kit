@@ -1,0 +1,11 @@
+{
+  "id": "u036",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "LRU cache",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A hash map from key to node plus a doubly linked list in order of use gives O(1) expected time per get and put, with O(capacity) space."
+}

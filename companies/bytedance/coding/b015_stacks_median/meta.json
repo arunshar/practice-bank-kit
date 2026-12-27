@@ -1,0 +1,11 @@
+{
+  "id": "b015",
+  "slug": "stacks_median",
+  "kind": "coding",
+  "title": "Min stack, max stack and running median",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Store each stack value with the min or max so far for O(1) operations, and keep the median with a max-heap and a min-heap at O(log n) per insertion and O(1) per query."
+}

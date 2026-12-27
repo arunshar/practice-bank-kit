@@ -1,0 +1,11 @@
+{
+  "id": "m080",
+  "slug": "box_overlap_ratio",
+  "kind": "coding",
+  "title": "Intersection over union of two boxes",
+  "topic": "ML coding from scratch",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Overlap each axis separately with a clamp at 0, multiply for the intersection, and divide by area sum minus intersection, with 0 for an empty union: O(1) time and space."
+}

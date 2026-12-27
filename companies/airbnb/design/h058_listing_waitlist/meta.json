@@ -1,0 +1,11 @@
+{
+  "id": "h058",
+  "slug": "listing_waitlist",
+  "kind": "design",
+  "title": "Design a waitlist for listings",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Lock one listing's line in Postgres, walk entries in (tier, join time, ID) order, place expiring booking-system holds, and only then notify through an outbox. One allocation is linear in the entries scanned."
+}

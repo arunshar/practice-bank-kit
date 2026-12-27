@@ -1,0 +1,11 @@
+{
+  "id": "d054",
+  "slug": "order_workflow_service",
+  "kind": "coding",
+  "title": "In-process order workflow service with timeout refunds",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a count of unfinished predecessors per node and a list of ready tasks, then check refund before completion: O(V+E) to create, O(V+E+R) across R runs, O(V) per GET."
+}

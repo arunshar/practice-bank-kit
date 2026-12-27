@@ -1,0 +1,11 @@
+{
+  "id": "b114",
+  "slug": "dynamic_candidates",
+  "kind": "design",
+  "title": "Dynamic candidate count between retrieval and ranking",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Predict P(candidate enters ranker top N) with calibration and count above a threshold (or predict a value curve over K and apply a load-driven price), capped at K_max; the decision is O(pool size) for the threshold and O(7) for the curve."
+}

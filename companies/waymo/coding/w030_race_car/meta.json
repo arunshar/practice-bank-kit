@@ -1,0 +1,11 @@
+{
+  "id": "w030",
+  "slug": "race_car",
+  "kind": "coding",
+  "title": "Race car with the fewest instructions",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The solution is a recurrence on remaining distance with two openings (overshoot with n A's, or stop short with n-1 A's and back up m), in O(T log T) time, cross-checked by BFS over (position, speed)."
+}

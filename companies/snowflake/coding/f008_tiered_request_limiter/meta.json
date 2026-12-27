@@ -1,0 +1,11 @@
+{
+  "id": "f008",
+  "slug": "tiered_request_limiter",
+  "kind": "coding",
+  "title": "Tiered rate limiter with runtime-adjustable limits",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Token bucket per client with lazy refill, tier limits read on every request and buckets settled under the old limits before a change: O(1) expected per request, O(buckets) per tier update."
+}

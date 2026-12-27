@@ -1,0 +1,11 @@
+{
+  "id": "b042",
+  "slug": "signed_combinations",
+  "kind": "coding",
+  "title": "Unique combinations that hit a target, with negatives",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort, then run a DFS that skips equal values at one depth, continues after a hit and enters a branch only if a precomputed suffix-sum set can finish it: O(n log n + nS + n(L + 1)) expected time, where S bounds the reachable sums and L counts the output numbers."
+}

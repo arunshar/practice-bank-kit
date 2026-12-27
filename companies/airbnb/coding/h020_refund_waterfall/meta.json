@@ -1,0 +1,11 @@
+{
+  "id": "h020",
+  "slug": "refund_waterfall",
+  "kind": "coding",
+  "title": "Refund waterfall across payment methods",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Subtract prior refunds, sort payments by method priority then newest first, and take min(left, remaining) from each: O(n log n + r) time, O(n) space for n payments and r prior refunds."
+}

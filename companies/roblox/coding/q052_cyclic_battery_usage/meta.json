@@ -1,0 +1,11 @@
+{
+  "id": "q052",
+  "slug": "cyclic_battery_usage",
+  "kind": "coding",
+  "title": "Phone batteries used in a fixed cycle until a usage target",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Simulate one battery insertion at a time with a ready time per battery and one clock: O(n + U) time, U <= t insertions, O(n) extra space."
+}

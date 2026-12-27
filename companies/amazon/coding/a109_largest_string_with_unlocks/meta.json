@@ -1,0 +1,11 @@
+{
+  "id": "a109",
+  "slug": "largest_string_with_unlocks",
+  "kind": "coding",
+  "title": "Largest string from elements that unlock over time",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Unlock times do not depend on the picks, so bucket positions by distance to the nearest 1 on their left, push one bucket per step into a max-heap and pop the largest: O(n log n) time, O(n) space."
+}

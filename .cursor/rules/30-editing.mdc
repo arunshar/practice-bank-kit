@@ -1,0 +1,16 @@
+---
+description: Rules for changing the tool or the questions
+globs: ["src/**", "tests/**", "bank/**", "companies/**"]
+alwaysApply: false
+---
+
+# Editing the tool or a bank
+
+- The tool supports Python 3.10 and later, and it uses only the standard library at run time.
+- Add tests with every change to `src/`. Tests build their own banks in a temporary folder and never read `bank/` or `companies/`.
+- `worker.py` runs as a script in a child process, so it must not import the package.
+- Do not edit an `INDEX.md` or an `exercise.py` by hand. Run `practicebank --bank <bank> index` to write the index.
+- After you change a question, run `practicebank --bank <bank> gates <id>`.
+- Never set a difficulty or a time limit that the source did not state. Use `"unknown"`.
+- `make check` runs the linter, the type checker, the tests and the gates of `bank/`. `make gates BANK=companies/<name>` checks one company bank.
+- A question in `companies/` restates a reported interview question in new words. Never add copied text, a source name, a link, a person's name or a behavioral question. `CONTRIBUTING.md` has the full rules.

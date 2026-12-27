@@ -1,0 +1,11 @@
+{
+  "id": "g017",
+  "slug": "active_communication_top_users",
+  "kind": "coding",
+  "title": "Active communication top users and the most-active-user API",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Normalize undirected pairs into a hash edge set and count with a hash map (base: sort by (-count, id), O(P + U log U)). For the API, cache the winner, because only the two endpoints rise by one: register is expected O(1) and mostActiveUser is O(1). Changing-K top K uses a count-block array with O(1) increments and an O(K) read. Total space is O(U + E)."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "h016",
+  "slug": "connect_k_board_game",
+  "kind": "coding",
+  "title": "Connect-4 style drop-disc game",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "After each drop, scan the four axes outward from the new disc, capped at K - 1 steps each way: O(K) time per standard move and O(R*C) space.",
+  "keep": [
+    "PLAYER_O",
+    "PLAYER_X"
+  ]
+}

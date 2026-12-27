@@ -1,0 +1,11 @@
+{
+  "id": "b009",
+  "slug": "window_max",
+  "kind": "coding",
+  "title": "Maximum of every fixed-size window",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep a deque of indices with strictly decreasing values, so the front is the window maximum: O(n) time and O(k) extra space."
+}

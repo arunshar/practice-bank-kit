@@ -1,0 +1,11 @@
+{
+  "id": "k017",
+  "slug": "local_maximum",
+  "kind": "coding",
+  "title": "Local maximum in an array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on the step between two adjacent values, which always keeps a side that must hold a local maximum: O(log n) time and O(1) memory."
+}

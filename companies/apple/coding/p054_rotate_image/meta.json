@@ -1,0 +1,11 @@
+{
+  "id": "p054",
+  "slug": "rotate_image",
+  "kind": "coding",
+  "title": "Rotate a square image in place",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Transpose the matrix, then reverse each row, in O(n^2) time and O(1) extra space."
+}

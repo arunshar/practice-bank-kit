@@ -1,0 +1,11 @@
+{
+  "id": "m063",
+  "slug": "rotated_array_lookup",
+  "kind": "coding",
+  "title": "Find a value in a rotated sorted array",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search that finds the sorted half in each round and keeps the half that can hold the target, in O(log n) time and O(1) memory."
+}

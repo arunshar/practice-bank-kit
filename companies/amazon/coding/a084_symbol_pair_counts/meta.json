@@ -1,0 +1,11 @@
+{
+  "id": "a084",
+  "slug": "symbol_pair_counts",
+  "kind": "coding",
+  "title": "Count adjacent symbol pairs for byte pair encoding",
+  "topic": "ML coding from scratch",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan each distinct word once and add its frequency to a hash map at every adjacent symbol pair, in expected O(N) time and O(P) space."
+}

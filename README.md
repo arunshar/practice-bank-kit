@@ -7,11 +7,12 @@
 
 A folder of practice questions goes wrong in quiet ways. A solution stops working, a starter file gives the answer away, or a "find the bug" exercise has no bug that a test can see. This project treats a question bank as software. The `practicebank` command generates the starter files, runs the tests and reports each question that fails a check. For a design or machine learning question, it checks only the metadata and the files, so a person must check the answer.
 
-The repository holds three parts:
+The repository holds four parts:
 
 - **The tool:** `practicebank` is a command line program with no runtime dependencies.
-- **The bank:** `bank/` holds original coding, system design and machine learning questions. [INDEX.md](INDEX.md) lists them.
-- **The interviewer:** A Claude Code plugin runs a practice session, gives graded hints and is told to keep the solution closed until you make an attempt.
+- **The bank:** `bank/` holds 12 original coding, system design and machine learning questions. [INDEX.md](INDEX.md) lists them.
+- **The company banks:** `companies/` holds 25 banks with 1,712 questions (1,296 coding, 352 system design and 64 machine learning). Each question restates an interview question that a candidate reported, and none of them is verified. [companies/README.md](companies/README.md) lists the banks, and [Company banks](#company-banks) explains the limits.
+- **The interviewer:** A Claude Code plugin and a set of Cursor rules run a practice session, give graded hints and are told to keep the solution closed until you make an attempt.
 
 ## Quick start
 
@@ -39,6 +40,37 @@ practicebank gates
 ```
 
 The last command reports problems, because the new question still holds placeholders. [Writing questions](docs/writing-questions.md) explains how to fill them in.
+
+## Company banks
+
+Each folder in `companies/` is a bank of its own. It has a `bank.json` file, and its `coding/`, `design/` and `ml/` folders sit next to that file. Every command works on such a bank in two ways:
+
+```bash
+practicebank --bank companies/google blank g001    # name the bank before the command
+practicebank --bank companies/google test g001
+
+cd companies/google                                # or work inside the bank folder
+practicebank review due
+```
+
+`practicebank banks` lists every bank of the repository. `practicebank --all-banks gates` checks all of them, one after the other.
+
+Some machine learning questions test their solutions with numpy. Install it with `pip install -e ".[banks]"` before you run the gates of a company bank. A few questions also start worker processes or local servers in their tests, so run them on your own computer and not in a locked-down sandbox.
+
+### Where the company questions come from
+
+The company banks have a different origin from `bank/`. Each question restates, in new words, an interview question that a candidate reported after an interview. The statements, the examples, the solutions, the tests and the answers were written for these banks. The banks hold coding, system design and machine learning questions only, and they hold no behavioral questions. Read them with these limits in mind:
+
+- **Unverified:** Nobody has confirmed with a company that it asked a question, or that it asked the question in this form. A report can be wrong or incomplete. Many entries fill a gap with an assumption, and the entry says so.
+- **Possibly out of date:** Companies change their questions. A report shows what one candidate remembered at one time.
+- **Mention counts:** The Mentions column of an index counts the collected reports that named the question. It does not measure how often a company asks the question.
+- **Unknown values:** A question shows `unknown` for a difficulty or a time limit that its source did not state.
+- **Reference answers:** The solutions and the answers are study material from one author, and they can hold mistakes. The gates check that a coding solution passes its own tests. They do not check a design or machine learning answer.
+- **No affiliation:** This project is not affiliated with, sponsored by or endorsed by any company that it names. A company name says only which interview a report described, and every trademark belongs to its owner.
+
+### Ask for the removal of a question
+
+Open an issue with the "Removal request" template when you want a question removed or corrected. Give the bank and the question id, such as `companies/google` and `g001`. A maintainer will review the request. Please do not paste confidential text into a public issue.
 
 ## What a session looks like
 
@@ -99,6 +131,23 @@ The repository is also a Claude Code plugin marketplace with one plugin. Run the
 
 Then ask for a session in plain words, such as "Interview me on p001" or "What is due for review today?". The skill has an interviewer mode with four hint rungs, a grading mode and a review mode. Its instructions tell the assistant to keep the solution files closed before an attempt. An instruction is not a lock, and you can open the files yourself at any time.
 
+## Use from Cursor
+
+The repository has rules and commands for Cursor in `.cursor/`. Open the folder of your clone in Cursor, and run `pip install -e .` once in its terminal so that the `practicebank` command exists. Then type a command such as `/drill g001` or `/mock companies/google` in the chat. The rules make the assistant act as an interviewer, and they tell it to keep the solution files closed before an attempt. `.cursorindexingignore` keeps those files out of the search index.
+
+| Command | What it does |
+|---|---|
+| `/drill` | It starts one question and writes the starter file. |
+| `/hint` | It gives the next hint rung. |
+| `/followup` | It asks one follow-up question. |
+| `/grade` | It runs the tests, opens the reference answer and scores the attempt. |
+| `/reveal` | It shows the reference answer after one confirmation. |
+| `/explain` | It explains the reference answer after an attempt. |
+| `/mock` | It runs a timed mock interview on one bank. |
+| `/ai-review` | It runs a code-review drill on a file with planted bugs. |
+
+The commands work for `bank/` and for every bank in `companies/`. `.vscode/tasks.json` adds tasks that run the same `practicebank` commands from the task menu. As with the plugin, an instruction is not a lock, and you can open any file yourself.
+
 ## Repository map
 
 ```text
@@ -107,10 +156,15 @@ tests/                     tests of the tool, which build their own banks
 bank/coding/               coding questions with solutions and tests
 bank/design/               system design questions with answers
 bank/ml/                   machine learning questions with answers
+companies/README.md        the list of the 25 company banks, with counts by kind
+companies/<name>/          one bank per company: bank.json, INDEX.md, coding/, design/, ml/
+.cursor/                   rules and commands for Cursor
+.cursorindexingignore      keeps the answer files out of the Cursor search index
+.vscode/tasks.json         editor tasks that run practicebank
 docs/                      architecture and writing guides
 skills/practice-bank/      the interviewer skill
 .claude-plugin/            the plugin and marketplace files
-INDEX.md                   the generated list of questions
+INDEX.md                   the generated list of the questions in bank/
 ```
 
 ## Safety
@@ -126,7 +180,7 @@ The `test` and `gates` commands run the Python files of a bank on your computer.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. Every question must be original. The project does not accept content from interview reports or from sites whose terms forbid reuse. The [code of conduct](CODE_OF_CONDUCT.md) applies in all project spaces.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. A question for `bank/` must be original. A question for `companies/` must restate a reported interview question in your own words. The project accepts no copied text, no confidential material and no content from a site whose terms forbid reuse. The [code of conduct](CODE_OF_CONDUCT.md) applies in all project spaces.
 
 ## License
 

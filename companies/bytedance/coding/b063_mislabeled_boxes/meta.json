@@ -1,0 +1,11 @@
+{
+  "id": "b063",
+  "slug": "mislabeled_boxes",
+  "kind": "coding",
+  "title": "Three boxes with wrong labels, a spoken puzzle",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Draw one ball from the box labeled \"one red, one white\", whose two balls must share a color, then place the other two by elimination: one draw, O(1) time and space."
+}

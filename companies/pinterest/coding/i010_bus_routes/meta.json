@@ -1,0 +1,11 @@
+{
+  "id": "i010",
+  "slug": "bus_routes",
+  "kind": "coding",
+  "title": "Fewest buses between two stops (Bus Routes, LC 815)",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Breadth-first search with buses as nodes and a stop-to-buses map, with visited sets for both buses and stops: O(S) expected time and O(S) space for S total route-stop entries."
+}

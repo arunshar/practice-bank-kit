@@ -1,0 +1,11 @@
+{
+  "id": "a055",
+  "slug": "frequency_stack",
+  "kind": "coding",
+  "title": "Maximum frequency stack",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a count per value and one stack per frequency level, and pop from the highest level: expected amortized O(1) push and pop, O(n) space."
+}

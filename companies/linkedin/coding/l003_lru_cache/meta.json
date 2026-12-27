@@ -1,0 +1,11 @@
+{
+  "id": "l003",
+  "slug": "lru_cache",
+  "kind": "coding",
+  "title": "LRU cache with expiry and thread-safety extensions",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "A hash map from key to node plus a doubly linked list in recency order gives O(1) average get and put with O(capacity) space. A deadline heap adds expiry at O(log C) amortized per put, and one lock or one lock per part adds thread safety."
+}

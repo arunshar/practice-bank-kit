@@ -1,0 +1,11 @@
+{
+  "id": "o066",
+  "slug": "unlabeled_corpus_mining",
+  "kind": "design",
+  "title": "Mine novel data from a large unlabeled corpus",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Embed 3B deduplicated images once (about 9,300 GPU-hours), then mine novelty by distance to owned data plus support, quality and varied selection, and find objects with a region-vector, classifier and detector funnel, a 5-round label loop and separate random audits."
+}

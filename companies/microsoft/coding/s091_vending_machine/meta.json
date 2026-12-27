@@ -1,0 +1,14 @@
+{
+  "id": "s091",
+  "slug": "vending_machine",
+  "kind": "coding",
+  "title": "Vending machine class design",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "State objects with one owner each for stock, machine coins and customer coins, a prepare/commit/rollback payment step around the motor, and a bounded-coin DP for change in O(A * sum log c_i) time and O(D * A) memory.",
+  "keep": [
+    "Product"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "i004",
+  "slug": "product_lookup_cache",
+  "kind": "coding",
+  "title": "AI-assisted round: add a read-through cache to a product lookup",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Read the cache first and fall back to the repository, store found products with a TTL, delete the key after writes, and share one load per product among concurrent misses: O(1) average work per lookup and one repository call per miss group."
+}

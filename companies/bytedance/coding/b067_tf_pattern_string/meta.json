@@ -1,0 +1,11 @@
+{
+  "id": "b067",
+  "slug": "tf_pattern_string",
+  "kind": "coding",
+  "title": "Smallest string generated from a T/F pattern",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write the word at every T window, fill free cells with 'a', then break each accidental F match at its last free cell with 'b': O(n*m), or O(n + m) with the KMP prefix function."
+}

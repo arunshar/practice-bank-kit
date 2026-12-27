@@ -1,0 +1,11 @@
+{
+  "id": "i040",
+  "slug": "large_file_upload",
+  "kind": "design",
+  "title": "Design a large-file upload service with offline notification",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A synchronous control API plus signed chunk uploads straight to object storage, a transactional outbox to leased idempotent workers that hash and scan, and a final state saved with an exactly-once inbox entry and repeatable push; processing is O(file bytes) and state is O(chunks) per file."
+}

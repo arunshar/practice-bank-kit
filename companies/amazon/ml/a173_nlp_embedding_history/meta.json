@@ -1,0 +1,11 @@
+{
+  "id": "a173",
+  "slug": "nlp_embedding_history",
+  "kind": "ml",
+  "title": "NLP origins and embedding models",
+  "topic": "Attention and Transformers",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Give a three-minute history (rules, statistics, LSA, word2vec, BERT, LLM embedders), then compare named models on quality, cost and control; there is no code, so no complexity applies."
+}

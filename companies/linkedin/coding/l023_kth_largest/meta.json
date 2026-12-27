@@ -1,0 +1,11 @@
+{
+  "id": "l023",
+  "slug": "kth_largest",
+  "kind": "coding",
+  "title": "Kth largest element in an array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Quickselect with a random pivot and a three-way partition runs in O(n) expected time and O(n^2) worst case, with O(1) extra space in place or O(n) for the copy used here."
+}

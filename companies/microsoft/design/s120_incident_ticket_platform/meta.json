@@ -1,0 +1,11 @@
+{
+  "id": "s120",
+  "slug": "incident_ticket_platform",
+  "kind": "design",
+  "title": "Ticket platform linked to users and system status",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep tickets in a relational store sharded by user with version checks and an outbox, keep status events in a time-partitioned store keyed by (system, day), and join them at read time over the incident window with one bounded range read per affected system."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f009",
+  "slug": "event_counts_in_range",
+  "kind": "coding",
+  "title": "Count events of one type inside a time range",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep one append-only sorted timestamp list per type and subtract two binary searches: receive is O(1) amortized, count is O(log n), and space is O(N)."
+}

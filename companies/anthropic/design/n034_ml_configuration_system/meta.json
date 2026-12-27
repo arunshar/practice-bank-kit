@@ -1,0 +1,11 @@
+{
+  "id": "n034",
+  "slug": "ml_configuration_system",
+  "kind": "design",
+  "title": "Design and partly build an ML configuration system",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Typed dataclass schemas plus a pure loader that applies each ancestor file once, merges overrides with origins, reports all errors and hashes the resolved config into an immutable run record; the merge is O(F x N^2) worst case for F files of N fields."
+}

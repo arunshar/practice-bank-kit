@@ -1,0 +1,11 @@
+{
+  "id": "s034",
+  "slug": "digit_sum_arrays",
+  "kind": "coding",
+  "title": "Count non-decreasing arrays with required digit sums",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count prefixes by last value with a running prefix sum, merging sorted digit-sum groups: at most 730 entry visits per row, O(n) for the fixed 5000 cap, against O(nV) for the basic DP."
+}

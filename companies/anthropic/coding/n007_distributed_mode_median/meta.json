@@ -1,0 +1,11 @@
+{
+  "id": "n007",
+  "slug": "distributed_mode_median",
+  "kind": "coding",
+  "title": "Global mode and median over 10 bandwidth-limited nodes",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 7,
+  "one_line": "Read once into local counts, hash-partition the tables so each value has one owner (about 2(p-1)/p x d x e network seconds) for the mode, and bisect the value range with tree-summed counts for the median (O(log range x log p) small messages)."
+}

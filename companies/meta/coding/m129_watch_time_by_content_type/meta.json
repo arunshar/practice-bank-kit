@@ -1,0 +1,11 @@
+{
+  "id": "m129",
+  "slug": "watch_time_by_content_type",
+  "kind": "coding",
+  "title": "Average watch time per user for AI and non-AI content",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass keeps a per-user sum for each category, then averages those sums: O(N + M) expected time and O(U + M) aggregation space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m035",
+  "slug": "word_prefix_container",
+  "kind": "coding",
+  "title": "Word container that finds a stored prefix of a query",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A trie walk that stops at the first marked node takes expected O(|w|) per add and O(|s|) per query, and a hash set checked only at stored word lengths is the second solution."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "d027",
+  "slug": "cart_promotions",
+  "kind": "coding",
+  "title": "Best promotion for a cart",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each promotion checks its own eligibility and reports its saving, and one pass keeps the largest (earliest on ties) in O(n + m) time and O(1) extra space for n promotions and m items."
+}

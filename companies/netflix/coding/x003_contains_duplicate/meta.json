@@ -1,0 +1,11 @@
+{
+  "id": "x003",
+  "slug": "contains_duplicate",
+  "kind": "coding",
+  "title": "Detect duplicates, with distance and value limits",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "The base problem is one scan with a set of seen names, O(n) expected time and O(n) space. The distance limit keeps a window of the last k items, and the value limit adds buckets of width t+1, both in O(n) expected time and O(min(n, k+1)) space."
+}

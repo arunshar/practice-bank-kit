@@ -1,0 +1,11 @@
+{
+  "id": "c017",
+  "slug": "reachable_mex_values",
+  "kind": "coding",
+  "title": "Smallest missing values reachable with one increment",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count copies, find the MEX m, then list single-copy values below min(m, n-1), m itself, and the next hole when m-1 has a spare copy: O(n) time and O(n) space."
+}

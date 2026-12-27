@@ -1,0 +1,14 @@
+{
+  "id": "o010",
+  "slug": "three_card_poker",
+  "kind": "coding",
+  "title": "Three-card poker simulation in three parts",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 9,
+  "one_line": "Map each hand to a tuple of category strength then ranks (repeated ranks first), with the category order and the discard rule passed in as parameters: O(n) time and space for n players.",
+  "keep": [
+    "standard_deck"
+  ]
+}

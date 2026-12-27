@@ -1,0 +1,11 @@
+{
+  "id": "g047",
+  "slug": "longest_duplicate_substring",
+  "kind": "coding",
+  "title": "Longest Duplicate Substring (LC 1044)",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search on the length (a duplicate of length L implies one of length L-1) with a Rabin-Karp rolling-hash check that confirms each hit by slice comparison: O(n log n) expected time, O(n) space."
+}

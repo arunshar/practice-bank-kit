@@ -1,0 +1,11 @@
+{
+  "id": "n031",
+  "slug": "telemetry_metric_names",
+  "kind": "design",
+  "title": "Design a telemetry system whose clients name the same metric differently",
+  "topic": "system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Stamp each point with a source_id (family, version, raw name, type, unit), keep rollups per source, and merge at query time through a versioned, owner-approved mapping registry; one metric-day reads about 720,000 rollup rows, and undoing a wrong merge moves no data."
+}

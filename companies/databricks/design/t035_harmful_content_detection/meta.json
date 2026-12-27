@@ -1,0 +1,11 @@
+{
+  "id": "t035",
+  "slug": "harmful_content_detection",
+  "kind": "design",
+  "title": "ML system that detects harmful content",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "A two-stage cascade (cheap models on every item, a multimodal model on about 1%) feeds calibrated per-category scores to a versioned policy engine with human review and streaming LLM checks, at about 474 GPUs under stated guesses."
+}

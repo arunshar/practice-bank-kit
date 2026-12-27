@@ -1,0 +1,11 @@
+{
+  "id": "n040",
+  "slug": "job_worker_assignment",
+  "kind": "coding",
+  "title": "Assign jobs to the fewest workers with fixed tie rules",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort jobs by (start, input index) and keep a min-heap of busy workers by end time plus a min-heap of free worker IDs: O(n log n) time, O(n) space, and the worker count equals the peak overlap."
+}

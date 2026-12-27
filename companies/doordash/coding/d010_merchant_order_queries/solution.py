@@ -83,7 +83,8 @@ def _check_text_time(value: str, pattern: str, label: str) -> dt.datetime:
         parsed = dt.datetime.strptime(value, pattern)
     except (TypeError, ValueError):
         raise ValueError(f"{label} does not match {pattern}") from None
-    if parsed.strftime(pattern) != value:
+    # On Linux, strftime does not pad a year below 1000, so the year is written out here.
+    if parsed.strftime(pattern.replace("%Y", f"{parsed.year:04d}")) != value:
         raise ValueError(f"{label} does not match {pattern}")
     return parsed
 

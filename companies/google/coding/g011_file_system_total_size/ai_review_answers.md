@@ -27,7 +27,7 @@ The candidate has three planted bugs. Two of them make existing tests fail, and 
 
 - Why an LLM makes it: Most cycle-detection code it has seen keys the visited set on graph vertices that have outgoing edges. A file has no children, so the model treats the visited set as a cycle guard only. It forgets that the variant also asks to deduplicate shared leaves.
 
-**Bug 2:** `CachedFileSystem.resize_file`, lines 263 and 264. The method writes the new size before it computes the delta. The delta is then `new_size - new_size`, which is always 0. `_propagate` stops at once when the delta is 0, so no ancestor total changes. The file's own total is right, so a spot check on the file looks fine.
+**Bug 2:** `CachedFileSystem.resize_file`, lines 266 and 267. The method writes the new size before it computes the delta. The delta is then `new_size - new_size`, which is always 0. `_propagate` stops at once when the delta is 0, so no ancestor total changes. The file's own total is right, so a spot check on the file looks fine.
 
 - Input: `fs = CachedFileSystem("/")`, `fs.add_file("a", "/", 10)`, `fs.resize_file("a", 1)`, then `fs.size("/")`.
 - Wrong output: `10`.

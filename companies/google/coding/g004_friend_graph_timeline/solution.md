@@ -43,11 +43,11 @@ A query at time $t$ goes to snapshot $\text{bisect\_right}(T, t) - 1$. A result 
 
 | Part | Time | Space |
 |---|---|---|
-| Base | $O(E \log E + E\,\alpha(N))$ | $O(N)$ |
+| Base | $O(E \log E + E\,\alpha(N))$ | $O(N + E)$, or $O(N)$ if the log is already sorted and needs no copy |
 | Follow-ups 1 and 2 | $O(E \log E + (E \log m + m + Q)\log N)$ | $O(N + E \log m + Q)$ |
-| Follow-up 3 | $O(N + E)$ with a source, $O(N(N + E))$ without | $O(N + E)$ |
-| Follow-up 4, friend only | $O(\log m \cdot (E + N(N + E)))$ | $O(N + E)$ |
-| Follow-up 4, with unfriend | $O(m \cdot N(N + E))$ | $O(N + E)$ |
+| Follow-up 3 | $O(E \log E + N + E)$ with a source, $O(E \log E + N(N + E))$ without | $O(N + E)$ |
+| Follow-up 4, friend only | $O(E \log E + \log m \cdot (E + N(N + E)))$ | $O(N + E)$ |
+| Follow-up 4, with unfriend | $O(E \log E + m \cdot N(N + E))$ | $O(N + E)$ |
 
 **Variants:**
 

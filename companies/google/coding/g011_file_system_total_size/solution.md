@@ -15,7 +15,7 @@
 
 **Why it is optimal:** Any correct answer must read the size of every file under the target. Changing one unread file would change the true total without changing the output, so $\Omega(k)$ work is required for a subtree of $k$ nodes. The DFS touches each node and edge once, which matches that bound.
 
-**Complexity:** The walk takes $O(N)$ time for $N$ nodes. Space is $O(h)$ for the recursion or stack in the worst case, where $h$ is the depth, and the explicit stack can hold up to $O(N)$ pending children in a wide tree. The entity map adds $O(N)$ space. The cycle-safe version adds an $O(N)$ visited set.
+**Complexity:** The walk takes $O(N)$ time for $N$ nodes. The recursive version uses $O(h)$ space, where $h$ is the depth. The explicit stack can hold $O(N)$ pending children in a wide tree, even when $h$ is 1. The entity map adds $O(N)$ space. The cycle-safe version adds an $O(N)$ visited set.
 
 **Variants:**
 
@@ -26,9 +26,9 @@
 
 **Follow-ups:**
 
-- **Complexity:** The answer is $O(N)$ time and $O(h)$ extra space, with $h$ up to $N$ for a chain.
-- **Cache for repeated queries:** Run one post-order pass that stores the total of every directory in a map. After that, each query is an $O(1)$ lookup. The one-time pass is $O(N)$, so $Q$ queries cost $O(N + Q)$ in total.
-- **Cache under updates:** Store a parent pointer on every node. When a file of size $s$ is added, walk up from its parent and add $s$ to each ancestor's total. When a file is resized, propagate the difference. When a file or subtree is removed, subtract its cached total from every ancestor. Each update costs $O(h)$, and no query ever sees a stale value. This is better than marking ancestors dirty and recomputing lazily, because a lazy recompute can still cost $O(N)$ on the next query. `CachedFileSystem` implements the delta version. In a very deep and update-heavy tree, an Euler tour plus a Fenwick tree gives $O(\log N)$ updates and queries, which is a good extra to mention.
+- **Complexity:** The answer is $O(N)$ time. Extra space is $O(h)$ for recursion, with $h$ up to $N$ for a chain, and up to $O(N)$ for the explicit stack.
+- **Cache for repeated queries:** Run one post-order pass that stores the total of every directory in a map. After that, each query is an $O(1)$ lookup. The one-time pass is $O(N)$, so $Q$ queries cost $O(N + Q)$ in total. Do not build the cache by calling `add_file` for each file, because each call walks up to the root and a deep tree then costs $O(N^2)$.
+- **Cache under updates:** Store a parent pointer on every node. When a file of size $s$ is added, walk up from its parent and add $s$ to each ancestor's total. When a file is resized, propagate the difference. When a file or subtree is removed, subtract its cached total from every ancestor. Each file update costs $O(h)$, and no query ever sees a stale value. Removing a subtree of $s$ nodes costs $O(h + s)$, because its stored nodes are deleted too. This is better than marking ancestors dirty and recomputing lazily, because a lazy recompute can still cost $O(N)$ on the next query. `CachedFileSystem` implements the delta version. In a very deep and update-heavy tree, an Euler tour plus a Fenwick tree gives $O(\log N)$ updates and queries, which is a good extra to mention.
 - **Validity check:** Confirm the rules first. My version checks unique ids, known kinds, a correct child count, non-negative file sizes, children that exist, at most one parent per entity, and exactly one root. It then walks from that root and requires every entity to be reached. With single parents and one root, an entity that is not reached must lie on a detached cycle, so this one walk also catches cycles. All of it runs in $O(N)$. The code is `validate_file_system`.
 
 **Pitfalls:**

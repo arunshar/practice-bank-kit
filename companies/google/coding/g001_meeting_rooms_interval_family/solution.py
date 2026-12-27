@@ -186,7 +186,8 @@ def consolidate_on_call(
 
     Gaps with nobody on call are skipped. Two touching segments with the same set
     of people merge into one. Labels may be names or (id, name) tuples, so the same
-    code serves the metadata variant. Time O(E log E + output).
+    code serves the metadata variant. Time is O(E log E) for the sweep plus the sort of the
+    active labels in each segment, O(a log a) for a segment with a active labels.
     """
     events: dict[int, list[tuple[int, Hashable]]] = defaultdict(list)
     for label, s, e in rotations:
@@ -205,7 +206,7 @@ def consolidate_on_call(
         if i + 1 == len(times) or not active:
             continue
         nxt = times[i + 1]
-        names = sorted(active, key=_sort_key)
+        names = _sorted_labels(active)
         if out and out[-1][1] == t and out[-1][2] == names:
             out[-1] = (out[-1][0], nxt, names)
         else:
@@ -213,8 +214,16 @@ def consolidate_on_call(
     return out
 
 
-def _sort_key(x: Hashable) -> tuple[str, str]:
-    return (type(x).__name__, repr(x))
+def _sorted_labels(labels: Iterable[Hashable]) -> list:
+    """Sort names, numbers and (id, name) tuples by value, and mixed types by repr."""
+    items = list(labels)
+    kinds = {type(x) for x in items}
+    if len(kinds) == 1 and kinds <= {str, int, tuple}:
+        try:
+            return sorted(items)
+        except TypeError:  # tuples whose fields cannot be compared
+            pass
+    return sorted(items, key=lambda x: (type(x).__name__, repr(x)))
 
 
 def on_call_with_metadata(

@@ -28,7 +28,7 @@ Any correct algorithm must read every course and every pair, because one unread 
 
 **Complexity:**
 
-Time is $O(V + E)$ for the order, the levels, the damage spread, the clean path and the merge. Space is $O(V + E)$ for the adjacency list, the in-degrees and the queue. The merge runs in $O(|a| + |b|)$ because the number of edges is at most the total length.
+Time is $O(V + E)$ for the order, the damage spread, the clean path and the merge. The levels cost $O(E + V \log V)$ in the worst case, because `find_order_levels` sorts every semester. They cost $O(V + E)$ if the order inside a semester does not matter. Space is $O(V + E)$ for the adjacency list, the in-degrees and the queue. The merge runs in $O(|a| + |b|)$ because the number of edges is at most the total length.
 
 **Variants:**
 

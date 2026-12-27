@@ -294,6 +294,18 @@ class TestOnCall(unittest.TestCase):
         )
         self.assertEqual(consolidate_on_call([]), [])
 
+    def test_on_call_names_are_alphabetical(self):
+        # repr() switches quote characters for a name with an apostrophe.
+        self.assertEqual(
+            consolidate_on_call([("Aaron", 0, 1), ("O'Neil", 0, 1), ("Zed", 0, 1)]),
+            [(0, 1, ["Aaron", "O'Neil", "Zed"])],
+        )
+        self.assertEqual(consolidate_on_call([(10, 0, 1), (9, 0, 1)]), [(0, 1, [9, 10])])
+        # Labels that cannot be compared still get one fixed order.
+        self.assertEqual(consolidate_on_call([("a", 0, 1), (1, 0, 1)]), [(0, 1, [1, "a"])])
+        mixed = [((1, None), 0, 1), ((1, "a"), 0, 1)]
+        self.assertEqual(consolidate_on_call(mixed), consolidate_on_call(mixed[::-1]))
+
     def test_metadata(self):
         rec = [(1, "Ana", 10, 50), (2, "Bo", 20, 60)]
         self.assertEqual(

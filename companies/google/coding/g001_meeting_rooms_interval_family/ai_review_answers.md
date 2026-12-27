@@ -17,7 +17,7 @@ The comparison is strict, so a room whose meeting ends at time s is not reused b
 
 - **Why an LLM makes it:** Most training examples of the heap solution are copied between LC 252, LC 253 and closed-interval variants, and the `<` versus `<=` choice is the only line that encodes the boundary rule. The model writes the common form and does not check it against the half-open assumption. The sweep line in the same file sorts ends before starts and so handles the boundary correctly, which makes the two functions quietly disagree.
 
-**Bug 2:** `most_booked_room`, line 414, `if count[r] >= count[best]:`.
+**Bug 2:** `most_booked_room`, line 422, `if count[r] >= count[best]:`.
 
 The manual argmax loop uses `>=`, so on a tie it moves to the larger room number. The statement says ties go to the smaller room number.
 
@@ -34,7 +34,7 @@ The cleaner fix is `return max(range(n), key=lambda r: (count[r], -r))`, which s
 
 - **Why an LLM makes it:** The model hand-rolls an argmax loop and picks the comparison by habit. The `>=` form appears often in "last index of the maximum" code, and the tie rule sits at the end of a long statement, far from the line that needs it. The heaps above the loop do follow the smaller-room rule, so the code looks consistent at a glance.
 
-**Bug 3:** `assign_cars`, lines 296 to 305, the `for c, t in enumerate(free_at):` scan.
+**Bug 3:** `assign_cars`, lines 304 to 313, the `for c, t in enumerate(free_at):` scan.
 
 For each request the code scans every car from car 1 to find the first one that is free. The answers are correct, because the first free car in the scan is the free car with the smallest number. The cost is O(M times N) in the worst case, and the variant allows M and N up to 2*10^5. When every request overlaps the earlier ones, the scan touches every car each time, which is about 2*10^10 steps at full size.
 

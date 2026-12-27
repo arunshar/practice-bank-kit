@@ -232,18 +232,28 @@ class CachedFileSystem:
 
     @classmethod
     def from_entities(cls, entities: Entities, root_id: str) -> "CachedFileSystem":
+        """Build the cache in O(N). The root may be a lone file."""
         fs = cls(root_id)
-        # Build top-down so each parent exists before its child.
-        stack = [root_id]
-        while stack:
-            cur = stack.pop()
-            for c in entities[cur][2]:
-                ckind, csize, _ = entities[c]
-                if ckind == "F":
-                    fs.add_file(c, cur, csize)
-                else:
-                    fs.add_dir(c, cur)
-                    stack.append(c)
+        if entities[root_id][0] == "F":
+            fs.kind[root_id] = "F"
+            del fs.children[root_id]
+        # Attach top-down so each parent exists before its child, then add the
+        # totals bottom-up. add_file would walk to the root once per file.
+        order = [root_id]
+        for cur in order:  # the list grows while the loop reads it
+            kind, size, children = entities[cur]
+            if kind == "F":
+                if size < 0:
+                    raise ValueError("size must be non-negative")
+                fs.total[cur] = size
+                continue
+            for c in children:
+                fs._attach(c, cur, entities[c][0])
+                order.append(c)
+        for eid in reversed(order):
+            par = fs.parent[eid]
+            if par is not None:
+                fs.total[par] += fs.total[eid]
         return fs
 
     def _propagate(self, start: Optional[str], delta: int) -> None:

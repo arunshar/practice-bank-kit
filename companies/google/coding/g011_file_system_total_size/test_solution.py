@@ -169,6 +169,26 @@ class TestValidity(unittest.TestCase):
 
 
 class TestCache(unittest.TestCase):
+    def test_file_as_root(self):
+        fs = CachedFileSystem.from_entities({"f": ("F", 42, [])}, "f")
+        self.assertEqual(fs.size("f"), 42)
+        with self.assertRaises(ValueError):
+            fs.add_file("x", "f", 1)
+
+    def test_build_rejects_bad_entities(self):
+        with self.assertRaises(ValueError):
+            CachedFileSystem.from_entities({"r": ("D", 0, ["a"]), "a": ("F", -1, [])}, "r")
+        with self.assertRaises(ValueError):
+            CachedFileSystem.from_entities({"r": ("D", 0, ["a", "a"]), "a": ("F", 1, [])}, "r")
+
+    def test_deep_build(self):
+        n = 3000
+        entities = {f"d{i}": ("D", 0, [f"d{i + 1}", f"f{i}"]) for i in range(n)}
+        entities.update({f"f{i}": ("F", 1, []) for i in range(n)})
+        entities[f"d{n}"] = ("D", 0, [])
+        fs = CachedFileSystem.from_entities(entities, "d0")
+        self.assertEqual((fs.size("d0"), fs.size(f"d{n - 1}")), (n, 1))
+
     def test_example_and_updates(self):
         fs = CachedFileSystem.from_entities(parse_entities(ENTITY_LINES), "root")
         self.assertEqual(fs.size("root"), 37)

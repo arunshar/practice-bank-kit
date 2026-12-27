@@ -30,7 +30,7 @@ Any correct router must read all $L$ URL segments, because the last segment can 
 **Complexity:**
 
 - Registration costs $O(k)$ for a pattern with $k$ segments, ignoring the cost of hashing segment strings.
-- Lookup costs $O(L)$ when there is no backtracking, and $O(\min(T, 2^L))$ in the worst case, where $T$ is the number of trie nodes. In practice this stays close to $O(L)$.
+- Lookup costs $O(L)$ when there is no backtracking, and $O(L + \min(T, 2^L))$ in the worst case, where $T$ is the number of trie nodes. The first term pays for splitting the URL, which happens even when the router is empty. Lookup also uses $O(L)$ temporary space. In practice the time stays close to $O(L)$.
 - Space is $O(\text{total segments across all patterns})$, and shared prefixes are stored once.
 
 **Variants:**

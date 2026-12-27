@@ -135,7 +135,8 @@ def earliest_all_connected(n: int, events: Sequence[Event]) -> Optional[int]:
 
     Only "friend" events are allowed here. Returns None if the group never
     becomes connected. With n <= 1 the group is connected from the start, so
-    the answer is 0. Time O(E log E + E * alpha(n)), space O(n).
+    the answer is 0. Time O(E log E + E * alpha(n)). Space O(n + E),
+    because the log is copied to sort it.
     """
     if n <= 1:
         return 0

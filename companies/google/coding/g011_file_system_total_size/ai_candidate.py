@@ -215,6 +215,9 @@ class CachedFileSystem:
     @classmethod
     def from_entities(cls, entities: Entities, root_id: str) -> "CachedFileSystem":
         fs = cls(root_id)
+        if entities[root_id][0] == "F":
+            fs.kind[root_id], fs.total[root_id] = "F", entities[root_id][1]
+            return fs
         stack = [root_id]
         while stack:
             current = stack.pop()

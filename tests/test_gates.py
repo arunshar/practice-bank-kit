@@ -31,7 +31,11 @@ def problems_of(bank, **files):
 
 
 def test_failing_solution(bank):
-    assert "solution.py must pass every test: 1/2" in problems_of(bank, solution_py=CANDIDATE)
+    problems = problems_of(bank, solution_py=CANDIDATE)
+    assert "solution.py must pass every test: 1/2" in problems
+    # The report names the test that failed, with the reason.
+    assert "FAIL: test_" in problems
+    assert "AssertionError" in problems
 
 
 def test_tests_that_cannot_fail(bank):

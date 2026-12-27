@@ -72,6 +72,7 @@ def _check_question(question: Question, timeout: float) -> Report:
     solution = run_target(question, "solution", timeout)
     if not solution.passed:
         part.problems.append(f"solution.py must pass every test: {solution.summary()}")
+        part.problems += _failed_tests(solution)
         return part
     part.blanks = 1
     part.problems += _blank_problems(question, timeout)
@@ -83,6 +84,18 @@ def _check_question(question: Question, timeout: float) -> Report:
         if found:
             part.warnings.append(f'ai_review.md may give away the number of bugs ("{found.group(0)}")')
     return part
+
+
+def _failed_tests(outcome: Outcome) -> list[str]:
+    """Name each failed test with its last line, so that a log from another machine is enough."""
+    if outcome.status != "ran":
+        return []
+    lines: list[str] = []
+    for block in outcome.output.split("=" * 70 + "\n")[1:]:
+        head, _, body = block.partition("\n" + "-" * 70 + "\n")
+        trace = body.split("-" * 70)[0].strip().splitlines()
+        lines.append(f"{head.splitlines()[0]}: {trace[-1][:300] if trace else 'no message'}")
+    return lines[:5]
 
 
 def _blank_problems(question: Question, timeout: float) -> list[str]:

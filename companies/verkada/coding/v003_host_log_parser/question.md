@@ -84,7 +84,7 @@ No variants are reported. The source suggests writing the line parser a second t
 ## Assumptions
 
 - **Signature:** The report gives none. The bank uses the three functions above, so tests can pass lines without a file.
-- **Line endings:** Only LF ends a line in a file. One trailing CRLF or LF is removed, and a lone CR inside a value is kept.
+- **Line endings:** Only LF ends a line in a file. One trailing CRLF, LF or CR is removed, and a CR inside a value is kept.
 - **Encoding:** The file is UTF-8. A leading byte order mark is dropped, and a bad byte becomes U+FFFD.
 - **Blank line:** A line that holds only whitespace yields nothing.
 - **Start of line:** The timestamp starts at the first character. Leading spaces make the line malformed.

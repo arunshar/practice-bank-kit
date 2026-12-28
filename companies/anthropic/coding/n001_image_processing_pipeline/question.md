@@ -112,12 +112,12 @@ The source leaves these points open. Each one has a stated choice here, and the 
 - **Empty input:** An empty image folder or an empty pipeline folder writes nothing. A pipeline with no steps writes an unchanged copy.
 - **Folders:** The output folder is created when it is missing. An existing output file is replaced.
 - **Output paths:** Two pairs that share one output path raise `ValueError` before any image is written.
-- **Scale:** Each new side is `int(side * factor)`, cut toward zero, and is at least 1. The nearest old pixel is used. The factor must be greater than 0.
+- **Scale:** Each new side is `int(side * factor)`, cut toward zero, and is at least 1. The nearest old pixel is used. The factor must be greater than 0. In every part, the practice library raises `ValueError` for a scale that would exceed 200,000,000 pixels.
 - **Blur:** The practice library takes the mean of a square with side $2r + 1$. The edge pixel repeats outside the image, and exact halves round up. Radius 0 changes nothing. Pillow's Gaussian blur gives other numbers, so ask which blur the expected files use.
 - **Rotate:** Positive angles turn counterclockwise. The canvas keeps its size, and uncovered pixels are black. Any finite angle is allowed.
 - **Grayscale:** The result has one channel. An image that is already gray stays the same.
 - **JSON checks:** An unknown type, a missing parameter, a text or boolean parameter, NaN, infinity, a negative radius and a fractional radius all raise `ValueError`. A radius of `3.0` counts as 3. Extra fields are ignored. Type names are case-sensitive.
 - **Errors in parts 1 and 2:** Broken JSON raises `ValueError`, and this includes JSON that is nested too deeply to read. All JSON files are checked before the first image is written. A damaged image raises `ValueError` in the caller, and outputs that are already written stay.
-- **Errors in the dirty set:** The bad cases are our guess. They are damaged images, broken JSON, unknown steps, a scale that would exceed 200,000,000 pixels, and an output that cannot be written.
+- **Errors in the dirty set:** The bad cases are our guess. They are damaged images, broken JSON, unknown steps, a scale that would exceed 200,000,000 pixels, and an output that cannot be written. An output folder that cannot be created is not one of these cases, and it still raises `OSError` for the whole run.
 - **Workers:** The default is the number of CPUs. A count below 1 raises `ValueError`.
 - **Same leading steps:** Two steps are the same when their main names and their parameters are equal. `flip_vertical` and `flip_vertically` are therefore the same step.

@@ -42,7 +42,7 @@ The space is $O(F + U)$ for $U$ users.
 **Variant 1, a real directory tree:** A directory is a Python dictionary from name to entry, and a file is a string with its text. One helper walks down the path with a loop, and a second helper returns the directory that holds the last name. `mkdir`, `touch`, `write`, `rm` and `mv` all start from that directory.
 - **Recursive removal:** `rm` deletes one dictionary entry, and Python frees everything below it. A version that must report or count the removed files needs a walk, and I would write it with an explicit stack.
 - **Moves:** `mv` moves one entry, so its cost does not depend on the size of the subtree. It must refuse a target inside the source, because the subtree would lose its link to the root. Comparing the lists of names does this safely. A comparison of raw text would confuse `/d` with `/dd`.
-- **Cost:** Each call costs $O(D)$ for a path of $D$ names. `ls` also sorts its $C$ entries in $O(C \log C)$.
+- **Cost:** Each call costs $O(D)$ for a path of $D$ names. `ls` also sorts its $C$ entries in $O(C \log C)$. `rm` of a directory also frees everything below it, which takes time linear in the number of removed entries.
 - **Flat keys or tree:** Flat keys are shorter to write and make a copy or a lookup one step. Moving or removing a directory would then need a scan of all names. A tree is better when the task has real directories.
 
 **Variant 2, a supplied helper with bugs:** The practice helper has four bugs.
@@ -83,7 +83,7 @@ The last point is a bug only if the caller does not expect the change. In our st
 **How to say it in the interview:** The assessment has no interviewer, so this talk track suits a live version or a later review.
 1. "I first separate the string commands from the storage. The methods return Python values, and one function encodes them."
 2. "I keep one record per file and one per user. The names are flat keys, because directories are never stored."
-3. "Only two helpers change the state, one that stores a file and one that drops it. Both keep the owner's used space correct."
+3. "Only two helpers change the file records, one that stores a file and one that drops it. Both keep the owner's used space correct."
 4. "A copy reads the owner from the source file. A smaller capacity drops the user's files by current size, largest first, with ties by name."
 5. "Compression is a drop and a store under a new name. Decompression checks the name and the extra space before it changes anything."
 6. "I test the exact limit and one below it, a copy of a copy, ties in the eviction, and names that are already taken. Then I compare with a slow version on random commands."

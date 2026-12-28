@@ -28,7 +28,7 @@ Notation: $p$ is the number of nodes, $S$ is the bytes in one shard, $d$ is the 
 
 | Function | Network seconds at the busiest node | Local work |
 |---|---|---|
-| `first_mode` | $(p-1)de$ | $O(pd)$ at node 0 |
+| `first_mode` | $(p-1)de$ | $O(d \log d)$ to sort at each sender and $O(pd)$ at node 0 |
 | `global_mode` | about $2\frac{p-1}{p}de + e\lceil\log_2 p\rceil$ | $O(d \log d)$ |
 | `global_median` | $O(\log R \cdot \log p \cdot c)$ for range $R$ and reply size $c$ | $O(d \log d + \log R \log d)$ |
 

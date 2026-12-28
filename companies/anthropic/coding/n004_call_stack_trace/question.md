@@ -141,5 +141,5 @@ The source states none. We choose these.
 - **Meaning of `n` and `k`:** Both are integers of at least 1. Other values, including booleans, raise `ValueError`.
 - **Leaf grouping:** A stack with fewer than `k` frames is compared as a whole, so `(g)` and `(f, g)` differ for `k = 2`.
 - **Visible parts:** The number of visible frames may differ from sample to sample. All samples in one group must fit one full stack together. An empty capture means that nothing was running, so it fits only another empty capture. If `m` is one fixed number, use `merge_stacks`, and solution.md explains why.
-- **Collapsed runs:** N is the most samples that one entry may hold. Elapsed time runs from the first sample of the entry, and a sample at exactly `max_elapsed` still belongs to it.
+- **Collapsed runs:** N is the most samples that one entry may hold. Elapsed time runs from the first sample of the entry, and a sample at exactly `max_elapsed` still belongs to it. N must be an integer of at least 1, and `max_elapsed` must be a finite number of at least 0. Other values raise `ValueError`, so pass a very large number when you want no time limit.
 - **Frame names:** A name is a non-empty string, and a stack is a list or a tuple. A plain string as a stack raises `ValueError`.

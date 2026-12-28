@@ -92,7 +92,7 @@ The source leaves these points open, so each choice below is mine.
 - **Changing files:** The tree does not change during the search. A file that disappears counts as unreadable.
 - **Equality:** `find_duplicate_files` may rely on SHA-256. `split_into_identical_groups` compares the real bytes.
 - **Work limits in the tests:** A file whose size no other file has must not be opened. Two large files of equal size that differ in the first bytes must not be read to the end. The source rewards this but does not demand the code for it.
-- **`split_into_identical_groups`:** It takes any list of file paths, and a repeated path counts once. The sizes may differ. A file that cannot be read raises its `OSError`. A `chunk_size` below 1 raises `ValueError`.
+- **`split_into_identical_groups`:** It takes any list of file paths, and a repeated path counts once. The sizes may differ. With two or more distinct paths, a file that cannot be read raises its `OSError`. A single path is never opened. A `chunk_size` below 1 raises `ValueError`.
 - **`find_duplicate_files_parallel`:** The result equals that of the base function. A `max_workers` below 1 raises `ValueError`.
 - **`DuplicateIndex`:** The caller reports each finished write and each deletion. Paths are compared as plain strings. A path that is no longer a readable regular file is dropped from the index.
 - **Listing variant:** Directory names, file names and contents hold no spaces. The contents start after the first `(` and end at the last character, which must be `)`. A string without that form raises `ValueError`. A string with only a directory is valid. The full path is the directory, a `/` and the name.

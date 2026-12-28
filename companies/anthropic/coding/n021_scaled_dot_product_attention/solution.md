@@ -10,7 +10,7 @@ The source gives only a short summary, so there was no source answer to check ag
 - What should a query with no allowed key return? I return zeros.
 - May I use `np.einsum` for every product, and do you want me to state shapes as I go?
 
-**Brute force:** Loop over every query, every key and every column, exactly as the equations read. For one head this takes $O(L_q L_k (d + e))$ time and $O(L_q L_k)$ memory. The array version does the same arithmetic, and it runs faster because compiled code replaces the Python loops. The test file uses the loop version as its reference.
+**Brute force:** Loop over every query, every key and every column, exactly as the equations read. For one head this takes $O(L_q L_k (d + e))$ time. It takes $O(L_q L_k)$ memory for the weights and $O(L_q e)$ memory for the output. The array version does the same arithmetic, and it runs faster because compiled code replaces the Python loops. The test file uses the loop version as its reference.
 
 **Optimal approach:** Attention is a soft lookup. Each query is compared with every key, the scores become weights that sum to 1, and the output is the weighted average of the values.
 
@@ -55,7 +55,7 @@ With the common choice $d = e = D/H$ and $M = D$, the total time is $O(BLD^2 + B
   $$\sum_j \sum_f \phi(q_{if}) \phi(k_{jf}) v_{jc} = \sum_f \phi(q_{if}) \Big(\sum_j \phi(k_{jf}) v_{jc}\Big)$$
 
   The bracket is one $d \times e$ matrix that all queries share. The time falls to $O((L_q + L_k) d e)$ per leading index, and no pairwise array appears. The causal version updates the bracket one token at a time. This rule gives different outputs from softmax attention, so a model must be trained with it.
-- **Write einsum yourself:** `small_einsum` records the size of each label, visits every assignment of values to labels, and adds one product to one output cell. A repeated label in one operand reads the diagonal without special code. The time is the product of all label sizes times the number of operands. A faster version transposes each operand to one common label order, inserts axes of size 1, multiplies with broadcasting and sums the unused axes.
+- **Write einsum yourself:** `small_einsum` records the size of each label, visits every assignment of values to labels, and adds one product to one output cell. A repeated label in one operand reads the diagonal without special code. The checks first read every entry of every operand. The loop then costs the product of all label sizes times the sum of the number of operands and the number of labels written in the equation. A faster version takes the diagonal for each repeated label, transposes each operand to one common label order, inserts axes of size 1, multiplies with broadcasting and sums the unused axes.
 
 **Follow-ups:**
 

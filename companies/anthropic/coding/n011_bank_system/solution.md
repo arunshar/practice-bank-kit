@@ -31,7 +31,8 @@ An online assessment has no interviewer. There you answer these questions from t
 | Account lookup through merges | $O(\log C)$ amortized, and one step when no merge happened |
 | `create_account`, `deposit`, `withdraw`, both transfers, `pay` | $O(1)$ expected |
 | `deposit` with `deposit_reclaims` | $O(k \log k)$ for $k$ pending transfers of the account, and each one ends |
-| `transfer_accept`, `get_payment_status` | one account lookup |
+| `transfer_accept` | two account lookups |
+| `get_payment_status` | one account lookup |
 | `top_spenders` | $O(A \log n)$ for $1 < n < A$, and $O(A \log A)$ for all accounts |
 | `get_balance` | $O(\log H)$ |
 | `get_history` | $O(H)$ |

@@ -454,7 +454,7 @@ def run_one_turn(question: str, model: Model, book: PriceBook) -> AgentResult:
     except PlanError as exc:
         answer, status = "", "bad_plan"
         result = _tool_result(calls[0]["id"], str(exc), True)
-    # The transcript stays valid, so a caller can hand a bad plan to the normal loop.
+    # The transcript stays valid. run_agent cannot resume it yet, so that needs a change to the loop.
     messages += [{"role": "assistant", "content": content}, {"role": "user", "content": [result]}]
     return AgentResult(answer, status, 1, 1, messages)
 

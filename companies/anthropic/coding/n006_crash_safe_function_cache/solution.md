@@ -44,13 +44,13 @@ The source also names a second way to keep the order, which is to save an access
 | Miss | the key and the function, plus a copy of the result | one record with the key and the result |
 | Recovery | linear in the bytes of the file | none, or one truncation |
 
-The sort compares items by their JSON text, so nested sets write their inner text again at each level. A nesting depth of $d$ can add $O(sd)$ work, which matters only for very deep arguments.
+The sort compares items by their JSON text, so nested dictionaries and sets write their inner text again at each level. A nesting depth of $d$ can add $O(sd)$ work, which matters only for very deep arguments.
 
 In `DurableLRU`, no cost for one access depends on $C$, given average constant time for the hash table. Memory during recovery is proportional to the distinct keys in the file. This can be more than $C$ until the final trim.
 
 **Variants:**
 
-1. **Three-part key:** `simple_key` is the one-line version above. State its two weaknesses aloud. It fails on values such as sets, and it merges tuples with lists.
+1. **Three-part key:** `simple_key` is the one-line version above. State its weaknesses aloud. It fails on values such as sets, it merges tuples with lists, and it can give two keys to equal dictionaries that are passed by position.
 2. **Append-only log:** `AccessLogLRU` writes `{key, value}` on every access. A hit costs more bytes than a `touch` record, but each line can be understood alone. Recovery could therefore read the file backward and stop after $C$ distinct keys. The code reads forward, because that is shorter and the result is the same.
 3. **Bounded file:** `BoundedLogLRU` rewrites the file when it has more than $M$ records, where $M$ is `max_records`. It writes one `set` record per entry, oldest first, into a temporary file. It syncs that file and then swaps the names with `os.replace`. A crash leaves either the old file or the new one, and both give the same state. A rewrite writes at most $C$ records and happens after at least $M - C$ further accesses. With $M \ge 2C$, this adds at most one extra record per access on average.
 

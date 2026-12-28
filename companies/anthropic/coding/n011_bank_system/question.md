@@ -184,7 +184,7 @@ After these calls, `get_history(108, "bo")` returns `[(4, "deposit", 100), (5, "
 
 **Other expiry rules (coded as the option `hold_time`):** The value is the time in milliseconds, and `None` means that a transfer never expires.
 
-**Other rates and waits (coded as the options `cashback_percent` and `cashback_delay`):** The defaults are the reported 2 and 86,400,000. The options are ours.
+**Other rates and waits (coded as the options `cashback_percent` and `cashback_delay`):** The defaults are the reported 2 and 86,400,000. The options are ours. A `hold_time` other than `None` must be an integer of at least 1, and so must `cashback_delay`. The value of `cashback_percent` must be an integer from 0 to 100. The constructors raise `ValueError` for other values.
 
 ## Follow-ups
 

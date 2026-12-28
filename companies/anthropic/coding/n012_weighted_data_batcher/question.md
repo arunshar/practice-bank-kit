@@ -134,5 +134,5 @@ ShardedRegistry(registry, 2, 3).get_iterator("A", offset=1)  -> A5
 9. `load_state_dict` raises `ValueError` for a missing key, a bad value, a different `batch_size`, a different `on_exhausted` value, or a state from the other class. The batcher then keeps its old state.
 10. The weights in a loaded state replace the weights of the constructor, because the weights may have changed before the save.
 11. `set_weights` keeps the position of every dataset, including a dataset that leaves and comes back later. A new dataset starts at 0. The count for the exact share starts again at that point.
-12. The same `seed` gives the same `StochasticDataBatcher` run on the same Python version. Other code that uses the `random` module has no effect on it.
+12. The `seed` is an integer, and any other value raises `ValueError`. The same `seed` gives the same `StochasticDataBatcher` run on the same Python version. Other code that uses the `random` module has no effect on it.
 13. A `rank` outside `[0, world_size)`, a `world_size` below 1 or a negative `offset` raises `ValueError` in `ShardedRegistry`.

@@ -82,7 +82,7 @@ The first three come from the source. The bank added the last three to make the 
 - **Cost of a transfer:** The source does not say how links are measured. A payload of `L` bytes keeps the sender busy for `L` seconds and the receiver busy for `L` seconds. A node does one transfer at a time, and a transfer can use both ends at once. There is no fixed cost per message, and computing is free. The finish time is the latest clock over all nodes.
 - **Memory:** One node can hold a table of its own different values and counts. It cannot reread its data for free.
 - **Buffering:** `send` never blocks on the receiver.
-- **Bad input:** A value outside 32 bits, a count below 1, a part that ends inside a value, `chunk_bytes < 1`, `summary_size < 1`, a negative width or budget, NaN, or a worker id outside its range raises `ValueError`.
+- **Bad input:** A value outside 32 bits, a count below 1, a part that ends inside a value, `chunk_bytes < 1`, `summary_size < 1`, a negative width or budget, NaN, or a worker id outside its range raises `ValueError`. `mode_with_plain_recv` does not check the range of its values, so the 32-bit rule does not apply to it.
 - **Floats:** They are 64-bit, infinities are allowed, and `-0.0` counts as `0.0`.
 - **Element budget:** It is a limit over all nodes together. Counts and control messages do not use it, and 0 forbids sending elements. The tests treat an exact fit as allowed.
 - **Smaller harness:** `recv()` does not say who sent the data. Objects from one sender keep their order, and objects from different senders arrive in any order.

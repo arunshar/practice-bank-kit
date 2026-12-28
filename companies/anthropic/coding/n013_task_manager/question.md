@@ -178,4 +178,4 @@ The source shows no follow-ups. These questions were written for this bank.
 18. **Mixed run:** The look-back includes all changes at `at_timestamp` itself. An `at_timestamp` later than `timestamp` raises `ValueError`. An assignment ends at its finish time or its completion time, whichever comes first.
 
 **Both shapes:**
-19. **Invalid values:** A time below 1, a decreasing timestamp, a negative priority or quota, a `ttl` below 1, a `bool` used as a number, or a name or description that is not a string raises `ValueError`. The call changes nothing, and the clock does not move.
+19. **Invalid values:** A time below 1, a decreasing timestamp, a negative priority or quota, a `ttl` below 1, a `bool` passed as one of these values, or a name or description that is not a string raises `ValueError`. The call changes nothing, and the clock does not move.

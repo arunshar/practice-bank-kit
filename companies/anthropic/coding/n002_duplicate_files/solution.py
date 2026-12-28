@@ -134,8 +134,8 @@ def split_into_identical_groups(
     """Return the groups of two or more paths whose files have the same bytes.
 
     The comparison is exact. A repeated path counts once. Groups and paths are
-    sorted. Raise ValueError if chunk_size is below 1. An OSError from a file
-    that cannot be read passes through.
+    sorted. Raise ValueError if chunk_size is below 1. With two or more distinct
+    paths, an OSError from a file that cannot be read passes through.
     """
     if chunk_size < 1:
         raise ValueError("chunk_size must be at least 1")

@@ -36,7 +36,8 @@ A simpler rule gives the slot to the largest credit, and it is a good answer in 
 | Operation | Exact shares | Random names |
 |---|---|---|
 | `next_batch` | $O(B + K^2)$, or $O(B + K \log K)$ with a heap | $O(B \log K + K)$ |
-| `state_dict` and `load_state_dict` | $O(K \log K)$ with the name sort | $O(K \log K)$ plus 625 generator words |
+| `state_dict` | $O(K)$ | $O(K)$ plus 625 generator words |
+| `load_state_dict` | $O(K \log K)$ with the name sort | $O(K \log K)$ plus 625 generator words |
 | First batch after a resume | at most $K$ opens and $B$ reads | at most $K$ opens and $B$ reads |
 | Memory | $O(B + K)$ | $O(B + K)$ |
 

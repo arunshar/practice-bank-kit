@@ -75,7 +75,7 @@ while start < len(text):
 
 1. **Large vocabulary and short text, or small vocabulary and long text:**
    - The trie wins on a large vocabulary with long tokens when it is already built. It stops at the first missing child, while the bounded loop tries up to $L$ slices.
-   - Building the trie costs $O(S)$. For one short text and a new vocabulary, that cost is larger than the whole bounded loop. So the trie pays off only when many texts share it.
+   - Building the trie costs $O(S)$. For one short text and a new vocabulary, that cost is larger than the whole bounded loop. So the trie pays off when many texts share it, or when one text is very long.
    - With a small vocabulary, $L$ is usually small. The bounded loop then does a few fast dictionary lookups per position, so it stays close to the trie.
    - I measured this code on one laptop with Python 3.14, taking the best of three runs on random letters. The numbers are only a rough guide.
 
@@ -91,7 +91,7 @@ while start < len(text):
    - First decode the bytes step by step, because a chunk can end inside a UTF-8 character. An incremental decoder holds the unfinished bytes.
    - A match may be emitted only when no longer token is possible. After `app` the stream must wait for the next character or for the end.
    - A simple version keeps the pending characters in a buffer and scans the buffer again after a near miss. The buffer never needs more than $L$ characters.
-   - The linked trie avoids that second scan. Its whole matching state is one node, so the memory per stream is constant after the shared tables are built.
+   - The linked trie avoids that second scan. Its whole matching state is one node. `StreamTokenizer` builds its own tables in each instance, so a server with many streams should build them once and share them. The memory for each extra stream is then constant.
    - When the walk reaches a node with no children, the id is emitted at once. `finish` settles what is left.
    - With merging, one flag must survive between chunks. Otherwise a run that crosses a chunk border gives two unknown ids.
    - A byte-level trie also works. It then needs a rule that one unknown covers a full character.
@@ -100,7 +100,7 @@ while start < len(text):
    - The strings do not depend on each other, so each worker can encode its own batch. Results carry their input index, so the order is easy to restore.
    - Equal numbers of strings are not equal work. One very long string can keep a worker busy while the others wait. So I balance by total length. I sort the strings from long to short and give each one to the lightest batch. Graham proved that this method stays within $4/3$ of the best largest load.
    - In standard CPython, threads do not speed up this work, because the global interpreter lock lets one thread run Python code at a time. Use processes, or native code that releases the lock.
-   - Send the vocabulary to each worker once and send strings in batches. Many tiny tasks would spend their time on copying data between processes.
+   - Ideally, send the vocabulary to each worker once and send strings in batches. `tokenize_many` is simpler than that. With a process pool it sends the vocabulary with every batch, and it builds a new `Tokenizer` for each batch, so keep the batch count small when the vocabulary is large. Many tiny tasks would spend their time on copying data between processes.
    - A pool that hands out many medium batches on demand is another good choice. It also handles workers with different speeds.
    - One huge string is harder, because a cut in the middle can split a token. The left-to-right rule means that a later part depends on where the earlier part ended.
 

@@ -15,7 +15,7 @@ The source describes the round and does not name the task. This solution answers
 
 **Optimal approach:** The key insight is that a prompt is a guess and the harness is the measurement. Build the measurement first, and then change one thing in the prompt at a time.
 
-1. **Prompt designs:** The `plain` prompt is the baseline. The `defined` prompt adds the meaning of each label, a rule for messages that fit two labels, and a statement that the message is data. The `defined_with_shots` prompt adds four shots on the borders between labels. For example, an invoice page that shows an error is a bug. Each step adds one idea, so a change in the score has a clear cause.
+1. **Prompt designs:** The `plain` prompt is the baseline. The `defined` prompt adds the meaning of each label, a rule for messages that fit two labels, and a statement that the message is data. The `defined_with_shots` prompt adds four shots on the borders between labels. For example, an invoice page that shows an error is a bug. The `defined` step adds several things at once, so if it changes the score, add them one at a time to find the cause. The last step changes only the shots.
 2. **Output contract:** The model may write its reasoning first, and it puts the final answer in one tag. The parser reads only the last complete tag pair and accepts only a listed label. It never guesses from loose text.
 3. **Escaped input:** The message text is escaped, so it cannot close its own tag or add a fake answer tag to the prompt.
 4. **Failure handling:** Each example ends as `ok`, `unparsed` or `error`. The run always finishes, and the raw output is kept for reading later.
@@ -29,7 +29,8 @@ After the first run, read the wrong records before you edit the prompt. Group th
 **Complexity:** Let $n$ be the number of examples, $L$ the number of labels, $a$ the attempt limit and $w$ the number of workers.
 
 - `evaluate` makes at most $an$ calls. With enough rate limit, the waiting time falls by a factor of about $w$.
-- `render_prompt` and `parse_label` are linear in the text length plus the size of the label list.
+- `render_prompt` is linear in the length of the full prompt, which holds the instructions, the labels, the shots and the message.
+- `parse_label` is linear in the output length plus the total length of the labels.
 - `label_metrics` takes $O(n + L)$ time. `compare_records` takes $O(n)$ time, plus the sum of up to $n/2$ binomial terms on large integers.
 - Records take $O(n)$ space, plus the raw outputs.
 

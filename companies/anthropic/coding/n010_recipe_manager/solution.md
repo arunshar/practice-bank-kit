@@ -21,7 +21,7 @@ Nobody answers questions in an online assessment. Read the visible sample tests 
 5. The version number is the position in the list plus one. Nothing is ever removed from the middle, so a number is not used twice while the recipe exists.
 6. The sort key is `(ingredient count, ID key)`. The ID key places digit IDs first by value and other IDs after them as text.
 
-**Why it is optimal:** An add or edit must read its $k$ ingredients to store them, so $\Omega(k)$ time is needed, and `_append` adds only expected constant work. A rollback takes expected $O(1)$ time. A history or a listing takes time at least linear in its output, and the history method matches that. A listing also has to order the recipes. String IDs can arrive in any order, so an ordering that works by comparisons needs $\Omega(R \log R)$ comparisons in the worst case, and the sort matches that. The search scan does extra work when few recipes match, and follow-up 3 covers that case.
+**Why it is optimal:** An add or edit must read its $k$ ingredients to store them, so $\Omega(k)$ time is needed, and `_append` adds only expected constant work. A rollback takes expected $O(1)$ time. A history or a listing takes time at least linear in its output, and the history method matches that. A listing also has to order the recipes, and this design sorts them on each call. It is not optimal for repeated listings. A balanced search tree that stays in order would make each listing linear in $R$ plus the output, at the price of $O(\log R)$ extra comparisons on each write. The search scan does extra work when few recipes match, and follow-up 3 covers that case.
 
 **Complexity:** Let $k$ be the number of ingredients in a call, $R$ the number of recipes, $m$ the number of matches, and $I$ the number of ingredients in the output. Dictionary bounds are expected time, and names and IDs are treated as short.
 
@@ -35,12 +35,12 @@ Nobody answers questions in an online assessment. Read the visible sample tests 
 | `get_all_recipes` | $O(R \log R + I)$ |
 | `get_recipe_history` | linear in the output |
 
-Space is linear in the text of all added and edited versions, plus one reference per rollback.
+Space is linear in the text of all added and edited versions, plus one reference per rollback and the ID and username of each registered user.
 
 **Variants:**
 
 - **V1, permissions:** `OwnedRecipeManager` overrides `_can_edit`, which both `edit_recipe` and `rollback_recipe` call. It also overrides `_after_delete`, which `delete_recipe` calls. The owner and the set of editors live in two dictionaries, and a delete clears both. If they were not cleared, a new recipe with the same ID would inherit the old owner. The real assessment may pass the owner in another way, so read its signatures.
-- **V2, chefs, ratings and orders:** `ChefRecipeManager` keeps each user's latest rating per recipe, so a second rating replaces the first. It also keeps a count and a sum per chef, and it updates them by the difference. A ranking of $C$ chefs costs $O(C \log C)$. The averages are compared as exact fractions, so rounding cannot break or create a tie. "Most rated" can mean the most ratings or the best average, so the choice is a constructor option. Only the function names come from the source.
+- **V2, chefs, ratings and orders:** `ChefRecipeManager` keeps each user's latest rating per recipe, so a second rating replaces the first. It also keeps a count and a sum per chef, and it updates them by the difference. A ranking of $C$ chefs costs $O(C \log C)$. The averages are compared as exact fractions, so rounding cannot break or create a tie. "Most rated" can mean the most ratings or the best average, so the choice is a constructor option. Only five function names come from the source. The names `rank_chefs` and `get_user_orders` are ours, and so are the rules.
 - **V3, MLE candidates:** The task is the same, so the same preparation covers it.
 
 **Follow-ups:**

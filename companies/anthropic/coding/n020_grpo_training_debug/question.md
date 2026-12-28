@@ -328,7 +328,7 @@ The source shows no examples. These are mine.
 
 ## Constraints
 
-- The source gives no sizes. The tests use at most 5 token types, 3 prompts and 4 positions. The one exception is a sampling test with 4000 completions.
+- The source gives no sizes. The tests use at most 5 token types, 3 prompts and 5 positions. The one exception is a sampling test with 4000 completions.
 - `group_size` is at least 2, `max_len` is at least 1 and `clip_eps` is at least 0.
 - Keep every public name and signature. The repaired functions raise `ValueError` on bad shapes, bad masks, non-finite rewards, and prompt or token numbers outside the table.
 - Use the standard library only.

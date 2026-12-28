@@ -117,6 +117,6 @@ The source shows no follow-ups. These are likely ones, written by this bank.
 10. **TTL of 0:** the answer serves the query that fetched it and the queries that were waiting for it. No later query reuses it.
 11. **Different TTLs at one name:** only the records in the answer count. A dead `MX` record does not end the life of the `A` answer.
 12. **New answer:** it replaces everything kept for that name. A failed refresh changes nothing that is kept.
-13. **Missing type:** a kept name without the asked type is asked again, because `NoRecord` is an error and errors are never kept.
+13. **Missing type:** a kept name that has neither the asked type nor a `CNAME` is asked again, because `NoRecord` is an error and errors are never kept.
 14. **Clock:** it does not go backward. It is safe to call from several threads and does not call the resolver.
 15. **Sources:** a source may be called from several threads at once and does not call the resolver.

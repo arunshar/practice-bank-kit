@@ -108,7 +108,7 @@ The source shows no follow-ups. We added these.
 
 Each choice is ours unless a line says otherwise. Ask about these points in a live round, and check them against the visible tests in the assessment.
 
-1. **Employee ids:** `add_employee` takes no id and returns `None` in the source, although every other method needs an id. The source example uses `"e1"`, so we number employees from 1 in the order they are added. Two employees may share a name.
+1. **Employee ids:** `add_employee` takes no id and returns `None` in the source, although other methods refer to an employee by id. The source example uses `"e1"`, so we number employees from 1 in the order they are added. Two employees may share a name.
 2. **Id order:** Ids are compared as strings, so `"e10"` comes before `"e2"`.
 3. **Unknown id:** Every method raises `ValueError`.
 4. **Pay unit:** The rate counts per time unit. The source calls it an hourly salary, but its example multiplies the rate by plain time units.

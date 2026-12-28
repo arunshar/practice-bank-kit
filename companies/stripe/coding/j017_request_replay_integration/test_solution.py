@@ -198,7 +198,7 @@ class ReplayTests(unittest.TestCase):
         for value in (-1, True, 1.0, "1"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 replay([], scripted(), learn_from=value)
-        for value in ((), "id"):
+        for value in ((), "id", 42, True, {"id": 1}, {"id"}, iter(["id"])):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 replay([], scripted(), id_fields=value)
 

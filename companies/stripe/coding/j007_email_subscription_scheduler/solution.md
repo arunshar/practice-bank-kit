@@ -28,7 +28,7 @@ A `"start"` email does not depend on the end date, so it carries a marker that n
 
 **Why it is optimal:** Task 1 contains sorting. Give $U$ users different account dates and use the schedule `{"start": "Welcome"}`. The output then lists the dates in sorted order, so any comparison-based method needs $\Omega(U \log U)$ comparisons in the worst case. The heap meets this bound when $S$ is constant and there are no changes. Printing $K$ emails also takes $\Omega(K)$ time. With many renewals the heap can create stale events that are never printed, so follow-up 5 gives a tighter method for that case. Bucketing by day can avoid comparison sorting when the day range is small.
 
-**Complexity:** Let $R$ be the number of renewals and $N = U S + C + R S$ the number of events that are ever created. The time is $O(N \log N)$, because each event enters and leaves the heap once. The space is $O(N)$. Building the first heap takes linear time.
+**Complexity:** Let $R$ be the number of renewals and $N = U S + C + R S$ the number of events that are ever created. The time is $O(U + S + N \log(N + 1))$, because the code reads each user and each schedule rule once, and each event enters and leaves the heap once. The space is $O(U + S + N)$. Building the first heap takes linear time.
 
 **Variants:**
 

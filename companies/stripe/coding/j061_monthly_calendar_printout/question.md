@@ -90,7 +90,7 @@ The only reported progression is the three-part phone screen form. The next two 
 
 - **Part 1 output:** The source gives no format. The function returns one of `Sun`, `Mon`, `Tue`, `Wed`, `Thu`, `Fri` or `Sat`.
 - **Invalid input:** The source does not say what to do. A year or month outside the limits, a day that the month does not have, or a malformed line raises `ValueError`.
-- **Input line:** The two numbers use the ASCII digits `0` to `9`. Extra spaces and leading zeros are accepted, and signs are rejected.
+- **Input line:** The two numbers use the ASCII digits `0` to `9`. Extra spaces and leading zeros are accepted, and signs are rejected. A number with more than 4300 digits, leading zeros included, raises `ValueError` under Python's default limit on integer conversion.
 - **Return value:** The function returns the lines joined by newlines with no final newline. Printing it adds one newline.
 - **Last week:** The last week stops after the last day. The output has no blank week line.
 - **Title width:** The title stays centered in 27 characters for every choice of leftmost column.

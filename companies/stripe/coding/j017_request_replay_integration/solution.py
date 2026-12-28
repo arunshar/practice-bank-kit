@@ -248,7 +248,7 @@ def replay(
         learn_from = len(log)
     if isinstance(learn_from, bool) or not isinstance(learn_from, int) or learn_from < 0:
         raise ValueError("learn_from must be None or an integer of at least 0")
-    if isinstance(id_fields, str) or not id_fields:
+    if isinstance(id_fields, str) or not isinstance(id_fields, Sequence) or not id_fields:
         raise ValueError("id_fields must be a non-empty sequence of names")
 
     result = ReplayResult()

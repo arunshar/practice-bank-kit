@@ -389,6 +389,9 @@ class WriterTest(unittest.TestCase):
         self.assertEqual(writer.result(), '{"a":true}')
         with self.assertRaises(RuntimeError):
             writer.number(1)
+        for value in (True, False):
+            with self.subTest(value=value), self.assertRaises(JsonDataError):
+                JsonWriter().number(value)
 
 
 class AdapterTest(unittest.TestCase):

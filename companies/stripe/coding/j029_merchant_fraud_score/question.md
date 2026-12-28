@@ -59,7 +59,7 @@ transactions = [            # rules, in the same order
 
 - The source gives no size limits. Plan for about $10^5$ transactions and $10^5$ merchants.
 - Every number in the input is a whole number that is zero or greater.
-- Every score fits in a signed 64-bit integer. In Variant 1, the product of all shared factors fits as well.
+- Every score fits in a signed 64-bit integer. In Variant 1, the product of all shared factors that are not zero fits as well.
 - Use the standard library only.
 
 ## Variants

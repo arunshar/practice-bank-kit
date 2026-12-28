@@ -24,7 +24,7 @@ In the source sample, the file has two lines. If the bank confirms both and the 
 
 **Why it is optimal:** Suppose a correct program never looks at some clearing entry, bank record or dispute. Changing that item can change the report, but the program would give the same answer as before. So every correct program must read all the input, which takes $\Omega(N + M + D)$ time. The ID join meets this bound in expected time.
 
-**Complexity:** Reading, formatting and matching by ID take $O(N + M)$ expected time, and the disputes add $O(D)$. All fields have a bounded width, so one comparison costs constant time. The space is $O(N + M + D)$. The time variant takes $O(N \log N + M \log M)$ time because of sorting. The network time will usually be larger than all of this.
+**Complexity:** Let $L$ be the total number of characters in the merchant names, the bank IDs, the dispute IDs, the statuses and the transaction IDs that the service sends. None of these strings has a length limit. Reading and matching by ID take $O(N + M + L)$ expected time, and the disputes add $O(D)$. Each line of the clearing file has a fixed width, so writing and parsing the file take $O(N)$ expected time. The function `format_payments` pads every merchant name to the longest one. If that name has $w$ characters, the printed table takes $O(N(w + 1))$ time and space, which can be far more than the size of the input. The rest of the program takes $O(N + M + D + L)$ space. The time variant takes $O(N \log N + M \log M + L)$ expected time because of sorting. The network time will usually be larger than all of this.
 
 **Variants:**
 

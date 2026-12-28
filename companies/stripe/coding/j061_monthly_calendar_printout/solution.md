@@ -23,7 +23,7 @@ For the layout, make a list that starts with one blank cell for each column befo
 
 **Why it is optimal:** At most 11 months come before the target month, and a month has at most 31 days. So every loop has a fixed bound. The output has at most 8 lines of at most 27 characters. The running time is therefore constant, and no method can do asymptotically better than constant time.
 
-**Complexity:** $O(1)$ time and $O(1)$ space. This treats arithmetic on numbers up to 9999 as constant time.
+**Complexity:** $O(1)$ time and $O(1)$ space. This treats arithmetic on numbers up to 9999 as constant time. The function `calendar_from_line` also reads its input line, so it needs $O(L)$ time and space for a line of $L$ characters.
 
 **Variants:**
 

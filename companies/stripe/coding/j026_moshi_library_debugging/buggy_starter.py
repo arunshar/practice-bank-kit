@@ -411,6 +411,8 @@ class JsonWriter:
 
     def number(self, value: Union[int, float]) -> None:
         """Write an int of 64 bits or a finite float."""
+        if isinstance(value, bool):
+            raise JsonDataError("A boolean is not a number")
         if isinstance(value, float):
             if not math.isfinite(value):
                 raise JsonDataError(f"JSON has no form for {value}")

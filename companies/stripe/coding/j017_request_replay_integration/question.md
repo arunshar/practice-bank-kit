@@ -108,7 +108,7 @@ The source shows no follow-ups. These are the ones I would expect, and they are 
 
 ## Assumptions
 
-1. **Log format:** The log is a JSON array of entries with `request` and `response`. The request needs a non-empty `method` and a `path` that starts with `/`. A status is an integer from 100 to 599. Anything else raises `ValueError`. An empty array is valid.
+1. **Log format:** The log is a JSON array of entries with `request` and `response`. The request needs a non-empty `method` and a `path` that starts with `/`. A status is an integer from 100 to 599. Anything else raises `ValueError`. An empty array is valid. Python's `json` module limits how deeply the log text can be nested, and a log beyond that limit also raises `ValueError`.
 2. **Failing request:** A request fails when its live status is not equal to its recorded status. A recorded 404 that is again 404 is fine. A 200 in place of a recorded 201 is a failure. A broken connection or a timeout, which `send` raises as `OSError`, is a failure with response `None`.
 3. **What an id is:** An id is the value of a response field named `id`, at any depth. `id_fields` can name other fields. The value must be a string of ASCII letters, digits, `_` and `-`. Any other value is not an id.
 4. **Matching old to new:** The recorded and live bodies are compared field by field. Objects match by key, and lists match by position.

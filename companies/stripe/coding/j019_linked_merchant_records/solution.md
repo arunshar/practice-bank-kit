@@ -41,8 +41,9 @@ This gives the right score. Suppose $m$ and $x$ agree exactly on the set $E$. Th
 | Function | Time | Extra space beyond the parsed rows |
 |---|---|---|
 | Parts 1 and 2 | $O(nF)$ | $O(k)$ |
-| Part 3 | $O(nF2^F)$ expected | $O(kF2^F)$ plus the answer |
-| Any number of hops, all groups | $O(nF2^F)$ expected | $O(nF2^F)$ |
+| Part 3 | $O(nF2^F)$ expected | $O((k+1)F2^F)$ plus the answer |
+| Any number of hops | $O(nF2^F)$ expected | $O(nF2^F)$ |
+| All groups | $O(nF2^F + n \log n)$ expected | $O(nF2^F)$ |
 
 The parsed rows use $O(nF)$ space. Three fields give at most 7 sets. The limit of 8 fields gives at most 255. With many more fields, use the plain loops or a lookup table per single field.
 

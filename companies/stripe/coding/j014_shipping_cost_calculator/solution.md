@@ -33,7 +33,7 @@ Only step 4 changes between Part 2 and Part 3. The code keeps that decision in o
 |---|---|---|
 | `flat_shipping_cost` | $O(L)$ | $O(P)$ |
 | `tiered_shipping_cost`, `mixed_shipping_cost`, `volume_shipping_cost` | $O(L + P \cdot T \log T)$ | $O(P + T)$ |
-| `ShippingQuoter(rates)` for $R$ tiers in all | $O(R \log T)$ | $O(R)$ |
+| `ShippingQuoter(rates)` for $R$ tiers and $C$ countries in all | $O(C + R \log T)$ | $O(C + R)$ |
 | `quote` | $O(L + P \log T)$ | $O(P)$ |
 
 The time does not depend on the quantity, apart from the cost of arithmetic on large integers.

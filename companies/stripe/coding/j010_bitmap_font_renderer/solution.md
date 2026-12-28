@@ -23,11 +23,11 @@ For wrapping, keep one number, which is the width of the open line without a gap
 
 | Function | Time | Extra space beyond the output |
 |---|---|---|
-| `render` | $O(F + n + H \cdot W)$ | $O(n)$ |
-| `render_wrapped` | $O(F + n + H \cdot W)$ | $O(n)$ |
+| `render` | $O(F + n + H \cdot W)$ | $O(n + g)$ |
+| `render_wrapped` | $O(F + n + H \cdot W)$ | $O(n + H \cdot W)$ |
 | `decode` | $O(F + H \cdot W)$ on average, with hashing | $O(F)$ |
-| `compress`, `decompress` | linear in the input plus the output | $O(W)$ |
-| `render_word_wrapped` | $O(F + n + H \cdot W)$ | $O(n)$ |
+| `compress`, `decompress` | linear in the input plus the output | $O(H \cdot W + H)$ for `compress`, $O(W)$ for `decompress` |
+| `render_word_wrapped` | $O(F + n + H \cdot W)$ | $O(n + H \cdot W)$ |
 | `decode_mixed` | $O(W \cdot (F + G \cdot g \cdot h))$ worst case | $O(F + H \cdot W)$ |
 
 Here $G$ is the number of glyphs, $g$ is the gap and $h$ is the glyph height. The `decompress` bound holds because a count can never pass 1,000,000 before the code stops. These bounds treat a glyph as having at least one row and one column, which the checks enforce.

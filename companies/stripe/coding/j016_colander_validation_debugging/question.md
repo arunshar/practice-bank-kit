@@ -123,11 +123,11 @@ The source reports none. These are mine.
 
 - **Real code:** The source does not show the planted lines. The starter plants causes that match the three reports, and the real checkout may differ in names and details.
 - **Causes and reports:** One report can have more than one cause in the starter. The source describes one fix for each report.
-- **Null-like values:** Only `null` and `None` count. The values `""`, `0`, `False` and `{}` are data when the library serializes.
+- **Null-like values:** Only `null` and `None` count. The values `""`, `0`, `False` and `{}` are data when the library serializes. When the library deserializes, an empty string counts as an absent value. In that case `missing` applies, and a node without `missing` raises `Required`.
 - **Empty and null-only lists:** For a `Sequence`, `[]` and a list that holds only null-like items both mean "no data". The node's `default` then applies. Without a node default, `[]` stays `[]`, and each null item gets the default of the item node.
 - **Fixed-length lists:** For a `Tuple`, `[]` means one null for each position. The node's `default` applies first, and otherwise each child applies its own. A non-empty list of the wrong length is still an error, even when it holds only nulls.
 - **Nesting:** `[[]]` is not a null-only list, because its item is a list. The inner node handles the inner list by itself.
-- **Deserialization:** An empty list stays an empty list there, because report 3 covers only serialization.
+- **Deserialization:** A `Sequence` keeps an empty list as an empty list, because report 3 covers only serialization. A `Tuple` rejects `[]` there because the length is wrong.
 - **Failed field without a message:** The key stays, and its value is `""`, or `[]` with `separator=None`.
 - **Equal messages:** Two validators that give the same text both appear. One error object gives its messages only once to a key, even when several paths with that key pass through it.
 - **Whitespace and other types:** A message of spaces is kept. A message that is not a string is shown with `str`.

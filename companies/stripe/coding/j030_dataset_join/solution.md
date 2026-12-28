@@ -31,7 +31,7 @@ The dictionary holds a list for each key from the start, so Part 3 needs no rewr
 
 **Why it is optimal:** Take the rules in the Assumptions, where every row must have the right number of fields. Changing one character of any row into a comma can turn a valid input into an invalid one, so a correct function must read all of both tables in the worst case. It must also write the whole output. So any solution needs $\Omega(L + R + O)$ time, and the approach reaches this bound in expected time.
 
-**Complexity:** The time is $O(L + R + O)$ expected, because dictionary operations take expected constant time after a key is hashed. The extra space is $O(R)$ for the right rows, plus $O(O)$ for the returned list. The output can hold up to $l \cdot r$ rows when all rows share one key, and no algorithm can avoid writing them.
+**Complexity:** The time is $O(L + R + O)$ expected, because dictionary operations take expected constant time after a key is hashed. The extra space is $O(R)$ for the right table and $O(O)$ for the returned list, plus space linear in the longest left row while that row is being processed. The output can hold up to $l \cdot r$ rows when all rows share one key, and no algorithm can avoid writing them.
 
 **Variants:**
 
@@ -42,7 +42,7 @@ The dictionary holds a list for each key from the start, so Part 3 needs no rewr
 - **Large sorted inputs (`join_sorted_streams`):** This is a merge join.
   - Hold one right group in memory, which is all right rows with the current key. For each left row, move the right side forward past the smaller keys and collect the group that equals the left key.
   - Several left rows with the same key reuse the held group. A version that moves both sides forward after one match gets many-to-many keys wrong.
-  - The time is $O(L + R + O)$, and the memory is the size of the largest right group.
+  - The time is $O(L + R + O)$. The memory is linear in the two headers, the longest left row, the longest right row and the largest right group.
 
 **Follow-ups:**
 

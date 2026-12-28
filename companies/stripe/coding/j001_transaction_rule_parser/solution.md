@@ -30,7 +30,7 @@ The left-to-right rule becomes a simple loop. The loop holds a running result. T
 
 **Complexity:** Let $L$ be the total length of the rules, $K$ the total number of terms and $T$ the number of transactions. Field values and literals have bounded length.
 
-- **Time:** Parsing takes $O(L)$ and all decisions take $O(T \cdot K)$ in the worst case.
+- **Time:** Parsing takes $O(L)$ and all decisions take $O(T \cdot (1 + K))$ in the worst case, because an empty rule list still returns $T$ defaults.
 - **Space:** The parsed rules take $O(L)$, and the call depth is $O(d)$ for a nesting depth $d \le 100$.
 
 **Variants:**

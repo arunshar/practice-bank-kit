@@ -62,7 +62,7 @@ elif char == "|" and not awaited:
 
 **Complexity:**
 
-- `scan_expression` takes $O(m)$ time for $m$ characters and $O(d)$ extra space for bracket depth $d$.
+- `scan_expression` takes $O(m)$ time for $m$ characters. The bracket stack takes $O(d)$ space for bracket depth $d$, and the copies of the expression and the filter list take up to $O(m)$ space.
 - `expression_source` takes time linear in the size of the tree plus the output, and its recursion depth follows the depth of the tree.
 - Compiling a template of $n$ characters takes $O(n)$ scanning work when every tag and expression is well formed. Each generated line is indented once per open block, and Python accepts fewer than 100 levels. Add to this the time that Python needs to parse and compile the generated code.
 - `resolve` makes one file check per directory, so it costs $O(k)$ checks for $k$ directories.

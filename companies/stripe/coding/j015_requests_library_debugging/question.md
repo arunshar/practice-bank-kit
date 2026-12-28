@@ -23,7 +23,7 @@ practicebank blank j015 --force     # bring back the blank exercise
 - `Session(transport, max_redirects=30)` has `request(method, url, *, data, headers, params, allow_redirects=True)`, `get(url, ...)`, `post(url, data, ...)` and `send(prepared, allow_redirects=True)`. Each one returns the final `Response`.
 - `PreparedRequest()` has `prepare(method, url, headers, data, params)`, `prepare_body(data)` and `copy()`. Its fields are `method`, `url`, `headers` and `body`.
 - `Response` has `status_code`, `headers`, `content`, `url`, `request`, `history` and the property `is_redirect`.
-- `super_len(data)` returns the number of bytes that a body will send, or `None` when that is unknown.
+- `super_len(data)` returns the number of bytes that a body will send, or `None` when that is unknown. It expects a body that is already bytes or a stream. `prepare_body` turns a string or a form into bytes before it calls `super_len`, so a raw string gives `None`.
 - The errors are `ReadTimeout`, `TooManyRedirects` and `UnrewindableBodyError`.
 
 **The transport:** `transport(request)` takes a `PreparedRequest` and returns a `Response`. It reads the body from its current position to its end. It then compares the bytes with `Content-Length`, unless `Transfer-Encoding` is `chunked`. It raises `ReadTimeout` when bytes are missing, because a real server would wait for them. The transport in `test_solution.py` is correct.

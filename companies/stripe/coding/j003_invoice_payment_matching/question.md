@@ -114,7 +114,7 @@ The source raises the first four points as questions to ask. The answers are my 
 
 - **Amount on an ID match:** The amount need not agree. The source says that the ID wins even with a wrong amount.
 - **Full ties:** When two invoices tie on level and due date, the one that comes first in the input list wins. The same rule covers two rows with the same ID and date.
-- **Zero and negative amounts:** Zero is an ordinary amount. A negative amount is malformed. An amount must use the ten ASCII digits only, with no sign and no thousands separator.
+- **Zero and negative amounts:** Zero is an ordinary amount. A negative amount is malformed. An amount must use the ten ASCII digits only, with no sign and no thousands separator. An amount of more than 4,300 digits, counting leading zeros, is also malformed, because that is Python's default limit for converting text to an integer.
 - **Date format:** A due date must be a real calendar date written `YYYY-MM-DD`. Any other date makes the row malformed.
 - **Malformed payment:** The payment is split on `", "` (a comma and one space). The text before the first separator is the payment ID, even when it is empty. A missing or invalid amount gives the "could not be matched" sentence, even when the memo names a real invoice, because the success sentence needs an amount.
 - **Missing memo:** `"pay1, 500"` is valid. It has no reference, so the amount rules apply.

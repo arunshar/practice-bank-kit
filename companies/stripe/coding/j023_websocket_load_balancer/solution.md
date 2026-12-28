@@ -44,7 +44,7 @@ This argument has a limit. Server numbers are small whole numbers, so structures
 | Set up | $O(T)$ |
 | `CONNECT` | $O(\log(T + R + P))$ amortized |
 | `DISCONNECT` | $O(\log(T + R + P))$ |
-| `SHUTDOWN` with $k$ connections | $O(k \log(T + R + P))$ amortized |
+| `SHUTDOWN` with $k$ connections | $O((1 + k) \log(T + R + P))$ amortized |
 | Whole run | $O(T + (R + P) \log(T + R + P))$ |
 
 Each load change pushes one pair, and each pair is popped at most once. This is the reason for the word amortized. The heap can hold $O(T + R + P)$ pairs, which is also the space bound. A program that runs for months should rebuild the heap from the real loads when it grows beyond, for example, $2T$ pairs. $P$ can be much larger than $R$, because two servers that shut down in turn move the same large group again and again. The page suggests a linear scan, which costs $O(T)$ per connect and $O(kT)$ per shutdown.

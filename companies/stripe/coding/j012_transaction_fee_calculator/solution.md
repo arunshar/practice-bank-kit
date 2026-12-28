@@ -21,7 +21,7 @@ The three parts share the reader, the fee formula and the writer. Each part then
 
 **Why it is optimal:** The output has one line for each of the $n$ payments, so any solution needs at least $\Omega(n)$ time to write it. The single pass takes $O(n)$ expected time when rows have bounded length, so no solution has a better growth rate.
 
-**Complexity:** Let $n$ be the number of rows and $m$ the number of merchants with a completed payment. The time is $O(n)$ expected, because each row needs a constant number of dictionary operations. The counters use $O(m)$ space. This code also keeps the parsed rows and the output, which is $O(n)$ space.
+**Complexity:** Let $n$ be the number of rows and $m$ the number of merchants with a completed payment. The time is $O(n)$ expected, because each row needs a constant number of dictionary operations. The counters use $O(m)$ space when `per_country` and `reset_monthly` are off. When either flag is on, the code keeps one counter for each distinct key, so there can be up to $n$ counters. This code also keeps the parsed rows and the output, which is $O(n)$ space.
 
 **Variants:**
 

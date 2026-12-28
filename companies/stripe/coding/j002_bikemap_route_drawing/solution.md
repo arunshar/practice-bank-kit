@@ -24,7 +24,7 @@ Task 4 is a plain minimum over the track points. I keep the $O(mn)$ scan for one
 
 **Why it is optimal:** Every coordinate must be read and must appear in the payload, so Tasks 1 and 3 need at least $n$ steps, and the code uses $O(n)$. Without an index or any known structure in the points, one nearest-point query must look at every track point, because an unread point could be the closest one. The scan does exactly that. With many landmarks, a spatial index can beat $O(mn)$, so the scan is a choice for this size.
 
-**Complexity:** Loading, markers, paths and speeds take $O(n)$ time and space. The total number of stored positions is $(n-1) + \lceil (n-1)/10 \rceil$ for $n \ge 2$. Landmarks take $O(mn)$ time. In practice the network call takes most of the run time.
+**Complexity:** Loading, markers, paths and speeds take $O(n)$ time and space when each coordinate pair or row has a bounded size. The loaders read extra columns and extra values before they ignore them, so in general the loading cost grows with the size of the file. The total number of stored positions is $(n-1) + \lceil (n-1)/10 \rceil$ for $n \ge 2$. Landmarks take $O(mn)$ time. In practice the network call takes most of the run time.
 
 **Variants:**
 

@@ -149,11 +149,11 @@ The source lists no follow-ups beyond the four parts. These likely questions wer
 4. **Parts 3 and 4 format:** One space follows each connector. Direct children start in column 0. Below a child that is not last, deeper lines start with `│` and two spaces. Below a last child, they start with three spaces. An only child counts as the last child.
 5. **Order:** Tasks keep their input order, and so do the subtasks of one parent. Dates do not affect the order.
 6. **Dates:** The date is kept as text and is not checked, so an empty date is fine.
-7. **IDs:** IDs are exact text, so `1` and `01` differ, and so do `t` and `T`. Tasks and subtasks share one set of IDs. A repeated ID raises `ValueError`, even when both rows are identical. Part 1 checks only the task IDs, because it takes no column order.
+7. **IDs:** IDs are exact text, so `1` and `01` differ, and so do `t` and `T`. Tasks and subtasks share one set of IDs. A repeated ID raises `ValueError`, even when both rows are identical. The functions for the four parts and `print_tree` do this check, but `parse_rows` and `detect_layout` do not. Part 1 checks only the task IDs, because it takes no column order.
 8. **Missing parent:** It raises `ValueError` by default. Under `orphans="root"`, the subtask becomes a root at its input position and keeps its own subtasks. Any other value of `orphans` raises `ValueError`.
 9. **Nesting in Part 2:** The parent must be a task. A subtask of a subtask raises `ValueError` there and works in Part 4.
 10. **Loops:** A subtask that is its own parent, or a longer loop, raises `ValueError` in both `orphans` modes.
-11. **Cells:** Spaces around a cell are removed. Double quotes protect a comma, and two double quotes inside them mean one. A comma or the end of the line must directly follow a closing quote, so a space there raises `ValueError`. An unquoted comma ends the name, and later columns are ignored.
+11. **Cells:** Spaces around a cell are removed, also when they are inside double quotes, so `" cook "` becomes `cook`. Double quotes protect a comma, and two double quotes inside them mean one. A comma or the end of the line must directly follow a closing quote, so a space there raises `ValueError`. An unquoted comma ends the name, and later columns are ignored.
 12. **Bad rows:** An unknown row type, too few columns, an empty ID, an empty name, an open quote, or a line break inside an ID or a name raises `ValueError`. Row types are lowercase. A header line is an unknown row type.
 13. **Blank input:** Blank lines are skipped. Empty text gives an empty list.
 14. **Printing:** Each line ends with one line break. An invalid file prints nothing.

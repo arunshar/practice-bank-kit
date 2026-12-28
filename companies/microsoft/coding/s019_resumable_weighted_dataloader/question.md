@@ -79,7 +79,7 @@ The source shows none. These are natural next questions of my own.
 2. **Allowed weights:** A weight is a positive `int`, `float` or `Fraction`. A float means the decimal that is written, so 0.1 is exactly 1/10. Zero, negative, infinite and NaN weights raise `ValueError`.
 3. **Ties:** Several orders can satisfy the balance rule, and any of them is accepted. When all weights are equal, the sources take turns in index order, starting with index 0. In my solution, the lower index wins every tie.
 4. **Repeatable:** Two loaders with the same arguments return the same batches.
-5. **Empty source:** It is never in the mix. With `"repeat"` it raises `ValueError`, because it has nothing to repeat. With `"stop"` the stream ends when its turn comes.
+5. **Empty source:** With `"continue"` it is never in the mix. With `"repeat"` it raises `ValueError`, because it has nothing to repeat. With `"stop"` it keeps its turn, and the stream ends when that turn comes.
 6. **Short batch:** The last batch is returned even when it is short. An empty batch is never returned.
 7. **Matching setup:** `load_state_dict` raises `ValueError` when the lengths, the weight ratios, the options or the seed differ. It does not look at the items themselves, so the caller must keep the data unchanged.
 8. **Batch size:** The batch size only cuts one fixed item sequence into pieces. A state may therefore be loaded with another batch size.

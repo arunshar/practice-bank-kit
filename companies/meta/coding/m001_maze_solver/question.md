@@ -121,6 +121,6 @@ The source supports the first two and the fourth. The rest are my own guesses at
 7. **After the blast:** Destroyed walls stay open for the rest of the walk. The bomb's cell stays walkable, and entering it again changes nothing.
 8. **Zero moves:** `S` and `E` are different cells, so an answer in the letter mazes is at least 1. In the digit and energy variants, equal start and target give 0.
 9. **Energy:** You pay a cell's cost each time you enter it. You do not pay for the start cell at the beginning. Costs are whole numbers and are at least 0.
-10. **Bad input:** An empty or ragged maze, an unknown symbol, a missing or repeated `S` or exit, a coordinate outside the maze (negative ones included), and a start or target on a wall raise `ValueError`. Each part accepts only the symbols introduced up to that part.
+10. **Bad input:** An empty or ragged maze, an unknown symbol, a missing or repeated `S` or exit, a coordinate outside the maze (negative ones included), and a start or target on a wall raise `ValueError`. Each part accepts only the symbols introduced up to that part. The helpers `render_path` and `get_neighbors` are exceptions, because they assume a valid maze. They do not check the symbols or count `S` and `E`. They still reject an empty or ragged maze and a cell outside it, and `get_neighbors` also rejects a wall cell.
 11. **Input format:** The functions take rows that are already parsed. Some cards read the size and the rows from standard input.
 12. **Ties:** Any shortest route is a correct result of `find_route`.

@@ -37,7 +37,7 @@ The same argument applies to the exact version. Its answers reveal the full set 
 |---|---|---|---|
 | `TallyService` | $O(\log n)$ in order, $O(n)$ worst for a late event | $O(\log n)$ | $O(n)$ |
 | `BoundedTallyService` | $O(1)$ in the newest bucket, otherwise $O(\min(d, B))$ for a distance of $d$ buckets | $O(1)$ | $O(B)$ |
-| `ConcurrentTallyService` | the same as the bounded version, on one copy | $O(S)$ | $O(S \cdot B)$ |
+| `ConcurrentTallyService` | the same as the bounded version, on one copy | $O(S)$ | $O(S \cdot B)$, plus one small entry for each live writer thread |
 | `CounterService` | $O(1)$ | $O(W)$, which is $O(1)$ because $W$ is fixed | $O(W)$, which is $O(1)$ |
 
 **Variants:**
@@ -53,14 +53,14 @@ The same argument applies to the exact version. Its answers reveal the full set 
    - Input checks stay outside the lock, so the lock is held for less time.
    - `CounterService` reads its clock inside the lock. Suppose a query reads 1:59:59 outside the lock and then waits while another thread records an event at 2:00:00. The clock then seems to have moved back, and with no allowed skew the query fails with an error.
    - As the write rate grows, threads spend more of their time waiting for the single lock. A read-write lock helps little here, because most calls are writes.
-   - `ConcurrentTallyService` splits the state, so writers on different copies do not wait for each other. A query takes all the locks in index order and sees one consistent moment. The cost is that a query briefly stops all writers.
+   - `ConcurrentTallyService` splits the state, so writers on different copies do not wait for each other after their first write. A thread takes one shared lock on its first write, when it receives its copy. A query takes all the locks in index order and sees one consistent moment. The cost is that a query briefly stops all writers.
    - If slightly inconsistent reads are fine, lock the copies one at a time during a query. Each writer then waits for less time.
    - CPython with the global interpreter lock runs one thread of Python code at a time. The split shows the design, and its speed gain needs C++, Java or a free-threaded Python build. I did not measure a speed gain.
 2. **Limiting memory:** Choose a bucket size from the accuracy and a bucket count from the retention period. One day at one-second accuracy needs 86,400 buckets. With 8-byte totals that is about 0.7 MB for one copy in C++. Python lists of integers use more.
 3. **Faster queries:** Sorted timestamps give $O(\log n)$. Running totals over buckets give $O(1)$. For long periods, add coarser levels, such as minutes and hours, and answer a long range from the coarse level plus the two edges.
 4. **Order of timestamps:** With ordered time, 60 slots are enough. The source example has a 1:15 event ahead of a 1:10 query, so a query must check that each slot's minute is not later than its own time. That check alone is not enough. An event at 2:03 reuses the slot of 1:03 in a ring of 60, and a query at 1:10 then misses the 1:03 events. I add one slot for each minute of allowed skew, so every allowed query still finds its data. A query beyond that limit raises an error, because its answer could be wrong.
 5. **A timestamp far in the future:** The newest bucket jumps ahead, all real data expires, and later real events look too old. I would reject events that are more than a small margin ahead of the server clock, count the rejected events, and raise an alert. The code here does not do this, because its contract accepts any time.
-6. **Many machines:** Each machine keeps its own bucket counts, and an aggregator adds them, because counts for the same bucket can be summed. Machines send each bucket's current count with a machine id and a bucket id. The aggregator then replaces the old value, so a repeated message does not count twice. Late buckets make recent results provisional, and the service should say how recent a result is final.
+6. **Many machines:** Each machine keeps its own bucket counts, and an aggregator adds them, because counts for the same bucket can be summed. Machines send each bucket's current count with a machine id and a bucket id. The aggregator keeps the larger of the old and new values for each machine and bucket. A count only grows, so a repeated or delayed message cannot lower it or count twice. A restarted machine needs a new id, because its counts start again at 0. Late buckets make recent results provisional, and the service should say how recent a result is final.
 
 **Pitfalls:**
 

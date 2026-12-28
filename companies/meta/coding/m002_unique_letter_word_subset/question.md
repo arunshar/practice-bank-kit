@@ -99,5 +99,5 @@ def best_total(words):
 - **Step limit:** A limit of 0 returns an empty selection. The result also says whether it is proven optimal.
 - **Outside characters (variant 5):** Two chosen words may not share any character, even one outside the alphabet. The source says "any character" and does not discuss this case further.
 - **Repeats inside a word (variant 5):** The source does not say. We allow such a word and count each character once, because the rule is about two words. The code takes a flag, `drop_repeats=True`, that forbids such words. The base problem drops such a word, so ask in the interview.
-- **Alphabet (variant 5):** The alphabet may hold any characters. A repeat in it counts once, and more than 26 distinct characters raises ValueError. In the text form, words and alphabet hold no spaces.
+- **Alphabet (variant 5):** The alphabet may hold any characters. A repeat in it counts once, and more than 26 distinct characters raises ValueError. In the text form, words and alphabet hold no spaces. The alphabet line cannot be empty there, so only the direct call accepts an empty alphabet.
 - **Missing material:** Two of the four source records are short summaries, and a third gave no approach. The source for variant 5 gave no hint and no solution.

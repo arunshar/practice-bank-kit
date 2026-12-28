@@ -38,9 +38,9 @@ The output is `[[9],[3,15],[20],[7]]`, which matches the source.
 | Function | Time | Extra space besides the output |
 | --- | --- | --- |
 | `build_tree` | $O(m)$ for a list of length $m$ | $O(w)$ |
-| `vertical_order` | $O(n)$ expected, because it uses a hash map | $O(w)$ |
+| `vertical_order` | $O(n)$ expected, because it uses a hash map | $O(w + c)$ for $c$ columns |
 | `vertical_order_second_method` | $O(n)$ | $O(n)$ for the stored rows |
-| `vertical_order_sorted_cells` | $O(n \log n)$ worst case | $O(w)$ |
+| `vertical_order_sorted_cells` | $O(n \log n)$ worst case | $O(w + c)$ for $c$ columns |
 | `right_side_view` | $O(n)$ | $O(w)$ |
 | `left_and_right_views` | $O(n)$ | $O(w)$ |
 | `right_side_view_second_method` | $O(n)$ | $O(h)$ |

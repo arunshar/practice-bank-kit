@@ -40,7 +40,7 @@ The expected time is linear for this reason. A random pivot falls in the middle 
 - **Heaps are banned:** Use `kth_largest_in_place`. It needs no library structure and no recursion.
 - **K-th smallest:** Position $k$ from the bottom is position $n - k + 1$ from the top, so `kth_smallest` calls the same code. Check `k` before you convert it, because the conversion can turn a bad `k` into a different number.
 - **Duplicates:** Remove duplicates with a set, then select. `k` must now be at most the number of different values.
-- **Stream:** `KthLargestStream` keeps the min-heap between calls. A new value that is not larger than the root cannot change the answer, so the method skips it.
+- **Stream:** `KthLargestStream` keeps the min-heap between calls. Once the heap holds $k$ values, a new value that is not larger than the root cannot change the answer, so the method skips it.
 - **One read of the input:** The same heap works on a generator, because it never looks back at a value that it dropped.
 
 **Follow-ups:**

@@ -26,13 +26,13 @@ This is correct because counters never rise along a path. Every word that starts
 
 With the promise, the walk always finds such a node. At the last letter of a word, the counter includes only entries that start with the whole word. The promise says that the word itself is the only such entry.
 
-**Why it is optimal:** The worst case needs $\Omega(L)$ time to write the output. Take two words that share a long stem and differ in the last letter, such as `aaaab` and `aaaac`. Each answer is the whole word, so the output has $L$ characters. This construction works for every even $L \ge 2$. The trie matches this bound. The argument covers the worst case only. On easy inputs a method can read fewer characters, as follow-up 4 explains. I also make no claim that $O(L)$ memory is the minimum.
+**Why it is optimal:** The worst case needs $\Omega(L)$ time to write the output. Take two words that share a long stem and differ in the second to last letter, such as `aaaba` and `aaaca`. Each answer is the word without its last letter, so the output has $L - 2$ characters and Python must copy them. This construction works for every even $L \ge 4$. The trie matches this bound. The argument covers the worst case only. On easy inputs a method can read fewer characters, as follow-up 4 explains. I also make no claim that $O(L)$ memory is the minimum.
 
 **Complexity:**
 
 | Operation | Time | Extra memory |
 |---|---|---|
-| All three list functions | $O(L + n)$ expected | $O(L)$ |
+| All three list functions | $O(L + n)$ expected | $O(L + n)$ |
 | `WordRegistry.add` | $O(m)$ expected for a word of length $m$ | up to $m$ new nodes |
 | `WordRegistry.remove` | $O(m)$ expected, plus the cost of freeing the dropped nodes, which is at most $m$ | none |
 | `WordRegistry.shortest_unique_prefix` | $O(m)$ expected | $O(m)$ for the result |
@@ -68,7 +68,7 @@ The word "expected" refers to the hash map of children in each node. The $n$ ter
 
 4. **Which characters does the method read without needing them?** The trie inserts all of `zebra`, but the answer needs only `z`. A lazy trie stores the whole word at the first free node and does not expand it. When a second word reaches that node, the stored word moves down until the two words separate. Each word then sits exactly at the depth of its answer. The time drops to $O(D + n)$ expected, where $D$ is the total length of the answers. I have not implemented this version. It is a good answer when words are long and differ early.
 5. **What about Unicode text?** The children are in a hash map, so any character works. Python compares code points. The same visible letter can be stored as one code point or as a letter plus an accent mark, so I would normalize all words first with `unicodedata.normalize`. A cut between a letter and its accent mark can still look wrong, and cutting at grapheme clusters (the units a reader sees as one character) fixes that.
-6. **What if the list does not fit on one machine?** I choose a length $k$ and first count all prefixes of up to $k$ characters across the machines, by summing local counts. That table settles every word whose answer has at most $k$ characters, and every word of at most $k$ characters. The remaining words go to a machine chosen by their first $k$ characters. Two words that share more than $k$ characters land on the same machine, so each machine can finish its group alone. A very common start makes one group too large, and I would split that group again with a larger $k$.
+6. **What if the list does not fit on one machine?** I choose a length $k$ and first count all prefixes of up to $k$ characters across the machines, by summing local counts. That table settles every word whose answer has at most $k$ characters, and every word of at most $k$ characters. The remaining words go to a machine chosen by their first $k$ characters. Two words that share more than $k$ characters land on the same machine. Each machine can then finish its group alone, but it must start each walk after the first $k$ characters. The reason is that a shorter word that was settled earlier is no longer in the group. A very common start makes one group too large, and I would split that group again with a larger $k$.
 
 **Pitfalls:**
 

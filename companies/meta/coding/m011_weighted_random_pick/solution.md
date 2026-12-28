@@ -32,7 +32,7 @@ These counts treat one arithmetic operation or one random integer as constant ti
 **Variants:**
 
 - **City by population:** Keep the names in a parallel list and return `cities[index]`. Nothing else changes.
-- **City draws as text:** Parse the input, then look up each ticket. The total time is $O(n + q \log n)$ plus the input size. The fixed tickets replace the random generator so that the output can be checked. In a live interview, draw the ticket yourself.
+- **City draws as text:** Parse the input, then look up each ticket. The total time is $O(n + q \log n)$ plus the input size and the output size. The output can be much longer than the input, because one long name can be printed up to $q$ times, so the space also grows with the output size. The fixed tickets replace the random generator so that the output can be checked. In a live interview, draw the ticket yourself.
 
 **Follow-ups:**
 

@@ -39,7 +39,7 @@ The invariant is that the value just left of `lo` is smaller than `nums[lo]`, an
   - If the right neighbor is larger, the maximum of column `mid + 1` is larger than every value in column `mid`, so move right.
   - Otherwise keep column `mid` and move left.
   - At the end, the column maximum is larger than its left and right neighbors by the invariant. It is larger than the cells above and below because it is the column maximum and neighbors never tie.
-  - When there are more rows than columns, search over the rows instead. The cost becomes $O(C \log R)$.
+  - The code always searches the columns. When there are more rows than columns, you could search over the rows instead, and the cost would then be $O(C \log R)$.
 - **Adjacent values may be equal:** A strict local minimum may not exist, and `[5, 5, 5]` has none. Binary search does not work here, because a flat step says nothing about either side. `find_strict_local_minimum` scans once and remembers whether the last step went down. This linear cost cannot be avoided for $n \ge 2$. Take a list of equal values, where the right answer is `None`. If the algorithm skips one position, that position could hold a smaller value and be a strict local minimum.
 
 **Follow-ups:**

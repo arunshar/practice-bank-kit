@@ -68,7 +68,7 @@ CREATE TABLE fact_refund (
 The daily report must follow these rules.
 
 - It has one row for every real creator and every calendar day from `:start_day` to `:end_day`, both included. Days without tips appear with zeros.
-- A creator is a test account only when `is_test` is 1. A missing flag means a real creator. A missing country is shown as `unknown`.
+- The `is_test` column holds only 1, 0 or NULL. A creator is a test account only when `is_test` is 1. A missing flag means a real creator. A missing country is shown as `unknown`.
 - `gross_cents` adds the settled tips sent on that day. `refund_cents` adds every refund of those tips, whenever the refund happened. `net_cents` is gross minus refunds.
 - `tippers` is the number of different viewers with a settled tip to that creator on that day.
 - `net_7d_cents` adds `net_cents` for the same creator over that day and the six calendar days before it, including days before `:start_day`.

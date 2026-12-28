@@ -23,7 +23,7 @@
 **Optimal approach:** The key insight is to branch on letters, because there are only 26 letters while there may be 50,000 words.
 
 1. **Clean the list:** Turn each word into a 26-bit mask. Drop words that repeat a letter. Keep one word per mask, because anagrams are interchangeable.
-2. **Pick a pivot:** Take the rarest letter that the remaining words can still cover. In any solution, either exactly one chosen word holds this letter, or the letter stays uncovered. Try each word that holds it, and then try leaving it uncovered.
+2. **Pick a pivot:** Rank the letters once, from the rarest to the most common in the cleaned list. At each step, take the first letter in that order that the remaining words can still cover. In any solution, either exactly one chosen word holds this letter, or the letter stays uncovered. Try each word that holds it, and then try leaving it uncovered.
 3. **Shrink the list:** After choosing a word, keep only the words that share no letter with it. The list gets short quickly.
 4. **Count the target down:** Ask whether 26 letters are reachable, then 25, and so on. The first target that works is the best total.
 5. **Remember failures:** Two different choices can leave the same usable letters. Store the smallest target that failed for that letter set, and skip the repeat.
@@ -41,7 +41,7 @@
 - **With a given alphabet:** The same two cases hold for a pivot taken from the alphabet. A word with no alphabet character can be dropped, because removing it from a selection keeps the selection valid and keeps its value.
 - **Reading cost:** Every word must be read, because an unread word could be the only usable one.
 
-**Complexity:** Let $N$ be the number of distinct usable masks.
+**Complexity:** Let $N$ be the number of distinct usable masks, let $n$ be the number of words and let $L$ be their total length. Every method first checks all the words and builds their masks, which costs another $O(n + L)$ time. The table leaves out this cost, and it can dominate when duplicates make $N$ small.
 
 | Method | Worst-case time | Extra space |
 |---|---|---|
@@ -69,7 +69,7 @@ The last row is a real weak spot. Many near-solutions exist there, and the bound
 - **Size only:** `max_total_length` adds the lengths of the chosen words.
 - **Text input:** `answer_from_text` checks the count and returns the total as text. It compares against the ten ASCII digits, because `str.isdigit` also accepts other digits.
 - **Non-overlapping words:** This is the same problem once "overlap" means a shared letter.
-- **Given alphabet:** `max_alphabet_coverage` gives each alphabet character a low bit. Every other character gets a higher bit, so it causes conflicts but adds no value. The value of a word is the bit count of `mask & counted`. The search picks pivots only from the alphabet, so the depth stays at most 27 even with thousands of outside characters. `max_coverage_from_text` reads the three-line form. With $k \le 26$ alphabet characters and $N$ usable masks, the search expands a remaining character set once per strictly smaller target. It is exponential in the worst case, and outside characters can raise the number of distinct sets above $2^k$.
+- **Given alphabet:** `max_alphabet_coverage` gives each alphabet character a low bit. Every other character gets a higher bit, so it causes conflicts but adds no value. The value of a word is the bit count of `mask & counted`. The search picks pivots only from the alphabet, so the depth stays at most 27 even with thousands of outside characters. `max_coverage_from_text` reads the three-line form. With $k \le 26$ alphabet characters and $N$ usable masks, the search expands a remaining character set once per strictly smaller target. It is exponential in the worst case, and outside characters can raise the number of distinct sets above $2^k$. Each outside character also takes its own bit, so a mask can span many machine words. An AND or an OR then takes time in proportion to the mask length.
 - **Partial answer:** `best_subset_with_limit` returns the best valid selection found so far and says whether it is proven optimal. On the hard 30,000-string input, one million steps took 0.13 s and reached only 14 letters. Its result is valid, but it can be far from the best.
 
 `best_subset_medium` is the same search without a limit. It sorts long words first and stops when the current total plus every letter that later words could add cannot beat the best. It solved 200 random dictionary words in under 0.01 s. It needed 4.11 s on the 105 pairs of one vowel and one consonant, because its bound does not see that vowels are scarce.
@@ -83,7 +83,7 @@ The last row is a real weak spot. Many near-solutions exist there, and the bound
 5. **Directing the assistant:** I ask for one helper at a time and name the design up front: a 26-bit mask, dropped self-conflicts and one word per mask. I read each piece and run small cases that I solved by hand. I also compare it with brute force on random short lists before I optimize anything.
 6. **If the large case does not finish:** I return the best valid selection and say plainly that it is not proven optimal. I also give the upper bound, so the interviewer can see the largest possible gap.
 
-7. **Outside characters in the alphabet variant:** I say that the rule names any shared character, so `ax` and `bx` conflict. Each outside character needs its own bit, and only alphabet bits add value. If the interviewer says that outside characters should be ignored, I delete them from every word first and reuse the base search.
+7. **Outside characters in the alphabet variant:** I say that the rule names any shared character, so `ax` and `bx` conflict. Each outside character needs its own bit, and only alphabet bits add value. If the interviewer says that outside characters should be ignored, I delete them from every word first and reuse the base search. If repeats inside a word are allowed, I also keep only one copy of each letter in each word. Otherwise the base search drops a word such as `aab`.
 8. **Repeats inside a word:** If such words are not allowed, I filter them out with `len(set(word)) != len(word)`, which is what `drop_repeats=True` does. If they are allowed, the mask already counts each character once.
 
 **Pitfalls:**

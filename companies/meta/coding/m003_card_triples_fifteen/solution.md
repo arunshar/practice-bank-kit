@@ -85,6 +85,6 @@ The naive rate depends on which triple the code finds first. In an earlier test 
 1. "I will first run the failing test. The method never checks that the drawn cards are on the table, so I will add that check and a check for repeated cards before any change."
 2. "For the naive strategy I will look up the third value for each pair. That is $O(n^2)$ on 16 cards, and it gives us a baseline."
 3. "Next I will build the simulator with a fixed seed. I will report the perfect rate on 100 games and keep the same decks for every later comparison."
-4. "I know which cards remain, but I do not know their order. A perfect game needs all remaining cards to split into triples of 15, so I will reject any draw that breaks this."
+4. "I know which cards remain, but I do not know their order. A perfect game needs all remaining cards to split into triples of 15, so I will prefer a draw that keeps this true. When no legal draw does, I still make the best legal draw."
 5. "I will compress the cards to nine counts and memoize. If I use the assistant for this function, I will give it the state, the transition and the base case, and I will check its code against a brute force on short decks."
 6. "No strategy can win every game, because a table with only 1s to 4s has no triple. I will finish with a run of more than 1,000 games and say how sure we can be of the rate."

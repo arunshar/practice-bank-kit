@@ -42,7 +42,7 @@ $$B(i, j) = \max\Big(B(i+1, j),\ \max_{k} \big(1 + B(i+1, k) + B(k+1, j)\big)\Bi
 **Follow-ups:**
 
 1. **Several bracket types:** Start with the stack of (index, expected closer), because the interviewer probably expects it. Then show `([)` and say that the rule returns a valid string but not the smallest edit. Ask whether a valid result is enough. If a true minimum is needed, move to the interval method. A counter for each type is wrong, because it accepts the crossing string `([)]`.
-2. **Proof for the base problem:** Split the string at the last removed `)`. The part before it has $d$ extra closers and the part after it has $e$ extra openers. Each part forces that many deletions, and the parts do not overlap.
+2. **Proof for the base problem:** Split the string at the last removed `)`. The part up to and including it has $d$ extra closers and the part after it has $e$ extra openers. Each part forces that many deletions, and the parts do not overlap.
 3. **Streaming input:** The scan can reject an unmatched `)` at once. It cannot confirm a `(` until its partner arrives, so output after the earliest waiting `(` must be buffered. If only the count is needed, one counter for waiting openers and one for removed closers are enough.
 4. **All distinct answers:** First compute how many `(` and how many `)` must go. Then backtrack over the string with those two budgets, and prune whenever the closers exceed the openers. Skip repeated choices inside a run of equal parentheses, or collect the results in a set. The number of answers can grow exponentially, so the running time depends on the output size.
 

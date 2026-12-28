@@ -44,7 +44,7 @@ Bits go only to keys that have a door in the maze and to bombs that clear at lea
 | `min_steps`, `min_steps_binary` | $O(RC)$ | $O(RC)$ |
 | `min_steps_with_gates` | $O(RC)$ | $O(RC)$ |
 | `min_steps_with_keys` | $O(RC \cdot 2^K)$ | $O(RC \cdot 2^K)$ |
-| `min_steps_with_bombs`, `find_route` | $O(RC \cdot 2^{K+B})$ plus the size of all the blasts | $O(RC \cdot 2^{K+B})$ |
+| `min_steps_with_bombs`, `find_route` | $O(RC \cdot 2^{K+B})$ plus the area of every bomb's clipped bounding square, for both shapes | $O(RC \cdot 2^{K+B})$ |
 | `min_energy` | $O(RC \log(RC))$ | $O(RC)$ |
 
 The bomb bounds count a mask operation as constant time, which holds while the mask fits in a machine word. With 100 by 100 cells and 6 key bits there are at most $10^4 \cdot 64 = 640{,}000$ states. `E` is the exit, so at most 5 keys are useful here.
@@ -91,7 +91,7 @@ The bomb bounds count a mask operation as constant time, which holds while the m
 **How to say it in the interview:**
 
 1. "I will read the code and run the failing test before I change anything. The printer overwrites `S`, so I skip the start and the exit when I draw."
-2. "The search has no memory of visited cells. If the exit cannot be reached, it runs forever. I add a visited set and mark cells when I queue them."
+2. "The search has no memory of visited cells. If the exit cannot be reached and the start has an open neighbor, it runs forever. I add a visited set and mark cells when I queue them."
 3. "Each move costs 1, so breadth-first search gives the fewest moves. For gates, I only change which moves leave the current cell."
 4. "With keys, the position is not enough to know what I can do next. My state is the position plus a bitmask of keys, which gives at most $RC \cdot 2^K$ states."
 5. "Before I start on bombs, I want to confirm the trigger, the shape, and whether walls stay down. If they do, each bomb adds at most one bit, and each wall knows which bombs open it."

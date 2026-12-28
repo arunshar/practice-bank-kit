@@ -19,15 +19,15 @@
 
 **Why it is optimal:** The heap cost cannot be beaten by a comparison-based method, up to a constant factor. Take one account with enough money and schedule $P$ payments of amount 1 with distinct due times. Then ask for the balance at each of these due times. Each answer tells how many payments were due by then, which is the rank of that due time. All ranks together give the sorted order, and sorting $P$ values needs $\Omega(P \log P)$ comparisons in the worst case. This solution handles that sequence of $2P$ scheduling and balance calls in $O(P \log P)$. The argument does not cover integer tricks such as bucketing by time. It also does not cover `top_spenders`, where a different trade-off exists (see follow-up 1).
 
-**Complexity:** Let $H$ be the length of one account's log, and let $K$ be the number of open payments of `id2`.
+**Complexity:** Let $H$ be the length of one account's log, and let $K$ be the number of open payments of `id2`. In `PendingTransferBank`, $K$ counts the open transfers that `id2` sends or is due to receive. A Python set can keep its larger table after many removals, so looping over it can cost more than $O(K)$.
 
 | Operation | Time |
 |---|---|
 | Sweep | $O(\log P)$ for each payment that leaves the heap, and each payment leaves once |
 | `create_account`, `deposit`, `transfer`, `cancel_payment` | $O(1)$ expected, plus the sweep |
 | `schedule_payment` | $O(\log P)$, plus the sweep |
-| `top_spenders` | $O(A \log n)$ for $1 < n < A$, or $O(A \log A)$ for all accounts, plus the sweep |
-| `merge_accounts` | $O(K)$ expected, plus the sweep |
+| `top_spenders` | $O(A)$ for $n = 1$, $O(A \log n)$ for $1 < n < A$, or $O(A \log A)$ for all accounts, plus the sweep |
+| `merge_accounts` | $O(1 + K)$ expected if the event sets stay compact, plus the sweep |
 | `get_balance` | $O(\log H)$, plus the sweep |
 
 In this table, $P$ also counts cancelled payments that are still in the heap. The space is $O(A + P + E)$.
@@ -40,9 +40,9 @@ In this table, $P$ also counts cancelled payments that are still in the heap. Th
 - The two banks repeat some simple code on purpose, because an assessment asks for one class. In a real code base I would move the shared parts into one ledger class.
 
 **Follow-ups:**
-1. **Many ranking calls:** Keep the accounts in an ordered structure keyed by `(-outgoing, id)`, such as a balanced tree. An update then costs $O(\log A)$, and a ranking call costs $O(\log A + n)$. A Python heap does not support this directly, so for an assessment I would keep the simple version. Caching the sorted list until the next change of a total is a cheap middle step.
+1. **Many ranking calls:** Keep the accounts in an ordered structure keyed by `(-outgoing, id)`, such as a balanced tree. An update then costs $O(\log A)$, and a ranking call costs $O(\log A + n)$. A Python heap does not support this directly, so for an assessment I would keep the simple version. Caching the sorted list is a cheap middle step. The cache must be cleared when a total changes and also when an account is created or removed.
 2. **Many threads or servers:** On one machine, one lock around each public method is correct, because every method can change state in its sweep. That includes `get_balance`. To scale out, split accounts by id across partitions. A transfer between partitions then needs a two-phase commit, or a hold followed by a confirm step. The pending-transfer variant already has that second shape.
-3. **Crash safety:** Append every accepted command to a durable log before replying, and rebuild the state by replaying the log. The class depends only on its inputs, so a replay gives the same state. Give each client request a unique id, so that a retry does not move money twice. Payments do not run twice, because replay rebuilds the same set of open payments.
+3. **Crash safety:** Append every valid command to a durable log before replying, including one that returns `False` or `None`, because it still moves the clock and runs due events. Rebuild the state by replaying the log. The class depends only on its inputs, so a replay gives the same state. Give each client request a unique id, so that a retry does not move money twice. Payments do not run twice, because replay rebuilds the same set of open payments.
 4. **Out-of-order timestamps:** The sorted logs and the sweep both depend on time order. If the delay is limited, I would buffer calls and release them in time order. If it is not limited, a late call can change answers that were already given, so the product has to choose between rejecting it and booking a correction at the current time.
 5. **Growing history:** Keep only the last entry for each timestamp, which does not change any answer that can still be asked. Then agree on a retention period, move older entries to cheaper storage, and keep one opening balance at the cut.
 6. **Time plan:** The reported advice is to finish levels 1 to 3 in about 50 minutes and to keep 40 minutes for level 4. I would write the history log in level 1, because adding it later means editing every method that changes a balance. Another plan is 15 to 20 minutes per level with a buffer at the end. I would read all four levels first and submit after each one.

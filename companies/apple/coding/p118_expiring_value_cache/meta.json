@@ -1,0 +1,11 @@
+{
+  "id": "p118",
+  "slug": "expiring_value_cache",
+  "kind": "coding",
+  "title": "Cache whose entries each expire after their own lifetime, with an exact live count",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a hash map of (value, expiry) plus a min-heap filled only inside size with lazy deletion: put and get are O(1) expected for short keys, and all size calls together cost O(P log P) for P puts."
+}

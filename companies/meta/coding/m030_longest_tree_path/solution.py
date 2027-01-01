@@ -1,4 +1,4 @@
-"""Longest path between two nodes of a tree, in binary, edge-list and weighted form."""
+"""Longest path between two nodes of a tree, for binary, general, edge-list, weighted and search trees."""
 from __future__ import annotations
 
 from collections import deque
@@ -18,8 +18,19 @@ class TreeNode:
         return f"TreeNode({self.val})"
 
 
+class NaryNode:
+    """A tree node with a value and a list of any number of children."""
+
+    def __init__(self, val: int, children: Optional[Sequence[NaryNode]] = None) -> None:
+        self.val = val
+        self.children = list(children) if children is not None else []
+
+    def __repr__(self) -> str:
+        return f"NaryNode({self.val})"
+
+
 def longest_path_binary(root: Optional[TreeNode]) -> int:
-    """Return the number of edges on the longest path between any two nodes.
+    """Return the length in edges of the longest path that joins two nodes.
 
     Return 0 for a single node and for an empty tree (None).
     """
@@ -44,6 +55,67 @@ def longest_path_binary(root: Optional[TreeNode]) -> int:
         right = depth[id(node.right)] if node.right is not None else 0
         best = max(best, left + right)  # the path that bends at this node
         depth[id(node)] = 1 + max(left, right)
+    return best
+
+
+def longest_path_nary(root: Optional[NaryNode]) -> int:
+    """Return the length in edges of the longest path that joins two nodes.
+
+    A node may have any number of children. Return 0 for a single node and for
+    an empty tree (None).
+    """
+    if root is None:
+        return 0
+    order = [root]
+    for node in order:
+        order.extend(node.children)
+
+    depth: dict[int, int] = {}  # nodes on the longest downward chain from a node
+    best = 0
+    for node in reversed(order):
+        # Two variables are enough, so the child chains need no sorting.
+        longest = second = 0
+        for child in node.children:
+            chain = depth[id(child)]
+            if chain > longest:
+                longest, second = chain, longest
+            elif chain > second:
+                second = chain
+        best = max(best, longest + second)
+        depth[id(node)] = 1 + longest
+    return best
+
+
+def longest_sorted_path_bst(root: Optional[TreeNode]) -> int:
+    """Return the length in edges of the longest path whose values are sorted.
+
+    The input is a binary search tree with distinct values. The path joins any
+    two nodes, and its values must rise all the way from one end to the other.
+    Return 0 for a single node and for an empty tree (None).
+    """
+    if root is None:
+        return 0
+    order = [root]
+    for node in order:
+        if node.left is not None:
+            order.append(node.left)
+        if node.right is not None:
+            order.append(node.right)
+
+    # falling[id(node)] counts the steps to ever smaller values below node, and
+    # rising[id(node)] counts the steps to ever larger values. In a search tree
+    # these are runs of left steps and runs of right steps.
+    falling: dict[int, int] = {}
+    rising: dict[int, int] = {}
+    best = 0
+    for node in reversed(order):
+        down = 1 + falling[id(node.left)] if node.left is not None else 0
+        up = 1 + rising[id(node.right)] if node.right is not None else 0
+        # Values rise from the bottom of the left run, through node, to the
+        # bottom of the right run.
+        best = max(best, down + up)
+        falling[id(node)] = down
+        rising[id(node)] = up
     return best
 
 
@@ -94,7 +166,7 @@ def _breadth_first(neighbors: list[list[int]], start: int) -> tuple[list[int], l
 
 
 def longest_path_edges(edges: Sequence[Sequence[int]]) -> int:
-    """Return the number of edges on the longest path of an undirected tree.
+    """Return the length in edges of the longest path of an undirected tree.
 
     The tree has n = len(edges) + 1 nodes, labeled 0 to n - 1, and each edge is
     a pair of labels. An empty list is a single node and gives 0. Raise

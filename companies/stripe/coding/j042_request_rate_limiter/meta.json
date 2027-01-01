@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Rate limiter per client key",
   "topic": "Two pointers and sliding window",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Sliding window log: a deque of accepted timestamps per client key, O(1) amortized expected time per call and at most `limit` entries per key; late timestamps use a sorted list per key that checks every group of limit + 1 neighbors."
+  "one_line": "Keep a time-ordered deque of at most max_requests hit times per key, drop expired hits from the front and delete empty keys: O(1) amortized expected per on-time call, O(1 + d) for a hit that d newer hits precede. check_and_hit runs under one of 16 shard locks for threads."
 }

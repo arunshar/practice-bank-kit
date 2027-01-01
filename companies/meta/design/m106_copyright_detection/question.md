@@ -1,12 +1,18 @@
 # m106: Image and video copyright detection
 
-**Metadata:** kind ml-system-design | topic ML system design | roles MLE, Research Scientist | level not stated | round system design, 45 minutes (stage not stated) | reported month not stated | mentions 3 | difficulty hard (this bank's rating) | frequency low
+**Metadata:** kind ml-system-design | topic ML system design | roles MLE, Research Scientist | level E5 in one report, not stated in the others | round onsite system design, 45 minutes | reported Jan 2026, Apr 2026 and Nov 2026 | mentions 3 | difficulty hard | frequency low
 
-**Source:** a reported Meta interview (month not stated). Only a short summary of this question was available, so the full original wording is unknown.
+**Source:** a reported Meta interview (Jan 2026, Apr 2026 and Nov 2026). The full question page was available.
 
 ## Problem
 
-Users upload images to a large social platform. Design a machine learning system that decides whether an uploaded image breaks someone's copyright.
+Users upload images to a large social platform. The platform keeps a registry of copyrighted images. Design a machine learning system that decides whether an uploaded image infringes any image in the registry.
+
+The source also names three operating needs:
+
+- The registry changes over time, so the design needs a way to update it.
+- Uncertain cases go to human reviewers, based on the confidence of the model.
+- Thresholds are set per region. The source does not say whether a region is a country or a part of the image, so ask.
 
 You have 45 minutes. This bank expects the answer to cover these parts:
 
@@ -16,7 +22,9 @@ You have 45 minutes. This bank expects the answer to cover these parts:
 - how you measure quality before and after launch
 - what happens to the upload once the system has an opinion
 
-The list of parts is this bank's own framing. The source states only the core task, the video variant and the two follow-up areas below.
+The list of parts is this bank's own framing.
+
+**How the round runs:** The source says that the second half of the round is about adversarial edits. A candidate who spends all the time on the basic pipeline does not reach the part that matters most. Start by agreeing on which copies count: exact, transformed, partial and re-captured.
 
 ## Examples
 
@@ -32,6 +40,7 @@ The small cases below were made for this bank, and they only fix the expected be
 | 4 | A collage where R1 fills one quarter of the frame | It is a partial match to R1, with the matching region reported. |
 | 5 | A 60-second video with 12 seconds copied from R2 | It is a partial match to R2, with both time ranges reported. |
 | 6 | A photo that resembles nothing in the reference set | There is no match, and the post goes out normally. |
+| 7 | A phone photo of a screen that shows R1 | It matches R1, with the screen area reported. |
 
 ## Constraints
 
@@ -48,22 +57,26 @@ Ask about these values first. The Assumptions section gives the numbers that thi
 ## Variants
 
 1. **Image version:** The input is one uploaded image, and the system decides whether it violates copyright. This is the main prompt.
-2. **Video version:** The input is a video, and the task is duplicate detection against a reference set. The source text stops in the middle of this sentence, so any further detail of this variant is unknown.
+2. **Video version (reported):** Users now upload videos, and the registry contains protected videos. Decide whether an upload repeats any registered content. The two videos can differ a lot in length, and this is the hard part. For example, an upload of a few seconds can match one scene of a full film. One candidate had never worked on media retrieval and had to improvise here, so prepare a concrete answer.
 
 ## Follow-ups
 
-The source names two follow-up areas and treats them as the hardest part of the question:
+The source reports the first six. They test two things, which are deliberate edits and partial copies.
 
-1. **Adversarial changes:** How does the system hold up when a user edits the content on purpose to avoid detection?
-2. **Partial violations:** What happens when only part of the upload is protected, or when only part of a protected work is used?
+1. How do you adapt the vision-language model (VLM) to this task with fine-tuning?
+2. A user uploads a 3 by 3 collage, and only one of its nine cells infringes. What happens?
+3. What if someone places text over the image to fool the model?
+4. The original is protected, and the user uploads a photo of it taken with a phone. What happens?
+5. An uploaded video may be far shorter or longer than the registered one. How do you match the two?
+6. Can you do this with one model? In one report, the candidate proposed a segmentation model plus a similarity model, and the interviewer kept asking for a single model.
 
 The questions below were added by this bank as likely probes:
 
-3. How do you handle a protected work that is registered after copies are already on the platform?
-4. How do you replace the embedding model without breaking the index?
-5. How do you treat licensed use, the owner's own posts, and possible fair use?
-6. How do you estimate recall when true matches are rare?
-7. How do you stop a dishonest claimant from registering content that they do not own?
+7. How do you handle a protected work that is registered after copies are already on the platform?
+8. How do you replace the embedding model without breaking the index?
+9. How do you treat licensed use, the owner's own posts, and possible fair use?
+10. How do you estimate recall when true matches are rare?
+11. How do you stop a dishonest claimant from registering content that they do not own?
 
 ## Assumptions
 
@@ -79,7 +92,7 @@ The prompt leaves the points below open. Every choice is ours.
 8. **Video latency:** The video check runs asynchronously and finishes within 2 minutes at p95 for a typical short video.
 9. **Quality target:** Automatic action needs a precision of at least 99.5% on matches. The recall target is 90% at that precision.
 10. **Partial match floor:** Automatic action needs a copied region of at least 10% of the upload's area, or a copied clip of at least 5 seconds. Smaller matches can go to review.
-11. **Video variant:** The truncated text is read as finding full or partial copies of reference videos, with the matching time ranges.
+11. **Video variant:** The system finds full and partial copies of reference videos, and it reports the matching time ranges.
 12. **Audio:** Music matching is a separate system. Its result can enter this one as an extra signal.
 13. **Style and likeness:** Copied artistic style, trademarks and a person's likeness are out of scope.
 14. **Appeals:** An uploader can dispute every action, and a trained person decides the dispute.

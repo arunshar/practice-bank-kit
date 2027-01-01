@@ -1,0 +1,11 @@
+{
+  "id": "p128",
+  "slug": "lfu_cache",
+  "kind": "coding",
+  "title": "Cache that evicts the least frequently used key",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use a key-to-node map, one doubly linked list per use count and a minimum-count cursor: O(1) average get and put, and O(n) space for n stored keys."
+}

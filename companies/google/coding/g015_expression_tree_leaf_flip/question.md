@@ -33,7 +33,7 @@ The expected output is `[True, False, True, False]`.
 
 ## Variants
 
-**No parent pointer:** The node interface in the onsite had no parent pointer. You must build a parent map, or save the root-to-leaf paths, during your first evaluation pass.
+**No parent pointer:** The node interface in the onsite had no parent pointer. Think about how your solution will cope without one.
 
 **Expression-shaped input:** A harder version only shows the tree as an expression such as `XOR(OR(False, True), AND(True, NOT(True)))`. Full parsing may be out of scope, but you must still define a sensible TreeNode class for this form. The solution here also includes a small parser.
 

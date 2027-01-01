@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Thread-safe key-value store with expiry",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
-  "mentions": 3,
-  "one_line": "One lock covers a dict of (value, deadline) with removal on read, and a ticketed min-heap drives cleanup: get is O(1) amortized expected, a set with a ttl is O(log n), and memory is O(n). Splitting into independently locked parts is the variant for less waiting."
+  "mentions": 4,
+  "one_line": "A dict of (value, expiry time) under one lock, where get only checks its own entry and a sidecar sweep frees expired ones: get and put are O(1) expected (put amortized), delete_expired is O(n), and space is O(n) including stale entries. One shared ttl gives an O(k + 1) sweep in write order, and independently locked parts shorten the longest lock hold."
 }

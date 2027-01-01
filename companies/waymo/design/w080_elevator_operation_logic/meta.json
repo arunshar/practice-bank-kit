@@ -1,0 +1,11 @@
+{
+  "id": "w080",
+  "slug": "elevator_operation_logic",
+  "kind": "design",
+  "title": "Elevator operation logic from one car to a tall building with zones",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Three layers: LOOK with direction-aware boarding in each car, a single-owner dispatcher per group that assigns hall calls by added seconds and may change them until the car is committed, and a router that splits trips between zones at transfer floors 10 and 20."
+}

@@ -29,13 +29,13 @@ The DFS visits only matching paths, so its work is proportional to the number of
 
 **Complexity:**
 
-- **Time:** $O(\min(n^2, n \cdot D))$, where $D$ bounds the number of matching states per start. The worst case is $O(n^2)$ for any m.
+- **Time:** $O(n + m + W)$, where $W$ adds up the degree of the end node over every matching path with fewer than $m$ nodes. Matching limits which paths are extended, but each extended path still scans all neighbors of its end node. A star can therefore cost $\Theta(n^2)$ even when each start has only two matching states. Since $W \le 2n^2$, the worst case is $O(n^2 + m)$.
 - **Space:** $O(n + m)$ for the adjacency list, the answer array and the stack.
 
 **Variants:**
 
 1. **Undirected counting:** For k = 1, nothing changes. For k >= 2, the reverse of a matching path reads the reversed prefix. The reverse also matches exactly when s[:k] is a palindrome. So the undirected count is half the directed count when s[:k] is a palindrome, and it equals the directed count otherwise. The code is `count_prefix_paths_undirected`.
-2. **General graph, walks:** Repeated nodes are allowed, so a layer DP works. Let ways[v] be the number of walks spelling s[:k] that end at v. The next layer pushes ways[v] to each neighbor whose letter is s[k]. This costs $O(m \cdot (n + E))$ time and $O(n)$ space. The code is `count_prefix_walks`.
+2. **General graph, walks:** Repeated nodes are allowed, so a layer DP works. Let ways[v] be the number of walks spelling s[:k] that end at v. The next layer pushes ways[v] to each neighbor whose letter is s[k]. This costs $O(m \cdot (n + E))$ time. It uses $O(n + E)$ space for the adjacency list and $O(n + m)$ space for the counts and the answer. The code is `count_prefix_walks`.
 3. **General graph, simple paths:** Counting simple paths in a general graph is #P-hard, so no polynomial method is known. Backtracking with a visited array is the honest answer, and the letter pruning helps a lot in practice. The code is `count_prefix_paths_general_graph`.
 4. **Only the full string:** Run the same DFS and return ans[m-1]. A useful early exit is to skip any start whose letter is not s[0]. If the interviewer cares about long s, mention the centroid idea from follow-up 3.
 

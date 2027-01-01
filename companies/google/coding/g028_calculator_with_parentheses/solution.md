@@ -31,7 +31,7 @@ The extended variants use a separate recursive-descent parser in `evaluate()`. I
 
 ## Why it is optimal
 
-**Why it is optimal:** Every character can change the answer. Changing one digit, one operator or one bracket changes the value, so any correct algorithm must read all $n$ characters. That gives a lower bound of $\Omega(n)$ time, and the single pass meets it. For space, an input such as `((((...1...))))` forces the algorithm to remember $\Theta(n)$ open levels in the worst case, because the matching closing brackets come last.
+**Why it is optimal:** Every character can change the answer. Changing one digit, one operator or one bracket changes the value, so any correct algorithm must read all $n$ characters. That gives a lower bound of $\Omega(n)$ time, and the single pass meets it. For space, consider an input that starts `1-(1+(1-(...`, where each new level is opened by either a plus or a minus. The value of a term that follows a closing bracket depends on the signs of the levels that are still open. A single left-to-right pass must therefore remember $\Theta(n)$ pending signs in the worst case.
 
 ## Complexity
 

@@ -100,8 +100,9 @@ def largest_rectangle_in_matrix(matrix: Sequence[Sequence[int]]) -> int:
     for row in matrix:
         if len(row) != columns:
             raise ValueError("all rows must have the same length")
-        if any(cell not in (0, 1) for cell in row):
-            raise ValueError("cells must be 0 or 1")
+        # type() rejects booleans and floats that compare equal to 0 or 1.
+        if any(type(cell) is not int or cell not in (0, 1) for cell in row):
+            raise ValueError("cells must be the integers 0 or 1")
     # heights[c] counts the consecutive ones in column c that end at the current row.
     heights = [0] * columns
     best = 0

@@ -211,7 +211,7 @@ $$
 
 **Next follow-up:** Why prefer `for_each` over `count` for a list of names?
 
-**Answer:** `count` ties each resource to its position. Removing the first item shifts every later item. I checked this with the list maps, photos and music and removed maps. The `count` version planned two replacements and one destroy. The `for_each` version planned one destroy. For $n$ distinct items, removing item $k$ (counting from 0) touches $n - k$ resources under `count` and 1 under `for_each`. My test used an argument that forces replacement. An argument that can change in place would give updates and one destroy.
+**Answer:** `count` ties each resource to its position. Removing the first item shifts every later item. A local check for this bank used a list of three names (maps, photos and music) and removed the first one. The `count` version planned two replacements and one destroy. The `for_each` version planned one destroy. For $n$ distinct items, removing item $k$ (counting from 0) touches $n - k$ resources under `count` and 1 under `for_each`. That check used an argument that forces replacement. An argument that can change in place would give updates and one destroy.
 
 ## 9. Terraform state, locking and drift
 

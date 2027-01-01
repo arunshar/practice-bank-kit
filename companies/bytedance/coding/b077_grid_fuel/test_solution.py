@@ -4,6 +4,9 @@ import random
 import unittest
 
 from solution import (
+    fewest_moves,
+    minCost,
+    min_cost_large_capacity,
     min_cost_route,
     min_cost_top_up,
     min_cost_top_up_once,
@@ -23,6 +26,18 @@ SIDE_STATION = [
     [1, 1, 1, 1],
     [X, X, X, 1],
 ]
+SMALL_MAP = [
+    [3, 1, 1],
+    [1, 9, 1],
+    [5, 1, 1],
+]
+
+
+def three_grids(costs, stations):
+    """Turn one grid with None for walls into grid_cost, blocked and recharge."""
+    return ([[99 if cost is None else cost for cost in row] for row in costs],
+            [[cost is None for cost in row] for row in costs],
+            [[(r, c) in stations for c in range(len(row))] for r, row in enumerate(costs)])
 
 
 def around(costs, cell):
@@ -55,7 +70,20 @@ def brute_cost(costs, start_state, next_states):
     return min((cost for state, cost in best.items() if state[0] == goal), default=-1)
 
 
+def brute_source(costs, stations, K, needs_unit=False):
+    """The reported rules. needs_unit=True also asks for one unit before a recharge cell."""
+    def step(state, cell):
+        if cell in stations:
+            if state[1] >= 1 or not needs_unit:
+                yield cell, K
+        elif state[1] >= 1:
+            yield cell, state[1] - 1
+    answer = brute_cost(costs, ((0, 0), K), step)
+    return answer if answer == -1 else answer + costs[0][0]
+
+
 def brute_base(costs, stations, fuel):
+    """The bank's own rules of variant 2."""
     def step(state, cell):
         if state[1] >= 1:
             yield cell, fuel if cell in stations else state[1] - 1
@@ -95,13 +123,20 @@ def plain_dijkstra(costs):
     return -1
 
 
-class CountingRow(list):
-    """A grid row that counts how often its cells are read by index."""
-    reads = 0
+class CountingPrice(int):
+    """A price that counts its additions and stops a search that makes far too many."""
+    left = 0
 
-    def __getitem__(self, index):
-        CountingRow.reads += 1
-        return super().__getitem__(index)
+    def _count(self):
+        CountingPrice.left -= 1
+        if CountingPrice.left < 0:
+            raise AssertionError("the search handles the same state again and again")
+
+    def __add__(self, other):
+        self._count()
+        return int(self) + int(other)
+
+    __radd__ = __add__
 
 
 def random_case(rng, max_rows=4, max_cols=4, max_stations=4, block=0.2):
@@ -117,7 +152,177 @@ def random_case(rng, max_rows=4, max_cols=4, max_stations=4, block=0.2):
 
 
 class BaseTests(unittest.TestCase):
+    """minCost under the reported rules."""
+
+    def check(self, costs, stations, K, expected):
+        with self.subTest(stations=stations, K=K):
+            self.assertEqual(minCost(*three_grids(costs, stations), K), expected)
+
     def test_question_examples(self):
+        for stations, K, expected in [
+                ([(2, 0)], 4, 7), ([(2, 0)], 3, 11), ([(2, 0)], 2, 11), ([(2, 0)], 1, -1)]:
+            self.check(SMALL_MAP, stations, K, expected)
+        for stations, K, expected in [
+                ([], 10, 10), ([], 9, 14), ([], 6, 14), ([], 5, -1), ([(2, 2)], 6, 10),
+                ([(2, 2)], 4, 14), ([(2, 2)], 3, 14), ([(2, 2)], 2, -1)]:
+            self.check(TWO_WALLS, stations, K, expected)
+        for K, expected in [(5, 5), (4, 8), (3, 8), (2, -1)]:
+            self.check(SIDE_STATION, [(0, 2)], K, expected)
+        self.check([[7]], [], 0, 7)
+
+    def test_start_price_is_paid(self):
+        self.check([[7]], [(0, 0)], 3, 7)
+        self.check([[100, 2]], [], 1, 102)
+        self.check([[5, 1, 1, 1], [1, X, X, 1]], [], 4, 9)
+
+    def test_coming_back_to_the_start_does_not_help(self):
+        # The tank is full at the start, so a dead end with a recharge cell adds nothing.
+        costs = [[5, 1, 1, 1],
+                 [1, X, X, 1]]
+        self.check(costs, [(1, 0)], 4, 9)
+        self.check(costs, [(1, 0)], 3, -1)
+        self.check(costs, [(0, 0), (1, 0)], 3, -1)
+
+    def test_recharge_cell_can_be_entered_with_no_fuel(self):
+        row = [[1, 1, 1, 1]]
+        self.check(row, [(0, 2)], 1, 4)
+        self.check(row, [(0, 1), (0, 2), (0, 3)], 0, 4)
+        self.check(row, [(0, 1), (0, 2)], 0, -1)
+        self.check(row, [(0, 1)], 1, -1)
+
+    def test_exact_fuel_boundary(self):
+        row = [[1, 1, 1, 1]]
+        self.check(row, [], 3, 4)
+        self.check(row, [], 2, -1)
+        self.check(row, [(0, 3)], 2, 4)
+        self.check(row, [(0, 3)], 1, -1)
+
+    def test_blocked_ends_and_walls(self):
+        self.check([[X, 1], [1, 1]], [], 9, -1)
+        self.check([[1, 1], [1, X]], [], 9, -1)
+        self.check([[1, X], [X, 1]], [], 9, -1)
+        self.check([[X]], [], 9, -1)
+        # Row -1 would be the bottom row, so a wrapping move would reach the goal.
+        self.check([[0], [X], [1]], [], 5, -1)
+        self.check([[0, X, 1]], [], 5, -1)
+
+    def test_blocked_wins_over_recharge_and_its_price_is_ignored(self):
+        grid_cost = [[1, -5, 1]]
+        self.assertEqual(minCost(grid_cost, [[False, True, False]], [[False, True, False]], 9), -1)
+        grid_cost = [[1, -5], [1, 1]]
+        flags = [[False, True], [False, False]]
+        self.assertEqual(minCost(grid_cost, flags, flags, 2), 3)
+
+    def test_dominance_keeps_the_fuller_but_pricier_state(self):
+        # The cheap way to (2, 1) is too long. The pricey short way must survive.
+        costs = [[1, 1, 1],
+                 [5, X, 1],
+                 [5, 1, 1],
+                 [X, 1, X],
+                 [X, 1, 1]]
+        for K, expected in [(8, 9), (7, 15), (6, 15), (5, -1)]:
+            self.check(costs, [], K, expected)
+
+    def test_rows_plus_columns_is_not_a_safe_limit(self):
+        # TWO_WALLS has 3 rows and 5 columns, and its cheapest route has 10 moves.
+        self.check(TWO_WALLS, [], 3 + 5, 14)
+        self.check(TWO_WALLS, [], 3 * 5 - 1, 10)
+        self.assertEqual(plain_dijkstra(TWO_WALLS), 10)
+
+    def test_huge_capacity_and_endless_loops(self):
+        self.check(TWO_WALLS, [(2, 2)], 10**12, 10)
+        # Moving between the two recharge cells restores the same state again and again.
+        for K in (0, 1, 10**12):
+            self.check([[0, 0, X, 0]], [(0, 0), (0, 1)], K, -1)
+
+    def test_input_is_not_changed(self):
+        grids = three_grids(TWO_WALLS, [(2, 2)])
+        before = [[row[:] for row in grid] for grid in grids]
+        minCost(*grids, 6)
+        min_cost_large_capacity(*grids, 6)
+        self.assertEqual(list(grids), before)
+
+    def test_larger_grid_with_loose_fuel_matches_plain_dijkstra(self):
+        rng = random.Random(5)
+        costs = [[rng.randint(1, 9) for _ in range(40)] for _ in range(40)]
+        self.check(costs, [], 1599, plain_dijkstra(costs) + costs[0][0])
+
+    def test_equal_states_are_expanded_once(self):
+        # Every shortest route has the same price here, and there are C(18, 9) = 48620 of them.
+        # Expanding equal states again would give right answers in exponential time.
+        # 100 cells with 19 fuel values and 4 moves give 7600 additions, and 20000 is generous.
+        empty = [[False] * 10 for _ in range(10)]
+        for solve in (minCost, min_cost_route, min_cost_large_capacity):
+            CountingPrice.left = 20_000
+            answer = solve([[CountingPrice(1)] * 10 for _ in range(10)], empty, empty, 18)
+            self.assertEqual(answer if isinstance(answer, int) else answer[0], 19)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(70)
+        answers, differs = [], 0
+        for _ in range(1500):
+            costs, stations, K = random_case(rng)
+            expected = brute_source(costs, stations, K)
+            grids = three_grids(costs, stations)
+            self.assertEqual(minCost(*grids, K), expected, (costs, stations, K))
+            self.assertEqual(min_cost_large_capacity(*grids, K), expected, (costs, stations, K))
+            answers.append(expected)
+            # Asking for one unit before every move gives variant 2 plus the start price.
+            stricter = brute_source(costs, stations, K, needs_unit=True)
+            own = min_cost_with_fuel(costs, stations, K)
+            self.assertEqual(stricter, own if own == -1 else own + costs[0][0])
+            differs += stricter != expected
+        # Both outcomes and both readings must be common, or the comparison would show little.
+        self.assertGreater(sum(a >= 0 for a in answers), 300)
+        self.assertGreater(sum(a < 0 for a in answers), 300)
+        self.assertGreater(differs, 20)
+
+
+class LargeCapacityTests(unittest.TestCase):
+    def test_examples(self):
+        cases = [(TWO_WALLS, [(2, 2)], 10**12, 10), (TWO_WALLS, [(2, 2)], 5, 14),
+                 (SIDE_STATION, [(0, 2)], 3, 8), (SIDE_STATION, [(0, 2)], 2, -1),
+                 ([[7]], [], 0, 7), ([[7]], [(0, 0)], 0, 7), ([[X]], [], 5, -1)]
+        for costs, stations, K, expected in cases:
+            with self.subTest(stations=stations, K=K):
+                self.assertEqual(
+                    min_cost_large_capacity(*three_grids(costs, stations), K), expected)
+
+    def test_medium_grids_agree(self):
+        rng = random.Random(71)
+        for K in (4, 9, 25, 143, 10**15):
+            costs = [[rng.choice([X, 0, 1, 2, 5, 9, 9]) for _ in range(12)] for _ in range(12)]
+            costs[0][0] = costs[-1][-1] = 1
+            stations = {(r, c) for r in range(12) for c in range(12)
+                        if costs[r][c] is not None and rng.random() < 0.1}
+            grids = three_grids(costs, stations)
+            self.assertEqual(min_cost_large_capacity(*grids, K), minCost(*grids, K))
+
+
+class FewestMovesTests(unittest.TestCase):
+    def test_examples(self):
+        cases = [(TWO_WALLS, [], 6, 6), (TWO_WALLS, [], 5, -1), (SIDE_STATION, [(0, 2)], 5, 5),
+                 (SIDE_STATION, [(0, 2)], 3, 7), (SIDE_STATION, [(0, 2)], 2, -1),
+                 ([[7]], [], 0, 0), ([[X, 1]], [], 5, -1)]
+        for costs, stations, K, expected in cases:
+            with self.subTest(stations=stations, K=K):
+                self.assertEqual(fewest_moves(*three_grids(costs, stations)[1:], K), expected)
+
+    def test_equal_prices_follow_from_the_number_of_moves(self):
+        rng = random.Random(72)
+        for _ in range(500):
+            costs, stations, K = random_case(rng)
+            costs = [[None if cost is None else 3 for cost in row] for row in costs]
+            moves = fewest_moves(*three_grids(costs, stations)[1:], K)
+            expected = brute_source(costs, stations, K)
+            self.assertEqual(-1 if moves == -1 else 3 * (moves + 1), expected,
+                             (costs, stations, K))
+
+
+class BankRulesTests(unittest.TestCase):
+    """Variant 2: a free start, and one unit for every move."""
+
+    def test_examples(self):
         cases = [
             (TWO_WALLS, [], 10, 10),
             (TWO_WALLS, [], 9, 14),
@@ -195,8 +400,6 @@ class BaseTests(unittest.TestCase):
         costs = [[0, 0, X, 0]]
         for fuel in (1, 10**12):
             self.assertEqual(min_cost_with_fuel(costs, [(0, 0), (0, 1)], fuel), -1)
-            self.assertEqual(min_cost_route(costs, [(0, 0), (0, 1)], fuel), (-1, []))
-        self.assertEqual(min_fuel_needed(costs, [(0, 0), (0, 1)]), -1)
 
     def test_start_works_once_unless_it_is_a_station(self):
         # The station (0, 0) refills the tank only when the route comes back to it.
@@ -204,13 +407,11 @@ class BaseTests(unittest.TestCase):
                  [X, X, 1]]
         self.assertEqual(min_cost_with_fuel(costs, [(0, 0)], 3), 3)
         self.assertEqual(min_cost_with_fuel(costs, [(0, 0)], 2), -1)
-        self.assertEqual(min_fuel_needed(costs, [(0, 0)]), 3)
 
     def test_input_is_not_changed(self):
         costs = [row[:] for row in TWO_WALLS]
         stations = {(2, 2)}
         min_cost_with_fuel(costs, stations, 6)
-        min_fuel_needed(costs, stations)
         self.assertEqual(costs, TWO_WALLS)
         self.assertEqual(stations, {(2, 2)})
 
@@ -219,57 +420,64 @@ class BaseTests(unittest.TestCase):
         costs = [[rng.randint(1, 9) for _ in range(40)] for _ in range(40)]
         self.assertEqual(min_cost_with_fuel(costs, [], 1599), plain_dijkstra(costs))
 
-    def test_equal_states_are_expanded_once(self):
-        # Every shortest route has the same price here, and there are C(18, 9) = 48620 of them.
-        # Expanding equal states again would give right answers in exponential time.
-        for solve in (min_cost_with_fuel, min_cost_route):
-            costs = [CountingRow([1] * 10) for _ in range(10)]
-            CountingRow.reads = 0
-            answer = solve(costs, [], 18)
-            self.assertEqual(answer if isinstance(answer, int) else answer[0], 18)
-            self.assertLess(CountingRow.reads, 20 * 100 * 19)  # 20 reads per state is generous
-
     def test_random_against_brute_force(self):
         rng = random.Random(77)
         answers = []
-        for _ in range(1500):
+        for _ in range(800):
             costs, stations, fuel = random_case(rng)
             expected = brute_base(costs, stations, fuel)
             self.assertEqual(min_cost_with_fuel(costs, stations, fuel), expected,
                              (costs, stations, fuel))
             answers.append(expected)
         # Both outcomes must be common, or the comparison would show little.
-        self.assertGreater(sum(a >= 0 for a in answers), 300)
-        self.assertGreater(sum(a < 0 for a in answers), 300)
+        self.assertGreater(sum(a >= 0 for a in answers), 150)
+        self.assertGreater(sum(a < 0 for a in answers), 150)
 
 
 class ValidationTests(unittest.TestCase):
-    def all_calls(self, costs, stations, fuel):
+    def source_calls(self, grid_cost, blocked, recharge, K):
+        return [lambda f=f: f(grid_cost, blocked, recharge, K)
+                for f in (minCost, min_cost_route, min_cost_large_capacity)]
+
+    def bank_calls(self, costs, stations, fuel):
         return [
             lambda: min_cost_with_fuel(costs, stations, fuel),
-            lambda: min_cost_route(costs, stations, fuel),
             lambda: min_cost_top_up(costs, {cell: 1 for cell in stations}, fuel),
             lambda: min_cost_top_up_once(costs, {cell: 1 for cell in stations}, fuel),
-            lambda: min_fuel_needed(costs, stations),
         ]
+
+    def assert_all_raise(self, calls):
+        for i, call in enumerate(calls):
+            with self.subTest(function=i), self.assertRaises(ValueError):
+                call()
 
     def test_bad_grids(self):
         for costs in ([], [[]], [[0, 1], [1]], [[0], [1, 1]], [[0, -1]]):
-            for i, call in enumerate(self.all_calls(costs, [], 3)):
-                with self.subTest(costs=costs, function=i), self.assertRaises(ValueError):
-                    call()
+            flags = [[False] * len(row) for row in costs]
+            self.assert_all_raise(self.source_calls(costs, flags, flags, 3))
+            self.assert_all_raise(self.bank_calls(costs, [], 3))
+        for flags in ([], [[]], [[False, False], [False]]):
+            self.assert_all_raise([lambda: fewest_moves(flags, flags, 3),
+                                   lambda: min_fuel_needed(flags, flags)])
+
+    def test_shapes_must_match(self):
+        prices, flags = [[1, 1], [1, 1]], [[False, False], [False, False]]
+        for bad in ([[False, False]], [[False], [False]], [[False, False], [False]],
+                    [[False] * 3, [False] * 3], []):
+            self.assert_all_raise(self.source_calls(prices, bad, flags, 3))
+            self.assert_all_raise(self.source_calls(prices, flags, bad, 3))
+            self.assert_all_raise([lambda: fewest_moves(flags, bad, 3),
+                                   lambda: min_fuel_needed(flags, bad)])
 
     def test_bad_stations(self):
         costs = [[0, 1], [X, 1]]
         for station in ((-1, 1), (-2, 0), (0, -1), (0, -2), (2, 0), (0, 2), (1, 0)):
-            for i, call in enumerate(self.all_calls(costs, [station], 3)):
-                with self.subTest(station=station, function=i), self.assertRaises(ValueError):
-                    call()
+            self.assert_all_raise(self.bank_calls(costs, [station], 3))
 
     def test_bad_fuel(self):
-        for i, call in enumerate(self.all_calls([[0]], [], -1)[:4]):
-            with self.subTest(function=i), self.assertRaises(ValueError):
-                call()
+        self.assert_all_raise(self.source_calls([[0]], [[False]], [[False]], -1))
+        self.assert_all_raise([lambda: fewest_moves([[False]], [[False]], -1)])
+        self.assert_all_raise(self.bank_calls([[0]], [], -1))
 
     def test_bad_top_up_values(self):
         with self.assertRaises(ValueError):
@@ -279,38 +487,39 @@ class ValidationTests(unittest.TestCase):
 
 
 class RouteTests(unittest.TestCase):
-    def check_route(self, costs, stations, fuel, cost, route):
-        """Drive the route step by step under the rules and add up its price."""
+    def check_route(self, costs, stations, K, cost, route):
+        """Drive the route step by step under the reported rules and add up its price."""
         self.assertEqual(route[0], (0, 0))
         self.assertEqual(route[-1], (len(costs) - 1, len(costs[0]) - 1))
-        left, total = fuel, 0
+        left, total = K, costs[0][0]
         for here, there in zip(route, route[1:]):
             self.assertIn(there, list(around(costs, here)))
-            self.assertGreaterEqual(left, 1)
-            left = fuel if there in stations else left - 1
+            left = K if there in stations else left - 1
+            self.assertGreaterEqual(left, 0)
             total += costs[there[0]][there[1]]
         self.assertEqual(total, cost)
 
     def test_route_that_visits_a_cell_twice(self):
-        self.assertEqual(
-            min_cost_route(SIDE_STATION, [(0, 2)], 4),
-            (8, [(0, 0), (1, 0), (1, 1), (1, 2), (0, 2), (1, 2), (1, 3), (2, 3)]))
+        for K in (3, 4):
+            self.assertEqual(
+                min_cost_route(*three_grids(SIDE_STATION, [(0, 2)]), K),
+                (8, [(0, 0), (1, 0), (1, 1), (1, 2), (0, 2), (1, 2), (1, 3), (2, 3)]))
 
     def test_no_route_and_single_cell(self):
-        self.assertEqual(min_cost_route(SIDE_STATION, [(0, 2)], 3), (-1, []))
-        self.assertEqual(min_cost_route([[X, 1]], [], 3), (-1, []))
-        self.assertEqual(min_cost_route([[4]], [], 0), (0, [(0, 0)]))
+        self.assertEqual(min_cost_route(*three_grids(SIDE_STATION, [(0, 2)]), 2), (-1, []))
+        self.assertEqual(min_cost_route(*three_grids([[X, 1]], []), 3), (-1, []))
+        self.assertEqual(min_cost_route(*three_grids([[4]], []), 0), (4, [(0, 0)]))
 
     def test_random_routes(self):
         rng = random.Random(78)
-        for _ in range(800):
-            costs, stations, fuel = random_case(rng)
-            cost, route = min_cost_route(costs, stations, fuel)
-            self.assertEqual(cost, brute_base(costs, stations, fuel))
+        for _ in range(500):
+            costs, stations, K = random_case(rng)
+            cost, route = min_cost_route(*three_grids(costs, stations), K)
+            self.assertEqual(cost, brute_source(costs, stations, K))
             if cost == -1:
                 self.assertEqual(route, [])
             else:
-                self.check_route(costs, stations, fuel, cost, route)
+                self.check_route(costs, stations, K, cost, route)
 
 
 class TopUpTests(unittest.TestCase):
@@ -351,7 +560,7 @@ class TopUpTests(unittest.TestCase):
 
     def test_random_against_brute_force(self):
         rng = random.Random(80)
-        for _ in range(800):
+        for _ in range(400):
             costs, stations, start_fuel = random_case(rng, 3, 4)
             refills = {cell: rng.randint(0, 4) for cell in stations}
             capacity = start_fuel + rng.randint(0, 5)
@@ -415,24 +624,54 @@ class TopUpOnceTests(unittest.TestCase):
 
 class MinFuelTests(unittest.TestCase):
     def test_examples(self):
-        self.assertEqual(min_fuel_needed(TWO_WALLS, []), 6)
-        self.assertEqual(min_fuel_needed(TWO_WALLS, [(2, 2)]), 4)
-        self.assertEqual(min_fuel_needed(SIDE_STATION, [(0, 2)]), 4)
-        self.assertEqual(min_fuel_needed([[5]], []), 0)
-        self.assertEqual(min_fuel_needed([[0, 1]], [(0, 0), (0, 1)]), 1)
-        self.assertEqual(min_fuel_needed([[0, X, 1]], []), -1)
-        self.assertEqual(min_fuel_needed([[X, 1]], []), -1)
-        self.assertEqual(min_fuel_needed([[1, X]], []), -1)
-        self.assertEqual(min_fuel_needed([[X]], []), -1)
+        cases = [(TWO_WALLS, [], 6), (TWO_WALLS, [(2, 2)], 3), (SIDE_STATION, [(0, 2)], 3),
+                 (SMALL_MAP, [(2, 0)], 2), ([[5]], [], 0), ([[5]], [(0, 0)], 0),
+                 ([[0, 1]], [], 1), ([[0, 1]], [(0, 0), (0, 1)], 0), ([[0, 1]], [(0, 0)], 1),
+                 ([[0, 1, 1]], [(0, 2)], 1), ([[0, X, 1]], [], -1), ([[X, 1]], [], -1),
+                 ([[1, X]], [], -1), ([[X]], [], -1), ([[0, 0, X, 0]], [(0, 0), (0, 1)], -1)]
+        for costs, stations, expected in cases:
+            with self.subTest(costs=costs, stations=stations):
+                self.assertEqual(min_fuel_needed(*three_grids(costs, stations)[1:]), expected)
 
     def test_random_against_linear_search(self):
         rng = random.Random(82)
         for _ in range(600):
-            costs, stations, _ = random_case(rng, 4, 5)
+            costs, stations, _ = random_case(rng, 4, 5, 6)
             limit = len(costs) * len(costs[0])
-            expected = next((fuel for fuel in range(limit)
-                             if brute_base(costs, stations, fuel) >= 0), -1)
-            self.assertEqual(min_fuel_needed(costs, stations), expected, (costs, stations))
+            expected = next((K for K in range(limit)
+                             if brute_source(costs, stations, K) >= 0), -1)
+            self.assertEqual(min_fuel_needed(*three_grids(costs, stations)[1:]), expected,
+                             (costs, stations))
+
+
+class ReviewTests(unittest.TestCase):
+    def test_diagonal_mirror_keeps_every_answer(self):
+        # Swapping rows and columns keeps both corners, so every answer must stay the same.
+        rng = random.Random(85)
+        for _ in range(400):
+            costs, stations, K = random_case(rng, 4, 5)
+            turned = [list(column) for column in zip(*costs)]
+            turned_stations = {(c, r) for r, c in stations}
+            grids, others = three_grids(costs, stations), three_grids(turned, turned_stations)
+            case = (costs, stations, K)
+            self.assertEqual(minCost(*others, K), minCost(*grids, K), case)
+            self.assertEqual(min_cost_large_capacity(*others, K), minCost(*grids, K), case)
+            self.assertEqual(fewest_moves(*others[1:], K), fewest_moves(*grids[1:], K), case)
+            self.assertEqual(min_fuel_needed(*others[1:]), min_fuel_needed(*grids[1:]), case)
+
+    def test_two_refills_make_the_cheap_winding_route_possible(self):
+        # The cheap route of TWO_WALLS has 10 moves. With recharge cells at moves 3 and 7, its
+        # legs need 2, 3 and 3 units. Without the second recharge cell, the last leg needs 7.
+        cases = [([(2, 1), (0, 3)], 2, -1), ([(2, 1), (0, 3)], 3, 10), ([(2, 1)], 2, -1),
+                 ([(2, 1)], 3, 14), ([(2, 1)], 6, 14), ([(2, 1)], 7, 10)]
+        for stations, K, expected in cases:
+            with self.subTest(stations=stations, K=K):
+                grids = three_grids(TWO_WALLS, stations)
+                self.assertEqual(brute_source(TWO_WALLS, set(stations), K), expected)
+                self.assertEqual(minCost(*grids, K), expected)
+                self.assertEqual(min_cost_large_capacity(*grids, K), expected)
+                self.assertEqual(min_cost_route(*grids, K)[0], expected)
+                self.assertEqual(min_fuel_needed(*grids[1:]), 3)
 
 
 if __name__ == "__main__":

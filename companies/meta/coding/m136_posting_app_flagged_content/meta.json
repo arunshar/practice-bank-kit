@@ -1,0 +1,11 @@
+{
+  "id": "m136",
+  "slug": "posting_app_flagged_content",
+  "kind": "coding",
+  "title": "AI-assisted project round: add flagged-content warnings to a mock posting app, then extend it live",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Match whole-word terms with a trie over case-folded words, then draw warn and mask segments from difference arrays on the server: O(nL + F log F) expected per text of n characters with F flags and terms of at most L words; a heap orders human review and a rule change re-renders the stored raw text."
+}

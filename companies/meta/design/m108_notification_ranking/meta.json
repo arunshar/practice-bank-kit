@@ -4,8 +4,8 @@
   "kind": "design",
   "title": "Rank notifications from several sources",
   "topic": "ML system design",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Predict calibrated incremental effects per outcome with a shared multi-task model, convert them to one value unit minus interruption cost, and send the best candidate only if it beats the slot price under an atomic hard cap; scoring is O(n) per user for n waiting candidates (about 1.85M scorings per second at the assumed peak)."
+  "one_line": "Per-source retrievers feed one pool, a shared multi-task model predicts calibrated effects, and each effect is converted to one value unit with per-source clipping; that value orders the inbox, and a send must beat the slot price under a global cap and token buckets before the channel is chosen (O(n) scoring for n candidates, about 1.85M scorings per second at the assumed peak)."
 }

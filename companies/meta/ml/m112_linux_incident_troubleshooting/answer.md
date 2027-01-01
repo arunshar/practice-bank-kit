@@ -92,10 +92,10 @@ The first sample of `vmstat` and `iostat` is an average since boot. Read the lat
 
    A debug-level server log sits on the data volume. The runaway log is the root cause, and the full disk is how it hurt customers.
 
-4. **Mitigate:** "I am moving to mitigation." I free space in the server log directory only. I compress or move closed log files to another volume first, and I truncate the active one if I must. If I cannot free space safely, I grow the volume. If it sits on LVM, the command is `lvextend -r -L +50G /dev/VG/LV`. I never delete files in `pg_wal`, because the database needs them for crash recovery.
+4. **Mitigate:** "I am moving to mitigation." I free space in the server log directory only. I compress or move closed log files to another volume first, and I truncate the active one if I must. If I cannot free space safely, I grow the volume. If it sits on LVM, the command is `lvextend -r -L +50G /dev/VG/LV`. I never delete files in `pg_wal`, because the database needs them for crash recovery. As soon as there is room, I lower the log level and reload the database configuration, so that the log does not fill the disk again.
 5. **Verify:** I check `df -h`, place a test order, and watch the 500 rate fall to zero.
 6. **Check the data:** Some orders failed halfway. I ask the owners to compare payments with stored orders, because a customer may have been charged for an order that was not saved.
-7. **Durable fix:** I return the log level to normal and put logs on their own volume. I add a size cap to rotation, and I alert on the predicted time until the disk is full.
+7. **Durable fix:** I keep the log level at normal through configuration management, and I put logs on their own volume. I add a size cap to rotation, and I alert on the predicted time until the disk is full.
 
 ### Scenario 2: a crash loop after log rotation
 

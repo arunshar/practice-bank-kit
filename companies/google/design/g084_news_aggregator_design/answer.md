@@ -77,7 +77,7 @@ Source(source_id, publisher_id, type: rss|sitemap|api, url, poll_interval_s,
 Article(article_id = hash(canonical_url), source_id, publisher_id, canonical_url,
         title, snippet, body_text_ref, author, published_at, fetched_at,
         version, content_hash, simhash, language, region, topics[], 
-        cluster_id, status: live|updated|retracted)
+        cluster_id, alternates[] (publisher_id, url), status: live|updated|retracted)
 
 ArticleVersion(article_id, version, content_hash, fetched_at, diff_ref)
 
@@ -135,7 +135,7 @@ Event log: append-only, partitioned by day (impression, click, dwell, hide)
 
 **Write path:** The scheduler emits due sources into a fetch queue that is partitioned by domain, so one worker owns each domain and can respect its crawl rate. Fetchers use conditional GET and write raw HTML to blob storage. Each stage passes a message keyed by canonical URL through a durable queue such as Pub/Sub. Every stage is idempotent, so a redelivered message only repeats a no-op write.
 
-**Read path for a topic feed:** The client calls the Feed API through a CDN. Anonymous topic pages are cached at the edge for 30 to 60 seconds. On a miss, the Feed API reads the top cluster_ids from the Redis sorted set, fetches StoryCards from a cluster cache, and returns a page with a cursor.
+**Read path for a topic feed:** The client calls the Feed API through a CDN. Anonymous topic pages are cached at the edge for 30 seconds. On a miss, the Feed API reads the top cluster_ids from the Redis sorted set, fetches StoryCards from a cluster cache, and returns a page with a cursor.
 
 **Read path for "For you":** The Feed API generates about 500 candidates from followed topics, followed publishers, and nearest neighbors of the user's interest vector over recent clusters. A ranking service scores them, applies diversity rules, and returns the first page. The ranked list is cached per user for a few minutes so later pages come from the same snapshot.
 
@@ -147,7 +147,7 @@ Event log: append-only, partitioned by day (impression, click, dwell, hide)
 
 **Options for near duplicates:** SimHash over word shingles with a Hamming threshold (for example 3 of 64 bits) catches wire copies with small edits. MinHash with LSH bands is an alternative with tunable recall. I pick SimHash because it is a single 64-bit value per article and lookups are fast with a table split into bit blocks.
 
-**Updates:** If the canonical URL exists but the content hash changed, the system writes a new ArticleVersion, bumps the version, and emits an update event. It does not create a new article. A retraction (404, 410, or a partner delete call) sets status to retracted and removes the article from every index.
+**Updates:** If the canonical URL exists but the content hash changed, the system writes a new ArticleVersion, bumps the version, and emits an update event. It does not create a new article. To find edits and retractions, the scheduler also rechecks recent article URLs with conditional GET. Articles now shown in feeds are rechecked every few minutes, and older ones less often. A retraction (404, 410, or a partner delete call) sets status to retracted and removes the article from every index.
 
 **Story clustering options:**
 
@@ -177,7 +177,7 @@ Event log: append-only, partitioned by day (impression, click, dwell, hide)
 - Feedback loops: The model learns from what it chose to show, which narrows interests over time. I log the rank position and use position-debiasing, keep about 5% exploration traffic, and cap stories per topic and per publisher on each page.
 - Fairness and safety checks: Diversity rules keep one publisher from dominating. A misinformation and low-quality classifier plus a publisher trust list can demote content. Sensitive topics such as health and elections rely on authoritative sources. Retracted articles leave every index within minutes.
 
-**Pagination:** Offset pagination breaks when new stories arrive at the top, because items shift and the reader sees repeats. I use a cursor. For topic feeds the cursor holds the last (score, cluster_id) and a snapshot timestamp. For personalized feeds the first request stores the ranked list of cluster_ids for that session (about 500 ids, 4 KB) in a cache for 10 minutes, and the cursor is the session id plus offset. New stories appear at the top as a "new stories" banner, so the scroll stays stable.
+**Pagination:** Offset pagination breaks when new stories arrive at the top, because items shift and the reader sees repeats. I use a cursor. Topic scores change over time, so a score cursor could skip or repeat stories. On a first-page cache miss, the Feed API saves the topic's top 500 cluster_ids under a snapshot id for 10 minutes, and the cursor holds that snapshot id and an offset. Readers who receive the same cached first page share one snapshot. For personalized feeds the first request stores the ranked list of cluster_ids for that session (about 500 ids, 4 KB) in a cache for 10 minutes, and the cursor is the session id plus offset. New stories appear at the top as a "new stories" banner, so the scroll stays stable.
 
 ### 3. Ingestion freshness and politeness
 
@@ -190,7 +190,7 @@ Event log: append-only, partitioned by day (impression, click, dwell, hide)
 ## Trade-offs
 
 - Online clustering is fast but can split one story into two clusters. The periodic batch merge fixes that at the cost of a short-lived duplicate story card.
-- Edge caching of topic pages for 30 to 60 seconds cuts most read load, but a story can be up to a minute stale. That fits the freshness target.
+- Edge caching of topic pages for 30 seconds cuts most read load. It adds at most 30 seconds to a pipeline of about 5 seconds, so the 1-minute target still holds.
 - Shared topic indexes plus read-time ranking cost more compute per request than precomputed feeds, but they avoid writing billions of feed entries that nobody reads.
 - Bigtable gives high write throughput and simple key lookups. It does not offer rich queries, so search would need a separate inverted index.
 - Eventual consistency between the article store and the feed index is acceptable. Retractions use a priority path so they propagate within minutes.
@@ -217,7 +217,7 @@ Event log: append-only, partitioned by day (impression, click, dwell, hide)
 
 **4. Edits and retractions:** A changed content hash at the same URL creates a new version and an update event. The cluster's headline and snippet refresh if this article is the lead. A retraction travels on a high-priority queue, removes the article from indexes, purges related CDN keys, and marks the cluster for re-evaluation. If the cluster loses its lead article, a new lead is chosen.
 
-**5. Pagination on a changing feed:** I use cursors tied to a snapshot. Topic feeds page with (score, cluster_id) and a snapshot time. Personalized feeds page through a cached ranked list for the session. Readers get a "new stories" banner, and they do not see shifted items.
+**5. Pagination on a changing feed:** I use cursors tied to a snapshot. Topic feeds page by offset through a saved snapshot of ranked cluster_ids. Personalized feeds page through a cached ranked list for the session. Readers get a "new stories" banner, and they do not see shifted items.
 
 **6. Consistency:** Article identity and version writes need per-key atomicity, which a single-row write in Bigtable gives. Retractions need fast, reliable propagation. Feed contents, counts, and click velocity can be eventually consistent. User follows should be read-your-writes for that user, so I read follows from the primary for that user's next request after a change.
 

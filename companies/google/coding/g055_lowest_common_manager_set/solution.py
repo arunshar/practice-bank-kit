@@ -279,9 +279,9 @@ def lowest_common_manager_from_parents(
 ) -> int:
     """One-shot set LCA when only parent links are given (N-ary tree).
 
-    Count, for every node, how many distinct targets sit in its subtree by
-    walking each target upward. Walks stop at nodes already visited, so the
-    total work is O(K). The answer is the deepest node whose count is M.
+    Mark the manager chain of the first target. Every other target walks up
+    until it reaches a marked node. Walks stop at nodes already visited, so
+    the total work is O(K). The answer is the shallowest meeting point.
     """
     wanted = list(dict.fromkeys(targets))
     if not wanted:

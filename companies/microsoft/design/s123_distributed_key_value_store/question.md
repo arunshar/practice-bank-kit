@@ -80,7 +80,7 @@ The report left every number open. The values below are choices made for this ba
 | Availability | 99.99% per month, which allows about 4.3 minutes of downtime. |
 | Consistency | Linearizable for each key by default. A caller may choose stale reads. |
 | Durability | An acknowledged write survives the loss of any one node or zone. |
-| Concurrent writes | The shard leader puts them in one order. An optional expected version prevents lost updates. |
+| Concurrent writes | The store puts them in one order. An optional expected version prevents lost updates. |
 | Failover | Service for the affected shards returns within about 5 seconds. |
 | Disaster recovery | RPO of 5 minutes and RTO of 4 hours, restored from backup. |
 | TTL | Supported as an optional field, because the source lists it as value metadata. Expiry is approximate. |

@@ -340,7 +340,7 @@ A simple design sends the stored history first and then joins the live stream. A
 10. **Type change:** Optional fields can be added safely. Any other change needs a new type name and a bridge during the move.
 11. **2,000 readers on one topic:** Add a relay layer with about 45 readers for each relay. Each relay keeps its own ring, so a slow reader affects only its own cursor.
 12. **1,000 groups:** Give each group its own domain and gateway, and forward approved topics to a partitioned cloud log. Commands from the cloud carry an id and a short lifespan, so an old command does not run after a reconnect.
-13. **Record and replay:** The recorder is a normal subscriber that appends to files with an index by time. Replay publishes the messages with their old timestamps and a simulated clock. The recorder uses `KEEP_LAST` with a large depth and reports its own losses, so that it can never block the robot.
+13. **Record and replay:** The recorder is a normal subscriber that appends to files with an index by time. Replay publishes the messages with their old timestamps and a simulated clock. The recorder uses `KEEP_LAST` with a large queue of its own, and it reports its losses. It cannot block a publisher that also uses `KEEP_LAST`. On a `KEEP_ALL` topic the publisher can still wait for the recorder, so the system disconnects a stuck recorder after a set time.
 14. **Normal broker:** I choose it for small messages, many short-lived clients and long replay. The trade-offs section gives the full reason.
 
 ## **What a strong answer shows at each level:**

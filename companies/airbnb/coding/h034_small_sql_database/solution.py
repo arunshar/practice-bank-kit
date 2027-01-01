@@ -1,40 +1,40 @@
-"""A small in-memory database with tables, inserts and filtered selects.
+"""A small in-memory database with typed tables, inserts and filtered selects.
 
-Base problem: Database.create_table, Database.insert and Database.select
-Variant 1:    nested AND, OR and NOT conditions in select
-Variant 2:    Database.execute, which takes SQL text
-Variant 3:    Database.create_index, for repeated equality filters
+Base problem: Engine.create_table, Engine.insert, Engine.select and the predicates
+Variant 1:    Engine.create_index, for equality and range filters
+Variant 2:    Engine.group_by
+Variant 3:    Engine.join
+Variant 4:    Engine.begin and Transaction
+Variant 5:    Engine.execute, which takes SQL text
 """
+
+from __future__ import annotations
 
 import math
 import operator
 import re
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+from bisect import bisect_left, bisect_right, insort
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 Value = Union[int, float, str, None]  # None stands for NULL
-Row = Tuple[Value, ...]
+Row = Dict[str, Value]  # a row is a dictionary from column name to value
 
 MAX_DEPTH = 100
-"""The deepest nesting of AND, OR, NOT or brackets that a filter may have."""
+"""The deepest nesting of And, Or, Not or brackets that a filter may have."""
 
-# A compiled filter returns True, False, or None for "unknown".
-_Test = Callable[[Row], Optional[bool]]
-
-_COMPARE: Dict[str, Callable[[Any, Any], bool]] = {
-    "=": operator.eq,
-    "!=": operator.ne,
-    "<>": operator.ne,
-    "<": operator.lt,
-    "<=": operator.le,
-    ">": operator.gt,
-    ">=": operator.ge,
-}
 _TYPES = ("INT", "FLOAT", "TEXT")
+_AGGREGATES = ("COUNT", "SUM", "AVG", "MIN", "MAX")
 _RESERVED = {
     "AND", "OR", "NOT", "IS", "NULL", "SELECT", "FROM", "WHERE",
     "CREATE", "TABLE", "INSERT", "INTO", "VALUES",
 }
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+class ConflictError(Exception):
+    """Another writer changed a table that this transaction also changed."""
 
 
 # --------------------------------------------------------------------- checks
@@ -46,19 +46,20 @@ def _check_name(name: str) -> None:
         raise ValueError(f"invalid name {name!r}")
 
 
-def _as_list(items: Sequence[Any], what: str) -> List[Any]:
-    """Copy a sequence, but refuse types that list() would turn into other data.
-
-    A string or bytes would split up, a dict would lose its values, and a set
-    has no order.
-    """
-    if isinstance(items, (str, bytes, dict, set, frozenset)):
-        raise TypeError(f"{what} must be a list, not {type(items).__name__}")
-    return list(items)
+def _as_names(items: Sequence[str]) -> List[str]:
+    """Copy a list of names. A string would split into letters, and a set has no order."""
+    if not isinstance(items, (list, tuple)):
+        raise TypeError(f"names must be a list, not {type(items).__name__}")
+    names = list(items)
+    if any(not isinstance(name, str) for name in names):
+        raise TypeError("every name must be text")
+    if len(set(names)) != len(names):
+        raise ValueError("a name is listed twice")
+    return names
 
 
 def _check_type(kind: str, value: Value) -> None:
-    """Raise unless the value can be stored in, or compared with, the type."""
+    """Raise unless the value can be compared with a column of this type."""
     if value is None:
         return
     if kind == "TEXT":
@@ -71,155 +72,326 @@ def _check_type(kind: str, value: Value) -> None:
         raise ValueError("NaN and infinity are not supported")
 
 
+def _stored(kind: str, value: Value) -> Value:
+    """Check a value for storage and return it in the form of its column."""
+    _check_type(kind, value)
+    if kind == "INT" and isinstance(value, float):
+        raise TypeError(f"{value!r} does not fit a column of type INT")
+    if kind == "FLOAT" and value is not None:
+        try:
+            return float(value)
+        except OverflowError:
+            raise ValueError("the number is too large for FLOAT") from None
+    return value
+
+
+# ----------------------------------------------------------------- predicates
+
+class Predicate:
+    """A condition on one row."""
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return True, False, or None for unknown.
+
+        The row must hold every column that the condition names.
+        """
+        raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class Comparison(Predicate):
+    """Compare a column with a constant. Use Eq, Ne, Lt, Le, Gt or Ge."""
+
+    column: str
+    value: Value
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return the result of the comparison, or None when a side is missing."""
+        cell = row[self.column]
+        if cell is None or self.value is None:
+            return None
+        return self._compare(cell, self.value)
+
+    @staticmethod
+    def _compare(cell: Any, value: Any) -> bool:
+        raise NotImplementedError
+
+
+class Eq(Comparison):
+    """column = value"""
+
+    _compare = staticmethod(operator.eq)
+
+
+class Ne(Comparison):
+    """column != value"""
+
+    _compare = staticmethod(operator.ne)
+
+
+class Lt(Comparison):
+    """column < value"""
+
+    _compare = staticmethod(operator.lt)
+
+
+class Le(Comparison):
+    """column <= value"""
+
+    _compare = staticmethod(operator.le)
+
+
+class Gt(Comparison):
+    """column > value"""
+
+    _compare = staticmethod(operator.gt)
+
+
+class Ge(Comparison):
+    """column >= value"""
+
+    _compare = staticmethod(operator.ge)
+
+
+@dataclass(frozen=True)
+class IsNull(Predicate):
+    """True when the column has no value. The answer is never unknown."""
+
+    column: str
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return True when the value is missing, and False when it is there."""
+        return row[self.column] is None
+
+
+def _checked_parts(parts: Tuple[Predicate, ...]) -> Tuple[Predicate, ...]:
+    if not parts:
+        raise ValueError("at least one condition is required")
+    if any(not isinstance(part, Predicate) for part in parts):
+        raise TypeError("every part must be a predicate")
+    return parts
+
+
+def _combine(parts: Tuple[Predicate, ...], row: Row, settles: bool) -> Optional[bool]:
+    """Ask each part in turn, and stop at the first answer that settles the result."""
+    result: Optional[bool] = not settles
+    for part in parts:
+        answer = part.matches(row)
+        if answer is settles:
+            return settles
+        if answer is None:
+            result = None
+    return result
+
+
+class And(Predicate):
+    """True when every part is true. One false part makes it false."""
+
+    def __init__(self, *parts: Predicate) -> None:
+        self.parts = _checked_parts(parts)
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return True, False, or None for unknown."""
+        return _combine(self.parts, row, settles=False)
+
+
+class Or(Predicate):
+    """True when some part is true, even next to an unknown part."""
+
+    def __init__(self, *parts: Predicate) -> None:
+        self.parts = _checked_parts(parts)
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return True, False, or None for unknown."""
+        return _combine(self.parts, row, settles=True)
+
+
+class Not(Predicate):
+    """The opposite of one condition. Not unknown is unknown."""
+
+    def __init__(self, part: Predicate) -> None:
+        if not isinstance(part, Predicate):
+            raise TypeError("the part must be a predicate")
+        self.part = part
+
+    def matches(self, row: Row) -> Optional[bool]:
+        """Return the opposite answer, or None when the part is unknown."""
+        answer = self.part.matches(row)
+        return None if answer is None else not answer
+
+
 # ---------------------------------------------------------------------- table
 
 class _Table:
-    def __init__(self, schema: Sequence[Tuple[str, str]]) -> None:
-        self.columns: List[str] = []
-        self.types: List[str] = []
-        self.position: Dict[str, int] = {}
-        for name, kind in _as_list(schema, "the schema"):
+    """A schema, its rows, and optional indexes. A row id is a position in rows."""
+
+    def __init__(self, columns: Mapping[str, str]) -> None:
+        if not isinstance(columns, Mapping):
+            raise TypeError("columns must map each name to a type")
+        if not columns:
+            raise ValueError("a table needs at least one column")
+        for name, kind in columns.items():
             _check_name(name)
-            if name in self.position:
-                raise ValueError(f"column {name!r} is listed twice")
             if kind not in _TYPES:
                 raise ValueError(f"unknown type {kind!r}")
-            self.position[name] = len(self.columns)
-            self.columns.append(name)
-            self.types.append(kind)
-        if not self.columns:
-            raise ValueError("a table needs at least one column")
+        self.types: Dict[str, str] = dict(columns)
         self.rows: List[Row] = []
-        # column name -> value -> rows with that value, in insertion order
-        self.indexes: Dict[str, Dict[Value, List[Row]]] = {}
+        # column -> value -> row ids, in rising order
+        self.hashed: Dict[str, Dict[Value, List[int]]] = {}
+        # column -> (value, row id) pairs, in sorted order
+        self.ordered: Dict[str, List[Tuple[Any, int]]] = {}
+        # A shared table is part of a snapshot, so it must be copied before a write.
+        self.shared = False
 
-    def find(self, column: str) -> int:
-        """Return the position of the column."""
-        if column not in self.position:
+    def copy(self) -> _Table:
+        """Return a table that can change alone. Stored rows never change, so both use them."""
+        twin = _Table(self.types)
+        twin.rows = list(self.rows)
+        twin.hashed = {
+            column: {value: list(found) for value, found in buckets.items()}
+            for column, buckets in self.hashed.items()
+        }
+        twin.ordered = {column: list(pairs) for column, pairs in self.ordered.items()}
+        return twin
+
+    def kind(self, column: str) -> str:
+        """Return the type of the column."""
+        if not isinstance(column, str) or column not in self.types:
             raise ValueError(f"unknown column {column!r}")
-        return self.position[column]
+        return self.types[column]
 
-    def make_row(self, values: Sequence[Value],
-                 columns: Optional[Sequence[str]]) -> Row:
+    def make_row(self, given: Mapping[str, Value]) -> Row:
         """Check the values and return a full row, without storing it."""
-        given = _as_list(values, "values")
-        names = self.columns if columns is None else _as_list(columns, "columns")
-        places = [self.find(name) for name in names]
-        if len(set(places)) != len(places):
-            raise ValueError("a column is listed twice")
-        if len(places) != len(given):
-            raise ValueError(f"{len(places)} columns but {len(given)} values")
-        row: List[Value] = [None] * len(self.columns)
-        for place, value in zip(places, given):
-            kind = self.types[place]
-            _check_type(kind, value)
-            if kind == "INT" and isinstance(value, float):
-                raise TypeError(f"{value!r} does not fit a column of type INT")
-            if kind == "FLOAT" and value is not None:
-                try:
-                    value = float(value)
-                except OverflowError:
-                    raise ValueError("the number is too large for FLOAT") from None
-            row[place] = value
-        return tuple(row)
+        if not isinstance(given, Mapping):
+            raise TypeError("a row must map column names to values")
+        for name in given:
+            self.kind(name)
+        return {name: _stored(kind, given.get(name)) for name, kind in self.types.items()}
 
     def add(self, row: Row) -> None:
+        row_id = len(self.rows)
         self.rows.append(row)
-        for column, buckets in self.indexes.items():
-            self._add_to_index(buckets, row, self.position[column])
+        for column, buckets in self.hashed.items():
+            if row[column] is not None:  # no comparison is true for a missing value
+                buckets.setdefault(row[column], []).append(row_id)
+        for column, pairs in self.ordered.items():
+            if row[column] is not None:
+                insort(pairs, (row[column], row_id))
 
-    def build_index(self, column: str) -> None:
-        place = self.find(column)
-        if column not in self.indexes:
-            buckets: Dict[Value, List[Row]] = {}
-            for row in self.rows:
-                self._add_to_index(buckets, row, place)
-            self.indexes[column] = buckets
+    def build_index(self, column: str, kind: str) -> None:
+        self.kind(column)
+        present = [
+            (row[column], row_id)
+            for row_id, row in enumerate(self.rows)
+            if row[column] is not None
+        ]
+        if kind == "ordered":
+            self.ordered[column] = sorted(present)
+        elif kind == "hash":
+            buckets: Dict[Value, List[int]] = {}
+            for value, row_id in present:
+                buckets.setdefault(value, []).append(row_id)
+            self.hashed[column] = buckets
+        else:
+            raise ValueError(f"unknown index kind {kind!r}")
 
-    @staticmethod
-    def _add_to_index(buckets: Dict[Value, List[Row]], row: Row, place: int) -> None:
-        if row[place] is not None:  # "= value" never matches a NULL
-            buckets.setdefault(row[place], []).append(row)
+    def check(self, where: Optional[Predicate]) -> None:
+        """Raise unless the whole filter fits this table. Read no row."""
+        if where is None:
+            return
+        if not isinstance(where, Predicate):
+            raise TypeError("the filter must be a predicate")
+        waiting = [(where, 0)]
+        while waiting:
+            part, depth = waiting.pop()
+            if isinstance(part, (And, Or, Not)):
+                if depth >= MAX_DEPTH:
+                    raise ValueError("the filter is nested too deeply")
+                inner = (part.part,) if isinstance(part, Not) else part.parts
+                waiting.extend((child, depth + 1) for child in inner)
+            elif isinstance(part, IsNull):
+                self.kind(part.column)
+            elif isinstance(part, Comparison):
+                _check_type(self.kind(part.column), part.value)
+            else:
+                raise TypeError(f"unsupported predicate {type(part).__name__}")
 
-    def candidates(self, conditions: Sequence[Any]) -> List[Row]:
-        """Return a list of rows that holds every row meeting all conditions."""
-        best = self.rows
-        for condition in conditions:
-            if condition[1] == "=" and condition[0] in self.indexes:
-                bucket = self.indexes[condition[0]].get(condition[2], [])
-                if len(bucket) < len(best):
-                    best = bucket
-        return best
+    def matching(self, where: Optional[Predicate]) -> List[Row]:
+        """Check the filter, then return the rows for which it is true, in order."""
+        self.check(where)
+        if where is None:
+            return self.rows
+        rows = self.rows
+        row_ids = self._candidates(where)
+        if row_ids is not None:
+            rows = [self.rows[row_id] for row_id in row_ids]
+        # Only True keeps a row. Unknown is dropped, as False is.
+        return [row for row in rows if where.matches(row) is True]
+
+    def _candidates(self, where: Predicate) -> Optional[List[int]]:
+        """Return sorted ids that include every match, or None when no index helps."""
+        best: Optional[Tuple[int, List[Any], int, int]] = None
+        needed = [where]  # every condition in this list must be true for a match
+        while needed:
+            part = needed.pop()
+            if isinstance(part, And):
+                needed.extend(part.parts)
+            elif isinstance(part, Comparison) and part.value is not None:
+                found = self._lookup(part)
+                if found is not None:
+                    source, low, high = found
+                    if best is None or high - low < best[0]:
+                        best = (high - low, source, low, high)
+        if best is None:
+            return None
+        _, source, low, high = best
+        ids = [item[1] if isinstance(item, tuple) else item for item in source[low:high]]
+        return sorted(ids)
+
+    def _lookup(self, part: Comparison) -> Optional[Tuple[List[Any], int, int]]:
+        """Return (index entries, low, high) that hold the matches of one comparison."""
+        if isinstance(part, Eq) and part.column in self.hashed:
+            bucket = self.hashed[part.column].get(part.value, [])
+            return bucket, 0, len(bucket)
+        if part.column not in self.ordered:
+            return None
+        pairs = self.ordered[part.column]
+        # (value,) sorts before every (value, row id), and (value, inf) after them.
+        before = bisect_left(pairs, (part.value,))
+        after = bisect_right(pairs, (part.value, math.inf))
+        if isinstance(part, Eq):
+            return pairs, before, after
+        if isinstance(part, Lt):
+            return pairs, 0, before
+        if isinstance(part, Le):
+            return pairs, 0, after
+        if isinstance(part, Gt):
+            return pairs, after, len(pairs)
+        if isinstance(part, Ge):
+            return pairs, before, len(pairs)
+        return None  # a comparison that is added later must not be read as a range
 
 
-# -------------------------------------------------------------------- filters
-
-def _compile(table: _Table, condition: Any, depth: int = 0) -> _Test:
-    """Check one condition fully and turn it into a function of a row."""
-    if not isinstance(condition, tuple) or not condition:
-        raise ValueError(f"malformed condition {condition!r}")
-    head = condition[0]
-    if head in ("AND", "OR", "NOT"):
-        if depth >= MAX_DEPTH:
-            raise ValueError("the filter is nested too deeply")
-        parts = [_compile(table, part, depth + 1) for part in condition[1:]]
-        if not parts or (head == "NOT" and len(parts) != 1):
-            raise ValueError(f"{head} has the wrong number of conditions")
-        if head == "NOT":
-            return _negate(parts[0])
-        # AND is settled by the first False, and OR by the first True.
-        return _combine(parts, settles=(head == "OR"))
-    if len(condition) != 3:
-        raise ValueError(f"malformed condition {condition!r}")
-    return _compile_comparison(table, *condition)
-
-
-def _compile_comparison(table: _Table, column: str, symbol: str,
-                        literal: Value) -> _Test:
-    place = table.find(column)
-    if symbol in ("IS", "IS NOT"):
-        if literal is not None:
-            raise ValueError(f"{symbol} works only with None")
-        wanted = symbol == "IS"
-        return lambda row: (row[place] is None) == wanted
-    if symbol not in _COMPARE:
-        raise ValueError(f"unknown operator {symbol!r}")
-    _check_type(table.types[place], literal)
-    if literal is None:
-        return lambda row: None  # a comparison with NULL is unknown
-    compare = _COMPARE[symbol]
-
-    def test(row: Row) -> Optional[bool]:
-        cell = row[place]
-        return None if cell is None else compare(cell, literal)
-
-    return test
-
-
-def _negate(part: _Test) -> _Test:
-    def test(row: Row) -> Optional[bool]:
-        answer = part(row)
-        return None if answer is None else not answer  # NOT unknown is unknown
-
-    return test
-
-
-def _combine(parts: List[_Test], settles: bool) -> _Test:
-    def test(row: Row) -> Optional[bool]:
-        result: Optional[bool] = not settles
-        for part in parts:
-            answer = part(row)
-            if answer is settles:
-                return settles
-            if answer is None:
-                result = None
-        return result
-
-    return test
+def _aggregate(function: str, values: List[Any]) -> Value:
+    """Apply one function to the values of a group, without the missing ones."""
+    if function == "COUNT":
+        return len(values)
+    if not values:
+        return None
+    if function in ("MIN", "MAX"):
+        return min(values) if function == "MIN" else max(values)
+    try:
+        result = sum(values) if function == "SUM" else sum(values) / len(values)
+    except OverflowError:
+        raise ValueError("the result is too large for FLOAT") from None
+    if isinstance(result, float) and not math.isfinite(result):
+        raise ValueError("the result is too large for FLOAT")
+    return result
 
 
 # ------------------------------------------------------------------- SQL text
 
+_SYMBOLS = {"=": Eq, "!=": Ne, "<>": Ne, "<": Lt, "<=": Le, ">": Gt, ">=": Ge}
 _TOKEN = re.compile(r"""
       (?P<space>[ \t\r\n]+)
     | (?P<text>'(?:[^']|'')*')
@@ -305,26 +477,26 @@ class _Parser:
         return self.name(), self.name().upper()
 
     # OR binds loosest, then AND, then NOT, then a single comparison.
-    def either(self) -> Tuple[Any, ...]:
+    def either(self) -> Predicate:
         parts = [self.both()]
         while self.accept("OR"):
             parts.append(self.both())
-        return parts[0] if len(parts) == 1 else ("OR", *parts)
+        return parts[0] if len(parts) == 1 else Or(*parts)
 
-    def both(self) -> Tuple[Any, ...]:
+    def both(self) -> Predicate:
         parts = [self.single()]
         while self.accept("AND"):
             parts.append(self.single())
-        return parts[0] if len(parts) == 1 else ("AND", *parts)
+        return parts[0] if len(parts) == 1 else And(*parts)
 
-    def single(self) -> Tuple[Any, ...]:
+    def single(self) -> Predicate:
         negated = self.accept("NOT")
         if negated or self.accept("("):
             self.depth += 1
             if self.depth > MAX_DEPTH:
                 raise ValueError("the filter is nested too deeply")
             if negated:
-                inner: Tuple[Any, ...] = ("NOT", self.single())
+                inner: Predicate = Not(self.single())
             else:
                 inner = self.either()
                 self.expect(")")
@@ -332,86 +504,150 @@ class _Parser:
             return inner
         column = self.name()
         if self.accept("IS"):
-            symbol = "IS NOT" if self.accept("NOT") else "IS"
+            negated = self.accept("NOT")
             self.expect("NULL")
-            return column, symbol, None
+            return Not(IsNull(column)) if negated else IsNull(column)
         symbol = self.tokens[self.at][1]
-        if symbol not in _COMPARE:
+        if symbol not in _SYMBOLS:
             raise ValueError(f"expected an operator but found {symbol or 'the end'}")
         self.at += 1
-        return column, symbol, self.literal()
+        return _SYMBOLS[symbol](column, self.literal())
 
 
-# ------------------------------------------------------------------- database
+# --------------------------------------------------------------------- engine
 
-class Database:
+class Engine:
     """A set of named tables that live in memory."""
 
     def __init__(self) -> None:
+        """Start with no tables."""
         self._tables: Dict[str, _Table] = {}
 
-    def create_table(self, table: str, schema: Sequence[Tuple[str, str]]) -> None:
-        """Create an empty table from (column name, type) pairs.
+    def create_table(self, name: str, columns: Mapping[str, str]) -> None:
+        """Create an empty table. columns maps each column name to its type.
 
         A type is "INT", "FLOAT" or "TEXT". Raise ValueError for an invalid or
-        repeated name, an unknown type, or an empty schema.
+        used name, an unknown type, or no columns, and TypeError for a name that
+        is not text or columns that are not a mapping.
         """
-        _check_name(table)
-        if table in self._tables:
-            raise ValueError(f"table {table!r} already exists")
-        self._tables[table] = _Table(schema)
+        _check_name(name)
+        if name in self._tables:
+            raise ValueError(f"table {name!r} already exists")
+        self._tables[name] = _Table(columns)
 
-    def insert(self, table: str, values: Sequence[Value],
-               columns: Optional[Sequence[str]] = None) -> None:
-        """Add one row at the end of the table.
+    def insert(self, table: str, row: Mapping[str, Value]) -> None:
+        """Add one row at the end of the table. row maps column names to values.
 
-        The values follow the given columns, or all columns in table order. A
-        column that is left out becomes None. Raise ValueError for an unknown
-        or repeated name or a wrong number of values, and TypeError for a value
-        of the wrong type. When an error is raised, the table is unchanged.
+        A column that is left out becomes None. Raise ValueError for an unknown
+        name, and TypeError for a value of the wrong type. When an error is
+        raised, the table is unchanged.
         """
-        target = self._find(table)
-        target.add(target.make_row(values, columns))
+        full = self._find(table).make_row(row)
+        self._writable(table).add(full)
 
     def select(self, table: str, columns: Optional[Sequence[str]] = None,
-               where: Optional[Sequence[Any]] = None) -> List[Row]:
+               where: Optional[Predicate] = None) -> List[Row]:
         """Return the chosen columns of every matching row, in insertion order.
 
-        Without columns, return all of them in table order. The filter is a
-        list of (column, operator, value) conditions that must all hold. It can
-        also be one condition, or a nested tuple ("AND", c1, c2, ...),
-        ("OR", c1, c2, ...) or ("NOT", c). Raise ValueError for an unknown name
-        or operator or a malformed filter, and TypeError for a value that does
-        not fit the type of its column.
+        Each result is a dictionary. Without columns, it holds all of them in
+        table order. Raise ValueError for an unknown or repeated name, and
+        TypeError for a filter value that does not fit the type of its column.
         """
         source = self._find(table)
-        names = source.columns if columns is None else _as_list(columns, "columns")
+        names = list(source.types) if columns is None else _as_names(columns)
         if not names:
             raise ValueError("select at least one column")
-        places = [source.find(name) for name in names]
+        for name in names:
+            source.kind(name)
+        return [{name: row[name] for name in names} for row in source.matching(where)]
 
-        if isinstance(where, str):
-            raise TypeError("the filter must be conditions, not text")
-        if where is None or len(where) == 0:
-            rows = source.rows
-        else:
-            if isinstance(where, tuple) and isinstance(where[0], str):
-                condition = where
-            else:
-                condition = ("AND", *where)
-            test = _compile(source, condition)  # all errors surface here
-            known = condition[1:] if condition[0] == "AND" else [condition]
-            # Only True keeps a row. Unknown is dropped, as False is.
-            rows = [row for row in source.candidates(known) if test(row) is True]
-        return [tuple(row[place] for place in places) for row in rows]
+    def create_index(self, table: str, column: str, kind: str = "hash") -> None:
+        """Prepare a column for many filters. The results of select stay the same.
 
-    def create_index(self, table: str, column: str) -> None:
-        """Prepare a column for many filters of the form column = value.
-
-        The results of select stay the same. A second call for the same column
-        changes nothing. Raise ValueError for an unknown table or column.
+        kind is "hash" for filters with Eq, or "ordered" for Eq and ranges.
+        Raise ValueError for an unknown table, column or kind.
         """
-        self._find(table).build_index(column)
+        self._find(table).kind(column)
+        if kind not in ("hash", "ordered"):
+            raise ValueError(f"unknown index kind {kind!r}")
+        self._writable(table).build_index(column, kind)
+
+    def group_by(self, table: str, keys: Sequence[str],
+                 aggregates: Mapping[str, Tuple[str, str]],
+                 where: Optional[Predicate] = None) -> List[Row]:
+        """Return one dictionary per group of rows with equal keys.
+
+        aggregates maps an output name to (function, column). A function is
+        COUNT, SUM, AVG, MIN or MAX, and ("COUNT", "*") counts rows. Groups
+        appear in the order of their first row. Without keys there is exactly
+        one group. Raise ValueError for an unknown or repeated name or function,
+        and TypeError for SUM or AVG of a TEXT column.
+        """
+        source = self._find(table)
+        key_names = _as_names(keys)
+        for name in key_names:
+            source.kind(name)
+        if not isinstance(aggregates, Mapping):
+            raise TypeError("aggregates must map output names to pairs")
+        for output, (function, column) in aggregates.items():
+            _check_name(output)
+            if output in key_names:
+                raise ValueError(f"{output!r} is already a key")
+            if function not in _AGGREGATES:
+                raise ValueError(f"unknown function {function!r}")
+            if (function, column) != ("COUNT", "*"):
+                if source.kind(column) == "TEXT" and function in ("SUM", "AVG"):
+                    raise TypeError(f"{function} needs a numeric column")
+        if not key_names and not aggregates:
+            raise ValueError("ask for at least one key or aggregate")
+
+        groups: Dict[Tuple[Value, ...], List[Row]] = {}
+        if not key_names:
+            groups[()] = []
+        for row in source.matching(where):
+            groups.setdefault(tuple(row[name] for name in key_names), []).append(row)
+        result = []
+        for key, rows in groups.items():
+            line: Row = dict(zip(key_names, key))
+            for output, (function, column) in aggregates.items():
+                if column == "*":
+                    line[output] = len(rows)
+                else:
+                    present = [row[column] for row in rows if row[column] is not None]
+                    line[output] = _aggregate(function, present)
+            result.append(line)
+        return result
+
+    def join(self, left: str, right: str, on: Tuple[str, str]) -> List[Row]:
+        """Return the pairs of rows whose two columns are equal.
+
+        on is (column of left, column of right). Output names have the form
+        "table.column". Pairs follow the order of left, and then of right. A
+        missing value matches nothing. Raise ValueError for an unknown name or
+        equal tables, and TypeError when a TEXT column meets a number.
+        """
+        first, second = self._find(left), self._find(right)
+        if left == right:
+            raise ValueError("joining a table with itself is not supported")
+        left_column, right_column = on
+        kinds = (first.kind(left_column), second.kind(right_column))
+        if kinds.count("TEXT") == 1:
+            raise TypeError("the two columns cannot be compared")
+        partners: Dict[Value, List[Row]] = {}
+        for row in second.rows:
+            if row[right_column] is not None:
+                partners.setdefault(row[right_column], []).append(row)
+        result = []
+        for row in first.rows:
+            for partner in partners.get(row[left_column], []):
+                pair = {f"{left}.{name}": value for name, value in row.items()}
+                pair.update({f"{right}.{name}": value for name, value in partner.items()})
+                result.append(pair)
+        return result
+
+    def begin(self) -> Transaction:
+        """Return a transaction that sees the tables as they are now."""
+        return Transaction(self)
 
     def execute(self, sql: str) -> List[Row]:
         """Run one CREATE TABLE, INSERT INTO or SELECT statement.
@@ -424,22 +660,31 @@ class Database:
         if parser.accept("CREATE"):
             parser.expect("TABLE")
             table = parser.name()
-            schema = parser.bracket_list(parser.column_definition)
+            definitions = parser.bracket_list(parser.column_definition)
             parser.finish()
-            self.create_table(table, schema)
+            _as_names([name for name, _ in definitions])  # refuse a repeated name
+            self.create_table(table, dict(definitions))
             return []
         if parser.accept("INSERT"):
             parser.expect("INTO")
             table = parser.name()
-            columns = None
+            names = None
             if not parser.accept("VALUES"):
-                columns = parser.bracket_list(parser.name)
+                names = _as_names(parser.bracket_list(parser.name))
                 parser.expect("VALUES")
             tuples = parser.comma_list(lambda: parser.bracket_list(parser.literal))
             parser.finish()
             target = self._find(table)
+            if names is None:
+                names = list(target.types)
             # Check every row before storing the first one.
-            for row in [target.make_row(values, columns) for values in tuples]:
+            full = []
+            for values in tuples:
+                if len(values) != len(names):
+                    raise ValueError(f"{len(names)} columns but {len(values)} values")
+                full.append(target.make_row(dict(zip(names, values))))
+            target = self._writable(table)
+            for row in full:
                 target.add(row)
             return []
         parser.expect("SELECT")
@@ -451,6 +696,71 @@ class Database:
         return self.select(table, columns, where)
 
     def _find(self, table: str) -> _Table:
-        if table not in self._tables:
+        if not isinstance(table, str) or table not in self._tables:
             raise ValueError(f"unknown table {table!r}")
         return self._tables[table]
+
+    def _writable(self, table: str) -> _Table:
+        """Return the table for a write, and copy it first if a snapshot holds it."""
+        current = self._tables[table]
+        if current.shared:
+            current = self._tables[table] = current.copy()
+        return current
+
+
+class Transaction:
+    """A private view of an engine. Nothing is visible outside before commit."""
+
+    def __init__(self, engine: Engine) -> None:
+        """Take a snapshot of the engine. Use Engine.begin to call this."""
+        self._engine = engine
+        self._before = dict(engine._tables)
+        for table in self._before.values():
+            table.shared = True
+        self._view: Optional[Engine] = Engine()
+        self._view._tables = dict(self._before)
+
+    def insert(self, table: str, row: Mapping[str, Value]) -> None:
+        """Add one row that only this transaction sees until commit.
+
+        The errors are those of Engine.insert. Raise ValueError after the end
+        of the transaction.
+        """
+        self._open().insert(table, row)
+
+    def select(self, table: str, columns: Optional[Sequence[str]] = None,
+               where: Optional[Predicate] = None) -> List[Row]:
+        """Return matching rows of the snapshot and of this transaction's inserts.
+
+        The rules and the errors are those of Engine.select. Raise ValueError
+        after the end of the transaction.
+        """
+        return self._open().select(table, columns, where)
+
+    def commit(self) -> None:
+        """Make the inserts visible in the engine, all at once.
+
+        Raise ConflictError and change nothing when somebody else wrote to one
+        of the same tables after the snapshot. The transaction ends in both cases.
+        """
+        view = self._open()
+        self._view = None
+        changed = {
+            name: table
+            for name, table in view._tables.items()
+            if table is not self._before[name]
+        }
+        for name in changed:
+            if self._engine._tables[name] is not self._before[name]:
+                raise ConflictError(f"table {name!r} changed after the snapshot")
+        self._engine._tables.update(changed)
+
+    def rollback(self) -> None:
+        """Drop the inserts and end the transaction."""
+        self._open()
+        self._view = None
+
+    def _open(self) -> Engine:
+        if self._view is None:
+            raise ValueError("the transaction has ended")
+        return self._view

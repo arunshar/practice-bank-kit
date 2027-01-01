@@ -62,7 +62,7 @@ The tree has between 1 and 1000 nodes. Values lie in the range $[-10^5, 10^5]$ a
 
 **Empty tree:** An empty input tree returns an empty forest, even though the constraints promise at least one node.
 
-**Mutation:** The solution may modify the input tree in place, cutting links to removed children. A copy is used only when the caller asks for one.
+**Mutation:** The solution may modify the input tree in place, cutting links to removed children. A caller who needs the original tree must copy it before the call.
 
 **Recursion depth:** A degenerate tree of 1000 nodes is deep enough to worry about Python's recursion limit, so the reference code uses an iterative traversal.
 

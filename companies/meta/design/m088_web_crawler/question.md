@@ -1,14 +1,16 @@
 # m088: Distributed web crawler or flight price aggregator
 
-**Metadata:** kind system-design | topic ML system design | difficulty medium (assigned by this bank, not stated by the source) | roles SWE, Infra Eng | level not stated | round 45-minute system design, stage not stated | reported month not stated | frequency low | mentions 2
+**Metadata:** kind system-design | topic ML system design | difficulty medium | roles SWE, Infra Eng | level not stated in the reports, with notes for E4 and for E5 and above | round onsite system design, 45 minutes | reported Apr 2026 | mentions 2 | frequency low
 
-**Source:** a reported Meta interview (month not stated). The source gives only a two-sentence summary and a set of tags. Every number and detail that goes beyond that summary is marked as an assumption of this bank.
+**Source:** a reported Meta interview (Apr 2026). The full question page was available. It gives the scale, the main decisions, one follow-up and the expected depth by level. Numbers and details that go beyond it are marked as assumptions of this bank.
 
 ## Problem
 
-Design a distributed crawler that downloads and stores content from the public web at the scale Meta would need. The system starts from known addresses, fetches pages, finds new links, and keeps its stored copies reasonably fresh.
+Design a distributed crawler that downloads and stores content from the public web at the scale Meta would need. The system starts from known addresses, fetches pages and extracts their content and links. It removes duplicates and stores the result for indexing. It also keeps its stored copies reasonably fresh.
 
-Some candidates got the same problem as a flight price aggregator. In that form, the system collects fares from many travel sites and lets a user compare them. The collection side is still a crawler, but it revisits a known set of queries and freshness matters much more.
+**Reported scale:** The crawler handles about 1 billion URLs per day. An average page is about 10 KB, so about 10 TB of new content arrives per day.
+
+Some candidates got the same problem as a flight price aggregator. In that form, the system collects fares from many travel sites and lets a user compare them. The collection side is still a crawler, but it revisits a known set of queries and freshness matters much more. Each "URL" is then a query for one airline route, and the duplicate check compares price snapshots. The source page also warns that flight search does not depend on crawling alone, so a pure crawler answer is not enough for this form.
 
 The source names four areas where the interviewer usually goes deep:
 
@@ -17,7 +19,7 @@ The source names four areas where the interviewer usually goes deep:
 3. **Politeness rules:** Limit the load on each site and respect the rules that the site publishes.
 4. **Storage:** Keep page content, address records and crawl history at a reasonable cost.
 
-The source's tags also name scaling, queues and scheduling.
+**Expected depth by level:** The source says that E5 and above need a sharded design with explicit handling of hot shards. An E4 candidate can pass with one master and a pool of workers.
 
 ## Examples
 
@@ -31,7 +33,16 @@ The source shows no examples. The two traces below are written by this bank to m
 
 ## Constraints
 
-The source says only that the crawler works at Meta scale. It gives no page count, request rate, freshness target or storage limit. Ask for these numbers first, and use the Assumptions section when the interviewer leaves the choice to you.
+The source gives these values:
+
+| Item | Value |
+|---|---|
+| URLs per day | about 1 billion |
+| Average page | about 10 KB |
+| New content per day | about 10 TB |
+| Default limit per domain | 1 request per second |
+
+It gives no freshness target, no peak factor and no storage period. Ask for these, and use the Assumptions section when the interviewer leaves the choice to you.
 
 - The round lasts 45 minutes.
 - The crawler must run on many machines and must keep working when some of them fail.
@@ -44,29 +55,32 @@ The source says only that the crawler works at Meta scale. It gives no page coun
 
 ## Follow-ups
 
-The source does not list any exact follow-up question. It does name the four deep-dive areas in the Problem section. The questions below are practice follow-ups that this bank wrote from those areas.
+The source reports the first two. The others are practice follow-ups that this bank wrote from the four areas in the Problem section.
 
-1. How do you choose the next address, and how do you stop one large site from filling the frontier?
-2. What happens to politeness when the worker that owns a host fails?
-3. How do you detect two addresses with the same page, and two pages that are almost the same?
-4. How do you schedule stages that depend on each other, and how do you retry one stage?
-5. How do you decide when to visit a page again?
-6. How do you handle crawler traps and pages that need JavaScript?
-7. How does the design change for flight prices, where a stored price can be wrong within minutes?
-8. What do you change when the volume grows by ten times?
+1. Now the crawler must also handle pages that are rendered with JavaScript. What changes?
+2. Defend your storage for the HTML. Would you take HBase or Cassandra, and why?
+3. How do you choose the next address, and how do you stop one large site from filling the frontier?
+4. What happens to politeness when the worker that owns a host fails?
+5. How do you detect two addresses with the same page, and two pages that are almost the same?
+6. How do you schedule stages that depend on each other, and how do you retry one stage?
+7. How do you decide when to visit a page again?
+8. How do you handle crawler traps?
+9. How does the design change for flight prices, where a stored price can be wrong within minutes?
+10. What do you change when the volume grows by ten times?
 
 ## Assumptions
 
 1. **Scope of the main answer:** The answer designs the general crawler in full and then shows what changes for flight prices. The source calls the flight form occasional.
-2. **Crawl volume:** The crawler fetches 10 billion pages every 30 days. The peak rate is twice the average.
-3. **Page size:** An average page is 100 KB of HTML, or 25 KB after compression. Images and video are out of scope.
-4. **Known addresses:** The system knows 50 billion addresses, and about 5 billion new ones appear each month.
+2. **Crawl volume:** The source gives 1 billion URLs per day. We assume that each one is fetched and that the peak rate is twice the average.
+3. **Page size:** The source gives 10 KB. We treat it as the size on the network and in storage. Images and video are out of scope.
+4. **Known addresses:** The system knows 50 billion addresses, and about 200 million new ones appear each day.
 5. **Links:** An average page has 50 links.
-6. **Freshness:** Important news pages are revisited within minutes to one hour. The average page is revisited about once a month.
-7. **Politeness:** The default is one request at a time and one request per second for each host. A stricter published rule wins. A higher rate needs an agreement with the site.
-8. **Consumers:** Search, link previews and other internal teams read the stored content. Building the search index is out of scope.
-9. **Delivery:** Each stage may run more than once, and every write is idempotent. The design does not promise exactly one fetch.
-10. **JavaScript:** About 5% of pages need a real browser to render.
-11. **Flight volume:** The aggregator covers 200 sources, 50,000 routes and 330 departure dates. An average route and date is sold by 10 sources.
-12. **Flight quota and access:** Each source allows 10 requests per second on average. Fares come through partner interfaces or with the permission of the site.
-13. **Flight scope:** Booking and payment happen at the source. The aggregator only sends the user there.
+6. **Freshness:** Important news pages are revisited within minutes to one hour. The average page is revisited about every 50 days, because 50 billion addresses share 1 billion fetches per day.
+7. **Politeness:** The default is one request at a time and, as in the source, one request per second for each host. A stricter published rule wins. A higher rate needs an agreement with the site.
+8. **Storage period:** Content is kept for 90 days.
+9. **Consumers:** Search, link previews and other internal teams read the stored content. Building the search index is out of scope.
+10. **Delivery:** Each stage may run more than once, and every write is idempotent. The design does not promise exactly one fetch.
+11. **JavaScript:** About 5% of pages need a real browser to render.
+12. **Flight volume:** The aggregator covers 200 sources, 50,000 routes and 330 departure dates. An average route and date is sold by 10 sources.
+13. **Flight quota and access:** Each source allows 10 requests per second on average. Fares come through partner interfaces or with the permission of the site.
+14. **Flight scope:** Booking and payment happen at the source. The aggregator only sends the user there.

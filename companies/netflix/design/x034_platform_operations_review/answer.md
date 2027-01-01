@@ -182,7 +182,7 @@ Scalability has its own cost. More partitions give more parallel work, but order
 
 1. **Detect:** The controller misses the broker's heartbeats. The count of under-replicated partitions rises, and one broker disappears from the metrics.
 2. **Automatic response:** The controller moves leadership to in-sync replicas in other zones. Producers refresh metadata and retry. Idempotent producers prevent duplicates from these retries within a producer session.
-3. **User effect:** Some requests are slow for several seconds. No confirmed event is lost, because at least two replicas had it.
+3. **User effect:** Some requests are slow for several seconds. No confirmed event of tier 0 or tier 1 is lost, because at least two replicas had it. A tier 2 event can be lost if only the failed leader had stored it.
 4. **First action:** I check whether any partition is below 2 in-sync copies. I stop all rolling restarts and partition moves, because a second loss would block writes.
 5. **Fix:** If the volume survived, I attach it to a new machine, which copies only the missing part. If it was lost, the new broker copies 4.8 TB.
 6. **Copy time:** Assume a 300 MB/s copy limit. New writes use 111 MB/s of it at average load, so 189 MB/s are left. The copy takes 4.8 TB / 189 MB/s = 7.1 hours. A limit below the incoming rate would never finish.

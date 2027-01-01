@@ -7,5 +7,5 @@
   "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Bottom-up DP over (row, column, jumps left) in O(R*C*K) time and O(C*K) memory for the score, storing a (score, ways) pair for the count and all row tables for the path."
+  "one_line": "Bottom-up DP over (row, column, jumps left, whether the last move rose) in O(N*M*K) time and O(M*K) memory for the score, storing a (score, ways) pair for the count and all row tables for the path."
 }

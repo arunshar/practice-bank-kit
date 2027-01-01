@@ -59,8 +59,8 @@ The Stage 2 inner loop looks like $O(u k)$, but it is bounded by $n$. Each group
 **Pitfalls:**
 
 1. Forgetting the $n \bmod k$ check makes the code do extra work, although the greedy still returns the right answer.
-2. Subtracting 1 at a time instead of $c$ at a time turns the loop into $O(n k)$.
-3. Skipping keys whose count already dropped to zero matters. Without the skip, the code starts phantom straights.
+2. Starting one straight at a time still does only $O(n)$ decrements, because each straight removes $k$ elements. It becomes slow if you search all keys for the smallest remaining value before every straight, which costs $O(u \cdot n / k)$.
+3. Skip keys whose count already dropped to zero. Subtracting zero changes no count, so the skip saves $k$ wasted steps per such key and does not change the answer.
 4. Mutating the shared count map breaks Variant 2, which must try several lengths. Each attempt needs its own copy.
 5. Allowing $k = 1$ by accident makes every input valid, which contradicts the reported negative example.
 6. The empty array should return true in every stage, and a single element passes Stage 1 but fails Stage 2 when $k \ge 2$.

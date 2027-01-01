@@ -344,7 +344,7 @@ After a write, the booking page reads from the primary until the local copy has 
 
 - confirmed bookings that share a home and a night
 - confirmed bookings whose night rows do not match the dates
-- captured payments without a confirmed booking after 15 minutes
+- captured payments after 15 minutes whose booking is neither `CONFIRMED` nor `CANCELLED`
 - confirmed bookings without a captured payment after one hour
 - cancelled bookings with a refund that is still open after one day
 

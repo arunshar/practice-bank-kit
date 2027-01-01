@@ -1,0 +1,11 @@
+{
+  "id": "g124",
+  "slug": "shortest_loop_through_node",
+  "kind": "coding",
+  "title": "Length of the shortest directed cycle through a given node",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "BFS from v over directed edges, where the first edge that leads back to v gives the answer as the current distance plus 1, or -1 if the queue runs empty. Time and space are O(V + E) expected."
+}

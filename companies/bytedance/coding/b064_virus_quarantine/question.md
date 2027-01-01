@@ -1,19 +1,21 @@
 # b064: Quarantine a spreading virus on a grid
 
-**Metadata:** kind coding, topic shortest paths and grid search, roles SWE, level untagged, round untagged, reported month untagged, difficulty untagged, mentions 1.
+**Metadata:** kind coding, topic shortest paths and grid search, roles SWE, level untagged, round onsite coding, reported month Nov 2026, difficulty hard, mentions 1 (a single report).
 
-**Source:** a reported ByteDance interview (month not shown). Only a short summary of the question was available, and it is cut off before it states the output. The summary gives the grid values, the daily rule and the comparison to LeetCode 749. The other details below follow the standard form of that problem.
+**Source:** a reported ByteDance interview (Nov 2026). The full statement was available. It gives the grid values, the daily rule, the rule that ends the process and the output. The candidate compared the task to LeetCode 749. The statement shows no example, no size limits and no rule for ties, so those points follow the standard form of that problem or are our own.
+
+**Round:** The pages for b066 and b067 show the same stage and the same date, so the three questions may come from one onsite. No page says so. The page for b067 adds that its candidate found the onsite hard overall, and that a separate team match followed after the pass.
 
 ## Problem
 
 You are given a grid with $R$ rows and $C$ columns. A cell holds 1 if it is infected and 0 if it is healthy. Two infected cells belong to the same region when you can walk between them through infected cells, moving up, down, left or right.
 
-A wall can be built on the edge between two neighboring cells, and the virus cannot cross it. Each day has two steps:
+A wall can be built on the edge between two neighboring cells, and the virus cannot cross it. You have enough material to close in exactly one region per day. Each day has two steps:
 
 1. **Quarantine:** Look at every region that is not walled in yet. A region threatens a healthy cell when it could infect that cell tonight. Choose the region that threatens the most different healthy cells. Build a wall on every edge between that region and a healthy cell. This region never spreads again.
-2. **Spread:** Every other region that is not walled in infects all the healthy cells that it threatens. Regions that now touch become one region.
+2. **Spread:** After the walls are up, every other region that is not walled in infects all the healthy cells that it threatens. The spread is one step only, so a cell that is infected tonight does not infect others until the next night. Regions that now touch become one region.
 
-The days repeat until no region threatens a healthy cell. Return the total number of walls that were built.
+The days repeat until no healthy cell is at risk or no virus is left outside the walls. Return the total number of walls that were built.
 
 Write `contain_virus(grid) -> int`.
 
@@ -33,9 +35,9 @@ The source shows no example. All of these examples are our own.
 
 ## Constraints
 
-- The standard form uses $1 \le R, C \le 50$. The source summary states no limits.
+- The standard form uses $1 \le R, C \le 50$. The source states no limits.
 - Each cell is 0 or 1.
-- The standard form promises that one region threatens strictly the most cells on each day. The source summary does not mention ties.
+- The standard form promises that one region threatens strictly the most cells on each day. The source does not mention ties.
 
 ## Variants
 
@@ -61,10 +63,13 @@ The source shows no follow-up. These questions are our own.
 
 ## Assumptions
 
-- **Output:** The summary is cut off before the output. We return the total number of walls, as the standard form does.
-- **Perimeter:** We count only the edges between the region and healthy cells. The grid border and the edges that face an already walled region need no new wall.
-- **Threat:** We count different healthy cells. A cell that touches a region on three sides counts once, but it needs three walls.
-- **Ties:** The region whose first cell comes earliest in row-major order is walled first. The first cell is the smallest (row, column) in the region on that day. A different tie rule can give a different total.
+- **Output (source rule):** The function returns the total number of walls that were built.
+- **One region per day (source rule):** Exactly one region is walled each day, and it is the region that would infect the most healthy cells that night.
+- **Order within a day (source rule):** The other regions spread only after the walls are built.
+- **Stop (source rule):** The process ends when no healthy cell is at risk or no virus is left outside the walls. Both cases mean that no region outside the walls threatens a healthy cell.
+- **Perimeter:** The source asks for one wall on each edge that the region shares with a healthy cell. We count only the edges between the region and healthy cells. The grid border and the edges that face an already walled region need no new wall.
+- **Threat (source rule):** We count different healthy cells. A cell that touches a region on three sides counts once, but it needs three walls.
+- **Ties (ours):** The region whose first cell comes earliest in row-major order is walled first. The first cell is the smallest (row, column) in the region on that day. A different tie rule can give a different total.
 - **Touching:** Regions connect only through a shared edge. Two cells that meet at a corner are separate regions.
 - **Walled regions:** A walled region stays infected and never merges with another region, even when the cell across the wall becomes infected later.
 - **Shared threat:** A healthy cell can be threatened by two regions. If one of them is walled, the other one still infects the cell that night.

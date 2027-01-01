@@ -1,0 +1,11 @@
+{
+  "id": "u119",
+  "slug": "sum_of_step_functions",
+  "kind": "coding",
+  "title": "Add two step functions given as time and value checkpoints",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers on the upcoming checkpoints emit the sum at the smaller timestamp and advance every pointer on it, in O(m + n). For k functions, pairwise merging or a heap with a running total takes O(k + N log k)."
+}

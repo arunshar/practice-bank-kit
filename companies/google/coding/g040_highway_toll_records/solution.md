@@ -23,7 +23,7 @@ Any correct algorithm must read every one of the $M$ records, because changing a
 
 **Complexity:**
 
-Time is $O(N^2 + M)$ expected, counting input parsing. Extra space is $O(P)$, where $P$ is the number of distinct plates, plus the $O(N^2)$ table itself. The total can reach $(M-1) \cdot 10^6 \approx 2 \times 10^{11}$, so in C++ or Java the accumulator must be a 64-bit integer (long long or long). Python integers never overflow.
+Time is $O(N^2 + M)$ expected, counting input parsing. Extra space is $O(P)$, where $P$ is the number of distinct plates, plus the $O(N^2)$ table itself. The text parser `parse_and_solve` also holds every input token at once, so it uses $O(N^2 + M)$ space. The total can reach $(M-1) \cdot 10^6 \approx 2 \times 10^{11}$, so in C++ or Java the accumulator must be a 64-bit integer (long long or long). Python integers never overflow.
 
 **Variants:**
 

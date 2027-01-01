@@ -8,7 +8,7 @@ Do not read this file before your timed attempt. The candidate has 3 planted bug
 - **Minimal input:** Call `largest_common_moment_team_size([1, 3], [3, 5])`.
 - **Wrong output:** The call returns 1. The call with `[4]` and `[4]` even returns 0, because the only employee leaves before arriving.
 - **Right output:** The first call returns 2, because both employees are present at time 3. The second call returns 1.
-- **Caught by:** `CommonMoment.test_examples`, `CommonMoment.test_random_against_brute_force` and `BaseProblem.test_source_limits`.
+- **Caught by:** `CommonMoment.test_examples`, `CommonMoment.test_source_examples_have_smaller_answers`, `CommonMoment.test_random_against_brute_force` and `BaseProblem.test_source_limits`.
 - **Fix:**
 
 ```diff
@@ -49,7 +49,7 @@ Do not read this file before your timed attempt. The candidate has 3 planted bug
 - **Minimal input:** The smallest input that shows the shape is `largest_team([0, 3, 0], [1, 4, 6])`, where the best core is last. It returns `(2, [0, 1, 2])`, which is right, but it calls `max(sizes)` 3 times. The same shape with 40,000 employees makes the cost visible.
 - **Wrong output:** The search calls `max(sizes)` 40,000 times on a list of 40,000 items. The call took more than 20 seconds in a check on one laptop, and 200,000 employees need about 25 times as much work.
 - **Right output:** The same team comes back after one call to `max(sizes)`. The fixed code took about 0.03 seconds on the same laptop.
-- **Caught by:** silent: no existing test catches it. The large tests call `largest_team_size` and `largest_common_moment_team_size`, and every test of `largest_team` uses at most 9 employees.
+- **Caught by:** silent: no existing test catches it. The large tests call only the other three functions, and every test of `largest_team` uses at most 9 employees.
 - **Fix:**
 
 ```diff

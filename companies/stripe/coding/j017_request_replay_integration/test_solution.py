@@ -3,7 +3,9 @@
 import copy
 import io
 import json
+import os
 import random
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -21,9 +23,16 @@ from solution import (
     Response,
     find_failures,
     http_transport,
+    load_requests,
     parse_log,
+    replace_in_body,
+    replace_in_url,
     replay,
     replay_template,
+    replay_unchanged,
+    replay_with_new_id,
+    requests_that_hold,
+    response_id,
 )
 
 ID_CHARACTERS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
@@ -93,6 +102,205 @@ def scripted(*replies):
 
     send.sent = []
     return send
+
+
+FIVE_TEXT = """[
+ {"method": "POST", "url": "/v1/customers", "body": {"email": "a@example.com"}},
+ {"method": "GET", "url": "/v1/prices/price_basic"},
+ {"method": "GET", "url": "/v1/customers/cus_123"},
+ {"method": "POST", "url": "/v1/invoices",
+  "body": {"customer": "cus_123", "lines": [{"price": "price_basic", "quantity": 2}]}},
+ {"method": "POST", "url": "/v1/customers/cus_123/notes",
+  "body": {"author": {"customer": "cus_123"}, "text": "Ask cus_123 about cus_1234"}}
+]"""
+
+
+class FiveApi:
+    """A server that answers the five requests and makes its own customer id."""
+
+    def __init__(self, new_id="cus_900", raw=False):
+        self.new_id = new_id
+        self.raw = raw
+        self.known = set()
+        self.sent = []
+
+    def __call__(self, request):
+        self.sent.append(request)
+        parts, body = request.path.strip("/").split("/"), request.body or {}
+        if parts == ["v1", "customers"]:
+            self.known.add(self.new_id)
+            reply = {"id": self.new_id, "email": body["email"]}
+            return Response(200, json.dumps(reply) if self.raw else reply)
+        if parts[1] == "prices":
+            return Response(200, {"id": parts[2]})
+        named = [parts[2]] if parts[1] == "customers" else [body["customer"]]
+        if parts[-1] == "notes":
+            named.append(body["author"]["customer"])
+        if any(name not in self.known for name in named):
+            return Response(404, {"error": "no such customer"})
+        return Response(200, {"ok": True})
+
+
+class ReportedTaskTests(unittest.TestCase):
+    def setUp(self):
+        self.requests = self.load(FIVE_TEXT)
+
+    def load(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            name = os.path.join(folder, "requests.json")
+            with open(name, "w", encoding="utf-8") as file:
+                file.write(text)
+            return load_requests(name)
+
+    def test_load(self):
+        self.assertEqual(len(self.requests), 5)
+        self.assertEqual(self.requests[1], Request("GET", "/v1/prices/price_basic", None))
+        self.assertEqual(self.load("[]"), [])
+
+    def test_load_rejects_bad_files(self):
+        for text in ("", "{}", "[5]", '[{"method": "GET"}]', '[{"url": "/a"}]', "[" * 200000,
+                     '[{"method": "", "url": "/a"}]', '[{"method": "GET", "url": ""}]'):
+            with self.subTest(text=text[:40]), self.assertRaises(ValueError):
+                self.load(text)
+        with self.assertRaises(OSError):
+            load_requests(os.path.join(tempfile.gettempdir(), "no", "such", "file.json"))
+
+    def test_part_1(self):
+        api = FiveApi()
+        self.assertEqual(replay_unchanged(self.requests, api), [200, 200, 404, 404, 404])
+        self.assertEqual(api.sent, self.requests)
+        self.assertEqual(requests_that_hold(self.requests, "cus_123"), [2, 3, 4])
+        self.assertEqual(requests_that_hold(self.requests, "cus_12"), [])
+
+    def test_part_2(self):
+        self.assertEqual(response_id(Response(200, {"id": "cus_900"})), "cus_900")
+        self.assertEqual(response_id(Response(201, '{"id": "cus_900"}')), "cus_900")
+        self.assertEqual(response_id(Response(299, b'{"key": "k"}'), "key"), "k")
+        for reply in (Response(404, {"id": "req_1"}), Response(199, {"id": "a"}),
+                      Response(300, {"id": "a"}), Response(200, None), Response(200, "<html>"),
+                      Response(200, []), Response(200, {"id": 5}), Response(200, {"id": ""}),
+                      Response(200, {"data": {"id": "deep"}}), Response(200, "[" * 200000)):
+            with self.subTest(status=reply.status), self.assertRaises(ValueError):
+                response_id(reply)
+
+    def test_part_3(self):
+        before = copy.deepcopy(self.requests)
+        for raw in (False, True):
+            api = FiveApi(raw=raw)
+            self.assertEqual(replay_with_new_id(self.requests, api, "cus_123"), [200] * 5)
+            self.assertEqual(api.sent[0], self.requests[0])
+            self.assertEqual(api.sent[2].path, "/v1/customers/cus_900")
+            self.assertEqual(api.sent[3].body, {
+                "customer": "cus_900", "lines": [{"price": "price_basic", "quantity": 2}]})
+            self.assertEqual(api.sent[4], Request("POST", "/v1/customers/cus_900/notes", {
+                "author": {"customer": "cus_900"}, "text": "Ask cus_123 about cus_1234"}))
+            self.assertEqual(self.requests, before)  # so a second run works too
+
+    def test_url_or_body_alone_is_not_enough(self):
+        # The last request needs the new id in both places.
+        for path, name in (("cus_900", "cus_123"), ("cus_123", "cus_900")):
+            api = FiveApi()
+            api(self.requests[0])
+            reply = api(Request("POST", f"/v1/customers/{path}/notes", {"author": {"customer": name}}))
+            self.assertEqual(reply.status, 404)
+
+    def test_first_response_without_an_id(self):
+        for reply in (Response(500, {"id": "req_1"}), Response(200, {"email": "a"})):
+            send = scripted(reply)
+            with self.assertRaises(ValueError):
+                replay_with_new_id(self.requests, send, "cus_123")
+            self.assertEqual(len(send.sent), 1)
+        self.assertEqual(replay_with_new_id([], scripted(), "cus_123"), [])
+
+    def test_only_the_first_response_supplies_the_id(self):
+        send = scripted(Response(200, {"id": "A"}), Response(200, {"id": "B"}), Response(200))
+        rows = [Request("POST", "/x"), Request("GET", "/x/old"), Request("GET", "/x/old")]
+        self.assertEqual(replay_with_new_id(rows, send, "old"), [200, 200, 200])
+        self.assertEqual([request.path for request in send.sent], ["/x", "/x/A", "/x/A"])
+
+    def test_url_cases(self):
+        for url, want in [
+            ("/c/id1", "/c/N"), ("/c/id1/", "/c/N/"), ("/id1/c/id1", "/N/c/N"), ("id1", "N"),
+            ("/c/id10/xid1/id1-b", "/c/id10/xid1/id1-b"), ("/c/id1?x=id1#id1", "/c/N?x=id1#id1"),
+            ("https://id1.test/c/id1", "https://id1.test/c/N"), ("https://id1", "https://id1"),
+            ("/c/%69d1", "/c/N"), ("", ""), ("/a//b", "/a//b"),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(replace_in_url(url, "id1", "N"), want)
+        self.assertEqual(replace_in_url("/c/id1", "id1", "a/b c"), "/c/a%2Fb%20c")
+
+    def test_body_cases(self):
+        body = {"id1": "id1", "n": [1, "id1", None, {"x": "id1 "}], "t": "see id1"}
+        self.assertEqual(replace_in_body(body, "id1", "N"),
+                         {"id1": "N", "n": [1, "N", None, {"x": "id1 "}], "t": "see id1"})
+        self.assertEqual(body["n"][1], "id1")
+        self.assertEqual(replace_in_body("id1", "id1", "N"), "N")
+        self.assertIsNone(replace_in_body(None, "id1", "N"))
+
+    def test_new_id_that_contains_the_old_one(self):
+        sent = []
+
+        def send(request):
+            sent.append(request)
+            return Response(200, {"id": "x/a1"})
+
+        requests = [Request("POST", "/c"), Request("PUT", "/c/a1/peers/a1", ["a1", {"a1": "a1"}])]
+        self.assertEqual(replay_with_new_id(requests, send, "a1"), [200, 200])
+        self.assertEqual(sent[1], Request("PUT", "/c/x%2Fa1/peers/x%2Fa1", ["x/a1", {"a1": "x/a1"}]))
+        self.assertEqual(requests[1].path, "/c/a1/peers/a1")
+
+    def test_later_error_with_an_id_changes_nothing(self):
+        replies = iter([Response(201, '{"id": "n1"}'), Response(500, {"id": "err"}),
+                        Response(200, {"id": "n2"}), Response(200)])
+        sent = []
+
+        def send(request):
+            sent.append(request.path)
+            return next(replies)
+
+        requests = [Request("POST", "/c")] + [Request("GET", "/c/a1")] * 3
+        self.assertEqual(replay_with_new_id(requests, send, "a1"), [201, 500, 200, 200])
+        self.assertEqual(sent, ["/c", "/c/n1", "/c/n1", "/c/n1"])
+
+    def test_empty_old_id(self):
+        for old in ("", None, 5):
+            for call in (lambda: replace_in_url("/a", old, "N"), lambda: replace_in_body([], old, "N"),
+                         lambda: requests_that_hold([], old),
+                         lambda: replay_with_new_id([], scripted(), old)):
+                with self.assertRaises(ValueError):
+                    call()
+
+    def test_random_against_a_slow_rewrite(self):
+        rng = random.Random(171)
+        words = ["id1", "id10", "1", "x", "id1-b", "", "v1"]
+
+        def slow(value):
+            if isinstance(value, str):
+                return "NEW" if value == "id1" else value
+            if isinstance(value, list):
+                return [slow(item) for item in value]
+            if isinstance(value, dict):
+                return {key: slow(item) for key, item in value.items()}
+            return value
+
+        def make(depth):
+            kind = rng.randint(0, 5 if depth else 3)
+            if kind == 4:
+                return [make(depth - 1) for _ in range(rng.randint(0, 3))]
+            if kind == 5:
+                return {rng.choice(words): make(depth - 1) for _ in range(rng.randint(0, 3))}
+            return rng.choice([rng.choice(words), rng.choice(words), 1, None, True])
+
+        for _ in range(1500):
+            parts = [rng.choice(words) for _ in range(rng.randint(0, 5))]
+            query = rng.choice(["", "?a=id1", "#id1"])
+            request = Request("POST", "/" + "/".join(parts) + query, make(3))
+            path = "/" + "/".join("NEW" if part == "id1" else part for part in parts) + query
+            send = scripted(Response(200, {"id": "NEW"}), Response(200))
+            replay_with_new_id([Request("POST", "/"), request], send, "id1")
+            self.assertEqual(send.sent[1], Request("POST", path, slow(request.body)))
+            changed = path != request.path or slow(request.body) != request.body
+            self.assertEqual(requests_that_hold([request], "id1"), [0] if changed else [])
 
 
 class ParseLogTests(unittest.TestCase):

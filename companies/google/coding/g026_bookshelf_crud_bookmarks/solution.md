@@ -42,7 +42,7 @@ All three maps are non-decreasing, so the sorted bookmark list stays sorted by p
 - CRUD by id cannot beat $O(1)$, and a hash map achieves it.
 - A page edit can change the page number of every one of the book's $m$ bookmarks. The example with bookmarks at 10, 20 and 30 shows this, since an insert at page 1 changes all three. Any design that stores explicit page numbers must therefore write $\Omega(m)$ values in the worst case, so $O(m)$ per edit is tight for that representation. Follow-up 6 shows how to drop below it by storing numbers implicitly.
 - "Next bookmark after page p" over $m$ sorted items needs $\Omega(\log m)$ comparisons in the comparison model, and binary search meets that bound.
-- Top $k$ by progress must look at all $n$ books once, since any of them could be the best. That costs $\Omega(n)$, and the heap adds only a $\log k$ factor.
+- Without a maintained progress index, top $k$ by progress must look at all $n$ books once, since any of them could be the best. That costs $\Omega(n)$, and the heap adds only a $\log k$ factor.
 
 ## Complexity:
 

@@ -1,0 +1,11 @@
+{
+  "id": "p141",
+  "slug": "search_ordered_matrix",
+  "kind": "coding",
+  "title": "Find a value in a matrix whose rows continue one sorted order",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Treat the rows as one sorted list of mn values, map position p to cell (p // n, p % n) and run one binary search: O(log(mn)) time and O(1) space."
+}

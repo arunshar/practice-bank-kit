@@ -84,7 +84,7 @@ Output
 The source page shows no variant. The two below are my practice additions.
 
 - **Join equal neighbors:** Write `join_same_brand(lines: list[str]) -> list[str]`. It takes output lines and returns them with each run of touching lines of one brand written as one line.
-- **Brand lookup:** Write a class `CardTable(bin_code, records)` with a method `brand_of(card_number: str) -> str`. It returns the brand from the covered result, and it answers many queries about one BIN.
+- **Brand lookup:** Write a class `CardTable(bin_code, records)` with a method `brand_of(card_number: str) -> str`. It returns the brand from the covered result, and it answers many queries about one BIN. A card number that is not exactly 16 ASCII digits, or that belongs to another BIN, raises `ValueError`.
 
 ## Follow-ups
 

@@ -157,7 +157,7 @@ I would build these in order and move on only when the next one wins on held-out
 
 **Why a residual:** The routing engine already knows the map and current speeds. The model only learns what the engine misses, such as pickup friction, parking, signals and driver behavior. It also gives a safe fallback, because a zero correction is still a usable ETA.
 
-**Loss:** The quantile heads use pinball loss. For an error `u = r - r_hat` and quantile `tau`, the loss is `max(tau * u, (tau - 1) * u)`. Quantiles survive the exponential transform, because it always increases. A mean does not, so the mean head trains in seconds with a squared or Huber loss. Huber loss resists outliers, but it can bias the mean, so I check that bias on held-out data.
+**Loss:** The quantile heads use pinball loss. For an error `u = r - r_hat` and quantile `tau`, the loss is `max(tau * u, (tau - 1) * u)`. Quantiles survive the exponential transform, because it always increases. A mean does not, so the mean head is trained on the error measured in seconds, with a squared or Huber loss. Huber loss resists outliers, but it can bias the mean, so I check that bias on held-out data.
 
 **No crossing:** The network predicts P50, then adds `softplus(d)` to get P90. The P90 can therefore never be below the P50.
 
@@ -179,7 +179,7 @@ A P90 is useful only if about 90% of trips finish before it. I check this covera
 Matching picks the lowest prediction out of many candidates. The chosen driver is then likely to be one whose ETA was predicted too low. Assume 20 drivers have the same true ETA and independent normal errors with a standard deviation of 60 s. The lowest prediction is on average about 1.87 x 60 = 112 s too low.
 
 - I measure bias on chosen drivers separately from bias on random candidates.
-- I re-estimate the ETA after the match with the final driver and display that value.
+- A second model call with the same inputs would repeat the same error. For the chosen driver, I therefore add a correction that is fitted on past chosen drivers, and I display the corrected value.
 - I lower the variance with better pickup features, since a smaller error directly shrinks this bias.
 - Labels exist only for chosen drivers. A small random swap between near-equal drivers gives cleaner data at a low cost.
 

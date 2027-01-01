@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Sample x = px + py*tan(theta), compare the hits with the Cauchy CDF, and maximize the log-likelihood with density-weighted mean and standard deviation updates plus a safeguarded Newton step, in O(n log n + rounds*n) time."
+  "one_line": "Sample x = px + py*tan(theta), compare the hits with the Cauchy CDF, score a grid of positions in O(nG), then maximize the log-likelihood with density-weighted updates plus a safeguarded Newton step in O(n log n + rounds*n) time."
 }

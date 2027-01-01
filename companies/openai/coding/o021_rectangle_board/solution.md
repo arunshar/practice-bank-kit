@@ -4,12 +4,14 @@
 
 - Is the board a grid of cells or a plane? The grid includes both corner cells, and the plane includes the border.
 - May the two corners come in any order? This solution accepts any order.
-- What should happen when an id already exists, or when it is missing? Here the call returns `False` and changes nothing.
+- Does adding a known id replace the old rectangle? The source says yes.
+- What does removing an unknown id do? Here the call returns `False` and changes nothing.
 - Does a failed call, a count or an undo use up an undo step? Here none of them does.
+- Is one level of undo enough, or may the user go back several changes? This solution allows all of them.
 - Is a replace with the same rectangle a change? Here it is, and it uses one step.
 - How large are the grid and the typical rectangle? The answer decides whether an update in proportion to area is acceptable.
 
-**Brute force:** Keep a dictionary from id to rectangle and scan it for every count. A change costs $O(1)$ on average and `count_at` costs $O(n)$ with $n$ rectangles on the board. For undo, copy the whole dictionary before each change. That costs $O(n)$ time and memory for each change. The scan is the right answer for Parts 1 and 2, and it fails the $O(1)$ rule of Part 3.
+**Brute force:** Keep a dictionary from id to rectangle and scan it for every count. A change costs $O(1)$ on average and `count_at` costs $O(n)$ with $n$ rectangles on the board. For undo, copy the whole dictionary before each change. That costs $O(n)$ time and memory for each change. The scan is a good answer for Parts 1 and 2, and it fails the $O(1)$ rule of Part 3.
 
 **Optimal approach:** The grid version keeps three pieces of state.
 
@@ -21,12 +23,16 @@ The key insight is that every change has the same shape. It is a list of edits, 
 
 | Change | Edits |
 |---|---|
-| add | one edit, from `None` to the new rectangle |
-| replace | one edit, from the old rectangle to the new one |
+| add with a new id | one edit, from `None` to the new rectangle |
+| add with a known id, which replaces | one edit, from the old rectangle to the new one |
 | remove | one edit, from the old rectangle to `None` |
 | remove at a cell | one edit to `None` for each covering rectangle |
 
 One function, `_set`, moves an id from one state to another and repaints the counters. Doing a change calls `_set(id, before, after)`. Undoing it calls `_set(id, after, before)`. Undo therefore needs no separate case for replace or for a batch.
+
+A single line in `add` covers both cases. It records `self._rects.get(rect_id)` as the state before, and that value is `None` for a new id.
+
+Settle this record before you write Part 1. The source warns that adding a history to finished add and remove code is slow.
 
 The warm-up needs less. `PlaneBoard` keeps the active rectangles in a list, oldest first. An add appends, an undo pops the last one, and a count scans the list with inclusive comparisons.
 
@@ -37,12 +43,12 @@ The warm-up needs less. `PlaneBoard` keeps the active rectangles in a list, olde
 | Operation | Time |
 |---|---|
 | `count_at` | $O(1)$ |
-| `add`, `remove` | $O(a)$ |
-| `replace` | $O(a_{old} + a_{new})$ |
+| `add` with a new id, `remove` | $O(a)$ |
+| `add` with a known id | $O(a_{old} + a_{new})$ |
 | `remove_at` | $O(n)$ for the scan, plus the areas of the $k$ removed rectangles |
 | `undo` | the areas of the rectangles in the change that it takes back |
 
-From Part 3 on, a change should cost time in proportion to area. The scan in `remove_at` breaks that rule, because it also reads rectangles that do not cover the cell. Follow-up 2 removes the scan and uses more memory.
+From Part 3 on, adding and removing should cost time in proportion to area. The scan in `remove_at` breaks that rule, because it also reads rectangles that do not cover the cell. Follow-up 2 removes the scan and uses more memory.
 
 The memory is $O(RC + m)$ for an $R \times C$ grid and $m$ successful changes in the history. A batch may hold many edits, but the bound still holds. Each removal edit in the history matches one earlier add edit for the same id, so the removals never outnumber the adds.
 
@@ -51,6 +57,7 @@ In the warm-up, `add` and `undo` take amortized $O(1)$ time and `count` takes $O
 **Variants:**
 
 - **Plane version:** `PlaneBoard` and `run_commands` solve it. The interview form reads standard input and prints. It needs only `print(*run_commands(sys.stdin.read()), sep="\n")`, with a check that skips the print when there are no answers.
+- **Separate replace (this bank's own):** `SeparateReplaceBoard` checks the id first and then calls the `add` of `GridBoard`. The history needs no change, because a refused call never reaches it.
 - **Unknown grid size:** Replace the list of lists with a dictionary keyed by `(row, col)`, and delete a key when its counter returns to 0. The costs stay the same on average, and memory grows only with the covered cells.
 
 **Follow-ups:**
@@ -64,8 +71,9 @@ In the warm-up, `add` and `undo` take amortized $O(1)$ time and `count` takes $O
 
 **Pitfalls:**
 
-- A failed add, a missing id and an empty `remove_at` must not enter the history. Otherwise the next undo appears to do nothing.
-- Undo of a replace must restore the old rectangle and not just remove the new one.
+- A missing id and an empty `remove_at` must not enter the history. Otherwise the next undo appears to do nothing.
+- Undo of a replace must restore the old rectangle and not just remove the new one. Look up the old rectangle before you overwrite it.
+- A replace must also lower the counters of the old rectangle. Otherwise the old cells keep a count for a rectangle that is gone.
 - `remove_at` must collect the ids first and remove them afterwards. Changing a dictionary while looping over it raises an error in Python.
 - `remove_at` must not call the public `remove` in a loop, because each call would add its own history entry.
 - The far corner is included, so the loops need `bottom + 1` and `right + 1`.
@@ -82,4 +90,6 @@ In the warm-up, `add` and `undo` take amortized $O(1)$ time and `count` takes $O
 5. "Remove at a cell is one entry with several edits, so the undo that I already have restores the batch."
 6. "I will test a failed call before an undo, a replace that overlaps its old place, and an empty batch. Then I will discuss memory and larger areas."
 
-The reports say that the parts arrive one at a time and that one candidate needed a hint at the last step and finished it with a little under 10 minutes left. That candidate also wrote the code by hand, without AI help. Mention the edit list early, because it makes the last two parts short.
+**Plan for the time:** Aim to finish Parts 1 to 3 in 25 minutes, and compare `count_at` with a recount over all stored rectangles on random boards. Then aim for 20 minutes for undo and the batch removal. Test that one undo brings back all rectangles and all counters.
+
+The parts arrive one at a time, and the reported results show that time is the main risk. One candidate ran out of time in Part 3. One solved all five parts with the help of hints. One completed Part 3, only talked through Part 4 and did not pass. One of the onsite reports says that the candidate needed a hint at the last step and finished with a little under 10 minutes left. That candidate also wrote the code by hand, without AI help. Mention the edit list early, because it makes the last two parts short.

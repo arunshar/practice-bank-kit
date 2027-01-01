@@ -136,7 +136,7 @@ One stored flag per note is not enough. Suppose the keyboard holds D in one case
 
 **Variants:**
 
-- **Variant 1:** Remember that the left button went down on a key. While that is true, each `mousemove` replaces the mouse-held note with the note under the pointer. In the browser, handle `mouseover` on the piano, and use `event.target.closest(".key")` to find the note. The keyboard set does not change, so a slide over a letter-held key leaves it active.
+- **Variant 1:** Remember that the left button went down on a key. While that is true, each `mousemove` replaces the mouse-held note with the note under the pointer. In the browser, handle `mouseover` on the piano, and use `event.target.closest(".key")` to find the note. The result is `null` in a gap between two keys, and then the mouse holds nothing. Also handle `mouseleave` on the piano and clear the mouse-held note there, because a move to a place outside the piano sends no `mouseover` to the piano. Keep the record that the button is down, so that the slide continues when the pointer comes back. The keyboard set does not change, so a slide over a letter-held key leaves it active.
 - **Variant 2:** Compare the active notes before and after each event. Notes that disappeared must stop, and notes that appeared must start. A repeated `keydown` or a second holder gives no change, so the sound does not restart.
 
 **Follow-ups:**

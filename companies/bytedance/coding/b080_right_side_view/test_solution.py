@@ -26,7 +26,9 @@ EXAMPLES = (
     ([6, 2, 9, 4], (6, (2, 4, None), 9), [6, 9, 4], [6, 2, 4]),
     ([5, 3, 7, 1, 4, None, None, None, 2], (5, (3, (1, None, 2), 4), 7),
      [5, 7, 4, 2], [5, 3, 1, 2]),
+    # The source names the next two shapes and the single node. The values are ours.
     ([1, 2, None, 3, None, 4], (1, (2, (3, 4, None), None), None), [1, 2, 3, 4], [1, 2, 3, 4]),
+    ([1, 2, 3, 4, 5, 6, 7], (1, (2, 4, 5), (3, 6, 7)), [1, 3, 7], [1, 2, 4]),
     ([7, 7, 7, None, 7], (7, (7, None, 7), 7), [7, 7, 7], [7, 7, 7]),
     ([0], 0, [0], [0]),
     ([], None, [], []),
@@ -146,7 +148,6 @@ class ConstantSpaceTests(unittest.TestCase):
         before = links(root)
         self.assertEqual(right_side_view_constant_space(root), [1, 3, 7, 8])
         self.assertEqual(links(root), before)
-
 
     def test_memory_on_a_wide_tree(self):
         root = build_tree(list(range(2**14 - 1)))  # a perfect tree with 14 levels
@@ -277,6 +278,31 @@ class BuilderTests(unittest.TestCase):
                 values += [None if node is None else node.val for node in row]
                 row = [child for node in row if node for child in (node.left, node.right)]
             self.assertEqual(spec_of(build_tree(values)), spec_of(root))
+
+
+class ReviewTests(unittest.TestCase):
+    def test_mirrored_tree_swaps_the_two_views(self):
+        def mirror(node):
+            return None if node is None else TreeNode(node.val, mirror(node.right),
+                                                      mirror(node.left))
+
+        rng = random.Random(84)
+        for _ in range(400):
+            root = random_tree(rng, rng.randint(0, 16))
+            flipped = mirror(root)
+            for view in ALL_VIEWS:
+                self.assertEqual(view(flipped), left_side_view(root), (view.__name__, spec_of(root)))
+
+    def test_each_level_is_won_by_a_different_subtree(self):
+        # The right subtree ends first, then the middle one, and a left chain under the
+        # leftmost leaf is the only part that reaches the last two levels.
+        root = build_tree([0, 0, 0, 0, None, None, 5, 0, 7, None, None, 8, None, None, None, 9])
+        for view in ALL_VIEWS:
+            with self.subTest(view=view.__name__):
+                before = links(root)
+                self.assertEqual(view(root), [0, 0, 5, 7, 8, 9])
+                self.assertEqual(view(root), [0, 0, 5, 7, 8, 9])  # a second call agrees
+                self.assertEqual(links(root), before)
 
 
 if __name__ == "__main__":

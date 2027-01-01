@@ -1,0 +1,11 @@
+{
+  "id": "g155",
+  "slug": "same_color_squares",
+  "kind": "coding",
+  "title": "Count the same-color squares in a grid",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Largest one-color square ending at each cell is 1 plus the smallest of three neighbor values; the sum is the count and the maximum is the largest side, in O(RC) time and O(C) extra space."
+}

@@ -299,7 +299,7 @@ A game server process holds one live session, so replacing it interrupts players
 | The global database loses a region. | Two of three copies remain, so writes continue. |
 | The global control plane is fully down. | Services keep running, and each region can still roll back locally. |
 | A region is cut off. | It holds, and no new wave opens. |
-| An order arrives twice or late. | The revision check refuses it. |
+| An order arrives twice or late. | The revision check refuses a repeated or late advance order. A repeated rollback order names the same old release, so it changes nothing. A region ignores a late rollback order when a newer rollout is active. |
 | An agent dies in the middle of an install. | It restarts, compares the desired and running versions and repeats the step safely. |
 | The image is damaged. | The digest check fails before any traffic moves. |
 | The metrics system fails. | The gate returns UNKNOWN and the rollout holds. |

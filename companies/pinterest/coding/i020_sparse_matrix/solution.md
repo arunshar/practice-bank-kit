@@ -33,7 +33,7 @@ In Example 3, the cell $(1, 0) = 4$ of $A$ meets only the cell $(0, 1) = -3$ of 
 
 | Operation | Time | Extra space |
 |---|---|---|
-| Build from triples | $O(\mathrm{nnz})$, zeros in the input included | $O(\mathrm{nnz})$ |
+| Build from triples | $O(t)$ for $t$ input triples, zeros included | $O(t)$ |
 | Build from a grid | $O(mk)$, since every cell is read | $O(\mathrm{nnz})$ |
 | `get` | $O(1)$ | $O(1)$ |
 | `triples` | $O(\mathrm{nnz} \log \mathrm{nnz})$ for the sorting | $O(\mathrm{nnz})$ |

@@ -61,7 +61,7 @@ def ridge_theory(n, d=D, noise=NOISE_VAR, signal=SIGNAL):
 
 def linear_experiment(rng):
     names = ["min_norm", "min_norm_no_noise", "truncated_svd", "ridge_small",
-             "ridge_optimal", "ridge_loocv", "smallest_sv"]
+             "ridge_optimal", "ridge_loocv", "smallest_sv", "loocv_lambda"]
     out = {k: {n: [] for n in NS} for k in names}
     lam_star = D * NOISE_VAR / SIGNAL
     for _ in range(TRIALS):
@@ -73,18 +73,20 @@ def linear_experiment(rng):
             X, y = X_all[:n], X_all[:n] @ beta + eps_all[:n]
             U, s, Vt, c = fit_svd(X, y)
             keep = s > 0.3 * np.sqrt(D)
+            chosen = loocv_lambda(U, s, c, y)
             fits = {
                 "min_norm": min_norm(s, Vt, c),
                 "min_norm_no_noise": min_norm(s, Vt, U.T @ (X @ beta)),
                 "truncated_svd": min_norm(s[keep], Vt[keep], c[keep]),
                 "ridge_small": ridge(s, Vt, c, 1.0),
                 "ridge_optimal": ridge(s, Vt, c, lam_star),
-                "ridge_loocv": ridge(s, Vt, c, loocv_lambda(U, s, c, y)),
+                "ridge_loocv": ridge(s, Vt, c, chosen),
             }
             for k, b in fits.items():
                 # With x ~ N(0, I) the excess test error is exactly ||b - beta||^2.
                 out[k][n].append(float(np.sum((b - beta) ** 2)))
             out["smallest_sv"][n].append(float(s[-1]))
+            out["loocv_lambda"][n].append(float(chosen))
     return out
 
 
@@ -108,6 +110,40 @@ def relu_feature_experiment(rng, d_in=20, width=100, trials=100, n_test=1000):
     return out
 
 
+def spectrum_experiment(rng, d=400, trials=20):
+    """Compare the nonzero eigenvalues of X'X/n with the random matrix limit for g = d/n."""
+    out = {}
+    for n in (800, 500, 320, 200):
+        g = d / n
+        eig = []
+        for _ in range(trials):
+            s = np.linalg.svd(rng.normal(size=(n, d)), compute_uv=False)
+            eig.append(s**2 / n)
+        eig = np.array(eig)
+        out[str(n)] = {
+            "ratio": g,
+            "smallest": float(eig.min(axis=1).mean()),
+            "largest": float(eig.max(axis=1).mean()),
+            "edge_low": float((1 - np.sqrt(g)) ** 2),
+            "edge_high": float((1 + np.sqrt(g)) ** 2),
+            # Least squares has mean variance noise * (sum of 1/eig) / n.
+            "sum_inverse_over_n": float((1 / eig).sum(axis=1).mean() / n),
+            "limit_sum_inverse_over_n": g / (1 - g) if g < 1 else 1 / (g - 1),
+        }
+    return out
+
+
+def small_lambda_check(res, limit=1.0):
+    """How often leave-one-out picks lambda <= limit, and the mean risk of the other trials."""
+    out = {}
+    for n in NS:
+        small = np.array(res["loocv_lambda"][n]) <= limit
+        risk = np.array(res["ridge_loocv"][n])
+        out[n] = {"share_small": float(small.mean()), "mean_risk_all": float(risk.mean()),
+                  "mean_risk_others": float(risk[~small].mean())}
+    return out
+
+
 def summarize(res):
     return {k: {n: {"median": float(np.median(v)), "mean": float(np.mean(v))}
                 for n, v in per_n.items()} for k, per_n in res.items()}
@@ -115,8 +151,10 @@ def summarize(res):
 
 def main():
     rng = np.random.default_rng(SEED)
-    linear = summarize(linear_experiment(rng))
+    raw = linear_experiment(rng)
+    linear, small = summarize(raw), small_lambda_check(raw)
     relu = summarize(relu_feature_experiment(rng))
+    spectrum = spectrum_experiment(rng)
     theory = {n: {"min_norm": ols_theory(n), "ridge": float(ridge_theory(n))} for n in NS}
     for title, res in [("linear", linear), ("relu features", relu)]:
         for stat in ("median", "mean"):
@@ -126,8 +164,15 @@ def main():
     print("\ntheory")
     for k in ("min_norm", "ridge"):
         print(k.rjust(18), *(f"{theory[n][k]:7.3f}" for n in NS))
+    print("\ntrials where leave-one-out picks lambda <= 1")
+    for key in ("share_small", "mean_risk_all", "mean_risk_others"):
+        print(key.rjust(18), *(f"{small[n][key]:7.3f}" for n in NS))
+    print("\nspectrum of X'X/n with d = 400")
+    for n, row in spectrum.items():
+        print(f"n={n:>4}", *(f"{k}={v:.3f}" for k, v in row.items()))
     config = dict(d=D, noise_var=NOISE_VAR, signal=SIGNAL, trials=TRIALS, seed=SEED)
-    text = json.dumps(dict(config=config, linear=linear, relu=relu, theory=theory), indent=1)
+    text = json.dumps(dict(config=config, linear=linear, relu=relu, theory=theory,
+                           spectrum=spectrum, loocv_small_lambda=small), indent=1)
     pathlib.Path(__file__).with_name("metrics.json").write_text(text.replace("Infinity", '"inf"'))
 
 

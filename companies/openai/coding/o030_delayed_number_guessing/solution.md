@@ -10,7 +10,7 @@ I wrote this answer from scratch.
 4. Must I submit the secret, or is it enough to know it? I return it once one candidate is left.
 5. In Part 2, do you want fewer batch calls or fewer guesses? May a batch leave a game out? The best method depends on these answers.
 
-**Brute force:** Submit 1, 2, 3 and so on, and stop when a reply is `0`. This takes up to $n$ calls and $O(1)$ space.
+**Brute force:** Submit 1, 2, 3 and so on, and stop when a reply is `0`. This takes up to $n + 1$ calls, because the last reply is one call late, and it takes $O(1)$ space.
 
 A better first version is ordinary binary search that submits each midpoint twice. The first reply is about older work, and the second reply is about the midpoint. It needs at most $2\lfloor \log_2 n \rfloor$ calls, which is 58 calls for $n = 10^9$. This is `find_secret_with_repeats`. It breaks the no-repeat rule, and it wastes every other call.
 

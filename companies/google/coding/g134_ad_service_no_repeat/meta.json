@@ -1,0 +1,11 @@
+{
+  "id": "g134",
+  "slug": "ad_service_no_repeat",
+  "kind": "coding",
+  "title": "Ad service that never serves the same ad twice in a row",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the last served ad outside a max-heap of all other ads, pop the best ad, push the old one back with its lowered score, for O(log n) per call and O(n) space."
+}

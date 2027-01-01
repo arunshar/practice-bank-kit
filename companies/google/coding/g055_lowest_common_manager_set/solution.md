@@ -24,7 +24,7 @@ For one query on a tree that arrives fresh, any correct algorithm must read the 
 
 **Complexity:**
 
-- Single query: $O(K)$ time, plus $O(H)$ extra space for the explicit stack and $O(K)$ for the count array. The count array can be dropped by returning counts up the stack, which leaves $O(H)$.
+- Single query: $O(K)$ time, plus $O(H)$ extra space for the explicit stack and $O(K)$ for the count array. The count array can be dropped by returning counts up the stack. The set of targets still takes $O(M)$ space, and finding the root still uses an $O(K)$ array unless the root is given.
 - Preorder plus sparse table: $O(K \log K)$ build time and space, $O(1)$ per pair, $O(M)$ per set.
 - Binary lifting: $O(K \log K)$ build time and space, $O(\log K)$ per pair, $O(M \log K)$ per set.
 
@@ -38,7 +38,7 @@ For one query on a tree that arrives fresh, any correct algorithm must read the 
 
 **Follow-ups:**
 
-- **Preprocessing for large sets or frequent queries:** I would build the preorder index once in $O(K \log K)$. After that a pair query is $O(1)$ and a set query is $O(M)$, because only the earliest and latest preorder positions matter. If memory is tight, binary lifting uses the same order of memory and gives $O(\log K)$ per pair. Schieber-Vishkin or the Farach-Colton and Bender method reaches $O(K)$ preprocessing with $O(1)$ queries, but it is rarely worth the code in an interview. If all queries are known in advance, Tarjan's offline LCA with union-find answers them in near-linear total time.
+- **Preprocessing for large sets or frequent queries:** I would build the preorder index once in $O(K \log K)$. After that a pair query is $O(1)$ and a set query is $O(M)$, because only the earliest and latest preorder positions matter. Binary lifting is an alternative, but it does not save memory. It also uses $O(K \log K)$ space, and it answers a pair in $O(\log K)$. Schieber-Vishkin or the Farach-Colton and Bender method reaches $O(K)$ preprocessing with $O(1)$ queries, but it is rarely worth the code in an interview. If all queries are known in advance, Tarjan's offline LCA with union-find answers them in near-linear total time.
 - **Cost of one query:** $O(K)$ time and $O(H)$ stack space with the postorder pass. $H$ is $O(\log K)$ for a balanced tree and $O(K)$ for a chain.
 - **Deep trees:** I would replace recursion with an explicit stack of `(node, children_done)` pairs. Raising Python's recursion limit is fragile because the interpreter can still crash on the C stack.
 

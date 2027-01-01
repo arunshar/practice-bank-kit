@@ -1,0 +1,11 @@
+{
+  "id": "p112",
+  "slug": "bus_earliest_arrival",
+  "kind": "coding",
+  "title": "Earliest arrival time from bus timetables",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dijkstra on arrival time, with a binary search for the next bus of each route at a shifted bound: O(P + B log D) to build and O(P (log D + log P)) per query for P stop entries and B departures."
+}

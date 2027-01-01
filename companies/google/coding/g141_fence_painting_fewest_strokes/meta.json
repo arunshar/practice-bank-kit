@@ -1,0 +1,11 @@
+{
+  "id": "g141",
+  "slug": "fence_painting_fewest_strokes",
+  "kind": "coding",
+  "title": "Fewest brush strokes that paint a fence of uneven planks",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For each run of planks, take the minimum of one vertical stroke per plank and full rows up to the lowest plank plus the cost of the shorter runs above it. A stack of increasing heights does this in O(n) time and O(min(n, D)) space for D distinct heights, and the plain recursion takes O(n * min(n, D))."
+}

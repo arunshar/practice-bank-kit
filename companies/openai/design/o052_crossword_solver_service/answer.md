@@ -321,7 +321,7 @@ The false `unsolvable` answer is the most dangerous failure, because no client c
 7. **How do you know that no fill exists?** The count of open tasks reaches zero, and cuts and closes are transactional.
 8. **Why DFS and not BFS?** We need any fill and not the shortest path. DFS stores one path, while BFS stores a whole level.
 9. **Is annealing complete?** No. It can find a fill, but it cannot prove that none exists.
-10. **What changes with 10 times more workers?** At 10,000 cores, 10-second slices give 1,000 commits/s. I would use 30-second slices with longer leases, which gives about 333. A puzzle's counter row could become busy, so I would split it into several rows and sum them in one consistent snapshot. Zero is final, because no open task is left to create more.
+10. **What changes with 10 times more workers?** At 10,000 cores, 10-second slices give 1,000 commits/s. I would use 30-second slices with longer leases, which gives about 333. A puzzle's counter row could become busy, so I would split it into several rows. Two closing transactions cannot see each other's uncommitted changes, so the coordinator sums the rows in one new snapshot after each commit that closes a task. A periodic sweeper repeats the check in case the coordinator dies first. Zero is final, because no open task is left to create more.
 
 **What a strong answer shows at each level:** The report gives no level or rubric, so this table is a coaching estimate.
 

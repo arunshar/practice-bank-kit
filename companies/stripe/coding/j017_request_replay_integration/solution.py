@@ -1,12 +1,20 @@
 """j017: Request replay integration.
 
-Public entry points:
+The reported task needs only the first group:
 
-parse_log         reads the recorded log and checks it
-find_failures     replays the log exactly as recorded and reports what fails
-replay            replays the log while carrying new ids into later requests
-replay_template   variant: requests that mark their ids with placeholders
-http_transport    builds a send function that talks to a real HTTP server
+load_requests         reads the requests from a JSON file
+replay_unchanged      sends them as they are and returns the statuses
+requests_that_hold    shows which requests contain the old id
+response_id           takes the new id out of the first response
+replace_in_url        puts the new id into a URL path
+replace_in_body       puts the new id into a JSON body
+replay_with_new_id    does all of it in order
+
+The second group belongs to the variants:
+
+parse_log, find_failures, replay    a log with recorded responses
+http_transport                      a send function for a real HTTP server
+replay_template                     requests that mark their ids with placeholders
 
 Every replay function takes a `send` function (Request -> Response), so the
 same logic runs against a real server or against a fake one in a test.
@@ -22,7 +30,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from string import punctuation
 from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 OK = "ok"
 FAILED = "failed"
@@ -83,8 +91,171 @@ class ReplayResult:
 
 Send = Callable[[Request], Response]
 
+
+def _map_strings(value: Any, change: Callable[[str], Any]) -> Any:
+    """Return a copy of a JSON value with change() applied to each string value.
+
+    Object keys stay as they are, and the input is never modified.
+    """
+    root = [value]
+    stack: list[tuple[Any, Any]] = [(root, 0)]
+    while stack:
+        container, key = stack.pop()
+        item = container[key]
+        if isinstance(item, str):
+            container[key] = change(item)
+        elif isinstance(item, dict):
+            container[key] = copy = dict(item)
+            stack.extend((copy, child) for child in copy)
+        elif isinstance(item, list):
+            container[key] = copy = list(item)
+            stack.extend((copy, child) for child in range(len(copy)))
+    return root[0]
+
+
 # ---------------------------------------------------------------------------
-# Reading the log
+# The reported task
+# ---------------------------------------------------------------------------
+
+# Scheme and host, then the path, then the query string and the fragment.
+# Each part may be empty, so the pattern fits every string.
+_URL = re.compile(r"((?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#]*)?)([^?#]*)(.*)", re.DOTALL)
+
+
+def _check_old_id(old: object) -> None:
+    if not isinstance(old, str) or not old:  # "" would match the empty piece before a slash
+        raise ValueError(f"the old id must be a non-empty string, got {old!r}")
+
+
+def _segments(url: str) -> list[str]:
+    return _URL.fullmatch(url).group(2).split("/")  # type: ignore[union-attr]
+
+
+def _strings(value: Any) -> Iterator[str]:
+    """Yield every string value of a JSON value, in no fixed order."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+
+
+def load_requests(file_name: str) -> list[Request]:
+    """Return the requests stored in a JSON file, in order.
+
+    The file holds an array of objects with method, url and an optional body. Raise
+    ValueError when it holds anything else, and OSError when it cannot be read.
+    """
+    with open(file_name, encoding="utf-8") as file:
+        try:
+            rows = json.load(file)
+        except (ValueError, RecursionError) as error:
+            raise ValueError(f"the file is not readable JSON: {error}") from error
+    if not isinstance(rows, list):
+        raise ValueError("the file must hold a JSON array")
+    requests = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"request {index} must be an object")
+        method, url = row.get("method"), row.get("url")
+        if not isinstance(method, str) or not method or not isinstance(url, str) or not url:
+            raise ValueError(f"request {index} needs a method and a url")
+        requests.append(Request(method, url, row.get("body")))
+    return requests
+
+
+def replay_unchanged(requests: Sequence[Request], send: Send) -> list[int]:
+    """Part 1: Return the status of each request when all are sent exactly as given."""
+    return [send(request).status for request in requests]
+
+
+def replace_in_url(url: str, old: str, new: str) -> str:
+    """Return the URL with new in place of each path segment that equals old.
+
+    Segments are compared after percent-decoding, and new is percent-encoded. The host,
+    the query string and longer segments stay as they are. Raise ValueError for an empty old.
+    """
+    _check_old_id(old)
+    host, _, rest = _URL.fullmatch(url).groups()  # type: ignore[union-attr]
+    parts = [quote(new, safe="") if unquote(part) == old else part for part in _segments(url)]
+    return host + "/".join(parts) + rest
+
+
+def replace_in_body(body: Any, old: str, new: str) -> Any:
+    """Return a copy of a JSON body with new in place of each string value that equals old.
+
+    Keys, numbers and longer strings stay as they are. Raise ValueError for an empty old.
+    """
+    _check_old_id(old)
+    return _map_strings(body, lambda text: new if text == old else text)
+
+
+def requests_that_hold(requests: Sequence[Request], old_id: str) -> list[int]:
+    """Part 1: Return the indices of the requests with old_id in the URL path or in the body.
+
+    The id must be a whole path segment or a whole string value. Raise ValueError for an
+    empty old_id.
+    """
+    _check_old_id(old_id)
+    return [
+        index
+        for index, request in enumerate(requests)
+        if old_id in map(unquote, _segments(request.path)) or old_id in _strings(request.body)
+    ]
+
+
+def response_id(response: Response, id_field: str = "id") -> str:
+    """Part 2: Return the id that a successful response holds in its top-level id_field.
+
+    The body can be JSON text or an already parsed value. Raise ValueError when the
+    status is not 200 to 299 or the body holds no non-empty string in that field.
+    """
+    if not 200 <= response.status <= 299:
+        raise ValueError(f"the response has status {response.status}, so its body is an error")
+    body = response.body
+    if isinstance(body, (str, bytes)):
+        try:
+            body = json.loads(body)
+        except (ValueError, RecursionError) as error:
+            raise ValueError(f"the response body is not readable JSON: {error}") from error
+    value = body.get(id_field) if isinstance(body, dict) else None
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"the response body has no usable {id_field!r}")
+    return value
+
+
+def replay_with_new_id(
+    requests: Sequence[Request], send: Send, old_id: str, id_field: str = "id"
+) -> list[int]:
+    """Part 3: Return the status of each request when old_id is replaced after the first one.
+
+    The first request is sent as given, and its response supplies the new id. The given
+    requests are not modified. Raise ValueError for an empty old_id, and when the first
+    response has no usable id.
+    """
+    _check_old_id(old_id)
+    statuses: list[int] = []
+    new_id: Optional[str] = None
+    for request in requests:
+        if new_id is not None:
+            request = Request(
+                request.method,
+                replace_in_url(request.path, old_id, new_id),
+                replace_in_body(request.body, old_id, new_id),
+            )
+        response = send(request)
+        statuses.append(response.status)
+        if new_id is None:
+            new_id = response_id(response, id_field)
+    return statuses
+
+
+# ---------------------------------------------------------------------------
+# Variants 1 and 2: a log with recorded responses
 # ---------------------------------------------------------------------------
 
 
@@ -125,11 +296,6 @@ def parse_log(text: str) -> list[Recorded]:
     return entries
 
 
-# ---------------------------------------------------------------------------
-# Part 1: replay exactly as recorded
-# ---------------------------------------------------------------------------
-
-
 def _try_send(send: Send, request: Request) -> Optional[Response]:
     """Send one request. A broken connection or a timeout gives None."""
     try:
@@ -139,9 +305,9 @@ def _try_send(send: Send, request: Request) -> Optional[Response]:
 
 
 def find_failures(log: Sequence[Recorded], send: Send) -> list[int]:
-    """Send every request exactly as recorded, in order.
+    """Variant 1: Return the indices whose live status differs from the recorded status.
 
-    Return the indices whose live status differs from the recorded status.
+    Every request is sent exactly as recorded, in order.
     """
     failures = []
     for index, entry in enumerate(log):
@@ -150,10 +316,6 @@ def find_failures(log: Sequence[Recorded], send: Send) -> list[int]:
             failures.append(index)
     return failures
 
-
-# ---------------------------------------------------------------------------
-# Parts 2 and 3: carry new ids forward
-# ---------------------------------------------------------------------------
 
 _ID = re.compile(r"[A-Za-z0-9_-]+")
 # In a URL, %20 is one escaped character, so its digits must not join an id.
@@ -189,27 +351,6 @@ def _pair_ids(
             yield old, (new if _is_id(new) else None)
 
 
-def _map_strings(value: Any, change: Callable[[str], Any]) -> Any:
-    """Return a copy of a JSON value with change() applied to each string value.
-
-    Object keys stay as they are, and the input is never modified.
-    """
-    root = [value]
-    stack: list[tuple[Any, Any]] = [(root, 0)]
-    while stack:
-        container, key = stack.pop()
-        item = container[key]
-        if isinstance(item, str):
-            container[key] = change(item)
-        elif isinstance(item, dict):
-            container[key] = copy = dict(item)
-            stack.extend((copy, child) for child in copy)
-        elif isinstance(item, list):
-            container[key] = copy = list(item)
-            stack.extend((copy, child) for child in range(len(copy)))
-    return root[0]
-
-
 def _rewrite(
     request: Request, id_map: Mapping[str, str], lost: set[str]
 ) -> Optional[Request]:
@@ -235,7 +376,7 @@ def replay(
     learn_from: Optional[int] = None,
     id_fields: Sequence[str] = ("id",),
 ) -> ReplayResult:
-    """Replay the log in order, with new ids in place of recorded ids.
+    """Variant 1 and 2: Return what happens when new ids replace the recorded ids.
 
     learn_from is how many leading responses may supply ids (None means all).
     id_fields names the response fields that hold an id.
@@ -270,7 +411,7 @@ def replay(
         live_body = live.body if live is not None and outcome == OK else None
         for old, new in _pair_ids(entry.response.body, live_body, id_fields):
             if old in result.id_map:
-                continue  # the first value stays; later ones are echoes
+                continue  # the first value stays, because later ones are echoes
             if new is None:
                 lost.add(old)
             else:
@@ -280,7 +421,7 @@ def replay(
 
 
 # ---------------------------------------------------------------------------
-# Variant: ids marked with {{step.field}} placeholders
+# Variant 4: ids marked with {{step.field}} placeholders
 # ---------------------------------------------------------------------------
 
 _PLACEHOLDER = re.compile(r"\{\{([A-Za-z0-9_-]+)\.([A-Za-z0-9_.-]+)\}\}")
@@ -312,7 +453,7 @@ def _as_text(value: Any) -> str:
 
 
 def replay_template(steps: Sequence[Mapping[str, Any]], send: Send) -> list[Step]:
-    """Replay named requests whose text holds {{step.field}} placeholders.
+    """Variant 4: Return one Step per named request with {{step.field}} placeholders filled in.
 
     Each step has name, method, path and an optional body. A placeholder takes
     its value from the response of the earlier step with that name.
@@ -372,7 +513,7 @@ def replay_template(steps: Sequence[Mapping[str, Any]], send: Send) -> list[Step
 
 
 # ---------------------------------------------------------------------------
-# The real network
+# Variant 3: the real network
 # ---------------------------------------------------------------------------
 
 
@@ -389,7 +530,7 @@ def http_transport(
     timeout: float = 10.0,
     opener: Optional[Callable[..., Any]] = None,
 ) -> Send:
-    """Return a send function that calls base_url + path with JSON bodies.
+    """Variant 3: Return a send function that calls base_url + path with JSON bodies.
 
     Every status, including 302 and 404, comes back as a Response. A connection
     problem raises OSError. A response body that is not JSON comes back as text.
@@ -414,7 +555,7 @@ def http_transport(
             try:
                 reply = open_url(outgoing, timeout=timeout)
             except urllib.error.HTTPError as error:
-                reply = error  # urllib raises on 3xx, 4xx and 5xx; it is still a reply
+                reply = error  # urllib raises on 3xx, 4xx and 5xx, but it is still a reply
             with reply:
                 status, raw = reply.status, reply.read()
         except http.client.HTTPException as error:

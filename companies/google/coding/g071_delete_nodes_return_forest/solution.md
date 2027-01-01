@@ -21,7 +21,7 @@ The classic recursive version uses postorder. The helper fixes both subtrees fir
 
 The reference code uses an explicit stack for the top-down version, because Python's default recursion limit is about 1000 frames and a chain of 1000 nodes sits right at that edge.
 
-**Why it is optimal:** Any correct algorithm must inspect every node. An unread node might be in to_delete, and that would change the answer. Reading the input already costs $\Omega(n + k)$, and this solution does constant work per node and per deletion value. The output alone can hold up to about $n/2$ roots, so no output-sensitive shortcut beats linear time either.
+**Why it is optimal:** Any correct algorithm must inspect every node. An unread node might be in to_delete, and that would change the answer. Reading the input already costs $\Omega(n + k)$, and this solution does constant work per node and per deletion value. The output alone can hold up to about $2n/3$ roots, so no output-sensitive shortcut beats linear time either.
 
 **Complexity:** Time is $O(n + k)$, with one set build and one visit per node. Space is $O(k)$ for the set plus $O(h)$ for the stack or recursion, where $h$ is the height. The stack is $O(n)$ in the worst case for a chain. The forest list holds at most $O(n)$ references. Sorting for the practice output adds $O(r \log r)$ for $r$ roots.
 

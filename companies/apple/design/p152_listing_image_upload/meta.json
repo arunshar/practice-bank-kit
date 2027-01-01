@@ -1,0 +1,11 @@
+{
+  "id": "p152",
+  "slug": "listing_image_upload",
+  "kind": "design",
+  "title": "Store a batch of listing images at the same time and report each image's status live",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Write one row per image, store with up to 4 hand-made threads per batch, record status before pushing it over one WebSocket, and send a snapshot on connect under the same lock; n images with p threads take about n/p store writes, at 1,000 images/s peak."
+}

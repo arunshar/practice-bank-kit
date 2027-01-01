@@ -1,4 +1,4 @@
-"""Best profit from one stock trade (LC 121), with common variants."""
+"""Best profit from one stock trade (LC 121) or from many (LC 122), with variants."""
 
 from __future__ import annotations
 
@@ -35,6 +35,22 @@ def max_profit(prices: Sequence[int]) -> int:
         best = max(best, price - lowest)
         lowest = min(lowest, price)
     return best
+
+
+def max_profit_unlimited(prices: Sequence[int]) -> int:
+    """Return the largest total profit from any number of trades.
+
+    At most one share is held at a time, and a buy and a sell may share a day.
+    Return 0 when no trade makes money or the list is empty. Raise ValueError
+    for a price that is negative or not an integer.
+    """
+    _check_prices(prices)
+    total = 0
+    for day in range(1, len(prices)):
+        change = prices[day] - prices[day - 1]
+        if change > 0:  # Hold the share over this step only when it gains.
+            total += change
+    return total
 
 
 def best_trade_days(prices: Sequence[int]) -> Optional[tuple[int, int]]:
@@ -139,23 +155,12 @@ def max_profit_chunked(chunks: Iterable[Sequence[int]]) -> int:
     return 0 if total is None else total[2]
 
 
-def max_profit_unlimited(prices: Sequence[int]) -> int:
-    """Return the largest total profit from any number of trades.
-
-    At most one share is held at a time. Return 0 when no trade makes money.
-    Raise ValueError for a price that is negative or not an integer.
-    """
-    _check_prices(prices)
-    # Any trade is a sum of daily changes, so keep every daily gain.
-    return sum(max(0, prices[d] - prices[d - 1]) for d in range(1, len(prices)))
-
-
 def max_profit_k_trades(prices: Sequence[int], k: int) -> int:
     """Return the largest total profit from at most k trades.
 
-    At most one share is held at a time. Return 0 when no trade makes money
-    or k is 0. Raise ValueError when k is negative or not an integer, or for
-    a price that is negative or not an integer.
+    At most one share is held at a time, and a buy and a sell may share a day.
+    Return 0 when no trade makes money or k is 0. Raise ValueError when k is
+    negative or not an integer, or for a price that is negative or not an integer.
     """
     _check_prices(prices)
     if isinstance(k, bool) or not isinstance(k, int):

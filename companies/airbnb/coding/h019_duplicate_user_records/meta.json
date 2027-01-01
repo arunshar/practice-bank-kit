@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Account merge and duplicate user records",
   "topic": "Graph traversal, topological order and union-find",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "One pass with a dictionary keyed by (attribute, value) labels records in O(nk) expected time and O(nk) space, and union-find with a stored smallest index handles the grouping and merge variants."
+  "one_line": "One pass with a dictionary keyed by (attribute, value) that only registered records fill gives the duplicate indices in O(nk) expected time and O(nk) space for any attribute list, and union-find groups linked records in O(nk alpha(n))."
 }

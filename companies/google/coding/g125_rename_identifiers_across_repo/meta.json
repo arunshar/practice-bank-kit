@@ -1,0 +1,11 @@
+{
+  "id": "g125",
+  "slug": "rename_identifiers_across_repo",
+  "kind": "coding",
+  "title": "Convert snake_case names to camelCase and plan a safe change across a whole repository",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split at underscores and capitalize the first character of each later word, in O(L) time for a name of length L. For the repository, rename only symbols whose definition and every use we own, with one clash-free map, and check the result by comparing syntax trees apart from that map."
+}

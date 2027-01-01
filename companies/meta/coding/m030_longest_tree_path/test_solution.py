@@ -4,8 +4,9 @@ import random
 import unittest
 from collections import deque
 
-from solution import (TreeNode, longest_path_binary, longest_path_edges,
-                      longest_path_nodes, longest_weighted_path)
+from solution import (NaryNode, TreeNode, longest_path_binary, longest_path_edges,
+                      longest_path_nary, longest_path_nodes, longest_sorted_path_bst,
+                      longest_weighted_path)
 
 
 def build(values):
@@ -65,6 +66,58 @@ def random_edges(rng, n):
     return edges
 
 
+def random_nary(rng, n):
+    """Return a random tree with child lists, and its edges."""
+    nodes = [NaryNode(rng.randint(-3, 3)) for _ in range(n)]
+    reach = rng.choice([1, 2, 4, n])
+    edges = []
+    for i in range(1, n):
+        parent = rng.randrange(max(0, i - reach), i)
+        siblings = nodes[parent].children
+        siblings.insert(rng.randint(0, len(siblings)), nodes[i])
+        edges.append((parent, i))
+    return nodes[0], edges
+
+
+def search_tree(values):
+    """Insert the values one by one into a binary search tree."""
+    root = None
+    for value in values:
+        if root is None:
+            root = TreeNode(value)
+            continue
+        node = root
+        while True:
+            side = "left" if value < node.val else "right"
+            following = getattr(node, side)
+            if following is None:
+                setattr(node, side, TreeNode(value))
+                break
+            node = following
+    return root
+
+
+def brute_sorted_path(root):
+    """Walk from every node along links that lead to a larger value only."""
+    links = {}
+    stack = [root] if root else []
+    while stack:
+        node = stack.pop()
+        for child in (node.left, node.right):
+            if child is not None:
+                links.setdefault(node.val, []).append(child.val)
+                links.setdefault(child.val, []).append(node.val)
+                stack.append(child)
+    best = 0
+    for start in links:
+        walks = [(start, 0)]
+        while walks:
+            value, steps = walks.pop()
+            best = max(best, steps)
+            walks.extend((other, steps + 1) for other in links[value] if other > value)
+    return best
+
+
 def random_binary(rng, n):
     """Return a random binary tree of n nodes and its edges."""
     nodes = [TreeNode(rng.randint(-3, 3)) for _ in range(n)]
@@ -82,6 +135,9 @@ def random_binary(rng, n):
 
 
 class BinaryTreeTests(unittest.TestCase):
+    def test_source_example(self):
+        self.assertEqual(longest_path_binary(build([1, 2, 3, 4, 5])), 3)
+
     def test_question_examples(self):
         self.assertEqual(longest_path_binary(build([1, 2, 3, 4, None, None, 5, 6])), 5)
         off_root = [1, 2, None, 3, 6, 4, None, None, 7, 5, None, None, 8]
@@ -127,6 +183,108 @@ class BinaryTreeTests(unittest.TestCase):
         for _ in range(500):
             root, edges = random_binary(rng, rng.randint(1, 16))
             self.assertEqual(longest_path_binary(root), brute(edges), edges)
+
+
+class NaryTreeTests(unittest.TestCase):
+    def test_question_examples(self):
+        tree = NaryNode(1, [NaryNode(2, [NaryNode(5), NaryNode(6, [NaryNode(8)])]),
+                            NaryNode(3), NaryNode(4, [NaryNode(7)])])
+        self.assertEqual(longest_path_nary(tree), 5)
+        self.assertEqual(longest_path_nary(NaryNode(1, [NaryNode(2), NaryNode(3), NaryNode(4)])), 2)
+        self.assertEqual(longest_path_nary(NaryNode(1)), 0)
+        self.assertEqual(longest_path_nary(None), 0)
+
+    def test_same_answer_as_the_binary_form(self):
+        tree = NaryNode(1, [NaryNode(2, [NaryNode(4), NaryNode(5)]), NaryNode(3)])
+        self.assertEqual(longest_path_nary(tree), 3)
+
+    def test_longest_chains_in_any_child_order(self):
+        def chain(length):
+            node = NaryNode(0)
+            for _ in range(length - 1):
+                node = NaryNode(0, [node])
+            return node
+
+        for lengths in ((1, 2, 3), (3, 2, 1), (2, 3, 1), (3, 1, 2), (1, 3, 2), (2, 1, 3)):
+            with self.subTest(lengths=lengths):
+                self.assertEqual(longest_path_nary(NaryNode(0, [chain(k) for k in lengths])), 5)
+        # Two equal longest chains must both count.
+        self.assertEqual(longest_path_nary(NaryNode(0, [chain(3), chain(1), chain(3)])), 6)
+
+    def test_best_path_far_below_the_root(self):
+        # Three chains of length 4, 2 and 5 meet at a node that hangs 3 links below the root.
+        def chain(length):
+            node = NaryNode(0)
+            for _ in range(length - 1):
+                node = NaryNode(0, [node])
+            return node
+
+        tree = NaryNode(0, [chain(4), chain(2), chain(5)])
+        for _ in range(3):
+            tree = NaryNode(0, [tree])
+        self.assertEqual(longest_path_nary(tree), 9)
+
+    def test_children_lists_are_not_shared_or_changed(self):
+        first, second = NaryNode(1), NaryNode(2)
+        first.children.append(NaryNode(3))
+        self.assertEqual(second.children, [])
+        longest_path_nary(first)
+        self.assertEqual([child.val for child in first.children], [3])
+
+    def test_wide_and_deep_trees(self):
+        self.assertEqual(longest_path_nary(NaryNode(0, [NaryNode(i) for i in range(50_000)])), 2)
+        nodes = [NaryNode(i) for i in range(50_000)]
+        for above, below in zip(nodes, nodes[1:]):
+            above.children.append(below)
+        self.assertEqual(longest_path_nary(nodes[0]), 49_999)
+        for node in nodes:  # take the chain apart so that cleanup is not deeply nested
+            node.children.clear()
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(559)
+        for _ in range(500):
+            root, edges = random_nary(rng, rng.randint(1, 16))
+            self.assertEqual(longest_path_nary(root), brute(edges), edges)
+
+
+class SortedPathTests(unittest.TestCase):
+    def test_question_examples(self):
+        # The longest path of any kind has 5 edges, but its values are not sorted.
+        root = search_tree([10, 5, 20, 3, 7, 30, 6])
+        self.assertEqual(longest_sorted_path_bst(root), 4)
+        self.assertEqual(longest_path_binary(root), 5)
+        self.assertEqual(longest_sorted_path_bst(search_tree([10, 5, 7])), 1)
+
+    def test_small_trees(self):
+        self.assertEqual(longest_sorted_path_bst(None), 0)
+        self.assertEqual(longest_sorted_path_bst(TreeNode(4)), 0)
+        self.assertEqual(longest_sorted_path_bst(search_tree([1, 2])), 1)
+        self.assertEqual(longest_sorted_path_bst(search_tree([2, 1])), 1)
+        self.assertEqual(longest_sorted_path_bst(search_tree([2, 1, 3])), 2)
+
+    def test_best_path_below_the_root(self):
+        root = search_tree([1, 20, 10, 30, 5, 40, 3, 50])
+        self.assertEqual(longest_sorted_path_bst(root), 6)
+
+    def test_zigzag_never_grows(self):
+        # Each step turns, so no path of two edges has sorted values.
+        self.assertEqual(longest_sorted_path_bst(search_tree([1, 9, 2, 8, 3, 7, 4, 6])), 1)
+
+    def test_deep_chains(self):
+        for side in ("left", "right"):
+            nodes = [TreeNode(i if side == "right" else -i) for i in range(50_000)]
+            for above, below in zip(nodes, nodes[1:]):
+                setattr(above, side, below)
+            self.assertEqual(longest_sorted_path_bst(nodes[0]), 49_999)
+            for node in nodes:
+                setattr(node, side, None)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(230)
+        for _ in range(600):
+            values = rng.sample(range(-40, 40), rng.randint(0, 16))
+            root = search_tree(values)
+            self.assertEqual(longest_sorted_path_bst(root), brute_sorted_path(root), values)
 
 
 class EdgeListTests(unittest.TestCase):
@@ -189,6 +347,12 @@ class WeightedTests(unittest.TestCase):
         # Crossing a negative edge pays off here: 5 - 1 + 5.
         self.assertEqual(longest_weighted_path([(0, 1, 5), (1, 2, -1), (2, 3, 5)]), 9)
 
+    def test_very_large_weights_stay_exact(self):
+        big = 10 ** 18
+        # The path 0, 1, 2, 3 loses 1 on its middle edge, so the path 0, 1, 4 wins by 1.
+        self.assertEqual(
+            longest_weighted_path([[0, 1, big], [1, 2, -1], [2, 3, big], [1, 4, big]]), 2 * big)
+
     def test_negative_arm_between_positive_ones(self):
         # The arm through node 2 loses 4 before it gains 3, so it is left out.
         self.assertEqual(
@@ -202,6 +366,11 @@ class WeightedTests(unittest.TestCase):
                          for u, v in random_edges(rng, rng.randint(1, 14))]
                 self.assertEqual(longest_weighted_path(edges),
                                  brute_weighted(edges), edges)
+
+    def test_deep_weighted_chain(self):
+        n = 100_000
+        edges = [(i, i + 1, 1) for i in range(n - 1)]
+        self.assertEqual(longest_weighted_path(edges), n - 1)
 
     def test_bad_weights(self):
         for weight in (1.5, "2", None, True):

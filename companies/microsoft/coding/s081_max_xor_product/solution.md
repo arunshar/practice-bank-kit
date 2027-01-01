@@ -47,7 +47,7 @@ The scan is also optimal in the number of bits it reads, up to a constant. Take 
 **Pitfalls:**
 
 - Do not reduce the factors before the scan is finished, because the scan compares their true sizes.
-- Start the prefixes at `a >> n` and `b >> n`. Starting both at 0 ignores the fixed high bits and fails on `8 1 2`.
+- Start the prefixes at `a >> n` and `b >> n`. Starting both at 0 ignores the fixed high bits and gives a wrong answer on `8 3 2`, where the correct result is 24.
 - Free bits run from $n - 1$ down to 0. Bit $n$ is not free.
 - Do not give every contested 1 to the same side when the high parts are equal. For `12 5 4` that gives $15 \cdot 6 = 90$.
 - Handle `n = 0`, where the answer is simply $ab$ modulo 1,000,000,007.

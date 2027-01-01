@@ -1,8 +1,8 @@
 # o004: Find and remove noisy annotators to improve a classifier
 
-**Kind:** coding | **Topic:** evaluation and experiment design | **Roles:** MLE, RS, RE | **Level:** untagged | **Round:** technical screen, 60 minutes, and one of two research ML coding rounds | **Reported month:** Nov 2026 | **Mentions:** 15 linked discussions, 4 of them counted from Aug to Oct 2026 | **Difficulty:** medium | **Source:** a reported OpenAI interview (Nov 2026)
+**Kind:** coding | **Topic:** evaluation and experiment design | **Roles:** MLE, RS, RE | **Level:** untagged | **Round:** technical screen, 60 minutes, and one of two research ML coding rounds. Variant 3 is an onsite coding round, 60 minutes | **Reported month:** Nov 2026, and Mar 2026 for Variant 3 | **Mentions:** 15 linked discussions, 4 of them counted from Aug to Oct 2026 | **Difficulty:** medium | **Frequency label:** low for Variant 3 | **Source:** a reported OpenAI interview (Nov 2026). Variant 3 comes from a second reported OpenAI interview (Mar 2026), from the same source
 
-Only a short summary was available. The source gives the task, the variants and two follow-ups. It shows no starter code, no data format, no baseline numbers and no examples. The signatures, the exact scoring rule and all examples below are mine. In the real round, expect to propose the scoring rule yourself.
+Only a short summary was available for the base problem. The source gives the task, the variants and two follow-ups. It shows no starter code, no data format, no baseline numbers and no examples. The signatures, the exact scoring rule and all examples below are mine. In the real round, expect to propose the scoring rule yourself.
 
 ## Problem
 
@@ -99,7 +99,26 @@ These three come from the source. The function signatures are mine.
    - `select_examples(confidences, min_confidence, max_drop_fraction=1.0) -> kept indices`. A candidate to drop has a confidence of None or one strictly below `min_confidence`. At most `max_drop_fraction` of the examples may go, and the least confident go first.
    - `label_confidences(rows, labels, folds=5, **train_options) -> [probability, ...]`. Each value is the probability that a model gives to the example's own label, when that model did not train on the example's fold. Example i is in fold `i % folds`.
    - My example: `select_examples([0.9, 0.2, None, 0.5, 0.2], 0.5, 0.4)` returns `[0, 3, 4]`.
-3. **Code reading:** Another round hands you a PyTorch file of more than 400 lines that uses this classifier. You complete 3 parts and 1 bonus, which cover code reading and refactoring. Many questions ask for the time and space complexity of the existing code. The source does not describe the parts.
+3. **Code reading, a separate onsite round (RE and MLE):** You get a PyTorch file of more than 400 lines that holds this classifier, and the file is messy on purpose. You complete 3 parts and 1 bonus in 60 minutes. The source does not say what the parts ask.
+   - **Focus:** You must understand the existing code and extend it. The round is not a bug hunt, and you do not write the classifier from scratch.
+   - **Grading:** The interviewer watches how fast you find your way in the file and where you stop to ask questions.
+   - **Complexity questions:** Many questions ask for time and space complexity. They cover the existing code as well as the code that you add.
+   - **Reported example:** What are the time and space complexity of the matrix product `A @ B`? Be ready for the same question about attention, about a convolution and about a batched matrix product. Candidates who know only the cubic rule for a matrix product get stuck here.
+   - **Self-check (mine):** Write three functions that count the multiplications, so you can test your formulas. The contracts are below.
+
+```python
+matmul_cost(a_shape, b_shape) -> (output shape, multiplications)
+attention_cost(batch, tokens, width, heads) -> (multiplications, number of attention scores)
+conv2d_cost(batch, in_channels, out_channels, height, width, kernel,
+            stride=1, padding=0, groups=1) -> (output shape, multiplications)
+```
+
+   - `matmul_cost` uses the schoolbook method. The last two sizes of a shape are the matrix. The sizes before them are batch sizes, which are lined up from the right. A batch size of 1 or a missing one stretches to match the other.
+   - `attention_cost` counts one self-attention layer with query, key, value and output projections of size `width x width` and no bias. Each head has `width / heads` channels. Count only the matrix products.
+   - `conv2d_cost` uses a square kernel. The output shape is `(batch, out_channels, output height, output width)`.
+   - My examples: `matmul_cost((8, 2, 3), (3, 4))` returns `((8, 2, 4), 192)`. `attention_cost(1, 10, 8, 2)` returns `(4160, 200)`. `conv2d_cost(1, 3, 16, 32, 32, 3, padding=1)` returns `((1, 16, 32, 32), 442368)`.
+
+**Practice for Variant 3 (from the source):** Take small but real PyTorch code that you have not seen, such as a single-file GPT, a distributed training scaffold or a trainer framework. Draw its call graph in under 20 minutes. As a second drill, open an unfamiliar repository and explain its data flow after 10 minutes.
 
 ## Follow-ups
 
@@ -128,3 +147,4 @@ The first two come from the source. The others are mine, and they build on prepa
 - **Class of a soft target:** `resample_balanced` puts a target of at least 0.5 in class 1.
 - **Drop budget:** The number of dropped examples is rounded down. On equal confidence the smaller index goes first, and None goes before every number.
 - **Resampling:** It is off by default. When it is on, it applies to the training data of all three classifiers and never to the test set.
+- **Tensor sizes in Variant 3:** Every size is an integer of at least 1, and `padding` is an integer of at least 0. A matrix shape has at least two sizes. Shapes that do not fit, a `heads` that does not divide `width`, a `groups` that does not divide both channel counts, and a kernel that is larger than the padded input all raise `ValueError`.

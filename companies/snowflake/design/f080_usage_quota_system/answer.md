@@ -201,7 +201,7 @@ reserve(r):
 
 **Fencing:** Each leader holds an epoch number, and every batch commits only if the database still shows that epoch. An old leader that wakes up after a pause cannot write.
 
-**Repeated ids:** The leader remembers the ids of recent reservations. Older ids are caught by the primary key on (`account_id`, `reservation_id`) when the batch is written, and only that insert is skipped. The leader then takes the new hold out of memory and returns the stored answer. Finished rows are kept for two days, so a caller must not reuse or retry an id after that.
+**Repeated ids:** The leader remembers the ids of recent reservations. When the batch is written, the primary key on (`account_id`, `reservation_id`) catches older ids, and the batch skips both the insert and the counter change for that id. The leader then takes the new hold out of memory and returns the stored answer. Finished rows are kept for two days, so a caller must not reuse or retry an id after that.
 
 **Unknown commit result:** If the database times out, the leader cannot know whether the batch landed. It steps down, and the next leader reloads the state from the database. Callers retry with the same ids.
 

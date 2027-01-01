@@ -48,7 +48,7 @@ Each item below is a choice made for practice. The report does not confirm any o
 - **Bursts and growth:** The service must handle 10 times the stated rate, so 1,000 signals per second.
 - **Devices:** There are about 1,000 devices. Each one has a stable id and can resend a signal that was not confirmed.
 - **Meaning of accepted:** A signal is accepted when the device receives a success reply. It must then survive the loss of one server, including its disk.
-- **Delivery:** Delivery is at least once. A repeat may exist in raw files and is removed during compaction.
+- **Delivery:** Delivery is at least once. A stored repeat is acceptable for a short time if it is removed later.
 - **Ordering:** Signals need no global order. Each device numbers its own signals.
 - **Freshness:** A signal is readable in object storage within 2 minutes in normal operation.
 - **Reads:** Later readers scan by time range, and sometimes filter by device.

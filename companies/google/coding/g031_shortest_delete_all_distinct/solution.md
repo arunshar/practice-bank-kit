@@ -27,7 +27,7 @@ For the $k$-copies variant the sets become counters, and the conditions become "
 
 **Why it is optimal:**
 
-Any correct algorithm must read every character. If it skips position `p`, an adversary can set `s[p]` to a copy of some kept character or to a fresh one, and the two strings have different answers. So $\Omega(n)$ time is a lower bound, and the two-pointer method meets it. Correctness follows from the monotonic property above. For each prefix length the method finds the smallest valid `j`, so it checks the best block for every possible prefix.
+Take a string of two or more characters that are all distinct, so its answer is 0. Any correct algorithm must read every character of it, because copying another of its characters into an unread position `p` changes the answer to 1. So $\Omega(n)$ time is a worst-case lower bound when the alphabet is at least as large as `n`, and the two-pointer method meets it. With a small fixed alphabet, both scans stop at the first repeat, so the method can finish without reading the middle of a long string. Correctness follows from the monotonic property above. For each prefix length the method finds the smallest valid `j`, so it checks the best block for every possible prefix.
 
 **Complexity:**
 

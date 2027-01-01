@@ -11,7 +11,7 @@
 
 **Brute force:**
 
-Collect the leaves in left to right order. For each leaf, flip it, evaluate the whole tree again, record the root, and flip it back. With $n$ nodes and $L$ leaves this costs $O(n \cdot L)$ time, which is $O(n^2)$ in the worst case because $L$ can be close to $n/2$. Extra space is $O(h)$ for the traversal, where $h$ is the height.
+Collect the leaves in left to right order. For each leaf, flip it, evaluate the whole tree again, record the root, and flip it back. With $n$ nodes and $L$ leaves this costs $O(n \cdot L)$ time, which is $O(n^2)$ in the worst case because $L$ can be close to $n/2$. Extra space is $O(n)$ in `flip_results_brute`, because it stores the leaf list and a value for every node. A recursive version that visits the leaves without storing them needs only $O(h)$ extra space beyond the output, where $h$ is the height.
 
 **Optimal approach:**
 
@@ -35,7 +35,7 @@ The output has $L$ entries, and you must read every node at least once, because 
 
 - Sensitivity method: $O(n)$ time and $O(n)$ space for the value cache and the stack.
 - Path method with early stop: $O(n)$ to build the cache and parent map, plus $O(\text{path length})$ per leaf. Space is $O(n)$ for the cache and parent map.
-- Brute force: $O(n \cdot L)$ time and $O(h)$ extra space.
+- Brute force: $O(n \cdot L)$ time, and $O(n)$ extra space as written in `flip_results_brute`.
 
 **Variants:**
 

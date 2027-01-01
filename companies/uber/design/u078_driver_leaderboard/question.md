@@ -67,7 +67,7 @@ These choices are mine, because the report leaves every point open. State them a
 - **Scope:** Each driver belongs to one home city, which is the city with most of their trips in the window. The main board is the city board.
 - **Window:** The last 90 calendar days in UTC, by the date on which the trip ended.
 - **Review:** One rider can leave one review of 1 to 5 whole stars for one completed trip, within 30 days. The rider can edit it in that time.
-- **Formula:** A smoothed average pulls drivers with few reviews toward the city average. The prior weight is 50 reviews.
+- **Formula:** The formula is left open. The candidate chooses one and explains why it is fair to drivers with few reviews.
 - **Minimum:** A driver needs 50 reviews in the window to be ranked. Below that, the app shows how many are missing.
 - **Ties:** The driver with more reviews ranks first, and then the lower driver ID.
 - **Volume:** There are 8 million active drivers and 30 million trips per day. One trip in four gets a review.

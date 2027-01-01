@@ -82,7 +82,7 @@ The source suggests three short drills. I restate them here.
 The source lists no variants. These three are mine.
 
 1. **Many queries:** Write `latest_balances(records, date_field="end_date")`. It returns the latest balance of every account at once, keyed by `(bank, account)`.
-2. **A second file with other column names:** `parse_balance_csv` accepts `column_names`, which maps a standard column name to the name in this file. For example, `{"Balance": "Amount"}` reads the balance from a column called `Amount`.
+2. **A second file with other column names:** `parse_balance_csv` accepts `column_names`, which maps a standard column name to the name in this file. For example, `{"Balance": "Amount"}` reads the balance from a column called `Amount`. A key that is not one of the five standard names raises `ValueError`. A mapping that leaves two standard names on the same file column also raises `ValueError`.
 3. **Explain each mismatch (practice Part 3):** Write `explain_mismatches(first, second, month) -> list[Mismatch]`. For each account that does not match, say whether the balances differ, the first table lacks the account or the second table lacks it. The reasons are the texts `Different Balance`, `Missing In First` and `Missing In Second`. Give both balances, and give the difference (first minus second) when both exist.
 
 ## Follow-ups

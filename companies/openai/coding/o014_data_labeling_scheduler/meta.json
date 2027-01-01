@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 8,
-  "one_line": "Fix the (task, human) grid, count models row by row, and shift by one after every m/gcd(h, m) rows, which is fair per task, per human and overall in O(t*h) time; restricted pairs use equitable bipartite edge coloring in O(E(E+m))."
+  "one_line": "Go in k rounds where human u takes task (u + r) mod t and each task cycles through the models with its own counter, which is balanced at every prefix and has the minimum length h*k in O(t + hk) time; balancing all pairs uses bipartite edge coloring in O(E(E+m)) for E = hk."
 }

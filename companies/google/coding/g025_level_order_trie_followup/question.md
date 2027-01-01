@@ -38,7 +38,7 @@ These are the standard level-order variants an interviewer can swap in. The repo
 The interviewer asked a conceptual question about tries, and the report did not record its exact content. The likely follow-ups are below.
 
 1. What is a trie, and how do insert, exact search and prefix search work? State their costs.
-2. A trie is a tree. How would you traverse a trie level by level, and what does that order give you? (It lists the stored words from shortest to longest.)
+2. A trie is a tree. How would you traverse a trie level by level, and what does that order give you?
 3. How would you return every stored word that starts with a given prefix, for autocomplete?
 4. When would you pick a trie over a hash set of strings, and what does a trie cost in memory?
 5. Your recursive solution was called "not optimal." Is it worse than the queue-based version, and why might an interviewer say so?
@@ -50,5 +50,5 @@ The interviewer asked a conceptual question about tries, and the report did not 
 - Node values are integers, and duplicates are allowed. Duplicates do not change the grouping.
 - An empty tree returns an empty list, and every variant returns an empty list for an empty tree.
 - The trie stores lowercase or general Unicode strings. A dictionary of children per node handles any alphabet.
-- Trie level-order output lists words by length first and then alphabetically inside one length, so the output is deterministic.
+- Trie level-order traversal visits the children of each node in alphabetical order, so the output is deterministic.
 - Autocomplete returns words in alphabetical order.

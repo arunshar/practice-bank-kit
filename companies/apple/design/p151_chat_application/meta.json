@@ -1,0 +1,11 @@
+{
+  "id": "p151",
+  "slug": "chat_application",
+  "kind": "design",
+  "title": "Chat application with direct and group messages, sign-up and offline delivery",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Accounts and salted memory-hard password hashes sit in a 2-of-3-region store, each chat has one home region that numbers and stores messages (O(1) append), WebSocket push is a hint, and devices sync in O(messages missed); about 93,000 messages/s at peak and 140 hashing cores under assumed traffic."
+}

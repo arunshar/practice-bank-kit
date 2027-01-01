@@ -1,16 +1,14 @@
 """b076: find the dictionary words that can be traced on a letter board.
 
-The word list goes into a trie (a tree of prefixes). A depth-first search (DFS) starts at every
-cell and walks the board and the trie together, so it stops as soon as no word has the current
-prefix. Found words are removed from the trie, so finished branches are not searched again.
+Base problem: findWords. Variant 2: find_word_paths. Variant 3: find_words_with_reuse.
+Follow-up 2: words_worth_searching.
 
 Shared rules:
-  * Neighbours share a side. diagonal=True adds the cells that touch at a corner.
+  * Neighbors share a side. diagonal=True adds the cells that touch at a corner.
   * The board does not wrap around, and one trace uses each cell at most once.
   * Each word is reported once, in the order of its first appearance in the word list.
   * An empty board or an empty word list gives an empty result.
   * An empty word, a ragged board or a cell that is not one character raises ValueError.
-  * The search uses an explicit stack, so long words do not hit Python's recursion limit.
 """
 from __future__ import annotations
 
@@ -64,7 +62,7 @@ def _checked_board(board: Sequence[Sequence[str]]) -> list[list[str | None]]:
     return grid
 
 
-def _neighbours(grid: list[list[str | None]], row: int, col: int, diagonal: bool) -> Iterator[Cell]:
+def _neighbors(grid: list[list[str | None]], row: int, col: int, diagonal: bool) -> Iterator[Cell]:
     """Yield the cells that touch (row, col). The bounds check stops negative indices."""
     for d_row, d_col in _SIDES + _CORNERS if diagonal else _SIDES:
         r, c = row + d_row, col + d_col
@@ -81,18 +79,20 @@ class _Frame:
     node: TrieNode
     row: int
     col: int
-    todo: Iterator[Cell]  # neighbours that have not been tried yet
+    todo: Iterator[Cell]  # neighbors that have not been tried yet
 
 
 def find_word_paths(
     board: Sequence[Sequence[str]], words: Iterable[str], diagonal: bool = False
 ) -> dict[str, list[Cell]]:
-    """Map each traceable word to the cells of one valid trace.
-
-    For R x C cells, S letters in the word list and longest word length L, the time is
-    O(S + R * C * 3^L) with side moves and O(S + R * C * 7^L) with diagonals. The space is
-    O(S + R * C).
-    """
+    """Variant 2: return a dictionary from each traceable word to the cells of one valid trace."""
+    # The word list goes into a trie (a tree of prefixes). A depth-first search starts at every
+    # cell and walks the board and the trie together, so it stops as soon as no word has the
+    # current prefix. Found words leave the trie, so finished branches are not searched again.
+    # The search uses an explicit stack, so long words do not hit Python's recursion limit.
+    # For R x C cells, S letters in the word list and longest word length L, the time is
+    # O(S + R * C * 3^L) with side moves and O(S + R * C * 7^L) with diagonals. The space is
+    # O(S + R * C).
     wanted = _checked_words(words)
     grid = _checked_board(board)
     root = build_trie(wanted)
@@ -108,7 +108,7 @@ def find_word_paths(
         if node is None:  # no wanted word has this prefix
             return
         grid[row][col] = None
-        trace.append(_Frame(parent, letter, node, row, col, _neighbours(grid, row, col, diagonal)))
+        trace.append(_Frame(parent, letter, node, row, col, _neighbors(grid, row, col, diagonal)))
         if node.word is not None:
             found[node.word] = [(frame.row, frame.col) for frame in trace]
             node.word = None  # report each word once, but keep going for longer words
@@ -123,7 +123,7 @@ def find_word_paths(
             if step is not None:
                 enter(frame.node, *step)
                 continue
-            # Every neighbour was tried, so undo this cell.
+            # Every neighbor was tried, so undo this cell.
             trace.pop()
             grid[frame.row][frame.col] = frame.letter
             if not frame.node.children:
@@ -132,21 +132,19 @@ def find_word_paths(
     return {word: found[word] for word in wanted if word in found}
 
 
-def find_words(
+def findWords(
     board: Sequence[Sequence[str]], words: Iterable[str], diagonal: bool = False
 ) -> list[str]:
-    """Return the traceable words, each once, in the order of the word list."""
+    """Base problem: return the traceable words, each once, in the order of the word list."""
     return list(find_word_paths(board, words, diagonal))
 
 
 def find_words_with_reuse(
     board: Sequence[Sequence[str]], words: Iterable[str], diagonal: bool = False
 ) -> list[str]:
-    """Return the words that can be traced when a trace may come back to a cell.
-
-    The past of a trace no longer matters, so each prefix needs only the set of cells where it
-    can end. The time is O(S * R * C) for S letters in the word list, with no exponential part.
-    """
+    """Variant 3: return the words that can be traced when a trace may come back to a cell."""
+    # The past of a trace no longer matters, so each prefix needs only the set of cells where it
+    # can end. The time is O(S * R * C) for S letters in the word list, with no exponential part.
     wanted = _checked_words(words)
     grid = _checked_board(board)
     found: set[str] = set()
@@ -168,17 +166,17 @@ def find_words_with_reuse(
                 found.add(child.word)
             following: dict[str, set[Cell]] = {}
             for cell in ends:
-                for row, col in _neighbours(grid, *cell, diagonal):
+                for row, col in _neighbors(grid, *cell, diagonal):
                     following.setdefault(grid[row][col], set()).add((row, col))
             stack.append((child, following))
     return [word for word in wanted if word in found]
 
 
 def words_worth_searching(board: Sequence[Sequence[str]], words: Iterable[str]) -> list[str]:
-    """Drop each word that needs more copies of a character than the board has.
+    """Follow-up 2: return the words that need no more copies of a character than the board has.
 
-    The filter is safe only when a trace uses each cell at most once. A word that is kept may
-    still have no trace. Do not use it before find_words_with_reuse.
+    A kept word may still have no trace. Do not use this filter before find_words_with_reuse,
+    because it is safe only when a trace uses each cell at most once.
     """
     available = Counter(cell for row in _checked_board(board) for cell in row)
     return [

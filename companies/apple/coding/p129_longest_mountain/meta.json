@@ -1,0 +1,11 @@
+{
+  "id": "p129",
+  "slug": "longest_mountain",
+  "kind": "coding",
+  "title": "Longest stretch that rises and then falls",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk each mountain once (climb, then descend, record only if both parts moved) and restart at its foot: O(n) time and O(1) extra space."
+}

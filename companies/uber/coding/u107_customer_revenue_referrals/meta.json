@@ -1,0 +1,11 @@
+{
+  "id": "u107",
+  "slug": "customer_revenue_referrals",
+  "kind": "coding",
+  "title": "Customer revenue tracker with referral credit",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "List of totals by id plus a size-k heap per query: O(1) amortized insert and O(n log k) query. A sorted set of (total, id) gives O(log n) insert and O(log n + k) query, both expected."
+}

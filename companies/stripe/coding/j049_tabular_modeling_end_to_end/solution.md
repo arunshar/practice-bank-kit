@@ -1,10 +1,10 @@
 # Solution: End-to-end tabular modeling (ML integration)
 
-The source shows only a short summary of this round. The answers below cover the steps that it names, and the evaluation part covers what I expect behind the cut-off list.
+The source names the steps, the two points that interviewers press on, and the evaluation topics, but it shows no answers. The answers below are mine.
 
 **Clarifying questions:**
 
-- What does one row represent, and which column should be unique?
+- What does one row represent, and which column or pair of columns should be unique?
 - What decision will the score drive, and what does each kind of error cost?
 - When is each column known? A value that is filled in after the outcome cannot be used.
 - Will the model score later payments, new merchants, or both? The answer decides the split.
@@ -16,11 +16,17 @@ The source shows only a short summary of this round. The answers below cover the
 **Optimal approach:**
 
 1. **Check the file while loading it:** Fail with a line number on a broken line, because a silent repair hides a data problem.
-2. **Remove exact repeats before splitting:** A copy on both sides lets the model see a test answer. Conflicting rows for one key need a decision from a person.
+2. **Check the key before splitting:** Count the rows per key with a dictionary from key to count. For a pair of columns, the dictionary key is the tuple of both values, and nothing else changes. Remove exact repeats, because a copy on both sides of the split lets the model see a test answer. Conflicting rows for one key need a decision from a person.
 3. **Split before learning anything:** Use 60% for training, 20% for validation and 20% for test, with the same positive rate in each part.
 4. **Fit the preprocessing on training rows only:** Store the median, the fences and the category list, and then apply them unchanged to every other row.
 5. **Train the forest:** Each tree sees a random resample of the rows, and each split looks at a random subset of the columns. The average of many different trees varies less than one tree.
 6. **Choose the threshold on validation, then report once on test:** The test rows stay untouched until every choice is fixed.
+7. **Check the calibration:** Compare the mean score with the share of positives in bins of the score. If they differ and somebody needs probabilities, fit Platt scaling or isotonic regression on validation rows.
+
+**The two points that interviewers press on:** Prepare a short answer for each.
+
+- **Duplicates on one key or two:** First I ask what one row means, because that decides the key. A table of payments should be unique on `payment_id`. A table of daily merchant totals should be unique on the pair of merchant and day, and each of the two columns repeats on its own. After that I separate exact repeats, which I drop, from rows that share a key and disagree, which I report. A join on a key with duplicates also multiplies rows, so I check the key before every join.
+- **One-hot columns and missing categories:** I give a missing category its own column. The fact that a value is missing can carry a signal, and filling in the most common category would hide it. An unknown category at scoring time gives zeros in the whole block, so the width never changes and nothing fails. The list of categories comes from the training rows only.
 
 The key insight for training is that sorting a column puts all of its possible splits in one sequence. Moving the cut one row to the right changes the left positive count by that row's label, so each new impurity takes $O(1)$. With left counts $L_1, L_0$ and right counts $R_1, R_0$, the weighted Gini impurity is
 
@@ -28,23 +34,27 @@ $$\frac{2}{n}\left(\frac{L_1 L_0}{|L|} + \frac{R_1 R_0}{|R|}\right).$$
 
 The code compares two candidates by cross-multiplying whole numbers, so rounding never decides a tie.
 
-The same sorting idea serves the metrics. One pass from the highest score down gives the true and false positive counts at every threshold, and tied scores must be taken together.
+The same sorting idea serves the ranking metrics. One pass from the highest score down gives the true and false positive counts at every threshold, and tied scores must be taken together.
 
 **Why it is optimal:** Two thresholds between the same pair of neighboring distinct values send the training rows the same way. The sweep visits one threshold in every such gap, so it finds the best single split for the columns that it sees. This argument covers one split. The whole tree is greedy, and it can miss a better tree. For `choose_threshold`, the set of flagged rows changes only at a distinct score, so the distinct scores plus infinity cover every possible outcome.
+
+`fit_isotonic` joins neighboring groups of rows while the earlier group has the higher share of positives. This is the pool adjacent violators method, and it gives the lowest squared error of any nondecreasing function. The tests compare it with the closed form. `fit_platt` minimizes a convex function of two numbers with Newton steps, so a point with zero slope is the minimum.
 
 **Complexity:** Let $n$ be the training rows, $m$ the features, $k$ the columns tried per split, $T$ the trees and $D$ the depth.
 
 | step | time |
 |---|---|
-| load, remove duplicates, encode | $O(nm)$ expected, when few rows share a key |
+| load, count keys, remove duplicates, encode | $O(nm)$ expected, when few rows share a key |
 | medians and fences | $O(n \log n)$ per numeric column |
 | best split of a node with $s$ rows | $O(k s \log s)$ |
-| forest | $O(T D k n \log n)$ when the first $k$ columns hold a valid split |
+| forest with $q$ nodes per tree | $O(T D k n \log n + T q m)$ when the first $k$ columns hold a valid split |
 | predict one row | $O(TD)$ |
 | confusion counts at one threshold | $O(n)$ |
-| ROC AUC, average precision, threshold | $O(n \log n)$ |
+| ROC AUC, average precision, threshold, isotonic fit | $O(n \log n)$ |
+| reliability table with $B$ bins | $O(n \log (B + 1) + B \log (B + 1))$ |
+| Platt fit | $O(n)$ per evaluation of the loss, with at most 100 Newton steps |
 
-If every sampled column is constant in a node, the code tries the remaining columns, so the worst case replaces $k$ with $m$. The feature matrix takes $O(nm)$ space. Presorting each column once, or binning values into histograms as boosting libraries do, removes most of the repeated sorting.
+The term $T q m$ pays for a random column order in every node. If every sampled column is constant in a node, the code tries the remaining columns, so the worst case replaces $k$ with $m$. The feature matrix takes $O(nm)$ space. Presorting each column once, or binning values into histograms as boosting libraries do, removes most of the repeated sorting.
 
 **A real run:** The test helper `make_payments(2000, seed=4)` makes a synthetic table. I ran `run_pipeline` on it with `seed=1`, and these are test-set numbers.
 
@@ -70,16 +80,32 @@ These numbers hold the main lesson of the round. A rule that flags nothing has a
 
 **Follow-ups:**
 
-1. **Why accuracy is poor here:** With 5.5% positives, flagging nothing is 94.5% accurate and catches no fraud. I report precision, which is the share of flagged payments that are fraud. I report recall beside it, which is the share of fraud that we flag.
-2. **Average precision or ROC AUC:** The false positive rate divides by the large negative class, so many false alarms barely move the ROC curve. Precision divides by the flagged rows, so it shows them. A random ranking has ROC AUC near 0.5 and average precision near the base rate, so I always print the base rate. Average precision changes with the base rate, so I do not compare it across datasets with different rates.
-3. **The threshold:** I ask for the cost of a false alarm and of a missed fraud, and I minimize total cost on validation. If the scores were true probabilities, the best rule would flag at $p \ge c_{FP}/(c_{FP}+c_{FN})$, which is about 0.091 for costs 1 and 10. The validation sweep chose 0.116. If the team has a review limit, I pick the threshold that fills it and report precision at that volume. If losses depend on the amount, I give each row its own cost.
-4. **Leakage:** Medians, fences, category lists, feature choice and the threshold must not see test rows. Duplicate rows and shared merchants can cross the split. A column such as a refund flag can be filled in after the outcome. Fitting inside each fold prevents the first group, and careful splitting and column review prevent the others.
-5. **A result that is too good:** I check the importance table for one dominant column, and I ask when that column is written. I train on that column alone. I look for shared keys or near copies across the split, and I repeat the run with a time split. I also shuffle the training labels, and the score should then fall to the base rate.
-6. **Outliers:** I first ask whether the value is an error or a rare event. In fraud data, a huge amount is often the signal, so I do not delete the row. A fence that maps 900 and 90 to the same value erases a difference, and a tree handles large values well because it uses only order. I would compare runs with `clip_factor=None`. Limiting matters more for linear models and distance-based models.
-7. **Many categories:** One-hot encoding would create thousands of sparse columns. I would group rare values, use a count, or use a smoothed target average that is computed out of fold. A target average that includes the row's own label leaks the answer.
-8. **Rare class:** I start without reweighting, because threshold choice already handles unequal costs. Weights can help the trees spend splits on the rare class, but they distort the scores as probabilities. If I resample, I do it only inside the training rows, and the test set keeps the real rate.
-9. **The library version:** The code is below.
-10. **Next steps:** With one more hour, I would use cross-validation, compare against logistic regression and boosted trees, and read the worst errors. With one more month, I would build point-in-time features, such as payments per card in the last hour. I would then run the model in shadow mode, check calibration and watch for drift.
+1. **Precision and recall:** Precision is the share of flagged payments that are fraud, $TP/(TP+FP)$. Recall is the share of fraud that we flag, $TP/(TP+FN)$. A lower threshold flags more rows, so recall can only rise or stay the same. Precision usually falls, but it can move either way. A false alarm blocks a good customer, and low precision counts that harm. A missed fraud costs the payment, and low recall counts that harm. I report both at the threshold that we would use, because one number alone can be made perfect. Flagging everything gives recall 1. The f1 score weighs both equally, and that is rarely the real cost.
+2. **AUC:** ROC AUC is the chance that a random fraud scores above a random good payment, where a tie counts one half. It needs no threshold, and it measures order only. It does not change when every score goes through the same strictly increasing function, so it says nothing about calibration. It can look good on rare classes while most alarms are false. In the run above, ROC AUC is 0.813 and precision at the chosen threshold is 0.239.
+3. **Calibration:** Scores are calibrated when, among all rows with a score near 0.3, about 30% are positive. I check this with a reliability curve, which plots the share of positives against the mean score in each bin. The calibration error averages the gap, and the Brier score is the mean squared error of the probabilities. If the curve is off, I have two standard repairs. Platt scaling fits a logistic curve with two numbers, so it works with few positives, but it assumes an S-shaped relation between score and probability. Isotonic regression fits any nondecreasing step function, so it is more flexible and needs more data. I fit the repair on rows that the model did not train on, and I check it on other rows. Calibration matters when the score is used as a probability, as in expected loss. If only the order matters, I leave the scores alone.
+
+   I measured this on the same test rows. The raw lines use the scores as the forest gives them, and both repairs were fitted on the validation rows. The balanced run keeps the 66 training positives, adds 66 negatives that `random.Random(0).sample` draws, and trains with `seed=1`.
+
+   | training rows | scores | calibration error | Brier | ROC AUC | average precision |
+   |---|---|---|---|---|---|
+   | all 1,200 | raw | 0.012 | 0.043 | 0.813 | 0.382 |
+   | all 1,200 | Platt | 0.015 | 0.045 | 0.813 | 0.382 |
+   | all 1,200 | isotonic | 0.028 | 0.047 | 0.793 | 0.304 |
+   | 66 of each class | raw | 0.324 | 0.181 | 0.779 | 0.262 |
+   | 66 of each class | Platt | 0.030 | 0.049 | 0.779 | 0.262 |
+   | 66 of each class | isotonic | 0.041 | 0.052 | 0.774 | 0.208 |
+
+   The forest on all rows was already close to calibrated, and both repairs made it slightly worse. The validation set has only 22 positives, so the repairs mostly learned noise. Balancing the classes inflated the scores, and there both repairs helped a lot. Isotonic regression gives many rows the same value, and these ties lowered average precision. Always predicting the base rate has a Brier score of 0.052, so that is the number to beat.
+4. **Why accuracy is poor here:** With 5.5% positives, flagging nothing is 94.5% accurate and catches no fraud. I report precision and recall instead, next to the base rate.
+5. **Average precision or ROC AUC:** The false positive rate divides by the large negative class, so many false alarms barely move the ROC curve. Precision divides by the flagged rows, so it shows them. A random ranking has ROC AUC near 0.5 and average precision near the base rate, so I always print the base rate. Average precision changes with the base rate, so I do not compare it across datasets with different rates.
+6. **The threshold:** I ask for the cost of a false alarm and of a missed fraud, and I minimize total cost on validation. If the scores were calibrated probabilities, the best rule would flag at $p \ge c_{FP}/(c_{FP}+c_{FN})$, which is about 0.091 for costs 1 and 10. The validation sweep chose 0.116. If the team has a review limit, I pick the threshold that fills it and report precision at that volume. If losses depend on the amount, I give each row its own cost.
+7. **Leakage:** Medians, fences, category lists, feature choice and the threshold must not see test rows. Duplicate rows and shared merchants can cross the split. A column such as a refund flag can be filled in after the outcome. Fitting inside each fold prevents the first group, and careful splitting and column review prevent the others.
+8. **A result that is too good:** I check the importance table for one dominant column, and I ask when that column is written. I train on that column alone. I look for shared keys or near copies across the split, and I repeat the run with a time split. I also shuffle the training labels, and the score should then fall to the base rate.
+9. **Outliers:** I first ask whether the value is an error or a rare event. In fraud data, a huge amount is often the signal, so I do not delete the row. A fence that maps 900 and 90 to the same value erases a difference, and a tree handles large values well because it uses only order. I would compare runs with `clip_factor=None`. Limiting matters more for linear models and distance-based models.
+10. **Many categories:** One-hot encoding would create thousands of sparse columns. I would group rare values, use a count, or use a smoothed target average that is computed out of fold. A target average that includes the row's own label leaks the answer.
+11. **Rare class:** I start without reweighting, because threshold choice already handles unequal costs. Weights can help the trees spend splits on the rare class, but they distort the scores as probabilities. If I resample, I do it only inside the training rows, and the test set keeps the real rate. When I keep a share $\beta$ of the negatives, the odds grow by the factor $1/\beta$, so I correct each score with $\beta p / (\beta p + 1 - p)$. In the balanced run above, this correction alone brought the calibration error from 0.324 to 0.019.
+12. **The library version:** The code is below.
+13. **Next steps:** With one more hour, I would use cross-validation, compare against logistic regression and boosted trees, and read the worst errors. With one more month, I would build point-in-time features, such as payments per card in the last hour. I would then run the model in shadow mode, watch its calibration over time and watch for drift.
 
 I ran this version on the same synthetic table with pandas 3.0.2 and scikit-learn 1.8.0:
 
@@ -129,6 +155,30 @@ print("ROC AUC", roc_auc_score(y_test, scores))
 
 It printed average precision 0.373 and ROC AUC 0.846 on its own random split, so it is close to the hand-written version. The two splits hold different rows, so the numbers do not rank the two models. I also passed the hand-written model's labels and scores to `roc_auc_score` and `average_precision_score`, and both matched my functions. This version leaves outliers alone. Its missing words match exact letter case, while the hand-written loader ignores case. It also leaves out two choices of the hand-written code, which are the "flag nothing" candidate and the highest-threshold tie rule.
 
+**The pandas calls to know by heart:** These lines answer the two points above. I ran them with pandas 2.3.3 on the same synthetic table, except for the last line. That line uses scikit-learn, which was not installed in that environment.
+
+```python
+df.info()
+print(df.isna().sum())
+print(df.describe())
+
+# Repeated keys, for one column and then for two columns together.
+print(df.duplicated(subset=["payment_id"]).sum())
+pair = ["merchant_id", "created"]
+print(df[df.duplicated(subset=pair, keep=False)].sort_values(pair))
+sizes = df.groupby(pair, dropna=False).size()
+print(sizes[sizes > 1])
+
+# A quick look at one-hot columns with a column for missing cells.
+pd.get_dummies(df["card_type"], prefix="card_type", dummy_na=True)
+
+# For a model, fill in an explicit category and let the encoder ignore unknown ones.
+cards = df[["card_type"]].fillna("missing")
+encoder = OneHotEncoder(handle_unknown="ignore").fit(cards.loc[X_train.index])
+```
+
+`duplicated` marks the second and later copies by default, and `keep=False` marks every copy. By default, `groupby` drops the rows whose key has a missing part, while `duplicated` keeps them, so the two checks can disagree without `dropna=False`. On the synthetic table, 188 pairs of merchant and country repeat, and the default `groupby` shows only 160 of them.
+
 **Pitfalls:**
 
 - Fitting the imputer or the encoder on the whole table before splitting leaks test information.
@@ -136,7 +186,10 @@ It printed average precision 0.373 and ROC AUC 0.846 on its own random split, so
 - `pandas` reads `NA` as missing by default, so Namibia disappears from a country column.
 - Python's `float` accepts `1_000` and `inf`, so check the format before converting.
 - A column that is mostly zero has an interquartile range of zero. Naive fences would then turn every other value into zero.
-- Calling a one-hot encoder separately on train and test gives columns that do not line up.
+- Calling a one-hot encoder, or `get_dummies`, separately on train and test gives columns that do not line up.
+- Checking each column of a pair alone says nothing about the pair. Both columns can repeat while every pair is unique.
+- Fitting a calibrator on the training rows learns a curve that does not hold for new rows, because the forest has already seen those labels. In the run above, the calibration error of the forest is 0.036 on its own training rows and 0.012 on test rows.
+- Spending the time on tuning. The round scores the data checks and the explanation.
 - Tied scores must move together in both ranking metrics, or the result depends on row order.
 - `50 * 0.29` is slightly below 14.5 in floating point, so a plain half-up rounding gives 14. The code reads the fraction as an exact decimal.
 - The halfway point between two neighboring floats can round up to the larger one. The code then uses the smaller value as the threshold.
@@ -149,4 +202,5 @@ It printed average precision 0.373 and ROC AUC 0.846 on its own random split, so
 3. "I will remove exact repeats and then split before I learn any statistic. If the model scores the future, I would split by time."
 4. "I will fit medians, fences and categories on training rows, keep a flag for missing cells, and train a plain random forest as a first model."
 5. "I will choose the threshold from costs on validation. Then I will report precision, recall and average precision on test, next to the base rate and with an interval."
-6. "Finally, I will check column importance for leakage and tell you what I would improve with more time."
+6. "If somebody will read the score as a probability, I check a reliability curve first, and I calibrate on validation rows only when the curve is off."
+7. "Finally, I will check column importance for leakage and tell you what I would improve with more time."

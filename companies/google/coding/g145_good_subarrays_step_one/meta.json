@@ -1,0 +1,11 @@
+{
+  "id": "g145",
+  "slug": "good_subarrays_step_one",
+  "kind": "coding",
+  "title": "Total of all subarrays whose neighbors always rise by one or always fall by one",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For each index, keep the count and the summed element sums of the rising blocks and of the falling blocks that end there, and subtract the value once because the single element is in both groups. This takes O(N) time and O(1) space."
+}

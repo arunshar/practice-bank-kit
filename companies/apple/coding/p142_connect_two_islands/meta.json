@@ -1,0 +1,11 @@
+{
+  "id": "p142",
+  "slug": "connect_two_islands",
+  "kind": "coding",
+  "title": "Fewest water cells to flip to join two islands",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Flood fill one island, then run BFS from all its cells at distance 0 and return the current distance at the first touch of the other island: O(n^2) time and space on an n by n grid."
+}

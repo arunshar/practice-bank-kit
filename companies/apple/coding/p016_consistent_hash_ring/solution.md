@@ -36,7 +36,7 @@ To add a node, append its points and sort again. The list is then two sorted run
 | `owned_positions` | $O(P)$ | $O(N)$ |
 | `moves_if_added` | $O(P + V \log (P + V))$ | $O(P)$ |
 
-The ring itself takes $O(P)$ space.
+The ring itself takes $O(P)$ space. The constructor adds the nodes one at a time and sorts after each one, so building a ring costs $O(N \cdot P + P \log P)$ time. Collecting all the points first and sorting once would cost $O(P \log P)$.
 
 **Variants:**
 

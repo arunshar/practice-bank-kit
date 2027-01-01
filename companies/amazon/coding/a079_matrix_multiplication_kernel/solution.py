@@ -135,8 +135,8 @@ def _run_block(threads: List[Generator[None, None, None]]) -> None:
     """Run every thread to its next barrier, again and again, until all end.
 
     Each `yield` in a thread is a block-wide barrier. One thread runs all the
-    way to its barrier before the next one starts, so a missing barrier makes
-    a thread read shared memory that is empty or already overwritten.
+    way to its barrier before the next one starts, so a missing barrier can
+    make a thread read shared memory that is empty or already overwritten.
     """
     while True:
         waiting = 0

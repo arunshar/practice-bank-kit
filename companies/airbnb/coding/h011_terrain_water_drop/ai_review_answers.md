@@ -2,11 +2,11 @@
 
 This file is the answer key. Finish `ai_review.md` before you read it. Line numbers refer to the original `ai_candidate.py`.
 
-**Bug 1:** `render_terrain`, line 42, treats an empty water list as if no water list was given.
+**Bug 1:** `render_terrain`, line 43, treats an empty water list as if no water list was given.
 
 - **What is wrong:** The expression `water or [0] * len(heights)` replaces every falsy value, and an empty list is falsy. The default applies only to `None`. The replacement happens before the length check, so the check never sees the mismatch.
 - **Minimal input:** `render_terrain([1], [])`
-- **Wrong output:** `"#"`
+- **Wrong output:** `"+\n+"`
 - **Right output:** The call raises `ValueError`, because the two lengths differ.
 - **Caught by:** silent: no existing test catches it. `RenderTests.test_bad_input` tries `([1, 2], [0])` and `([], [1])`, but it never pairs an empty water list with a terrain that has columns.
 - **Why an LLM makes this mistake:** The `x = x or default` form is short and very common in Python code. It works for every value except a falsy one that the caller passed on purpose.
@@ -27,7 +27,7 @@ def test_empty_water_list_is_a_length_mismatch(self):
         render_terrain([1, 2], [])
 ```
 
-**Bug 2:** `drop_water_open_edges`, line 116, keeps a unit that should run off the end.
+**Bug 2:** `drop_water_open_edges`, line 132, keeps a unit that should run off the end.
 
 - **What is wrong:** `_flow` returns `escaped = True` when the path reaches an end without going up. That alone means that the unit is lost. The extra condition `target == column` counts the unit as lost only when the path is flat. When the ground goes down toward the end, the unit rests on the lowest column of the path.
 - **Minimal input:** `drop_water_open_edges([0, 1], 1, 1)`
@@ -43,7 +43,7 @@ The fix:
 +        if escaped:
 ```
 
-**Bug 3:** `drop_water_bulk`, line 201, adds one full layer too many below a barrier.
+**Bug 3:** `drop_water_bulk`, line 217, adds one full layer too many below a barrier.
 
 - **What is wrong:** The pool may rise in whole layers only up to one level below the lower barrier. During the last layer, the left side fills first. Water can then cross a left barrier before the right side gets its share. The code adds that last layer to both sides at once, so units land on the right that should have crossed to the left.
 - **Minimal input:** `drop_water_bulk([0, 1, 0, 0], 2, 2)`

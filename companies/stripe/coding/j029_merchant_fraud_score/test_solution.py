@@ -2,9 +2,15 @@ import random
 import unittest
 
 from solution import (
+    Rule,
     RunningFraudScores,
+    Transaction,
+    final_scores,
+    final_scores_large,
     penalty_direction,
     riskiest_merchants,
+    rule_contribution,
+    rule_matches,
     score_by_amount,
     score_in_arrival_order,
     score_with_hourly_penalty,
@@ -12,6 +18,21 @@ from solution import (
     score_with_shared_rules,
 )
 
+# The base problem.
+ROWS_1 = [
+    "merchant1,980,customer1,15", "merchant1,1600,customer1,16",
+    "merchant1,2000,customer1,17", "merchant1,1501,customer1,18",
+]
+ROWS_2 = [
+    "merchant1,980,customer1,15", "merchant2,2000,customer1,15",
+    "merchant1,1600,customer1,15", "merchant2,1500,customer2,16",
+    "merchant1,900,customer1,15",
+]
+RULES_2 = ["1500,2,8,12", "900,1,3,5"]
+BASES_2 = ["merchant2,5", "merchant1,20", "merchant3,7"]
+BOTH = [final_scores, final_scores_large]
+
+# The practice version.
 MERCHANTS = ["m2,20", "m1,10", "m3,5"]
 TRANSACTIONS = [
     "m1,1200,c1,13", "m1,300,c1,13", "m1,900,c1,13",
@@ -25,6 +46,26 @@ PAIRED = [
     score_by_amount, score_with_repeat_customers,
     score_with_hourly_penalty, score_in_arrival_order,
 ]
+
+
+def brute_final(transactions, rules, merchants):
+    """Rescan the earlier rows for every pair of a transaction and a rule."""
+    rows = [t.split(",") for t in transactions]
+    output = []
+    for line in merchants:
+        name, base = line.split(",")
+        score = int(base)
+        for i, row in enumerate(rows):
+            for rule in rules:
+                threshold, by_amount, by_customer, by_time = map(int, rule.split(","))
+                if row[0] != name or int(row[1]) <= threshold:
+                    continue
+                earlier = [old for old in rows[:i] if old[0] == name and old[2] == row[2]]
+                score += by_amount
+                score += by_customer if earlier else 0
+                score += by_time if any(old[3] == row[3] for old in earlier) else 0
+        output.append(f"{name},{score}")
+    return output
 
 
 def live(transactions, rules, merchants):
@@ -61,6 +102,133 @@ def brute(transactions, rules, merchants, part):
                         score -= numbers[i][3]
         output.append(f"{name},{score}")
     return output
+
+
+class FinalScoreTests(unittest.TestCase):
+    def test_example_1(self):
+        for function in BOTH:
+            self.assertEqual(function(ROWS_1, ["1500,2,8,12"], ["merchant1,20"]), ["merchant1,50"])
+
+    def test_example_2(self):
+        for function in BOTH:
+            self.assertEqual(function(ROWS_2, RULES_2, BASES_2),
+                             ["merchant2,9", "merchant1,52", "merchant3,7"])
+
+    def test_the_lists_have_independent_lengths(self):
+        for function in BOTH:
+            self.assertEqual(function(ROWS_2, [], BASES_2), BASES_2)
+            self.assertEqual(function([], RULES_2, BASES_2), BASES_2)
+            self.assertEqual(function([], [], []), [])
+            self.assertEqual(function(["a,9,c,0"], ["1,1,0,0"] * 4, ["a,0"]), ["a,4"])
+
+    def test_threshold_tie(self):
+        for function in BOTH:
+            for amount, expected in [(4, 0), (5, 0), (6, 7)]:
+                self.assertEqual(
+                    function([f"a,{amount},c,0"], ["5,7,0,0"], ["a,0"]), [f"a,{expected}"])
+
+    def test_rule_order_does_not_matter(self):
+        rules = ["7,1,0,0", "0,10,0,0", "7,100,0,0", "3,1000,0,0"]
+        for function in BOTH:
+            for order in (rules, rules[::-1]):
+                for amount, expected in [(3, 10), (7, 1010), (8, 1111)]:
+                    self.assertEqual(
+                        function([f"a,{amount},c,0"], order, ["a,0"]), [f"a,{expected}"])
+
+    def test_repeats_look_back_only(self):
+        # The values 1, 10 and 100 show which properties held.
+        rows = ["a,9,c,5", "a,9,d,5", "b,9,c,5", "a,9,c,6", "a,9,c,5", "a,9,d,7"]
+        expected = [1, 2, 2, 13, 124, 135]
+        for function in BOTH:
+            for size in range(1, 7):
+                got = function(rows[:size], ["0,1,10,100"], ["a,0", "b,0"])
+                self.assertEqual(got, [f"a,{expected[size - 1]}", f"b,{int(size >= 3)}"])
+
+    def test_row_that_matches_no_rule_still_counts_as_earlier(self):
+        for function in BOTH:
+            self.assertEqual(
+                function(["a,1,c,5", "a,9,c,5"], ["1,1,10,100"], ["a,0"]), ["a,111"])
+
+    def test_output_keeps_the_merchant_order_and_ignores_spaces(self):
+        for function in BOTH:
+            self.assertEqual(
+                function([" b , 9 , c , 3 "], [" 1, 2,0 ,0"], [" m2, 4", "b,1", "a,0"]),
+                ["m2,4", "b,3", "a,0"])
+
+    def test_timestamp_can_be_any_whole_number(self):
+        rows = ["a,9,c,1767225600", "a,9,c,1767225600", "a,9,c,1767225601"]
+        for function in BOTH:
+            self.assertEqual(function(rows, ["0,1,10,100"], ["a,0"]), ["a,123"])
+
+    def test_the_two_rule_functions(self):
+        rule = Rule(5, 1, 10, 100)
+        for amount, expected in [(5, False), (6, True)]:
+            self.assertIs(rule_matches(rule, Transaction("a", amount, "c", 0, False, False)), expected)
+        for customer, moment, points in [(False, False, 1), (True, False, 11), (True, True, 111)]:
+            self.assertEqual(
+                rule_contribution(rule, Transaction("a", 6, "c", 0, customer, moment)), points)
+
+    def test_another_reading_can_be_plugged_in(self):
+        def at_least(rule, transaction):
+            return transaction.amount >= rule.threshold
+
+        def add_everything(rule, transaction):
+            return rule.amount_points + rule.customer_points + rule.time_points
+
+        args = (["a,5,c,0", "a,4,c,0", "a,6,c,0"], ["5,1,10,100"], ["a,0"])
+        self.assertEqual(final_scores(*args, matches=at_least), ["a,112"])
+        self.assertEqual(final_scores(*args, contribution=add_everything), ["a,111"])
+        self.assertEqual(final_scores(*args, matches=at_least, contribution=add_everything), ["a,222"])
+
+    def test_the_match_function_also_sees_the_repeat_flags(self):
+        # A reading in which a rule fires only for customers who came back.
+        def returning(rule, transaction):
+            return transaction.repeat_customer and transaction.amount > rule.threshold
+
+        rows = ["a,9,c,1", "a,9,c,2", "b,9,c,2", "a,9,c,2", "a,0,c,2"]
+        self.assertEqual(
+            final_scores(rows, ["0,1,10,100"], ["b,0", "a,0"], matches=returning), ["b,0", "a,122"])
+
+    def test_numbers_are_compared_as_numbers(self):
+        # 015 and 15 are the same timestamp, and 010 is above 9.
+        rows = ["a,010,c,15", "a,10,c,015"]
+        for function in BOTH:
+            self.assertEqual(function(rows, ["009,1,10,100"], ["a,05"]), ["a,117"])
+
+    def test_bad_rows(self):
+        good = ("a,1,c,1", "0,1,1,1", "a,1")
+        bad = [(0, r) for r in ["a,1,c", "a,1,c,1,1", "", ",1,c,1", "a,1,,1", "a,-1,c,1", "a,1.5,c,1",
+                                "a,\u0663,c,1", "a,1,c,-1", "a,1,c,x", "z,1,c,1"]]
+        bad += [(1, r) for r in ["0,1,1", "0,1,1,1,1", "0,x,1,1", "-1,1,1,1"]]
+        bad += [(2, r) for r in ["a", ",1", "a,", "a,-1"]]
+        for function in BOTH:
+            for place, row in bad:
+                args = [[g] for g in good]
+                args[place] = [row]
+                with self.subTest(function=function.__name__, row=row), self.assertRaises(ValueError):
+                    function(*args)
+            with self.assertRaises(ValueError):
+                function([], [], ["a,1", " a ,2"])
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(2029)
+        for _ in range(300):
+            names = rng.sample(["a", "b", "c", "a1", "B"], rng.randint(1, 4))
+            merchants = [f"{name},{rng.randint(0, 9)}" for name in names]
+            rows = [f"{rng.choice(names)},{rng.randint(0, 6)},{rng.choice('xyz')},{rng.randint(1, 3)}"
+                    for _ in range(rng.randint(0, 14))]
+            rules = [",".join(str(rng.randint(0, 6)) for _ in range(4)) for _ in range(rng.randint(0, 6))]
+            expected = brute_final(rows, rules, merchants)
+            for function in BOTH:
+                self.assertEqual(function(rows, rules, merchants), expected)
+
+    def test_large_tables(self):
+        size = 30_000
+        rows = [f"m{i % 50},{i},c{i},0" for i in range(size)]
+        rules = [f"{i},1,0,0" for i in range(size)]
+        # The transaction of amount i is above exactly i thresholds.
+        expected = [f"m{j},{sum(range(j, size, 50))}" for j in range(50)]
+        self.assertEqual(final_scores_large(rows, rules, [f"m{j},0" for j in range(50)]), expected)
 
 
 class ExampleTests(unittest.TestCase):

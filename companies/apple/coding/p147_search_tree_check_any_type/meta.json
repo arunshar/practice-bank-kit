@@ -1,0 +1,11 @@
+{
+  "id": "p147",
+  "slug": "search_tree_check_any_type",
+  "kind": "coding",
+  "title": "Check a binary search tree when values can only be compared through a given function",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Pass two limiting ancestor nodes down with an explicit stack and compare only through the callback, in O(n) comparisons and O(h) space; an inorder walk needs only n - 1 comparisons."
+}

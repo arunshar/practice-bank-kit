@@ -1,0 +1,11 @@
+{
+  "id": "g131",
+  "slug": "two_log_shared_objects",
+  "kind": "coding",
+  "title": "Objects that appear in both of two logs with at least two clients, under a memory limit",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store the first client and a second-client mark for each object of log A, then stream log B, in O(N + F log F) expected time and O(U) memory. Under a memory limit, sort both files on disk by object and client and scan them with two pointers, in O(N log N) comparisons."
+}

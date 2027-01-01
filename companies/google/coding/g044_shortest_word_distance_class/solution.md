@@ -42,11 +42,11 @@ Any correct algorithm must read every word at least once. An unread position cou
 
 **Follow-ups:**
 
-- **Design the class:** `WordUtility` stores the list and the position map. It exposes `shortest_distance`, `is_anagram`, `frequency` and `anagram_groups`. Each method reuses the shared index, so construction pays the cost once.
+- **Design the class:** `WordUtility` stores the list and the position map. It exposes `shortest_distance`, `is_anagram`, `frequency` and `anagram_groups`. The `shortest_distance` and `frequency` methods use the position map, so construction pays that cost once. The `is_anagram` and `anagram_groups` methods do not use the map.
 - **Anagram check:** Compare lengths first, then compare character counts. Sorting both strings also works in $O(L \log L)$. For lowercase ASCII, a fixed array of 26 counts is fastest. For Unicode, normalize with NFC first, and decide with the interviewer whether case folding applies.
 - **Appending words:** New indices are larger than all old ones, so appending to each position list keeps it sorted. The pair cache must be cleared, or only the entries that involve the new word must be dropped.
 - **Precompute all pairs:** Storing every pair answer costs $O(V^2)$ memory for $V$ distinct words. That is only worth it when $V$ is small and queries are very frequent.
-- **Thread safety:** Reads are safe once construction ends. If `add` runs concurrently with queries, guard the map and cache with a lock.
+- **Thread safety:** The position map does not change after construction unless `add` is called. A distance query still writes to the pair cache, so concurrent queries need a thread-safe cache or a lock. If `add` runs concurrently with queries, guard both the map and the cache with a lock.
 
 **Pitfalls:**
 

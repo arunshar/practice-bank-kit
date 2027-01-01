@@ -83,7 +83,7 @@ The source shows no variants beyond its part number. All of these are mine.
 1. **One volume value (a reconstruction of part 1):** The merchant has one amount, one rate and one maximum. Return the reserve. The part 2 wording suggests this, but it is not confirmed.
 2. **Breakdown by source:** Return the reserve held for each source.
 3. **Round each source:** Round each source's reserve to the cent, half up, and then add the rounded values.
-4. **Running account:** Volume arrives one record at a time, and a policy can change later. Report the current total after each change. A refund lowers a source's volume, and a refund larger than that volume is an error.
+4. **Running account:** Volume arrives one record at a time, and a policy can change later. Report the current total after each change. A refund lowers a source's volume, and a refund larger than that volume raises `ValueError`.
 
 ## Follow-ups
 

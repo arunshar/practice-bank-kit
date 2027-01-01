@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "End-to-end tabular modeling (ML integration)",
   "topic": "Classical ML and the bias-variance trade-off",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Split before fitting, fit preprocessing on training rows only, train a random forest with sorted-sweep Gini splits in O(T D k n log n), choose the threshold by cost on validation, and report precision, recall and average precision on test."
+  "one_line": "Check duplicates on one key or a pair, split before fitting, fit preprocessing on training rows only, train a random forest with sorted-sweep Gini splits in O(T D k n log n), choose the threshold by cost on validation, and report precision, recall, AUC and calibration on test."
 }

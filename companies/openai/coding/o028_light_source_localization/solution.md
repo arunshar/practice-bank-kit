@@ -7,8 +7,9 @@
 3. Is the height $p_y$ known? This matters a lot, because the two versions behave differently.
 4. Can I use NumPy or SciPy, or do you want the optimizer by hand?
 5. How many hits are there, and can some of them be noise?
+6. What should count as a match between my histogram and the PDF? I suggest the largest CDF gap, with a limit that depends on the number of hits.
 
-**Brute force:** Evaluate the log-likelihood on a grid of $G \times G$ candidate positions and keep the best. This costs $O(nG^2)$ time, and its accuracy is one grid cell. The far hits make the range of the grid hard to choose. It is still a good first check of a faster method, and the tests use a zooming version of it.
+**Brute force:** Evaluate the log-likelihood on a grid of $G \times G$ candidate positions and keep the best. This costs $O(nG^2)$ time, and its accuracy is one grid cell. The far hits make the range of the grid hard to choose. It is still a good first check of a faster method, and the tests use a zooming version of it. Part 3 asks for this grid step on its own, as `best_grid_source`.
 
 **Optimal approach:**
 
@@ -16,7 +17,11 @@
 
 *Part 2.* The CDF is $F(x) = \tfrac12 + \tfrac1\pi \arctan\frac{x - p_x}{p_y}$. For bins, compare the observed fraction with $F(e_{k+1}) - F(e_k)$. The first and last bins must reach to infinity, because the tails are heavy. For a check without bins, sort the hits and take the largest gap between the step function and $F$. That number is the Kolmogorov–Smirnov statistic.
 
-*Part 3.* The hits follow a Cauchy distribution with location $p_x$ and scale $p_y$. With $m = p_x$ and $s = p_y$, the log-likelihood is
+To judge the match, compare this gap with $1.63/\sqrt n$. Random hits from the right source exceed that limit in only about 1% of samples when $n$ is large, so a larger gap points to a real mismatch.
+
+*Part 3.* We now know the hits and not the source. Turn the PDF around: fix the hits, and read the product of their densities as a score for a candidate position. The best candidate has the highest score. Add logarithms, because the product itself underflows. This step needs the idea that the inversion is a likelihood maximization. The source says that one candidate needed a hint to see it. `best_grid_source` scores every pair in the given lists.
+
+*Part 4.* The hits follow a Cauchy distribution with location $p_x$ and scale $p_y$. With $m = p_x$ and $s = p_y$, the log-likelihood is
 
 $$L(m, s) = n \ln s - \sum_i \ln\!\left(s^2 + (x_i - m)^2\right) - n \ln \pi$$
 
@@ -30,7 +35,7 @@ A short loop finds it. Weight every hit by its current density. Then replace $m$
 
 $$w_i = \frac{1}{s^2 + (x_i - m)^2}, \qquad m' = \frac{\sum w_i x_i}{\sum w_i}, \qquad s'^2 = \frac{\sum w_i (x_i - m')^2}{\sum w_i}$$
 
-Far hits get tiny weights, so outliers do little harm. This is the version to write in the interview:
+Far hits get tiny weights, so outliers do little harm. This is the shortest version to write in the interview. If you do not remember it, use the grid and then the simple optimizer of variant 1, which needs no derivatives.
 
 ```python
 def estimate_source_short(hits, rounds=200):
@@ -67,14 +72,18 @@ For the cost, every hit must be read, because a change in any single hit can cha
 | `compare_bins` with $b$ edges | $O(b + n \log b)$ | $O(b)$ |
 | `max_cdf_gap` | $O(n \log n)$ | $O(n)$ |
 | `log_likelihood` | $O(n)$ | $O(1)$ |
+| `best_grid_source` with $G$ pairs | $O(nG)$ | $O(1)$ |
 | `estimate_source` with $r$ rounds | $O(n \log n + rn)$ | $O(n)$ |
+| `improve_source` with $t$ rounds | $O(tn)$ | $O(n)$ |
 | `estimate_px_known_height` with $c$ cells | $O(n \log n + cn + c \log c)$ | $O(n + c)$ |
 
-In my runs on 20,000 small random samples, $r$ was 11 or less, and it was 3 for 100,000 hits. The code gives up after 1,000 rounds.
+In my runs on 20,000 small random samples, $r$ was 11 or less, and it was 3 for 100,000 hits. The code gives up after 1,000 rounds. For `improve_source` I started from a grid on 200 random samples of 10 to 500 hits. It needed at most 50 rounds, and its largest error was about $1.1 \cdot 10^{-6}$ times the height.
 
 **Variants:**
 
-*Known height.* This version looks easier, but it is not. The likelihood in $p_x$ alone can have many peaks. For hits at $-a$ and $a$ with $a > p_y$, there are two equal peaks at $\pm\sqrt{a^2 - p_y^2}$, and the middle is a low point. So one hill climb is not safe.
+*1. Start from a guess.* `improve_source` is the simple optimizer that the source suggests after a grid search. From the current point it tries four moves: left, right, lower and higher. A sideways move is a share of the current height, and a height move is a factor, so the height stays positive. It takes the best move if the likelihood rises, and it halves the step if no move helps. It stops when the step is at most $10^{-6}$. With both coordinates unknown there is only one peak, as shown above, so a bad start costs rounds and does not lead to a wrong peak. When the hits form two very tight groups, the peak is a long narrow ridge, and the answer is less accurate.
+
+*2. Known height.* This version looks easier, but it is not. The likelihood in $p_x$ alone can have many peaks. For hits at $-a$ and $a$ with $a > p_y$, there are two equal peaks at $\pm\sqrt{a^2 - p_y^2}$, and the middle is a low point. So one hill climb is not safe.
 
 The code uses branch and bound. It starts with the interval from the smallest hit to the largest hit, which contains every maximum. For each cell it computes an upper bound on the log-likelihood in two ways and keeps the smaller one:
 
@@ -100,6 +109,7 @@ It splits the cell with the highest bound until no cell can beat the best value 
 - A histogram over the full range of the hits is useless, because a few extreme hits stretch it. Choose edges near the source and keep the two outer bins.
 - Normalize by the total number of hits. Dividing by the hits inside the plotted window makes the observed values too high.
 - A product of densities underflows to zero, so add logarithms.
+- Testing with one sample size proves little. Plot the error against $n$ and expect it to fall like $1/\sqrt n$. The tests check that the mean squared error is near $4p_y^2/n$ for both coordinates together, at $n = 50$ and $n = 800$.
 - `py` must stay positive. A generic optimizer should work on $\ln p_y$.
 - Start from the median. The mean can be very far away.
 - Subtract a nearby hit before the loop, or a large common offset destroys the accuracy. The code uses a hit inside the tightest half of the hits.
@@ -111,6 +121,9 @@ It splits the cell with the highest bound until no cell can beat the best value 
 1. "I will take the angle as uniform over the lower half plane, so the hit is $p_x + p_y \tan\theta$. Is that the model you want, and is the height known?"
 2. "Changing variables gives the density you showed, which is a Cauchy distribution. Its tails are heavy, so I will not use means anywhere."
 3. "To compare, I use bins that cover the whole line, and I also check the largest gap between the two CDFs."
-4. "For the location, I maximize the log-likelihood. The derivatives say that the doubled angles must balance around the source."
-5. "My update takes the mean and the standard deviation of the hits, weighted by their current density. It never lowers the likelihood, and there is only one peak when both coordinates are unknown."
-6. "I will test on simulated hits with a known source and expect an error near $p_y\sqrt{2/n}$. I also check $-1, 0, 1$, where the answer is $(0, 1/\sqrt 3)$."
+4. "To invert, I turn the PDF around. The hits are fixed, and the unknown is the source, so I look for the position that makes these hits most likely. I score a coarse grid first."
+5. "Then I maximize the log-likelihood without a grid. The derivatives say that the doubled angles must balance around the source."
+6. "My update takes the mean and the standard deviation of the hits, weighted by their current density. It never lowers the likelihood, and there is only one peak when both coordinates are unknown."
+7. "I will test on simulated hits with a known source and expect an error near $p_y\sqrt{2/n}$, so it must shrink as I add hits. I also check $-1, 0, 1$, where the answer is $(0, 1/\sqrt 3)$."
+
+**Practice plan:** The source gives two timed drills. In the first 15 minutes, write the sampler, draw the histogram against the density and put a number on the mismatch. In the next 20 minutes, simulate hits from a known source and recover it with a grid search and then a simple optimizer. Repeat with more hits and check that the estimate converges. The mix of geometry and probability can feel unfamiliar to someone who has practiced only model code.

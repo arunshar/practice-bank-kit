@@ -127,29 +127,14 @@ class GridBoard:
 
     # ----- changes -----
 
-    def add(self, rect_id: str, r1: int, c1: int, r2: int, c2: int) -> bool:
+    def add(self, rect_id: str, r1: int, c1: int, r2: int, c2: int) -> None:
         """Place a rectangle with these opposite corner cells, in any order.
 
-        Return True, or False without any change if the id is on the board.
+        If the id is already on the board, the new rectangle replaces the old one.
         Raise ValueError if an argument is invalid.
         """
         rect = self._check_rect(rect_id, r1, c1, r2, c2)
-        if rect_id in self._rects:
-            return False
-        self._commit([(rect_id, None, rect)])
-        return True
-
-    def replace(self, rect_id: str, r1: int, c1: int, r2: int, c2: int) -> bool:
-        """Give an existing id a new rectangle.
-
-        Return True, or False without any change if the id is not on the board.
-        Raise ValueError if an argument is invalid.
-        """
-        rect = self._check_rect(rect_id, r1, c1, r2, c2)
-        if rect_id not in self._rects:
-            return False
-        self._commit([(rect_id, self._rects[rect_id], rect)])
-        return True
+        self._commit([(rect_id, self._rects.get(rect_id), rect)])
 
     def remove(self, rect_id: str) -> bool:
         """Take the rectangle with this id off the board.
@@ -229,3 +214,31 @@ class GridBoard:
         self._check_cell(r1, c1)
         self._check_cell(r2, c2)
         return _normalize(r1, c1, r2, c2)
+
+
+class SeparateReplaceBoard(GridBoard):
+    """Variant: a grid whose add refuses an id that is already on the board."""
+
+    def add(self, rect_id: str, r1: int, c1: int, r2: int, c2: int) -> bool:
+        """Place a new rectangle.
+
+        Return True, or False without any change if the id is on the board.
+        Raise ValueError if an argument is invalid.
+        """
+        self._check_rect(rect_id, r1, c1, r2, c2)
+        if rect_id in self._rects:
+            return False
+        super().add(rect_id, r1, c1, r2, c2)
+        return True
+
+    def replace(self, rect_id: str, r1: int, c1: int, r2: int, c2: int) -> bool:
+        """Give an existing id a new rectangle.
+
+        Return True, or False without any change if the id is not on the board.
+        Raise ValueError if an argument is invalid.
+        """
+        self._check_rect(rect_id, r1, c1, r2, c2)
+        if rect_id not in self._rects:
+            return False
+        super().add(rect_id, r1, c1, r2, c2)
+        return True

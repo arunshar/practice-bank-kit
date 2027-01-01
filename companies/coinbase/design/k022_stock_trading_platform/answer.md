@@ -130,6 +130,8 @@ The normal path of a buy order has seven steps:
 6. The venue reports a fill. The adapter writes the report to a durable log and only then confirms it to the venue session.
 7. The execution consumer applies the fill to the account shard in one transaction. The push server then tells the client.
 
+**Latency budget:** The target is 200 ms at p99 inside the region. We assume 10 ms for the gateway, 10 ms for the checks and the quote read, and 50 ms for the transaction with its replica commit. That is 70 ms, so 130 ms is left for queues and slow commits. We would confirm these figures with a load test. The venue call happens after the reply, so it does not count against this target.
+
 **Deep dives:**
 
 **1. The client:**

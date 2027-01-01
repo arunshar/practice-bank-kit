@@ -3,7 +3,7 @@
 The layers are the scanner (where does a scalar end), the resolver (which tag does a
 plain scalar have), the constructor (which value does the tag give) and the composer
 (which collection does a line belong to). `buggy_loader.py` holds the same file with
-four planted bugs.
+five planted bugs.
 """
 from __future__ import annotations
 

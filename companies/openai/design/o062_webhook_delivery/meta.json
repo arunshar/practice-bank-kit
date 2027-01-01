@@ -3,9 +3,9 @@
   "slug": "webhook_delivery",
   "kind": "design",
   "title": "Webhook delivery system",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Durable event log, cached fan-out and tasks keyed by endpoint, with per-endpoint limits, circuit breakers and backlog tables, sized for 60,000 events/s and 144,000 HTTP attempts/s at peak."
+  "one_line": "One URL per (user_id, event_id) through a unique constraint, a durable event log, a cached lookup, and retry topics with waits of 1, 2, 4 and 8 minutes before a dead-letter queue after five failures, with limits and a breaker per webhook, sized for 60,000 events/s and 72,000 HTTP attempts/s at peak."
 }

@@ -37,7 +37,7 @@ Here is a trace of `[5, 4, 3, 2, 1]`. The last parent is index 1. The value 4 ha
 | `sort_in_place` | $O(n \log n)$ | $O(1)$ |
 | `replace_at` | $O(\log n)$ | $O(1)$ |
 | `is_tree_heap` | $O(n)$ expected, because it uses a hash set | $O(n)$ |
-| `valid_max_heaps` | $O(N)$ for $N$ values in all options | $O(k)$ for $k$ options |
+| `valid_max_heaps` | $O(N + k)$ for $N$ values in $k$ options | $O(k)$ |
 | `max_heap_after_build` | $O(n)$ | $O(n)$ for the returned copy |
 | `is_dfs_order` | $O(n+m)$ expected for $m$ edges | $O(n+m)$ |
 

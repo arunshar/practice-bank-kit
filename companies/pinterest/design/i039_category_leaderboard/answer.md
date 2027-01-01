@@ -97,7 +97,7 @@ Click { click_id, post_id, user_id or session_id, clicked_at, surface }
 | Epoch (Redis) | `ep:post:{c42:1h}` | number of the current job attempt | Same as the board |
 | Hourly history | (hour, category, post) | clicks | 1 year |
 
-- The braces are a Redis Cluster hash tag. They keep a board and its epoch on one shard, while the four windows of a category land on different shards.
+- The braces are a Redis Cluster hash tag. They keep a board and its epoch on one shard, while the four windows of a category hash separately and can land on different shards.
 - Stage 2 uses 1-minute buckets for the hour, 5-minute buckets for the day and 1-hour buckets for the week. At 40 bytes per entry this is 3.6 + 57.6 + 134.4 GB. All-time totals for 3 billion pairs add 120 GB.
 - Running totals for the three rolling windows hold 770 million entries, or about 31 GB.
 - The sum is about 347 GB, or about 11 GB on each of 32 tasks. That fits on local disk with a store such as RocksDB.

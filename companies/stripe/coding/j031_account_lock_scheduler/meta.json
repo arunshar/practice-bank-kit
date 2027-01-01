@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Keep one heap of lock ends and one heap of free accounts by last use, with outdated entries skipped lazily: O(log n) amortized per acquire or automatic pick and O(n) space."
+  "one_line": "Keep accounts in use order in an OrderedDict and walk to the first available one, O(k + 1) per pick with k older locked accounts. For a large pool, use a tree of minimum lock ends over the use order: O(log n) amortized per acquire and O(n) space, for any order of query times."
 }

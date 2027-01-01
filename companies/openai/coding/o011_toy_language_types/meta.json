@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 9,
-  "one_line": "Walk the parameter and argument type trees together, bind each generic on first sight and require equality later, then substitute into the return type: O(P + A + R) time for parameter, argument and return nodes."
+  "one_line": "Walk each parameter and its actual type together, bind a generic on first sight and require equal text later, then rebuild the output with clones: O(P + L*d + R + S) time for P signature nodes, L characters of actual types, depth d, R output nodes and S result nodes."
 }

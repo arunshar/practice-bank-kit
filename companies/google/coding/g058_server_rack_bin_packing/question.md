@@ -29,7 +29,7 @@ You must put each server into exactly one rack. In every rack, the bandwidth of 
 
 ## Follow-ups
 
-1. Why does the 1D trick of storing (racks used, load of the current rack) per mask fail once there are two resources?
+1. Does your method for one resource still work once there are two resources? If it does not, explain why.
 2. Can you prune the search with a lower bound, and what is a good one?
 3. How would you handle racks of several types with different capacities and costs?
 4. Servers arrive one at a time and must be placed right away. What online strategy would you use, and how good is it?

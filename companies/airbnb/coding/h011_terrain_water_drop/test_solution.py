@@ -9,17 +9,19 @@ from solution import (
     WATER,
     drop_water,
     drop_water_bulk,
+    drop_water_lower_side,
     drop_water_open_edges,
+    dump_water,
     render_terrain,
-    terrain_after_drop,
 )
 
+REPORTED = [5, 4, 3, 2, 1, 3, 4, 0, 3, 4]
 DEMO = [4, 2, 1, 3, 2, 0, 2, 5]
 
 
 def picture(*rows):
-    """Turn readable rows ('#', 'W', '.') into the expected text."""
-    table = {"#": GROUND, "W": WATER, ".": AIR}
+    """Turn readable rows ('+', 'W', '.') into the expected text."""
+    table = {"+": GROUND, "W": WATER, ".": AIR}
     return "\n".join("".join(table[ch] for ch in row) for row in rows)
 
 
@@ -35,6 +37,22 @@ def can_fall(levels, start, step, open_edges):
         if levels[nxt] < levels[start]:
             return True
         here = nxt
+
+
+def lowest_place(levels, column, step):
+    """Move one column at a time while a lower place is ahead. Return where the unit stops."""
+    here = column
+    while can_fall(levels, here, step, False):
+        here += step
+    return here
+
+
+def brute_lower_side(heights, units, column):
+    levels = list(heights)
+    for _ in range(units):
+        left, right = (lowest_place(levels, column, step) for step in (-1, 1))
+        levels[right if levels[right] < levels[left] else left] += 1
+    return [a - b for a, b in zip(levels, heights)]
 
 
 def brute(heights, units, column, open_edges=False):
@@ -56,30 +74,63 @@ def brute(heights, units, column, open_edges=False):
     return [a - b for a, b in zip(levels, heights)], lost
 
 
+class ReportedTests(unittest.TestCase):
+    def test_characters(self):
+        self.assertEqual((GROUND, WATER, AIR), ("+", "W", " "))
+
+    def test_part_1(self):
+        self.assertEqual(render_terrain(REPORTED), picture(
+            "+.........",
+            "++....+..+",
+            "+++..++.++",
+            "++++.++.++",
+            "+++++++.++",
+            "++++++++++"))
+
+    def test_part_2(self):
+        for function in (drop_water, drop_water_bulk, drop_water_lower_side):
+            self.assertEqual(function(REPORTED, 8, 1), [0, 0, 1, 2, 3, 1, 0, 1, 0, 0])
+        self.assertEqual(dump_water(terrain=REPORTED, water_amount=8, column=1), picture(
+            "+.........",
+            "++WWWW+..+",
+            "+++WW++.++",
+            "++++W++.++",
+            "+++++++W++",
+            "++++++++++"))
+
+    def test_practice_trace(self):
+        steps = [[0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0], [0, 2, 1, 1, 0]]
+        for function in (drop_water, drop_water_bulk, drop_water_lower_side):
+            for units, water in enumerate(steps, start=1):
+                self.assertEqual(function([3, 1, 2, 1, 3], units, 2), water)
+
+
 class RenderTests(unittest.TestCase):
     def test_dry_demo(self):
         self.assertEqual(render_terrain(DEMO), picture(
-            ".......#",
-            "#......#",
-            "#..#...#",
-            "##.##.##",
-            "#####.##"))
+            ".......+",
+            "+......+",
+            "+..+...+",
+            "++.++.++",
+            "+++++.++",
+            "++++++++"))
 
     def test_water_sits_on_ground(self):
         self.assertEqual(render_terrain([2, 0, 1], [0, 1, 2]), picture(
             "..W",
-            "#.W",
-            "#W#"))
+            "+.W",
+            "+W+",
+            "+++"))
 
     def test_water_can_be_the_top_row(self):
-        self.assertEqual(render_terrain([0], [2]), picture("W", "W"))
+        self.assertEqual(render_terrain([0], [2]), picture("W", "W", "+"))
 
     def test_nothing_above_level_zero(self):
         self.assertEqual(render_terrain([]), "")
-        self.assertEqual(render_terrain([0, 0]), "")
+        self.assertEqual(render_terrain([0, 0]), GROUND * 2)  # only the base row
 
     def test_rows_keep_full_width(self):
-        self.assertEqual(render_terrain([1, 0, 0]), GROUND + AIR + AIR)
+        self.assertEqual(render_terrain([1, 0, 0]), GROUND + AIR + AIR + "\n" + GROUND * 3)
 
     def test_bad_input(self):
         for args in (([1, -1],), ([1.5],), ([True],), ([1, 2], [0]), ([1], [-1]), ([], [1])):
@@ -116,17 +167,21 @@ class DropTests(unittest.TestCase):
                     self.assertEqual(heights, before)
 
     def test_picture_after_drop(self):
-        self.assertEqual(terrain_after_drop(DEMO, 6, 3), picture(
-            ".......#",
-            "#......#",
-            "#WW#W..#",
-            "##W##W##",
-            "#####W##"))
+        self.assertEqual(dump_water(DEMO, 6, 3), picture(
+            ".......+",
+            "+......+",
+            "+WW+W..+",
+            "++W++W++",
+            "+++++W++",
+            "++++++++"))
 
     def test_bad_input(self):
         bad = [([1, 2], 1, -1), ([1, 2], 1, 2), ([], 0, 0), ([1], -1, 0),
                ([-1], 1, 0), ([1], 1.0, 0), ([1], 1, 0.0), ([1], True, 0)]
-        for function in (drop_water, drop_water_bulk, drop_water_open_edges, terrain_after_drop):
+        functions = (
+            drop_water, drop_water_bulk, drop_water_lower_side, drop_water_open_edges, dump_water
+        )
+        for function in functions:
             for args in bad:
                 with self.subTest(f=function.__name__, args=args):
                     with self.assertRaises(ValueError):
@@ -168,6 +223,45 @@ class DropTests(unittest.TestCase):
             self.assertEqual(function([0, 0, 0, 1, 1], 1, 4), [0, 0, 1, 0, 0])
             self.assertEqual(function([0, 1, 0, 1, 1], 1, 4), [0, 0, 1, 0, 0])
             self.assertEqual(function([0, 1, 0, 1, 1], 2, 4), [1, 0, 1, 0, 0])
+
+
+class LowerSideTests(unittest.TestCase):
+    def test_the_lower_side_wins(self):
+        self.assertEqual(drop_water([1, 2, 0], 1, 1), [1, 0, 0])
+        self.assertEqual(drop_water_lower_side([1, 2, 0], 1, 1), [0, 0, 1])
+        self.assertEqual(drop_water_lower_side([1, 2, 0], 2, 1), [1, 0, 1])  # a tie goes left
+
+    def test_one_side_only_and_staying(self):
+        self.assertEqual(drop_water_lower_side([2, 1, 0], 1, 1), [0, 0, 1])
+        self.assertEqual(drop_water_lower_side([0, 1, 2], 1, 1), [1, 0, 0])
+        self.assertEqual(drop_water_lower_side([1, 1, 1], 1, 1), [0, 1, 0])
+
+    def test_against_brute_force(self):
+        rng = random.Random(14)
+        differs = 0
+        for _ in range(4000):
+            n = rng.randint(1, 9)
+            heights = [rng.randint(0, 5) for _ in range(n)]
+            args = (heights, rng.randint(0, 25), rng.randrange(n))
+            water = drop_water_lower_side(*args)
+            self.assertEqual(water, brute_lower_side(*args), args)
+            differs += water != drop_water(*args)
+        self.assertGreater(differs, 100)
+
+
+class AdversarialTests(unittest.TestCase):
+    def test_a_near_step_and_a_far_pit_fill_in_turn(self):
+        # The left side has a pit behind a step, and the right side has a flat floor.
+        heights = [0, 2, 3, 1, 1]
+        self.assertEqual(drop_water(heights, 4, 2), [3, 1, 0, 0, 0])
+        self.assertEqual(drop_water_lower_side(heights, 4, 2), [2, 0, 0, 1, 1])
+        for function in (drop_water, drop_water_bulk, drop_water_lower_side):
+            self.assertEqual(function(heights, 7, 2), [3, 1, 0, 2, 1])
+
+    def test_water_rises_above_all_the_ground(self):
+        for function in (drop_water, drop_water_bulk):
+            self.assertEqual(function([0, 1], 5, 0), [3, 2])
+        self.assertEqual(dump_water([0, 1], 5, 0), picture("WW", "WW", "W+", "++"))
 
 
 class OpenEdgeTests(unittest.TestCase):

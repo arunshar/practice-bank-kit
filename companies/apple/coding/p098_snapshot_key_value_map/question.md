@@ -85,5 +85,5 @@ The source shows no follow-ups. These are ours.
 - **Quiet snapshots:** Two snapshots with no write between them get different ids and equal contents. A snapshot of an empty map is allowed.
 - **Missing value:** `""` can stand for "not set" because a stored value has at least one character.
 - **Equal writes:** Writing the value that a key already holds is a normal write.
-- **Release range:** `release_before` accepts 0 up to the number of snapshots taken. The largest value releases every snapshot and keeps the live state. A value below an earlier one changes nothing.
+- **Release range:** `release_before` accepts 0 up to the number of snapshots taken. The largest value releases every snapshot and keeps the live state. A value equal to or below an earlier one changes nothing. So if a key is written after every snapshot was released, one unreadable version of that key can stay stored until a later call with a larger value.
 - **Threads and durability:** The base code serves one thread and keeps everything in memory.

@@ -1,0 +1,11 @@
+{
+  "id": "p124",
+  "slug": "random_pick_set",
+  "kind": "coding",
+  "title": "Set with constant-time insert, remove and random pick",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a gap-free list and a value-to-index dictionary, and fill a removal hole with the last value: O(1) expected amortized insert and remove, O(1) expected pick, O(n) space."
+}

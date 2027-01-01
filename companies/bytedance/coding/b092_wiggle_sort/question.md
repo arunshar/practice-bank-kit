@@ -45,7 +45,7 @@ Both variants are my additions.
 
 The source shows no follow-up. I expect these questions in an interview.
 
-1. Can you avoid sorting, and can you prove that your single pass is correct? For comparison, write the version that sorts first as `wiggle_sort_by_sorting(nums)`.
+1. Can you avoid sorting, and can you prove that your method is correct? For comparison, write the version that sorts first as `wiggle_sort_by_sorting(nums)`.
 2. When does the strict rule have no answer, and how do you detect that case?
 3. Can you solve the strict rule in linear time and constant extra space?
 4. The values arrive as a stream that does not fit in memory. Can you still produce a valid order? The function is `wiggle_stream(values)`, and it yields the values in their new order.

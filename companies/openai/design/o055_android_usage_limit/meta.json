@@ -3,9 +3,9 @@
   "slug": "android_usage_limit",
   "kind": "design",
   "title": "Android screen: usage-limit design and a Compose rating dialog",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "The server enforces an atomic per-user quota (O(1) for a bounded limit) and returns a typed 429 with a reset time; the ViewModel feeds a lasting banner plus a deduplicated SnackBar queue shown through LaunchedEffect, and the rating dialog is stateless with one computed canSubmit rule."
+  "one_line": "The server enforces an atomic per-user quota (O(1) for a bounded limit) and returns a typed 429 with a message key, a wait and an upgrade link; the ViewModel feeds a banner and a deduplicated SnackBar queue through LaunchedEffect, and the rating dialog enables Submit only with stars and review text and then shows a confirmation view."
 }

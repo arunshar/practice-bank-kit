@@ -2,12 +2,12 @@
 
 **Clarifying questions:**
 
-- Should I return the number of walls, the number of saved cells, or the final grid? The source summary is cut off here.
-- Is a region ranked by the healthy cells it threatens or by the walls it needs?
-- Does the grid border need walls?
-- Do regions connect only through edges, or also through corners?
-- Can two regions tie for the most threatened cells, and which one goes first?
-- How large is the grid?
+- Do I return the total number of walls? The source says yes, so I only confirm it.
+- Is a region ranked by the different healthy cells it threatens, and not by the walls it needs? The source says yes.
+- Does the grid border need walls? I assume that it does not, because walls stand only between a region and a healthy cell.
+- Do regions connect only through edges, or also through corners? I assume edges only.
+- Can two regions tie for the most threatened cells, and which one goes first? The source does not say, so I take the one that comes first in row-major order.
+- How large is the grid? The source gives no limit.
 
 **Brute force:** Simulate the days, and start a separate flood fill from every infected cell to find its region. One fill can cost $O(RC)$, and there can be $O(RC)$ infected cells, so one day costs $O((RC)^2)$. The proof below shows that there are $O(\sqrt{RC})$ days, so the total is $O((RC)^{2.5})$.
 
@@ -21,6 +21,17 @@
 The key insight is that the value 2 can replace a list of walls. When a region is walled, each neighbor of it is healthy, or it belongs to a region that was walled before. Every edge to a healthy cell gets a wall, and every edge to an older walled region already has one. The virus can therefore never cross any edge that leaves a walled region. A flood fill that skips cells marked 2 respects every wall.
 
 The set and the edge count must stay separate. The set ranks the regions, and the edge count is the price.
+
+The source advises writing the region search, the threat score and the spread as separate helpers. In `solution.py`, `_threatening_regions` does the first two in one pass, and `_advance` seals the chosen region and then spreads the others. The spread uses sets that were collected before any cell changed, so a cell infected tonight cannot spread again tonight.
+
+It also advises tracing two regions for two days by hand. This is the trace of `[[1,0,0,0,0,1,0]]`, where 2 marks a walled cell:
+
+| Day | Grid at the start | Left region | Right region | Walled | New walls | Infected at night | Grid at the end |
+|---|---|---|---|---|---|---|---|
+| 1 | `1000010` | threatens 1 cell, 1 edge | threatens 2 cells, 2 edges | right | 2 | column 1 | `1100020` |
+| 2 | `1100020` | threatens 1 cell, 1 edge | already walled | left | 1 | none | `2200020` |
+
+On day 3 no region outside the walls is left, so the answer is $2 + 1 = 3$.
 
 **The faster version:** `contain_virus_fast` avoids the daily scan. Each region stores only its frontier, which is the set of healthy cells next to it. When a region spreads, its whole old frontier becomes infected. The next frontier therefore depends only on the cells infected today. A union-find structure merges regions that touch. The walls of the chosen region are counted from its frontier, because each frontier cell has at most 4 neighbors.
 
@@ -68,6 +79,7 @@ We timed random grids with 1% to 40% of the cells infected, on a busy laptop, so
 
 - Do not rank regions by walls. In `[[1,1,0,0],[1,0,1,0],[1,1,0,0]]` the left region has 5 walls but threatens only 3 cells. The single cell threatens 4 cells and goes first.
 - Collect the threatened cells of every region before any region spreads. If you spread during the scan, one region can move twice in a night or merge too early.
+- A healthy cell that touches one region on three sides counts once in the threat, but it needs three walls. A plain counter gets the threat wrong, so use a set.
 - A cell threatened by both a walled region and an active region is still infected that night.
 - Mark walled cells with a new value. If they stay at 1, the same region is chosen again and the loop never ends.
 - Do not count the grid border as a wall. In Python, an unchecked index of -1 reads the last row without any error.

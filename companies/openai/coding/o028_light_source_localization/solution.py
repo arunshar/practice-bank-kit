@@ -124,7 +124,7 @@ def max_cdf_gap(hits: Sequence[float], px: float, py: float) -> float:
     return gap
 
 
-# ---------------------------------------------------------- part 3: localize
+# ------------------------------------------------- part 3: score and compare
 
 def log_likelihood(hits: Sequence[float], px: float, py: float) -> float:
     """Return the natural log of the joint density of all hits."""
@@ -134,6 +134,34 @@ def log_likelihood(hits: Sequence[float], px: float, py: float) -> float:
     return len(hits) * math.log(py / math.pi) - 2.0 * spread
 
 
+def best_grid_source(
+    hits: Sequence[float], px_values: Sequence[float], py_values: Sequence[float]
+) -> tuple[float, float]:
+    """Return the pair (px, py) from the given values that makes the hits most likely.
+
+    Every px is paired with every py. When two pairs have the same computed
+    log-likelihood, the earlier px wins, and then the earlier py. Raise
+    ValueError when either list is empty.
+    """
+    _check_hits(hits)
+    if len(px_values) == 0 or len(py_values) == 0:
+        raise ValueError("at least one px and one py are needed")
+    best, best_value = None, 0.0
+    for px in px_values:
+        for py in py_values:
+            value = log_likelihood(hits, px, py)
+            if best is None or value > best_value:
+                best, best_value = (px, py), value
+    return best
+
+
+# ---------------------------------------------------------- part 4: localize
+
+def _check_unique(hits: Sequence[float]) -> None:
+    if 2 * max(Counter(hits).values()) >= len(hits):
+        raise ValueError("no unique answer: half or more of the hits coincide")
+
+
 def estimate_source(hits: Sequence[float]) -> tuple[float, float]:
     """Return the (px, py) with py > 0 under which the hits are most likely.
 
@@ -141,9 +169,8 @@ def estimate_source(hits: Sequence[float]) -> tuple[float, float]:
     then no single best source exists. Fewer than three hits also raise it.
     """
     _check_hits(hits)
+    _check_unique(hits)
     n = len(hits)
-    if 2 * max(Counter(hits).values()) >= n:
-        raise ValueError("no unique answer: half or more of the hits coincide")
 
     # Work relative to a hit inside the tightest half of the hits. A large common
     # offset, or a very tight group, then costs no accuracy.
@@ -236,7 +263,36 @@ def _newton_step(
     return 1j * (1 + w) / (1 - w), size
 
 
-# ------------------------------------------------------ variant: known height
+# ------------------------------------------------- variant 1: simple optimizer
+
+def improve_source(
+    hits: Sequence[float], start: tuple[float, float]
+) -> tuple[float, float]:
+    """Return the most likely (px, py), given a first guess.
+
+    The accuracy is about 1e-5 * py for hits that are well spread. Raise
+    ValueError in the same cases as estimate_source, and for a bad start.
+    """
+    _check_hits(hits)
+    _check_unique(hits)
+    m, s = start
+    _check_source(m, s)
+    value, step = _score(hits, m, s), 1.0
+    for _ in range(10_000):
+        if step <= 1e-6:
+            return m, s
+        # Move sideways by a share of the height, or change the height by a factor.
+        factor = math.exp(step)
+        points = ((m - step * s, s), (m + step * s, s), (m, s / factor), (m, s * factor))
+        best_value, best_m, best_s = max((_score(hits, a, b), a, b) for a, b in points)
+        if best_value > value:
+            value, m, s = best_value, best_m, best_s
+        else:
+            step /= 2
+    raise RuntimeError("the search did not settle")
+
+
+# ---------------------------------------------------- variant 2: known height
 
 def estimate_px_known_height(hits: Sequence[float], py: float) -> float:
     """Return the px under which the hits are most likely when py is known.

@@ -1,0 +1,11 @@
+{
+  "id": "g123",
+  "slug": "rotate_any_shape_matrix",
+  "kind": "coding",
+  "title": "Rotate a matrix of any shape by 90 degrees",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Cell (r, c) goes to (c, m-1-r). Any shape is copied to a new n by m matrix in O(mn) time and space, and a square is turned ring by ring in O(n^2) time and O(1) space. A flat rectangle follows the cycles of the index permutation, in O(mn) time with flags or with O(1) extra space and more time."
+}

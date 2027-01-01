@@ -2,10 +2,10 @@
 
 **Clarifying questions:**
 
-- Should I return the length or the block itself? I assume the length. The block is variant 1.
+- Should I return the length or the block itself? The reported task asks for the length. The block is variant 1.
 - May I use fewer than `k` replacements? I assume that I may.
 - Is the text only uppercase letters? The source says so. I use a hash map, so other characters also work.
-- Can `k` be 0 or larger than the string? I handle both without a special case.
+- Can `k` be 0 or larger than the string? I handle both without a special case. I reject a negative `k`.
 
 **Brute force:** Try every block `s[i..j]`. Extend `j` one step at a time and keep the count of each letter and the highest count. A block of length $L$ whose most frequent letter appears $f$ times needs $L - f$ replacements, so it is valid when $L - f \le k$. This takes $O(n^2)$ time and $O(\min(n, \sigma))$ space, where $\sigma$ is the alphabet size.
 
@@ -33,7 +33,7 @@ The last window needs two replacements, so it is not valid. The answer is still 
 
 **Why the stored count is safe:** The proof has two parts.
 
-- **The answer is reachable:** After every step, the window length is at most `top + k`. `top` rises only when the letter just added sets a new record, and it rises by 1 while the window also grows by 1. The bound still holds at that moment with a true count, so that window is valid. The valid window that set `top` can be extended to any neighbours until it has `k` changes or covers the whole string. A valid block with at least `min(n, top + k)` letters therefore exists.
+- **The answer is reachable:** After every step, the window length is at most `top + k`. `top` rises only when the letter just added sets a new record, and it rises by 1 while the window also grows by 1. The bound still holds at that moment with a true count, so that window is valid. The valid window that set `top` can be extended to any neighbors until it has `k` changes or covers the whole string. A valid block with at least `min(n, top + k)` letters therefore exists.
 - **Nothing longer is missed:** Take the longest valid block, and let it end at index `e` with length `L`. Suppose that the window is shorter than `L` after step `e`. The left edge never moves back and the window length never falls, so the window started after the block's start at step `e`. The left edge must therefore have passed the block's start during some step `r` with `r <= e`. Before that removal, the window ran from the block's start to `r`, which is a prefix of the block. A prefix of a valid block is valid, because dropping letters cannot add replacements. Its highest count was at most `top`, so the removal test failed and no letter was removed. This is a contradiction, so the window reaches length `L`.
 
 **Why it is optimal:** Suppose that $2k < n$ and that a deterministic algorithm skips one position. An adversary answers its first $k$ reads with `B` and all later reads with `A`. If the skipped letter is `A`, the whole string needs $k$ changes and the answer is $n$. If the skipped letter is `C`, the whole string needs at least $k + 1$ changes and the answer is below $n$. The algorithm cannot tell the two strings apart, so it fails on one of them. Every correct deterministic algorithm must therefore read all $n$ letters for such `k`, and the window method matches this $\Omega(n)$ bound.
@@ -56,7 +56,15 @@ The last window needs two replacements, so it is not valid. The answer is still 
 3. **How do you answer many values of `k`?** One query costs $O(n)$. I would first cache answers by `k`, and return $n$ at once when `k` is at least $n$ minus the highest total count. The answer never falls as `k` grows. To answer every `k` in constant time, I would fill a table with one pass per `k`, which costs $O(n^2)$ in the worst case.
 4. **What if the string does not fit in memory?** The window method needs the letter that leaves on the left. It can reread that letter from a second file pointer, so a file needs only the counts in memory. A one-pass stream uses variant 6, whose memory does not depend on the string length once `k` and the alphabet are fixed.
 5. **Why does the shortcut fail with costs?** With equal costs, a block is valid when its length is at most `top + k`. This lets one record number describe every window. With separate costs, the price depends on which positions are in the window, so a block with a lower count can be longer. The window must check its true cost and shrink when it is too high.
-6. **How would you test it?** I would use the empty string, `k = 0`, `k` above the length, and a string with all letters different. I would also compare the code with the brute force on every string of up to six letters over a three-letter alphabet. The test file does this.
+6. **How would you test it?** I would use the empty string, `k = 0`, `k` above the length, and a string with all letters different. I would also compare the code with the brute force on every string of up to six letters over a three-letter alphabet. The source names four inputs to test: `k = 0`, identical letters, alternating letters, and a `k` above the length. The test file covers all of this.
+7. **What is the exact validity condition?** Take a block of length $L$ whose most frequent letter appears $f$ times. To make every position equal to one letter $x$, I must change each position that is not $x$. That costs $L$ minus the count of $x$, and a letter that is absent costs $L$. The cheapest choice is the most frequent letter, so the block works exactly when $L - f \le k$. The choice of letter needs no separate search, because $f$ already holds the best case.
+8. **How could a large language model help the existing system of the team?** The page records only the question. It does not say which system was meant or what the candidate answered, so this is a shape for an answer.
+   - First ask what the system does, who uses it, and which step costs people the most time.
+   - Pick one step where the input is free text or the rules are fuzzy, such as ticket routing, log summaries or search over internal documents.
+   - Keep the exact parts of the system in ordinary code. The model proposes a result, and a rule or a person checks it before it changes any data.
+   - Say how you would measure it: a labeled test set, the error rate against the current method, the latency and the cost per request.
+   - Say what happens when the model fails or is slow. The system should fall back to the current path.
+   - Name one risk, such as private data in a prompt, and the limit that you would set.
 
 **Pitfalls:**
 
@@ -68,9 +76,10 @@ The last window needs two replacements, so it is not valid. The answer is still 
 
 **How to say it in the interview:**
 
-1. "I will return the length. I assume that I can use fewer than `k` changes, so a large `k` gives the full length. Is that right?"
+1. "I will return the length of the block. I can use fewer than `k` changes, so a large `k` gives the full length. Is that right?"
 2. "For one block, the cheapest plan keeps the most frequent letter. The cost is the block length minus the highest count."
 3. "Checking all blocks takes quadratic time. If a block is valid, every smaller block inside it is valid, so a sliding window works."
 4. "I keep letter counts and the best count seen so far. When the window needs more than `k` changes, I move its left edge by one." Then write the code.
 5. "I do not lower the best count, because only a higher count can give a longer answer. If you prefer, I can recompute it over 26 letters."
-6. "On `BAABAC` with `k = 1`, the window grows to `AABA` and then slides, so the answer is 4. The time is linear and the space is at most 26 counts."
+6. "I will run four quick cases: `k = 0`, all letters equal, alternating letters, and `k` above the length."
+7. "On `BAABAC` with `k = 1`, the window grows to `AABA` and then slides, so the answer is 4. The time is linear and the space is at most 26 counts."

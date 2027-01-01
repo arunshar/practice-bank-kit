@@ -36,7 +36,7 @@ The listed topic is ML system design, but this prompt has no model to train. I w
 Per device:
 
 1. A heavy user has 10,000 notes at an average of 5 KB, so the local store holds 10,000 x 5 KB = 50 MB. SQLite handles this easily.
-2. While typing, the editor debounces saves to one operation every 2 seconds. One hour of typing gives 3,600 / 2 = 1,800 operations.
+2. While typing, every change is saved at once, and changes within 2 seconds fold into one unsent operation. One hour of typing gives 3,600 / 2 = 1,800 operations.
 3. A two-week offline trip with 2 hours of editing a day gives 14 x 2 x 1,800 = 50,400 raw operations. Coalescing consecutive edits to the same note before upload shrinks this to roughly a few hundred net changes, because most raw operations touch the same few notes.
 4. If each raw operation stores a field diff of about 200 bytes, the outbox for that trip is 50,400 x 200 B = about 10 MB before compaction. That fits on device without trouble.
 
@@ -63,7 +63,8 @@ GET  /objects/<object_id>
   reply: { object_id, version, deleted, fields }
 
 GET  /sync/snapshot?page_token=...
-  reply: { objects: [ { object_id, version, deleted } ], next_page_token }
+  reply: { objects: [ { object_id, version, deleted } ], next_page_token,
+           cursor }   (change log position when the snapshot started)
 ```
 
 1. `op_id` is a UUID that the client creates when the user makes the edit. It is the idempotency key, so the same op_id always gets the same answer.
@@ -94,7 +95,7 @@ Server side, as given: each object has `(object_id, version, deleted, fields, up
 
 ## Architecture
 
-**Architecture:** The client has six parts, and only the sync engine talks to the network.
+**Architecture:** The client has five parts, and only the sync engine talks to the network.
 
 ```
  +-----------+     reads/subscribes      +----------------------+
@@ -122,7 +123,7 @@ Server side, as given: each object has `(object_id, version, deleted, fields, up
 
 Request path for one edit:
 
-1. The user types, and the editor debounces for about 2 seconds.
+1. The user types, and the editor saves each change at once. Changes made within about 2 seconds fold into the same unsent outbox row, and the upload waits for that window to close.
 2. The repository opens one SQLite transaction. It updates the `notes` row and appends an `outbox` row with a fresh op_id and the base version from `note_base`. It commits with the write-ahead log flushed, and only then does the UI treat the edit as saved.
 3. The connectivity monitor tells the sync engine that the network is up, or a timer fires.
 4. The push loop reads pending outbox rows in `seq` order, coalesces them, marks them in flight, and sends one batch.
@@ -167,7 +168,7 @@ I choose a server integer version per object, plus a per-field base copy in `not
 Resolution runs field by field:
 
 1. If only one side changed a field, the client takes that side's value.
-2. If both sides changed a short field (title, pinned, folder), the server's value wins, since it was accepted first. I record the losing value in a local history so the user can restore it.
+2. If both sides changed a short field (title, pinned, folder), the local value wins and is pushed again, because it reaches the server later and the last writer wins by server order. I record the overwritten server value in a local history so the user can restore it.
 3. If both sides changed the body, the client runs a three-way text merge (diff3) against the base. Clean merges are pushed again as a new operation with the server's version as base.
 4. If the body merge has overlapping hunks, the client keeps the server copy in place and saves the local text as a "conflict copy" note. It marks the note as conflict, and the UI offers "keep mine", "keep theirs" or "view both".
 5. Tags are a set, so the client merges them as a set union of additions with removals applied from both sides.
@@ -188,7 +189,7 @@ For a delete that races with an update, the four orderings resolve like this:
 For long offline periods, three things can go wrong, and each has a fix:
 
 1. **Outbox growth:** Coalescing collapses the many raw ops into a few hundred net changes, as the scale section showed.
-2. **Stale pull cursor:** The server keeps its change log for 30 days. If the cursor is older, the server returns `cursor_expired`. The client then calls `snapshot`, compares versions for every object, fetches only the changed ones, and rebuilds the cursor. It still pushes its outbox first, so no local edits are lost.
+2. **Stale pull cursor:** The server keeps its change log for 30 days. If the cursor is older, the server returns `cursor_expired`. The client then calls `snapshot`, compares versions for every object, fetches only the changed ones, and saves the snapshot's cursor. The server purges old tombstones, so a synced local note that is missing from the snapshot was deleted, and the client removes it. If a pending update refers to an object the server no longer knows, the client sends the note as a new create so that the text is kept. It still pushes its outbox first, so no local edits are lost.
 3. **Huge first push:** The engine sends batches of 100 ops, and it commits progress after each batch. A crash in the middle resumes from the first unacked row.
 
 ## Trade-offs
@@ -197,7 +198,7 @@ For long offline periods, three things can go wrong, and each has a fix:
 
 1. **Server version versus CRDT:** The integer version keeps the protocol small and easy to reason about. The cost is that body conflicts sometimes need the user. A CRDT would remove that cost but would add metadata to every note and make the server more complex.
 2. **Edit restores a deleted note:** This choice never loses text. The cost is that a deleted note can come back, which can surprise users.
-3. **Server wins on short fields:** This is predictable and needs no trusted device clock. The cost is that the later typist sometimes loses, so I keep a local history to soften it.
+3. **Last writer wins on short fields:** This is predictable and needs no trusted device clock. The cost is that an old offline edit that uploads late can overwrite a newer edit from another device, so I keep a local history to soften it.
 4. **Push before pull:** This order reduces conflicts and wasted downloads. The cost is slightly higher latency before remote changes appear when the outbox is large.
 5. **Coalescing:** It saves battery, data and server load. The cost is that the server does not see the fine-grained history, which matters only if the product needs per-edit audit.
 6. **Thirty-day idempotency retention:** It is cheap enough and covers realistic retries. Ops that were never sent are unaffected by the window. One corner case remains: an op whose response was lost and that is retried after more than 30 days misses the duplicate check. Its base version is then older than the version its own first write produced, so the server reports a conflict. The three-way merge sees that the server copy already equals the local copy and resolves it with no user prompt.
@@ -240,7 +241,7 @@ Alerts would fire on a rise in p99 edit-to-ack time, a jump in failed rows after
 
 3. **How do versions work, and how is a conflict detected?** Each object has a server integer version. Every write carries the base version it was made against. If the base version is older than the current version, the server rejects the write and returns its current copy, which is optimistic concurrency control.
 
-4. **How do you resolve a conflict?** The client runs a three-way merge field by field, using `note_base` as the common ancestor. Non-overlapping changes merge automatically. Overlapping short fields take the server's value, and overlapping body edits get a diff3 merge or, if that fails, a conflict copy and a prompt to the user.
+4. **How do you resolve a conflict?** The client runs a three-way merge field by field, using `note_base` as the common ancestor. Non-overlapping changes merge automatically. Overlapping short fields take the later write, which is the local value being pushed, and overlapping body edits get a diff3 merge or, if that fails, a conflict copy and a prompt to the user.
 
 5. **What happens after a very long offline period?** The client coalesces the outbox, pushes in batches of 100, and commits progress after each batch. If the pull cursor has expired, it uses snapshot reconciliation by version. The user's offline work is never dropped, because the outbox is pushed before any rebuild.
 

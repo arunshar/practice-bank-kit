@@ -34,13 +34,13 @@ The report gives no example. The two traces below were constructed for this bank
 
 **One room, with a repeated action and a crash:**
 
-| Arrival | Epoch | Player | Client number | Result |
-|---|---|---|---|---|
-| 1 | 7 | A | 41 | accepted as server event 900 |
-| 2 | 7 | B | 18 | accepted as server event 901 |
-| 3 | 7 | A | 41 | ignored, because number 41 was already used |
-| 4 | none | none | none | the server crashes, and a new server takes the room with epoch 8 |
-| 5 | 7 | B | 19 | rejected, because epoch 7 is old, so B reconnects and gets a full snapshot |
+| Arrival | Player | Client number | Result |
+|---|---|---|---|
+| 1 | A | 41 | accepted as server event 900 |
+| 2 | B | 18 | accepted as server event 901 |
+| 3 | A | 41 | ignored, because number 41 was already used |
+| 4 | none | none | the server crashes, and a new server takes the room |
+| 5 | B | 19 | rejected, because B has not joined the new server yet, so B reconnects and gets a full snapshot |
 
 ## Constraints
 

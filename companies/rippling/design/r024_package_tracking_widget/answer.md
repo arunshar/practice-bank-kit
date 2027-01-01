@@ -63,8 +63,8 @@ Polling all 100M undelivered shipments every 15 minutes would need 100M x 96 / 8
 
 ```text
 GET /v1/widget/shipments?limit=5
-    If-None-Match: "v182"
-    -> 304, or 200 with ETag "v183"
+    If-None-Match: "v182-7"
+    -> 304, or 200 with ETag "v183-7"       version and count of visible items
     { "version": 183,
       "items": [ { "shipment_id": "s_91",
                    "carrier": {"id": "A", "name": "Carrier A"},
@@ -179,7 +179,7 @@ Suppression                               partition: user_id
 5. The shipment service upserts `Package`, `UserShipment`, `ShipmentMessage` and `PackageWatcher`. It then marks the user's view dirty.
 6. The view builder writes the new document, updates the cache, and sends a small version notice to open clients.
 
-**Read path:** The API reads one document by `user_id` from the cache, or from the view store after a miss. It drops items whose `visible_until` has passed, returns the top five, and answers. It never scans mail and never calls a carrier. A user with no shipments gets a cached empty document, because that is the common case.
+**Read path:** The API reads one document by `user_id` from the cache, or from the view store after a miss. It drops items whose `visible_until` has passed, returns the top five, and answers. The ETag combines the version with the number of items that are still visible. An expired row therefore changes the ETag, and the client does not get a 304. It never scans mail and never calls a carrier. A user with no shipments gets a cached empty document, because that is the common case.
 
 **Deep dives:**
 

@@ -1,0 +1,11 @@
+{
+  "id": "g147",
+  "slug": "insert_and_find_ranked_value",
+  "kind": "coding",
+  "title": "Class that inserts numbers and returns the value at any rank from the top",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a sorted list, so a find is one index lookup in O(1) and an insert is a binary search plus an O(n) shift. When inserts are also frequent, an AVL tree with subtree sizes gives O(log d) for both, where d is the number of distinct values ever inserted."
+}

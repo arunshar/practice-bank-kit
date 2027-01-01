@@ -52,7 +52,7 @@ Write these parts:
 - `PaymentProcessor.execute(fields) -> str` handles one command and returns its output line.
 - `PaymentProcessor.payment(payment_id) -> dict` returns the fields `payer`, `payee`, `state`, `amount`, `approved`, `captured` and `refunded`. It raises `ValueError` for an unknown id.
 - `process_commands(commands) -> list[str]` runs a list of commands on a new default processor.
-- `process_lines(lines) -> list[str]` does the same for text lines and skips blank lines.
+- `process_lines(lines) -> list[str]` does the same for text lines and skips blank lines. A line with a quote that is not closed gives `ERROR - MALFORMED_COMMAND`.
 
 ## Examples
 

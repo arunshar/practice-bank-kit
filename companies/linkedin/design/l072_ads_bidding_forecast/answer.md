@@ -160,7 +160,7 @@ The step size k is small, and the change per minute is limited to about 10%. Whe
 
 The first target curve is a straight line over the day. Case 1 shows why that fails. At 12:00 the straight line wants $600, the campaign has spent $600, and the pacer does nothing. However, 60% of the traffic is still to come. Suppose a multiplier of 0.8 would spend $900 on that remaining traffic. The 12:00 to 18:00 block alone would then take 900 x 40 / 60 = $600, and the budget would run out at 18:00.
 
-The pacer does react later. By 15:00 the campaign would have spent about $900 against a line of $750, so the rule starts to lower the multiplier in the middle of the peak. The correction is late and sharp. The campaign pays more early in the afternoon and then bids too low for the traffic that remains.
+The pacer does react later. The error turns negative just after noon, but it starts near zero and the step size k is small, so the multiplier falls slowly at first. Without a correction, the campaign would have spent about $900 by 15:00 against a line of $750, so the correction builds up during the peak. The correction is late and sharp. The campaign pays more early in the afternoon and then bids too low for the traffic that remains.
 
 A curve that follows forecast traffic has a target of 1,200 x 40% = $480 at noon. It shows at once that the campaign is $120 ahead. This is the first real use of an ML forecast, and the rule stays unchanged.
 

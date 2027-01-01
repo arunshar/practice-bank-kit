@@ -1,0 +1,11 @@
+{
+  "id": "g133",
+  "slug": "hidden_word_position_queries",
+  "kind": "coding",
+  "title": "Identify a hidden five-letter word with the fewest position-and-letter questions",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Without a list, ask letters from common to rare at each position, which needs at most 125 calls and is optimal in the worst case. With C candidates, ask the position and letter that split them most evenly, in at most min(C-1, 125) calls and O(C log C + Cq) expected time for q calls."
+}

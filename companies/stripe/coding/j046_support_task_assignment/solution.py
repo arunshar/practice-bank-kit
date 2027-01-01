@@ -1,278 +1,299 @@
-"""Worker task assignment on a support platform, in four parts and three variants."""
+"""Worker task assignment on a support platform, in four steps and four variants."""
 
 from __future__ import annotations
 
 import heapq
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any, NamedTuple, Optional
 
 
-@dataclass(frozen=True)
-class Worker:
-    """One support worker.
-
-    max_tasks is the most tasks the worker may hold, and None means no limit.
-    shift is (start, end) in minutes, and None means that the worker is always on shift.
-    """
-
+class _Worker(NamedTuple):
     name: str
-    skills: frozenset[str] | set[str] = frozenset()
-    max_tasks: int | None = None
-    shift: tuple[int, int] | None = None
+    skills: frozenset[str]  # one specialty in the base problem, and several in Variant 3
+    max_tasks: Optional[int]
 
 
-@dataclass(frozen=True)
-class Task:
-    """One support task.
-
-    effort is a positive whole number that is added to the load of the chosen worker.
-    An empty account means that the account is unknown.
-    minute is the arrival time, and only assign_with_shifts reads it.
-    """
-
+class _Task(NamedTuple):
     task_id: str
-    effort: int = 1
-    skills: frozenset[str] | set[str] = frozenset()
-    account: str = ""
-    minute: int = 0
+    duration: int
+    required: Optional[frozenset[str]]  # None means that the task has no skill rule
+    account: Optional[str]  # None means that the account is unknown
 
 
-def assign_least_busy(workers: Sequence[Worker], tasks: Sequence[Task]) -> list[str | None]:
-    """Part 1: return the worker name for each task, in task order.
+# ---------- reading and checking the input ----------
 
-    Only the load decides, and the earlier worker in the input wins a tie.
-    An entry is None when nobody can take the task. Bad input raises ValueError.
+
+def _check_int(value: object, minimum: int, label: str) -> int:
+    # bool is a subclass of int, so it needs its own test.
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{label} must be a whole number of at least {minimum}: {value!r}")
+    return value
+
+
+def _check_name(value: object, label: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{label} must be text that is not empty: {value!r}")
+    return value
+
+
+def _read_skills(value: object) -> frozenset[str]:
+    # A plain string would silently become a set of single letters.
+    if not isinstance(value, (list, tuple, set, frozenset)):
+        raise ValueError(f"expected a list of skills: {value!r}")
+    return frozenset(_check_name(skill, "a skill") for skill in value)
+
+
+def _read_workers(workers: Sequence[Any], several_skills: bool = False) -> list[_Worker]:
+    staff: list[_Worker] = []
+    seen: set[str] = set()
+    for row in workers:
+        row = {"name": row} if isinstance(row, str) else row
+        name = _check_name(row["name"], "a worker name")
+        if name in seen:
+            raise ValueError(f"repeated worker name: {name!r}")
+        seen.add(name)
+        limit = None
+        if several_skills:
+            skills = _read_skills(row["specialties"])
+            if row.get("maxTasks") is not None:
+                limit = _check_int(row["maxTasks"], 0, "maxTasks")
+        else:
+            skills = _read_skills([row["specialty"]] if "specialty" in row else [])
+        staff.append(_Worker(name, skills, limit))
+    return staff
+
+
+def _read_task(row: dict) -> _Task:
+    task_id = _check_name(row["id"], "a task id")
+    duration = _check_int(row["duration"], 0, "duration")
+    required = None
+    if "requiredSpecialties" in row:
+        required = _read_skills(row["requiredSpecialties"])
+    return _Task(task_id, duration, required, row.get("accountId") or None)
+
+
+def _read_tasks(tasks: Sequence[dict]) -> list[_Task]:
+    result = [_read_task(row) for row in tasks]
+    if len({task.task_id for task in result}) != len(result):
+        raise ValueError("repeated task id")
+    return result
+
+
+def _read_events(events: Iterable[dict], staff: list[_Worker], with_status: bool = False
+                 ) -> dict[int, list[tuple[int, bool]]]:
+    """Group the events as {task index: [(worker position, is online afterwards)]}."""
+    position = {worker.name: i for i, worker in enumerate(staff)}
+    grouped: dict[int, list[tuple[int, bool]]] = {}
+    for event in events:
+        if event["worker"] not in position:
+            raise ValueError(f"unknown worker: {event['worker']!r}")
+        status = event["status"] if with_status else "offline"
+        if status not in ("online", "offline"):
+            raise ValueError(f"unknown status: {status!r}")
+        index = _check_int(event["afterTaskIndex"], 0, "afterTaskIndex")
+        grouped.setdefault(index, []).append((position[event["worker"]], status == "online"))
+    return grouped
+
+
+# ---------- the four steps ----------
+
+
+def assign_tasks(
+    workers: Sequence[Any], tasks: Sequence[dict], offlineEvents: Sequence[dict] = ()
+) -> list[dict]:
+    """Return {"taskId", "worker"} for each task that somebody can take, in task order.
+
+    A worker is a name or {"name", "specialty"}. A task that nobody can take is
+    left out. Bad input raises ValueError.
     """
-    return _assign_batch(workers, tasks)
+    staff, jobs = _read_workers(workers), _read_tasks(tasks)
+    leaving = _read_events(offlineEvents, staff)
+    loads = [0] * len(staff)
+    online = [True] * len(staff)
+    specialty_of = [next(iter(worker.skills), None) for worker in staff]
 
+    # One heap of (load, position) per specialty, so each worker is in exactly one heap.
+    # A stored load may be old, but it is never above the real one, because loads only grow.
+    heaps: dict[Optional[str], list[tuple[int, int]]] = {}
+    for i, specialty in enumerate(specialty_of):
+        heaps.setdefault(specialty, []).append((0, i))  # equal loads, so this is a heap
 
-def assign_with_skills(workers: Sequence[Worker], tasks: Sequence[Task]) -> list[str | None]:
-    """Part 2: as Part 1, but the worker must have every skill that the task needs."""
-    return _assign_batch(workers, tasks, use_skills=True)
+    def lightest(heap: list[tuple[int, int]]) -> Optional[int]:
+        while heap:
+            load, i = heap[0]
+            if not online[i]:
+                heapq.heappop(heap)  # nobody comes back, so drop the entry for good
+            elif load != loads[i]:
+                heapq.heapreplace(heap, (loads[i], i))  # refresh an old entry
+            else:
+                return i
+        return None
 
+    # account -> specialty -> the last worker with that specialty who got a task of the account.
+    # Two online workers with one specialty never share an account, because the second one
+    # is chosen only when the first one is gone.
+    handlers: dict[str, dict[Optional[str], int]] = {}
+    answer: list[dict] = []
+    for index, task in enumerate(jobs):
+        # Apply the events of the task before this one here, at the top of the loop. Code at
+        # the bottom would miss them when that task was skipped.
+        for i, _ in leaving.get(index - 1, ()):
+            online[i] = False
+        groups = heaps.keys() if task.required is None else heaps.keys() & task.required
 
-def assign_with_affinity(workers: Sequence[Worker], tasks: Sequence[Task]) -> list[str | None]:
-    """Part 3: as Part 2, but qualified workers who handled the account before come first."""
-    return _assign_batch(workers, tasks, use_skills=True, use_affinity=True)
+        known = handlers.get(task.account, {}) if task.account else {}
+        candidates = [known[g] for g in groups if g in known and online[known[g]]]
+        if not candidates:
+            tops = (lightest(heaps[g]) for g in groups)
+            candidates = [i for i in tops if i is not None]
+        if not candidates:
+            continue
+        chosen = min(candidates, key=lambda i: (loads[i], i))
 
-
-def assign_with_limits(workers: Sequence[Worker], tasks: Sequence[Task]) -> list[str | None]:
-    """Part 4: as Part 3, but a worker who already holds max_tasks tasks is skipped."""
-    return _assign_batch(workers, tasks, use_skills=True, use_affinity=True, use_limits=True)
-
-
-def assign_with_affinity_gap(
-    workers: Sequence[Worker], tasks: Sequence[Task], max_gap: int
-) -> list[str | None]:
-    """Variant 1: as Part 4, but affinity has a limit.
-
-    An earlier handler comes first only when their load is at most max_gap above
-    the smallest load among the workers who can take the task.
-    A negative or non-integer max_gap raises ValueError.
-    """
-    _check_int(max_gap, 0, "max_gap")
-    return _assign_batch(
-        workers, tasks, use_skills=True, use_affinity=True, use_limits=True, max_gap=max_gap
-    )
-
-
-def assign_with_shifts(workers: Sequence[Worker], tasks: Sequence[Task]) -> list[str | None]:
-    """Variant 2: as Part 4, but a worker is also skipped outside their shift.
-
-    A shift (start, end) includes minute start and excludes minute end.
-    """
-    staff = _check_workers(workers)
-    _check_tasks(tasks)
-    state = _State(staff)
-    answer: list[str | None] = []
-    for task in tasks:
-        on_shift = (
-            i
-            for i, worker in enumerate(staff)
-            if worker.shift is None or worker.shift[0] <= task.minute < worker.shift[1]
-        )
-        chosen = state.best_of(on_shift, task)
-        if chosen is not None:
-            state.give(chosen, task)
-        answer.append(None if chosen is None else staff[chosen].name)
+        loads[chosen] += task.duration
+        if task.account:
+            handlers.setdefault(task.account, {})[specialty_of[chosen]] = chosen
+        answer.append({"taskId": task.task_id, "worker": staff[chosen].name})
     return answer
 
 
-class SupportDesk:
-    """Variant 3: the rules of Part 4 on a live desk, where tasks also finish."""
+# ---------- variants ----------
 
-    def __init__(self, workers: Sequence[Worker]) -> None:
-        """Start with every worker available and idle. Bad workers raise ValueError."""
-        self._staff = _check_workers(workers)
-        self._state = _State(self._staff)
-        self._index = {worker.name: i for i, worker in enumerate(self._staff)}
-        self._available = [True] * len(self._staff)
-        self._open: dict[str, tuple[int, int]] = {}  # task id -> (worker index, effort)
+
+class _State:
+    """Loads, task counts and account history for a fixed list of workers."""
+
+    def __init__(self, staff: list[_Worker]) -> None:
+        self.staff = staff
+        self.loads = [0] * len(staff)
+        self.counts = [0] * len(staff)
+        self.online = [True] * len(staff)
+        self.history: set[tuple[int, str]] = set()  # (worker position, account)
+
+    def knows(self, i: int, account: Optional[str]) -> bool:
+        return account is not None and (i, account) in self.history
+
+    def give(self, i: int, task: _Task) -> None:
+        self.loads[i] += task.duration
+        self.counts[i] += 1
+        if task.account is not None:
+            self.history.add((i, task.account))
+
+    def has_any_skill(self, i: int, task: _Task) -> bool:
+        return task.required is None or not task.required.isdisjoint(self.staff[i].skills)
+
+    def choose(self, task: _Task, able: Callable[[int, _Task], bool],
+               max_gap: Optional[int] = None) -> Optional[int]:
+        """Scan everybody: earlier handler first, then load, then list order."""
+        group = [i for i in range(len(self.staff)) if self.online[i] and able(i, task)]
+        if not group:
+            return None
+        ceiling = None if max_gap is None else min(self.loads[i] for i in group) + max_gap
+
+        def key(i: int) -> tuple[bool, int, int]:
+            close = ceiling is None or self.loads[i] <= ceiling
+            return not (close and self.knows(i, task.account)), self.loads[i], i
+
+        return min(group, key=key)
+
+
+def _run(state: _State, jobs: list[_Task], events: dict[int, list[tuple[int, bool]]],
+         able: Callable[[int, _Task], bool], max_gap: Optional[int] = None) -> list[dict]:
+    answer = []
+    for index, task in enumerate(jobs):
+        for i, is_online in events.get(index - 1, ()):
+            state.online[i] = is_online
+        chosen = state.choose(task, able, max_gap)
+        if chosen is not None:
+            state.give(chosen, task)
+            answer.append({"taskId": task.task_id, "worker": state.staff[chosen].name})
+    return answer
+
+
+def assign_with_status_events(
+    workers: Sequence[Any], tasks: Sequence[dict], status_events: Sequence[dict]
+) -> list[dict]:
+    """Return the same list as assign_tasks when workers can also come back (Variant 1).
+
+    An event is {"worker", "afterTaskIndex", "status"}, and the status is
+    "online" or "offline". Events after the same task apply in list order.
+    """
+    state = _State(_read_workers(workers))
+    jobs = _read_tasks(tasks)
+    return _run(state, jobs, _read_events(status_events, state.staff, True), state.has_any_skill)
+
+
+def assign_with_affinity_gap(
+    workers: Sequence[Any], tasks: Sequence[dict], offlineEvents: Sequence[dict], max_gap: int
+) -> list[dict]:
+    """Return the same list as assign_tasks when affinity has a limit (Variant 2).
+
+    An earlier handler comes first only when their load is at most max_gap above
+    the smallest load among the workers who can take the task.
+    """
+    _check_int(max_gap, 0, "max_gap")
+    state = _State(_read_workers(workers))
+    jobs = _read_tasks(tasks)
+    return _run(state, jobs, _read_events(offlineEvents, state.staff), state.has_any_skill, max_gap)
+
+
+def assign_with_limits(workers: Sequence[dict], tasks: Sequence[dict]) -> list[dict]:
+    """Return the list when a worker needs every skill and has a task limit (Variant 3).
+
+    A worker is {"name", "specialties", "maxTasks"}. A maxTasks of None, or a
+    missing one, means that there is no limit.
+    """
+    state = _State(_read_workers(workers, several_skills=True))
+
+    def able(i: int, task: _Task) -> bool:
+        limit = state.staff[i].max_tasks
+        has_room = limit is None or state.counts[i] < limit
+        return has_room and (task.required or frozenset()) <= state.staff[i].skills
+
+    return _run(state, _read_tasks(tasks), {}, able)
+
+
+class SupportDesk:
+    """Variant 4: the rules of Step 4 on a live desk, where tasks also finish."""
+
+    def __init__(self, workers: Sequence[Any]) -> None:
+        """Start with every worker online and idle. Bad workers raise ValueError."""
+        self._state = _State(_read_workers(workers))
+        self._position = {worker.name: i for i, worker in enumerate(self._state.staff)}
+        self._open: dict[str, tuple[int, int]] = {}  # task id -> (worker position, duration)
         self._used_ids: set[str] = set()
 
-    def assign(self, task: Task) -> str | None:
+    def assign(self, task: dict) -> Optional[str]:
         """Give the task to a worker and return the name, or None when nobody can take it.
 
         An id that was assigned before raises ValueError. An unassigned task may be retried.
         """
-        _check_tasks([task])
-        if task.task_id in self._used_ids:
-            raise ValueError(f"task id was already assigned: {task.task_id!r}")
-        candidates = (i for i, free in enumerate(self._available) if free)
-        chosen = self._state.best_of(candidates, task)
+        job = _read_task(task)
+        if job.task_id in self._used_ids:
+            raise ValueError(f"task id was already assigned: {job.task_id!r}")
+        chosen = self._state.choose(job, self._state.has_any_skill)
         if chosen is None:
             return None
-        self._state.give(chosen, task)
-        self._open[task.task_id] = (chosen, task.effort)
-        self._used_ids.add(task.task_id)
-        return self._staff[chosen].name
+        self._state.give(chosen, job)
+        self._open[job.task_id] = (chosen, job.duration)
+        self._used_ids.add(job.task_id)
+        return self._state.staff[chosen].name
 
     def complete(self, task_id: str) -> None:
-        """Finish an open task and lower the load of its worker by the effort.
+        """Finish an open task and lower the load of its worker by the duration.
 
         An id that is not open raises ValueError. The account history stays.
         """
         if task_id not in self._open:
             raise ValueError(f"task is not open: {task_id!r}")
-        worker, effort = self._open.pop(task_id)
-        self._state.loads[worker] -= effort
-        self._state.counts[worker] -= 1
+        worker, duration = self._open.pop(task_id)
+        self._state.loads[worker] -= duration
 
     def set_available(self, name: str, available: bool) -> None:
         """Turn new tasks on or off for one worker. Open tasks stay with the worker.
 
         An unknown name raises ValueError.
         """
-        if name not in self._index:
+        if name not in self._position:
             raise ValueError(f"unknown worker: {name!r}")
-        self._available[self._index[name]] = bool(available)
-
-
-# ----- private helpers -----
-
-
-class _State:
-    """Loads, task counts and account history for a fixed list of workers."""
-
-    def __init__(self, staff: Sequence[Worker]) -> None:
-        self.staff = staff
-        self.loads = [0] * len(staff)
-        self.counts = [0] * len(staff)
-        self.handlers: dict[str, set[int]] = {}  # account -> workers who handled it
-
-    def has_room(self, i: int) -> bool:
-        limit = self.staff[i].max_tasks
-        return limit is None or self.counts[i] < limit
-
-    def give(self, i: int, task: Task) -> None:
-        self.loads[i] += task.effort
-        self.counts[i] += 1
-        if task.account:
-            self.handlers.setdefault(task.account, set()).add(i)
-
-    def best_of(self, candidates: Iterable[int], task: Task) -> int | None:
-        """Full scan with all four rules: earlier handler, then load, then input order."""
-        known = self.handlers.get(task.account, set()) if task.account else set()
-        able = (
-            i for i in candidates if task.skills <= self.staff[i].skills and self.has_room(i)
-        )
-        return min(able, key=lambda i: (i not in known, self.loads[i], i), default=None)
-
-
-def _assign_batch(
-    workers: Sequence[Worker],
-    tasks: Sequence[Task],
-    *,
-    use_skills: bool = False,
-    use_affinity: bool = False,
-    use_limits: bool = False,
-    max_gap: int | None = None,
-) -> list[str | None]:
-    """Shared engine for tasks that never finish, so loads and counts only grow."""
-    staff = _check_workers(workers)
-    _check_tasks(tasks)
-    state = _State(staff)
-    # One heap of (load, index) per distinct set of needed skills. A stored load may be
-    # out of date, but it is never above the real load, because loads only grow.
-    heaps: dict[frozenset[str], list[tuple[int, int]]] = {}
-
-    def can_take(i: int) -> bool:
-        return not use_limits or state.has_room(i)
-
-    def lightest(heap: list[tuple[int, int]]) -> int | None:
-        while heap:
-            load, i = heap[0]
-            if not can_take(i):
-                heapq.heappop(heap)  # a full worker stays full, so drop the entry for good
-            elif load != state.loads[i]:
-                heapq.heapreplace(heap, (state.loads[i], i))  # refresh an old entry
-            else:
-                return i
-        return None
-
-    answer: list[str | None] = []
-    for task in tasks:
-        needed = frozenset(task.skills) if use_skills else frozenset()
-        if needed not in heaps:
-            group = [(state.loads[i], i) for i, w in enumerate(staff) if needed <= w.skills]
-            heapq.heapify(group)
-            heaps[needed] = group
-        chosen = lightest(heaps[needed])
-        if chosen is None:
-            answer.append(None)
-            continue
-        if use_affinity and task.account:
-            group = state.handlers.get(task.account, set())
-            # A full worker stays full, so each one leaves the group only once.
-            group.difference_update([i for i in group if not can_take(i)])
-            ceiling = None if max_gap is None else state.loads[chosen] + max_gap
-            known = [
-                i
-                for i in group
-                if needed <= staff[i].skills
-                and (ceiling is None or state.loads[i] <= ceiling)
-            ]
-            if known:
-                chosen = min(known, key=lambda i: (state.loads[i], i))
-        state.give(chosen, task)
-        answer.append(staff[chosen].name)
-    return answer
-
-
-def _check_int(value: object, minimum: int, label: str) -> None:
-    # bool is a subclass of int, so it needs its own test.
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{label} must be a whole number of at least {minimum}: {value!r}")
-
-
-def _check_skills(skills: object) -> None:
-    # A plain string would silently become a set of single letters.
-    if not isinstance(skills, (set, frozenset)):
-        raise ValueError(f"skills must be a set of names: {skills!r}")
-
-
-def _check_workers(workers: Sequence[Worker]) -> list[Worker]:
-    seen: set[str] = set()
-    for worker in workers:
-        if not worker.name or worker.name in seen:
-            raise ValueError(f"worker name is empty or repeated: {worker.name!r}")
-        seen.add(worker.name)
-        _check_skills(worker.skills)
-        if worker.max_tasks is not None:
-            _check_int(worker.max_tasks, 0, "max_tasks")
-        if worker.shift is not None:
-            start, end = worker.shift
-            _check_int(start, 0, "shift start")
-            _check_int(end, start, "shift end")
-    return list(workers)
-
-
-def _check_tasks(tasks: Sequence[Task]) -> None:
-    seen: set[str] = set()
-    for task in tasks:
-        if not task.task_id or task.task_id in seen:
-            raise ValueError(f"task id is empty or repeated: {task.task_id!r}")
-        seen.add(task.task_id)
-        _check_skills(task.skills)
-        _check_int(task.effort, 1, "effort")
-        _check_int(task.minute, 0, "minute")
+        self._state.online[self._position[name]] = bool(available)

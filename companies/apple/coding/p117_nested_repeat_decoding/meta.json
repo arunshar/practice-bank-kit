@@ -1,0 +1,11 @@
+{
+  "id": "p117",
+  "slug": "nested_repeat_decoding",
+  "kind": "coding",
+  "title": "Expand a string with nested bracketed repeats",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one output list and a stack of (start, count), and when a bracket closes append count - 1 more copies of the tail: O(N + M) time and space for input length N and output length M."
+}

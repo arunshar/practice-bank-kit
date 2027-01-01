@@ -170,7 +170,7 @@ OR(children), with a min-heap keyed by current id:
 - **Nesting works without extra code:** An AND node can hold OR nodes, because both types expose the same two methods.
 - **AND cost:** Let m be the shorter list and n the longer one. Skipping costs about O(m log(1 + n/m)), and a plain merge costs O(m + n). Skip data lets `advance` pass whole blocks without decoding them.
 - **OR cost:** For P total postings and t terms, the cost is O(P log t).
-- **Early stop:** With newest-first order, a shard stops after K matches. For one 1% word and K = 50, it reads about 50 / 0.01 = 5,000 posts of the 100M.
+- **Early stop:** With newest-first order, a shard stops after K matches. For one 1% word and K = 50, it needs only about 50 postings from that word's list. Those postings span about 50 / 0.01 = 5,000 local ids out of the 100M posts in the shard.
 - **Two words at 1% each:** If the words are independent, 0.01% of posts match. The shard covers about 500,000 local ids to find 50 matches, but it touches only about 5,000 postings in each list.
 - **Worst case:** Two common words that almost never occur together force a scan of both full lists. The term limit and the shard deadline bound this case.
 - **Memory segment:** It is in arrival order, and an edited or late post can carry an old `created_at`. Early stopping would be wrong there. The shard therefore checks every match in this segment, which holds at most 50,000 posts, and keeps the newest K.

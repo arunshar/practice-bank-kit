@@ -69,7 +69,7 @@ The source compares this problem to LeetCode 1277. That number appears to be wro
 
 1. "The letters are mixed, so only the counts matter. I will count each letter first."
 2. "Some letters appear in one word only. For example, `z` gives me the number of zeros at once."
-3. "After I remove zero, two, four, six and eight, the other words get a letter of their own." Write the table on the board.
+3. "After I remove zero, two, four, six and eight, the words one, three, five and seven each have a letter of their own. Once I also remove five, the letter `i` is left only in nine." Write the table on the board.
 4. "I print each digit as many times as I counted it, from 0 to 9. This is linear, and the output alone already needs linear time."
 5. "If the guarantee can fail, I check for negative counts and leftovers." Then trace `owoztneoer`.
 6. "For client words, my table no longer applies. I would test at registration whether the letter-count vectors are independent. Then I would solve the linear equations, or reject the vocabulary and show the conflicting pair."

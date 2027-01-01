@@ -10,9 +10,9 @@
 
 **Bug 1:** `_prime_exponents`, line 33, stops the trial division one step too early.
 
-- **What is wrong:** The loop condition is `divisor * divisor < value`, so the loop ends when the rest of the value is exactly the square of a prime. Line 39 then records that square as if it were one prime with exponent 1. The value 4 becomes `{4: 1}` when it should be `{2: 2}`, and 18 becomes `{2: 1, 9: 1}` when it should be `{2: 1, 3: 2}`. This happens for 18 of the values from 1 to 200, such as 4, 9, 25, 50 and 196. The functions `count_special_subarrays`, `longest_special_subarray` and `count_power_subarrays` all use this helper. `count_special_subarrays_large` has its own sieve, so it is not affected.
-- **Minimal input:** `count_special_subarrays([4])` returns `0`, and the right output is `1`.
-- **Caught by:** In `BaseTask`, the tests `test_examples`, `test_empty_and_single_values`, `test_every_pair_of_values`, `test_matches_divisor_definition`, `test_random_against_brute_force` and `test_odd_powers_differ_from_prime_support` catch it. In `PowerVariant`, `test_example`, `test_power_two_is_the_base_task` and `test_random_against_brute_force` catch it. `LongestVariant.test_random_against_brute_force` also catches it.
+- **What is wrong:** The loop condition is `divisor * divisor < value`, so the loop ends when the rest of the value is exactly the square of a prime. Line 39 then records that square as if it were one prime with exponent 1. The value 4 becomes `{4: 1}` when it should be `{2: 2}`, and 18 becomes `{2: 1, 9: 1}` when it should be `{2: 1, 3: 2}`. This happens for 18 of the values from 1 to 200, such as 4, 9, 25, 50 and 196. The functions `countSpecialSubarrays`, `longest_special_subarray` and `count_power_subarrays` all use this helper. `count_special_subarrays_large` has its own sieve, so it is not affected.
+- **Minimal input:** `countSpecialSubarrays([4])` returns `0`, and the right output is `1`.
+- **Caught by:** In `BaseTask`, the tests `test_examples`, `test_divisor_counts_in_the_source_examples`, `test_ones_create_separate_subarrays`, `test_empty_and_single_values`, `test_every_pair_of_values`, `test_matches_divisor_definition`, `test_random_against_brute_force`, `test_random_values_at_the_length_limit` and `test_odd_powers_differ_from_prime_support` catch it. In `PowerVariant`, `test_example`, `test_power_two_is_the_base_task` and `test_random_against_brute_force` catch it. `LongestVariant.test_random_against_brute_force` also catches it.
 - **Fix:**
 
 ```diff
@@ -26,7 +26,7 @@
 
 - **What is wrong:** The longest subarray that ends at a given place starts at the earliest prefix with the same mask. The code overwrites the stored position at every step, so it measures only the distance to the most recent equal prefix. It returns the largest gap between neighboring equal prefixes.
 - **Minimal input:** `longest_special_subarray([1, 1])` returns `1`, and the right output is `2`. The input `[2, 2, 2, 2]` returns `2`, and the right output is `4`.
-- **Caught by:** `LongestVariant.test_examples_and_edges` and `LongestVariant.test_random_against_brute_force`. The second one also fails because of Bug 1, so it stays red until both are fixed.
+- **Caught by:** `LongestVariant.test_examples_and_edges`, `LongestVariant.test_long_block_of_squares_between_two_primes` and `LongestVariant.test_random_against_brute_force`. The random test also fails because of Bug 1, so it stays red until both are fixed.
 - **Fix:**
 
 ```diff
@@ -84,7 +84,7 @@
 **Correct code that can look wrong:** Do not count these as bugs.
 
 - `_parity_masks` gives bits to primes in the order of a set. That is right, because any fixed one-to-one choice of bits gives the same answer.
-- `count_special_subarrays` adds the matches before it stores the new count. That is right, because the other order would count the empty subarray.
+- `countSpecialSubarrays` adds the matches before it stores the new count. That is right, because the other order would count the empty subarray.
 - `_prime_exponents` also tries divisors that are not prime. That is right, because their prime factors are already divided out.
 - `state += (new_digit - old_digit) << shift` can add a negative number. That is right, because Python shifts negative integers as an exact multiplication by a power of 2.
 - `count_special_subarrays_large` uses random tokens. That is acceptable, because 128 bits keep the chance of any wrong match below $10^{-27}$ for 200000 values.

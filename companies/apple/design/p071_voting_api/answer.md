@@ -48,6 +48,8 @@ Every call carries `Authorization: Bearer <token>`. The server takes the user id
 | Close | `POST /v1/polls/{id}/close` | Creator | 200, or 202 while closing |
 | Read results | `GET /v1/polls/{id}/results` | Depends on visibility | 200 and the counts |
 
+*Response bodies.* The poll body has `id`, `status`, `question` and `options`, and each option has `id` and `text`. The create, edit, publish, close and read details calls return this body. The read details call also adds `viewer_has_voted`. The vote receipt has `vote_id`, `poll_id`, `option_id` and `created_at`. The publish, close and read calls need no request body.
+
 *Create.* The body has `question`, `options`, and the optional fields `closes_at` and `results_visibility`. The last field is `after_close` by default and can be `always`. The server requires 2 to 20 distinct options. It accepts an `Idempotency-Key`, so a retry does not create a second draft.
 
 *Vote.* The body has one field, `option_id`. The key identifies one attempt by the client, and the client reuses it on every retry of that attempt.

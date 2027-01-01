@@ -207,21 +207,21 @@ UPDATE ride_requests
    AND state = 'OPEN' AND version = :expected_version
    AND expires_at > clock_timestamp();          -- must change 1 row
 
-SELECT 1 FROM offers
- WHERE request_id = :r AND driver_id = :d AND state = 'ACTIVE'
-   AND expires_at > clock_timestamp();          -- must return 1 row
-
 UPDATE drivers
    SET state = 'HELD', held_request_id = :r,
        hold_expires_at = clock_timestamp() + interval '15 seconds'
  WHERE driver_id = :d AND state = 'AVAILABLE';  -- must change 1 row
+
+SELECT 1 FROM offers                            -- read after the driver row is locked
+ WHERE request_id = :r AND driver_id = :d AND state = 'ACTIVE'
+   AND expires_at > clock_timestamp();          -- must return 1 row
 INSERT INTO outbox (...);
 COMMIT;                                         -- roll back if any check fails
 ```
 
 If two riders pick driver B, both transactions try to update B's row. The first one commits. The second one then sees `HELD`, changes no rows and rolls back. Its request is still `OPEN`, and that rider is told to pick someone else.
 
-Every transaction locks the request row first and the driver row second. This fixed order prevents a deadlock between a pick and a timeout. The code uses the wall clock (`clock_timestamp()` in PostgreSQL) because `now()` is frozen when the transaction starts, and the transaction may have waited for a lock.
+Every transaction locks the request row first and the driver row second. This fixed order prevents a deadlock between a pick and a timeout. A withdrawal does not touch the request row, but it locks the driver row before it changes the offer. A pick and a withdrawal therefore run one after the other. If the withdrawal commits first, the pick finds no active offer and rolls back. If the pick commits first, the driver is `HELD` for that request, so the service refuses the withdrawal and the app offers a decline. The code uses the wall clock (`clock_timestamp()` in PostgreSQL) because `now()` is frozen when the transaction starts, and the transaction may have waited for a lock.
 
 *3. The driver confirms*
 

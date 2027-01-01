@@ -85,7 +85,7 @@ Entry x044 (javascript_async_basics) holds the full answers to items 5 to 7.
 4. **Fast query:** I set the goal at p95 under 1 second for a 30-day monitoring chart, and under 300 ms for list pages.
 5. **Scope:** The portal records and controls work. Existing platforms run the training jobs and serve the predictions, and the portal calls them through adapters.
 6. **API style:** SDKs and CI jobs use REST. The browser uses a thin GraphQL layer over the same services.
-7. **States:** Approval state lives on the version. The words deployed and production are derived from deployment records, because one version can run in several environments.
+7. **States:** The six state names come from the write-up. Deciding what each one means is part of the design. One version can run in several environments at the same time.
 8. **Approval:** Production needs an approval from someone other than the requester. Dev and stage need none.
 9. **Metric rule:** One run, metric name and step hold one value. If a client sends that step again, the last write wins.
 10. **Freshness:** Logged metrics may appear a few seconds late. Approvals and deployment changes must be visible at once.

@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 4,
-  "one_line": "Walk the recorded and live responses side by side to map old ids to new ones, then swap whole-word ids in later URLs and bodies with one lookup each, and block requests whose id was lost. Expected O(S) time for S total characters, plus one call per request that is not blocked."
+  "one_line": "Send the five requests in order, take the new id from the first successful response, and replace the old id only where a whole URL path segment or a whole JSON string value equals it: O(S + W) processing for S input and W output characters, plus one call per request."
 }

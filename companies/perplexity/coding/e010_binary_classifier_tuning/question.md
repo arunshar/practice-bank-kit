@@ -61,7 +61,7 @@ The source has no example. All of these are mine.
 - The round lasts 60 minutes. Agree on the metric in the first five.
 - There are at most a few hundred rows and a few features here. The whole test file should finish in under 10 seconds.
 - Features are finite numbers. Missing values and text columns are a follow-up.
-- Multiplying one column by a nonzero constant, in training and in prediction, must leave the predictions of every default candidate unchanged to about six decimals.
+- Multiplying one column by a nonzero constant, in training and in prediction, must leave the predictions of every default candidate unchanged to about six decimals. The one exception is a model that has to break an exact tie between training rows, because rounding can change which row wins.
 - The same inputs and the same seed give the same report.
 
 ## Variants

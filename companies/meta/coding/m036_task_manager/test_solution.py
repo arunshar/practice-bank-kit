@@ -110,6 +110,42 @@ def brute_report(tasks):
     return out
 
 
+def brute_hierarchy(tasks):
+    """Order every pair of listed tasks from the rules, without walking a tree."""
+    flat = brute_flat(tasks)
+    rank = {t.task_id: i for i, t in enumerate(flat)}
+    by_id = {t.task_id: t for t in flat}
+
+    def line_of(t):
+        """The listed tasks from the top level down to t, following direct parents only."""
+        line = [t]
+        while line[0].parent_id in by_id:
+            line.insert(0, by_id[line[0].parent_id])
+        return line
+
+    def child_goes_first(child, parent):
+        if child.due_date is not None and parent.due_date is None:
+            return True
+        return None not in (child.due_date, parent.due_date) and child.due_date < parent.due_date
+
+    def goes_before(a, b):
+        line_a, line_b = line_of(a), line_of(b)
+        shared = 0
+        while (shared < min(len(line_a), len(line_b))
+               and line_a[shared] is line_b[shared]):
+            shared += 1
+        if shared == len(line_a):  # a is above b
+            return not child_goes_first(line_b[shared], a)
+        if shared == len(line_b):  # b is above a
+            return child_goes_first(line_a[shared], b)
+        return rank[line_a[shared].task_id] < rank[line_b[shared].task_id]
+
+    result = [None] * len(flat)
+    for t in flat:
+        result[sum(goes_before(o, t) for o in flat if o is not t)] = t
+    return result
+
+
 def brute_tree(tasks, by_group):
     by_id = {t.task_id: t for t in tasks}
     flat = brute_flat(tasks)
@@ -155,6 +191,8 @@ class FlatListTests(unittest.TestCase):
     def test_empty(self):
         manager = TaskManager()
         self.assertEqual(manager.prioritized_tasks(), [])
+        self.assertEqual(manager.hierarchical_tasks(), [])
+        self.assertEqual(printed(manager.print_hierarchical_tasks), "")
         self.assertEqual(manager.task_tree(), [])
         self.assertEqual(manager.task_tree_by_urgency(), [])
         self.assertEqual(printed(manager.print_prioritized_tasks), "")
@@ -289,6 +327,106 @@ class SourceInterfaceTests(unittest.TestCase):
         out = report_from_text(text).splitlines()
         self.assertEqual(len(out), size)
         self.assertEqual(out[-1], "Task ID: 99999, Description: t99999")
+
+
+class HierarchyTests(unittest.TestCase):
+    def order(self, *tasks):
+        return ids(TaskManager(tasks).hierarchical_tasks())
+
+    def test_example_order_and_lines(self):
+        manager = build(example_tasks())
+        self.assertEqual(ids(manager.hierarchical_tasks()), [3, 2, 9, 7, 5, 10, 8])
+        self.assertEqual(printed(manager.print_hierarchical_tasks), (
+            "Task ID: 3, Description: Fix login, parent: Launch site\n"
+            "Task ID: 2, Description: Write copy, parent: Launch site\n"
+            "Task ID: 9, Description: Fix login, parent: Draft title\n"
+            "Task ID: 7, Description: Draft title, parent: Write copy\n"
+            "Task ID: 5, Description: Order snacks\n"
+            "Task ID: 10, Description: Call vendor, parent: Tidy wiki\n"
+            "Task ID: 8, Description: Tidy wiki\n"
+        ))
+
+    def test_four_date_cases_for_one_child(self):
+        cases = [
+            (day(1), day(2), [2, 1]), (day(2), day(2), [1, 2]), (day(3), day(2), [1, 2]),
+            (day(3), None, [2, 1]), (None, day(2), [1, 2]), (None, None, [1, 2]),
+        ]
+        for child_due, parent_due, expected in cases:
+            with self.subTest(child=child_due, parent=parent_due):
+                self.assertEqual(self.order(
+                    Task(1, "P", 9, parent_due), Task(2, "C", 1, child_due, True, parent_id=1)),
+                    expected)
+
+    def test_children_on_both_sides_keep_the_flat_order(self):
+        self.assertEqual(self.order(
+            Task(1, "P", 1, day(10)), Task(2, "late", 2, day(20), parent_id=1),
+            Task(3, "undated", 3, parent_id=1), Task(4, "early", 4, day(9), parent_id=1),
+            Task(5, "same day", 5, day(10), parent_id=1),
+            Task(6, "first", 6, day(9), True, parent_id=1)), [6, 4, 1, 5, 2, 3])
+
+    def test_same_rules_at_every_level(self):
+        # Task 3 is earlier than task 1, but it is compared only with its own parent, task 2.
+        self.assertEqual(self.order(
+            Task(1, "A", 1, day(10)), Task(2, "B", 2, day(20), parent_id=1),
+            Task(3, "C", 3, day(1), parent_id=2), Task(4, "D", 4, day(25), parent_id=2),
+            Task(5, "E", 5, day(5))), [5, 1, 3, 2, 4])
+
+    def test_group_of_an_early_child_stays_together(self):
+        self.assertEqual(self.order(
+            Task(1, "A", 1, day(5)), Task(2, "B", 2, day(1), parent_id=1),
+            Task(3, "C", 3, day(30), parent_id=2), Task(4, "D", 4, day(2))), [4, 2, 3, 1])
+
+    def test_child_of_an_unlisted_parent_is_top_level(self):
+        hidden = [
+            Task(2, "B", 2, day(3), completed=True, parent_id=1),
+            Task(2, "B", 2, day(3), assignee="Bo", parent_id=1),
+            Task(2, "A", 2, day(9), parent_id=1),  # a dropped duplicate of task 1
+        ]
+        for middle in hidden:
+            with self.subTest(middle=middle):
+                self.assertEqual(self.order(
+                    Task(1, "A", 1, day(9)), middle, Task(3, "C", 3, day(20), parent_id=2),
+                    Task(4, "D", 4, day(10)), Task(5, "E", 5, day(15), parent_id=1)),
+                    [1, 5, 4, 3])
+
+    def test_cycle_is_rejected(self):
+        with self.assertRaises(ValueError):
+            TaskManager([Task(1, "A", 1, parent_id=2), Task(2, "B", 2, parent_id=1)])
+
+    def test_deep_chains_in_both_directions(self):
+        size = 20000
+        undated = [Task(i, f"t{i}", i, parent_id=i - 1 if i else None) for i in range(size)]
+        self.assertEqual(self.order(*undated), list(range(size)))
+        start = date(2026, 1, 1).toordinal()
+        earlier = [Task(i, f"t{i}", i, date.fromordinal(start + size - i),
+                        parent_id=i - 1 if i else None) for i in range(size)]
+        self.assertEqual(self.order(*earlier), list(range(size))[::-1])
+
+    def test_groups_follow_changes_of_the_parent(self):
+        manager = TaskManager([
+            Task(1, "P", 1, day(9), assignee="Ana"), Task(2, "early", 2, day(3), parent_id=1),
+            Task(3, "late", 3, day(12), parent_id=1), Task(4, "other", 4, day(10))])
+        self.assertEqual(ids(manager.hierarchical_tasks()), [2, 4, 3])
+        manager.assign_task(1, None)  # the parent is listed again and collects its children
+        self.assertEqual(ids(manager.hierarchical_tasks()), [2, 1, 3, 4])
+        manager.add_task(Task(5, "first", 5, day(1), parent_id=3))
+        self.assertEqual(ids(manager.hierarchical_tasks()), [2, 1, 5, 3, 4])
+        manager.complete_task(3)
+        self.assertEqual(ids(manager.hierarchical_tasks()), [5, 2, 1, 4])
+
+    def test_a_wide_group_splits_on_the_due_date_only(self):
+        # The children differ in every sort field, but only the date picks the side.
+        tasks = [Task(0, "P", 50, day(15), high_priority=False)]
+        for i in range(1, 29):
+            tasks.append(Task(i, f"c{i}", 100 - i, day(i), high_priority=i % 2 == 0, parent_id=0))
+        order = self.order(*tasks)
+        self.assertEqual(order, [*range(1, 15), 0, *range(15, 29)])
+
+    def test_listing_changes_nothing(self):
+        manager = build(example_tasks())
+        flat = manager.prioritized_tasks()
+        manager.hierarchical_tasks()
+        self.assertEqual(manager.prioritized_tasks(), flat)
 
 
 class TreeTests(unittest.TestCase):
@@ -427,6 +565,7 @@ class RandomizedTests(unittest.TestCase):
                 self.assertEqual(report_from_text(as_text(tasks)), brute_report(tasks))
             count = rng.randint(0, 15)
             self.assertEqual(manager.top_prioritized_tasks(count), flat[:count])
+            self.assertEqual(manager.hierarchical_tasks(), brute_hierarchy(tasks))
             self.assertEqual(shape(manager.task_tree()), brute_tree(tasks, False))
             self.assertEqual(shape(manager.task_tree_by_urgency()), brute_tree(tasks, True))
 

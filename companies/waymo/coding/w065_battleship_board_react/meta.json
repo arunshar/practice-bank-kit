@@ -1,0 +1,11 @@
+{
+  "id": "w065",
+  "slug": "battleship_board_react",
+  "kind": "coding",
+  "title": "Battleship board in React with ship status",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep only the marker grid as state, cycle one cell per click through a next-state table and derive each ship's sunk status from the markers: O(1) per click in the Python model and O(K + S) per status for K ships and S ship cells, with an O(1) expected counter variant."
+}

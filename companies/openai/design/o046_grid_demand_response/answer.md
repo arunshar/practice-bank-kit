@@ -2,7 +2,9 @@
 
 **Short version:** Keep two separate paths. The control path stores policies and turns them into one versioned desired state per device. A device pulls the latest state when it reconnects, so it never replays old commands. The telemetry path assumes that every message can be late or repeated, so every write is an overwrite by key. A device keeps itself safe without the cloud, and the service says "unknown" when it does not know.
 
-**Plan for 60 minutes:** Spend 7 minutes on scope, 5 on arithmetic, 6 on the API and data, 12 on the diagram, 22 on deep dives, and 8 on failures and questions. Do not draw before the scope is agreed. One candidate in the reports was interrupted and asked to start again for jumping into a design too early.
+**Plan for 60 minutes:** Spend 7 minutes on scope, 5 on arithmetic, 6 on the API and data, 12 on the diagram, 22 on deep dives, and 8 on failures and questions. Do not draw before the scope is agreed. One candidate in the reports was interrupted and asked to start again for jumping into a design too early. Some interviewers say very little, so after each part I name two possible next topics, ask which one matters more, and continue with my own choice if no answer comes.
+
+**First decision:** I ask whether an outside request starts a reduction (Form A) or whether the system detects the overload itself (Form B). Form B adds a control loop on top, and the delivery to devices stays the same. The sections below follow Form A, and deep dive 7 adds the loop.
 
 ## **Clarify:**
 
@@ -13,7 +15,8 @@
 | What does "reduce" mean? | It means a percentage below the device's baseline for that hour. |
 | Must the reduction happen? | No. It is a request, and local safety wins. |
 | How many devices are there, and how often do they report? | There are 10 million devices, and each one reports once a minute. |
-| How fast must control be? | Online devices get a policy within 60 seconds at the 99th percentile. |
+| How fast must control be? | Online devices get a policy within 60 seconds at the 99th percentile. In Form B, measured demand falls within 2 minutes after it crosses the warning level. |
+| Which limits does each device have? | A charger has a deadline and an amount of energy still needed. A refrigerator has a safe temperature range. |
 | How long do outages last? | Most last minutes. The device buffer covers 7 days. |
 | Does this replace grid protection? | No. Local equipment that reacts in milliseconds does that. |
 
@@ -78,6 +81,7 @@ GET   /v1/policies/{id}/status -> counts per state, coverage, estimated MW
 GET   /v1/policies/{id}/devices?state=UNKNOWN&cursor=...
 GET   /v1/usage?region=&device_type=&start=&end=&resolution=1m&metric=power|energy
 GET   /v1/usage/stream?region=&device_type=           (server-sent events)
+GET   /v1/devices/{id}/usage?start=&end=              (one device)
 POST  /v1/policies:dryRun      -> matched devices and expected MW
 ```
 
@@ -91,6 +95,8 @@ POST  /v1/policies:dryRun      -> matched devices and expected MW
 device -> hello      {device_id, session_id, applied_version, clock, buffer_depth}
 server -> desired    {epoch, version, issued_at, segments: [{from, to, mode, cap_w, policy_ids}], signature}
 device -> report     {epoch, version, state: RECEIVED|APPLIED|REJECTED, reason, at}
+device -> limits     {energy_needed_wh, ready_by, max_w}   charger, when a car connects or the plan changes
+                     {temp_c, safe_max_c}                  refrigerator, with its readings
 device -> telemetry  [{session_id, seq, interval_start, avg_w, energy_counter_wh}]
 server -> telemetry_ack {session_id, up_to_seq}
 ```
@@ -103,8 +109,9 @@ server -> telemetry_ack {session_id, up_to_seq}
 | Policy | policy_id | team, selector, reduction, window, priority, revision, status | Relational |
 | Outbox | event_id | policy_id, revision, sent flag | Same database as Policy |
 | Desired state | device_id | epoch, version, segments | Relational, sharded by device |
+| Device limits | device_id | energy still needed, ready_by, temperature, safe range, updated_at | Key-value store |
 | Execution | (policy_id, device_id) | state, reason, version, updated_at | Wide-column store |
-| Reading | (device_id, session_id, seq) | interval_start, avg_w, energy counter, region, type | Columnar time-series store, then object storage |
+| Reading | (device_id, session_id, seq) | interval_start, avg_w, energy counter, region, type | Columnar time-series store sorted by device and time, then object storage |
 | Partial rollup | (region, type, minute, partition) | sum_w, energy_wh, devices_seen, revision | Columnar store, short retention |
 | Final rollup | (region, type, minute) | sum_w, energy_wh, devices_seen, devices_expected, provisional | Columnar store, read by charts |
 | Audit | append only | actor, action, before, after, time | Object storage with write-once retention |
@@ -197,6 +204,15 @@ An APPLIED device that goes silent during the window also moves to UNKNOWN.
 A replaced or cancelled policy moves to SUPERSEDED once the device accepts the new version.
 ```
 
+Interviewers often ask for the life of a command as a simple chain: issued, delivered, acknowledged or expired. My QUEUED is "issued", DELIVERED is "delivered", and APPLIED is the acknowledgment that matters. This is what happens when the device is offline at each step:
+
+| Offline when | What the service does | What the device does | Final status |
+|---|---|---|---|
+| The command is issued | It keeps the desired state and sends nothing | It continues normally | DELIVERED on return, or EXPIRED if the window has closed |
+| After delivery, before the start | It waits | It starts on time by its own clock | UNKNOWN after the start, until a report arrives |
+| During the window | It sees silence after APPLIED | It continues until the segment ends or the 60-minute limit | UNKNOWN, and COMPLETED after a late report |
+| At the end, and it returns later | It sends the newest snapshot, which has no old segment | It has already stopped by its own clock | COMPLETED after its late report |
+
 - **DELIVERED:** This state comes from the device's RECEIVED report. A broker acknowledgment proves only that a message moved.
 - **APPLIED:** The device says that it changed its settings.
 - **UNKNOWN:** This is a real state. The service never turns it into success or failure by guessing. A policy that was sent without a reply is UNKNOWN and not EXPIRED, because the device may have run it.
@@ -250,14 +266,48 @@ After a restart, a worker rebuilds its 2-hour state from the log and writes the 
 
 ### 7. Automatic shedding (Form B)
 
-- **Signal:** Total demand comes from trusted meters at the substation. The sum over our devices misses every load that is not connected to us.
-- **Trigger:** Start at 95% of capacity. Stop only after demand has stayed below 90% for 10 minutes. The gap prevents rapid switching.
-- **Order:** Defer EV charging first, then adjust air conditioners, then refrigerators. Hospital equipment is never eligible.
-- **Example:** Capacity is 1,000 MW and demand is 960 MW. To reach 920 MW, the system must shed 40 MW. At 7 kW per active charger and 84.6% effective response, it needs 40,000 / (7 x 0.846) = about 6,755 chargers.
-- **Fairness:** Rotate groups, so the same homes are not chosen every day.
-- **The return:** When a policy ends, delayed devices all want power at once. This rebound can create a new peak. Each device gets a random release delay of up to 15 minutes, and large groups return in waves.
+This is the form of the written prompt. The loop has five steps: measure, compare, choose, send and check.
 
-The controller creates normal policies through the same API, so limits, audit and status all apply. If its input is stale by more than 2 minutes, it stops making new decisions and alerts an operator.
+- **Signal:** Total demand comes from trusted meters at the substation, every 5 seconds. The sum over our devices misses every load that is not connected to us.
+- **Trigger:** Start at 95% of the current capacity. Stop only after demand has stayed below 90% for 10 minutes. The gap prevents rapid switching. Capacity is an input that can change, for example when a power line fails.
+- **Size:** Capacity is 1,000 MW and demand is 960 MW. To reach 920 MW, the system must shed 40 MW. At 7 kW per active charger and 84.6% effective response, it needs 40,000 / (7 x 0.846) = about 6,755 chargers.
+
+**Response time:** The prompt asks me to define it, so I set a goal of 2 minutes from the warning level to lower measured demand.
+
+| Step | Time |
+|---|---|
+| Three readings in a row above 95%, so that one bad reading does not trigger | 15 s |
+| Choose the devices and write the policies | 15 s |
+| Deliver to online devices, at the 99th percentile | 60 s |
+| Devices react, and the meter shows it | 20 s |
+| **Total** | **110 s** |
+
+The distance from 95% to 100% is 50 MW. If demand climbs by 10 MW per minute, there are 5 minutes, so the loop is fast enough. It is not fast enough for a sudden failure within seconds. Local protection does that job.
+
+**Which devices go first:** Critical equipment is never eligible. Flexible loads are ranked by how little the reduction hurts.
+
+1. **EV chargers with time to spare:** The spare time is the time until the deadline minus the charging time that is still needed. A car that needs 14 kWh at 7 kW needs 2 hours. At 23:00 with a deadline of 07:00, it has 8 - 2 = 6 hours to spare. At 04:30 it has 2.5 - 2 = 0.5 hours. I choose the chargers with the most spare time, and I skip every charger whose spare time is shorter than the planned window plus a margin of 15 minutes.
+2. **Air conditioners:** They move by a small number of degrees inside a comfort range.
+3. **Refrigerators:** They can wait only while the temperature is safely below the limit. The device checks this itself and refuses when it gets close.
+
+A device that sent no limits, or sent them long ago, counts as not available. I also rotate groups, so the same homes are not chosen every day.
+
+**Missing readings, offline devices and no acknowledgment:**
+
+- **Missing device readings:** I assume that the device still uses its normal power. I never count silence as savings.
+- **Substation meter is silent:** With input older than 2 minutes, the controller stops making new decisions, keeps the current policies until they expire, and alerts an operator.
+- **Offline device:** It gets no command, and it does not count toward the 40 MW. That is why the calculation uses the effective response of 84.6%.
+- **No acknowledgment:** The policy status is UNKNOWN. I do not wait for each device. I check the substation meter after 2 minutes, and if demand fell by less than planned, I add the next group from the list.
+
+**Recovery in steps:** When a policy ends, delayed devices all want power at once. This rebound can create a new peak.
+
+- I return the 40 MW in four waves of 10 MW, at least 5 minutes apart. A wave starts only if the meter shows that demand plus the wave stays below 93% of capacity.
+- Chargers with the least spare time return first, so nobody misses a deadline.
+- Inside a wave, each device adds a random delay of up to 5 minutes.
+- If demand rises again, the remaining waves wait. A charger that reaches zero spare time leaves the program and charges, and the controller chooses another device.
+- A device that lost contact returns by itself when its segment ends. Its random delay is part of the segment, so offline devices do not all return in the same second.
+
+The controller creates normal policies through the same API, so limits, audit and status all apply.
 
 ### 8. Operators, alerts and safety (Form D)
 
@@ -276,6 +326,21 @@ I use synchronous replication inside a region, so normal failover loses nothing.
 
 After promotion, the evaluator rebuilds every desired state from the policies. Teams see any recent policy that was lost, because a check compares the policies with the audit log, which is copied to a second region before the API confirms a write.
 
+### 10. The real-time usage dashboard
+
+This is the reported follow-up. The path is device, ingestion, time-series store, aggregation, and push to the browser. Most parts exist already.
+
+1. **Ingestion and aggregation:** The stream processor of deep dive 6 writes one row per region, type and minute. That is only 1,000 series, so the dashboard never scans raw readings for a group.
+2. **First load:** The browser asks for the last hour and gets 60 points per series from the final rollups.
+3. **Live updates:** It then opens a server-sent event stream from the last point that it has. The usage API reads each changed row once and sends it to all viewers of that series, so 2,000 viewers cost no extra database reads.
+4. **Reconnect:** The browser sends the ID of its last event and receives the rows that changed since then. A changed point replaces the old one, because each row has a revision.
+5. **Long ranges:** Thirty days at one-minute steps have 43,200 points. I keep 15-minute rollups as well, which gives 2,880 points.
+6. **One device:** The raw store is sorted by device and time, so one day of one device is a short read of 1,440 rows. For a live view, the API subscribes to the readings of that device only while somebody watches it.
+
+**What the chart must say:** Each point shows how many devices reported out of how many were expected. New points are provisional. A gap stays a gap. The screen also shows the age of the newest data, because a frozen chart looks like a calm grid.
+
+**How fresh it is:** Devices report once a minute, so a faster screen needs faster reports. During a policy, a sample of 1% of the chosen devices can report every 5 seconds. For 500,000 refrigerators that is 5,000 / 5 = 1,000 extra readings per second.
+
 ## **Trade-offs:**
 
 | Decision | Choice | Cost |
@@ -287,6 +352,7 @@ After promotion, the evaluator rebuilds every desired state from the policies. T
 | Report every minute or every second | Every minute | Fast changes are invisible. A sample of devices can report faster during a policy. |
 | Fresh or complete charts | Fresh and marked provisional | Users see recent points change. |
 | Consistency | Strong for policies, eventual for devices and charts | The status page can lag behind the real world. |
+| Start shedding at 95% or later | At 95% | Some reductions turn out to be unnecessary. In return, the 2-minute loop has time to work. |
 
 **The main trade-off:** During a network split, local safety and expiry still hold. New central decisions and complete charts cannot be guaranteed.
 
@@ -322,6 +388,8 @@ After promotion, the evaluator rebuilds every desired state from the policies. T
 8. **Stolen team credentials:** The team can act only on its own regions and types. The megawatt limit, the approval rule and the audit log bound the damage, and critical loads stay out of reach.
 9. **Failover loses writes:** The epoch rises, the evaluator rebuilds desired states from policies, and devices never treat an old plan as a new one.
 10. **Ten times more devices:** Readings reach 1.67 million per second. I add regions as independent cells, let home hubs combine readings, and report only on change for steady devices. Rollup size stays the same, because the number of regions and types did not grow.
+11. **Which chargers wait:** I sort by spare time, which is the time until the deadline minus the charging time still needed. I take the chargers with the most, and I skip any charger that cannot finish after the window. The charger checks its own deadline again and refuses if needed.
+12. **Demand did not move:** I trust the substation meter and not the count of acknowledgments. I check whether the meter data is fresh and how many devices are UNKNOWN. Then I send the next group and alert an operator when two groups in a row have no effect.
 
 **Neighbor questions in this bank:** o057 (IoT log platform) goes deeper on buffered uploads. o058 (metrics monitoring) goes deeper on rollups and alerts.
 
@@ -329,8 +397,8 @@ After promotion, the evaluator rebuilds every desired state from the policies. T
 
 | Level | Signals |
 |---|---|
-| Mid-level | Asks for scale and defines usage. Separates control from telemetry. Uses a buffer, retries and keys for duplicates. Has a working chart path. |
-| Senior | Chooses desired state with versions and expiry, and explains why replaying commands fails. Separates received, applied and unknown. Shows how late data corrects a rollup without double counting. Plans for the reconnect storm. |
+| Mid-level | Asks for scale, defines usage, and asks whether the system or an outside request starts a reduction. Separates control from telemetry. Uses a buffer, retries and keys for duplicates. Has a working chart path. |
+| Senior | Sets a detection-to-action time and shows that the steps fit in it. Uses device limits such as a charging deadline. Chooses desired state with versions and expiry, and explains why replaying commands fails. Separates received, applied and unknown. Shows how late data corrects a rollup without double counting. Plans for the reconnect storm. |
 | Staff | Sets the contract first: a request is not a guarantee. Covers limits on unconfirmed running, the rebound, measured effect against a baseline, limits on harm, epochs during failover, and the line between the cloud and local protection. Says which guarantees are impossible. |
 
 **Common mistakes:**
@@ -339,4 +407,5 @@ After promotion, the evaluator rebuilds every desired state from the policies. T
 - The design treats a broker acknowledgment as proof that power use fell.
 - The design replays a queue of old commands after a reconnect.
 - The chart shows zero for devices that did not report.
+- The design restores all delayed devices at once.
 - The whole answer covers dashboards and gives control two minutes.

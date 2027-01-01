@@ -6,6 +6,6 @@
   "topic": "Shortest paths and grid search",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Add each road as a free forward edge and a toll-c reverse edge, then run Dijkstra with a min-heap: O(n + m log m) time, O(n + m) space."
+  "mentions": 2,
+  "one_line": "Add each road as a free forward edge and a toll-c reverse edge, then run Dijkstra with a min-heap in O(n + m log m) time and O(n + m) space. When every wrong-way move costs 1, 0-1 BFS with a deque takes O(n + m) time."
 }

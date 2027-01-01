@@ -1,15 +1,23 @@
+import contextlib
 import functools
+import io
 import random
+import re
 import unittest
+from unittest import mock
 
 from solution import (
     email_domain,
     filter_by_preferences,
+    main,
     match_by_domain,
     match_company_contacts,
     match_with_subdomains,
+    matches,
     rank_matches,
     rank_with_optional,
+    read_rows,
+    solve,
     top_matches,
 )
 
@@ -29,7 +37,23 @@ CONTACTS = [
     "c7,jon@eu.acme.test,role=engineer;city=paris",
     "c8,kim@birch.test,role=manager",
 ]
-BASE_FUNCTIONS = (match_by_domain, filter_by_preferences, rank_matches)
+WILD_PEOPLE = [
+    "ana,ana@acme.test,role=des*|*;city=paris|*",
+    "ben,ben@acme.test,role=*er;city=*s|*",
+    "cho,cho@birch.test,city=*",
+    "dev,dev@cedar.test,role=*",
+]
+
+
+def rank_with_wildcards(people, contacts):
+    return rank_matches(people, contacts, wildcards=True)
+
+
+def input_text(people, contacts):
+    return "\n".join([str(len(people)), *people, str(len(contacts)), *contacts]) + "\n"
+
+
+BASE_FUNCTIONS = (match_by_domain, filter_by_preferences, rank_matches, rank_with_wildcards)
 
 
 class ExampleTests(unittest.TestCase):
@@ -46,7 +70,7 @@ class ExampleTests(unittest.TestCase):
         )
         self.assertEqual(list(got), ["ana", "ben", "cho", "dev"])
 
-    def test_part_2(self):
+    def test_part_2_filter_only(self):
         self.assertEqual(
             filter_by_preferences(PEOPLE, CONTACTS),
             {
@@ -57,16 +81,43 @@ class ExampleTests(unittest.TestCase):
             },
         )
 
+    def test_part_2(self):
+        expected = {
+            "ana": ["c6", "c2", "c1"],
+            "ben": ["c1", "c2", "c4", "c5", "c6"],
+            "cho": [],
+            "dev": [],
+        }
+        self.assertEqual(rank_matches(PEOPLE, CONTACTS), expected)
+        # Rules without a "*" mean the same in Part 3.
+        self.assertEqual(rank_with_wildcards(PEOPLE, CONTACTS), expected)
+
     def test_part_3(self):
         self.assertEqual(
-            rank_matches(PEOPLE, CONTACTS),
+            rank_with_wildcards(WILD_PEOPLE, CONTACTS),
             {
-                "ana": ["c6", "c2", "c1"],
-                "ben": ["c1", "c2", "c4", "c5", "c6"],
-                "cho": [],
+                "ana": ["c4", "c1", "c6", "c2"],
+                "ben": ["c1", "c4", "c5", "c6", "c2"],
+                "cho": ["c3"],
                 "dev": [],
             },
         )
+
+    def test_star_is_a_plain_character_in_part_2(self):
+        self.assertEqual(
+            rank_matches(WILD_PEOPLE, CONTACTS), {"ana": [], "ben": [], "cho": [], "dev": []})
+        self.assertEqual(
+            rank_matches(["p,p@a.test,role=x*"], ["c1,x@a.test,role=xy", "c2,x@a.test,role=x*"]),
+            {"p": ["c2"]})
+
+    def test_whole_program(self):
+        text = input_text(PEOPLE, CONTACTS)
+        self.assertEqual(
+            solve(text, 1), "ana,c1,c2,c4,c6\nben,c1,c2,c4,c5,c6\ncho,c3,c8\ndev\n")
+        self.assertEqual(solve(text, 2), "ana,c6,c2,c1\nben,c1,c2,c4,c5,c6\ncho\ndev\n")
+        self.assertEqual(
+            solve(input_text(WILD_PEOPLE, CONTACTS), 3),
+            "ana,c4,c1,c6,c2\nben,c1,c4,c5,c6,c2\ncho,c3\ndev\n")
 
     def test_variant_c(self):
         got = match_with_subdomains(PEOPLE, CONTACTS)
@@ -80,14 +131,80 @@ class ExampleTests(unittest.TestCase):
         )
 
 
+class InputTests(unittest.TestCase):
+    def test_read_rows(self):
+        self.assertEqual(read_rows(input_text(PEOPLE, CONTACTS)), (PEOPLE, CONTACTS))
+        self.assertEqual(read_rows("0\n0"), ([], []))
+        self.assertEqual(read_rows("1\np\n0\n\n  \n"), (["p"], []))
+        self.assertEqual(read_rows("0\n2\nc\nd\n"), ([], ["c", "d"]))
+
+    def test_bad_shape(self):
+        for text in ("", "\n", "x\n0\n", "-1\n0\n", "1.0\np\n0\n", "\u0661\np\n0\n", "0\n",
+                     "2\np\n", "1\np\n", "1\np\n2\nc\n", "0\n0\nc\n", "0\n1\nc\nd\n", "\n0\n0\n"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                read_rows(text)
+
+    def test_windows_line_ends(self):
+        text = input_text(PEOPLE, CONTACTS).replace("\n", "\r\n")
+        for part in (1, 2, 3):
+            self.assertEqual(solve(text, part), solve(input_text(PEOPLE, CONTACTS), part))
+
+    def test_empty_people_and_bad_part(self):
+        self.assertEqual(solve("0\n0\n", 2), "")
+        for part in (0, 4, "1"):
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                solve("0\n0\n", part)
+
+    def test_main_uses_the_standard_streams(self):
+        text = input_text(WILD_PEOPLE, CONTACTS)
+        for args, part in [((1,), 1), ((2,), 2), ((3,), 3), ((), 3)]:
+            out = io.StringIO()
+            with mock.patch("sys.stdin", io.StringIO(text)), contextlib.redirect_stdout(out):
+                main(*args)
+            self.assertEqual(out.getvalue(), solve(text, part))
+
+
+class MatchesTests(unittest.TestCase):
+    def test_exact(self):
+        self.assertTrue(matches("ab", "ab"))
+        for rule, value in [("ab", "abc"), ("ab", "AB"), ("a*", "ab"), ("*", "a")]:
+            self.assertFalse(matches(rule, value))
+        self.assertTrue(matches("a*", "a*"))
+
+    def test_wildcards(self):
+        yes = [("*", ""), ("*", "abc"), ("a*", "a"), ("a*", "abc"), ("*c", "abc"), ("a*c", "ac"),
+               ("a*c", "abc"), ("**", "x"), ("a*b*c", "aXbYc"), ("*ab*ab*", "abab"), ("a.c", "a.c"),
+               ("*aab", "aaaab"), ("a*", "a*")]
+        no = [("a*", ""), ("a*", "ba"), ("*c", "cb"), ("a*a", "a"), ("ab*ba", "aba"),
+              ("*ab*ab*", "aba"), ("a*b*c", "acb"), ("a.*", "abc"), ("a?*", "abc"), ("[ab]*", "a"),
+              ("A*", "abc"), ("ab", "abc"), ("a*bc*c", "abc")]
+        for rule, value in yes:
+            with self.subTest(rule=rule, value=value):
+                self.assertTrue(matches(rule, value, wildcards=True))
+        for rule, value in no:
+            with self.subTest(rule=rule, value=value):
+                self.assertFalse(matches(rule, value, wildcards=True))
+
+    def test_random_against_regular_expressions(self):
+        rng = random.Random(3)
+        for _ in range(4000):
+            rule = "".join(rng.choice("ab*") for _ in range(rng.randint(1, 6)))
+            value = "".join(rng.choice("ab") for _ in range(rng.randint(0, 7)))
+            pattern = ".*".join(re.escape(piece) for piece in rule.split("*"))
+            self.assertEqual(
+                matches(rule, value, wildcards=True), re.fullmatch(pattern, value) is not None,
+                (rule, value))
+
+
 class EmailTests(unittest.TestCase):
     def test_good(self):
+        self.assertEqual(email_domain("a@b@C.test"), "c.test")
         self.assertEqual(email_domain("Ana@ACME.Test"), "acme.test")
         self.assertEqual(email_domain("  a.b+c@eu.acme.test "), "eu.acme.test")
 
     def test_bad(self):
         for email in (
-            "", "ana", "@acme.test", "ana@", "a@b@c.test", "a@acme", "a@.test",
+            "", "ana", "@acme.test", "ana@", "a@b.test@", "a@acme", "a@.test",
             "a@acme.", "a@acme..test", "a b@acme.test", "a@ac me.test",
         ):
             with self.subTest(email=email), self.assertRaises(ValueError):
@@ -138,6 +255,34 @@ class RuleTests(unittest.TestCase):
         contacts = ["c1,x@a.test,size=\u0669", "c2,x@a.test,size=9", "c3,x@a.test,size=10",
                     "c4,x@a.test,size=010"]
         self.assertEqual(rank_matches(people, contacts), {"p": ["c3", "c2", "c1"]})
+
+    def test_first_fitting_rule_gives_the_place(self):
+        people = ["p,p@a.test,role=en*|engineer|*;city=oslo|*"]
+        contacts = ["c1,x@a.test,role=cook;city=oslo", "c2,x@a.test,role=engineer;city=rome",
+                    "c3,x@a.test,role=envoy;city=Oslo"]
+        self.assertEqual(rank_with_wildcards(people, contacts), {"p": ["c3", "c2", "c1"]})
+        # Both engineer rules fit c2, and the earlier one decides, so the city breaks the tie.
+        people = ["p,p@a.test,role=engineer|en*;city=oslo|*"]
+        self.assertEqual(rank_with_wildcards(people, contacts[1:]), {"p": ["c2", "c3"]})
+
+    def test_star_needs_the_field(self):
+        contacts = ["c1,x@a.test,city=rome", "c2,y@a.test,role=cook"]
+        self.assertEqual(rank_with_wildcards(["p,p@a.test,city=*"], contacts), {"p": ["c1"]})
+
+    def test_wildcards_ignore_case(self):
+        contacts = ["c1,x@a.test,role=ENGineer"]
+        self.assertEqual(rank_with_wildcards(["p,p@a.test,Role=Eng*ER"], contacts), {"p": ["c1"]})
+
+    def test_last_at_sign_splits_the_address_in_rows(self):
+        people = ["p,x@b.test@a.test,", "q,x@b.test,"]
+        contacts = ["c1,y@A.test,", "c2,X@b.test@a.test,", "c3,z@b.test,", "c4,x@b.test,"]
+        self.assertEqual(match_by_domain(people, contacts), {"p": ["c1"], "q": ["c3"]})
+
+    def test_star_in_a_contact_value_is_plain_text_in_part_3(self):
+        contacts = ["c1,x@a.test,role=*", "c2,x@a.test,role=a*c", "c3,x@a.test,role=abc"]
+        # Only the preferred value may hold a pattern, so c1 fits nothing but a lone star.
+        self.assertEqual(rank_with_wildcards(["p,p@a.test,role=abc|a*"], contacts), {"p": ["c3", "c2"]})
+        self.assertEqual(rank_with_wildcards(["p,p@a.test,role=*c|*"], contacts), {"p": ["c2", "c3", "c1"]})
 
     def test_two_people_with_one_email(self):
         people = ["p,x@a.test,", "q,X@a.test,role=y"]
@@ -337,6 +482,10 @@ class RandomTests(unittest.TestCase):
             self.assertEqual(match_by_domain(people_rows, contact_rows), matched)
             self.assertEqual(filter_by_preferences(people_rows, contact_rows), filtered)
             self.assertEqual(rank_matches(people_rows, contact_rows), ranked)
+            self.assertEqual(rank_with_wildcards(people_rows, contact_rows), ranked)
+            self.assertEqual(
+                solve(input_text(people_rows, contact_rows), 2),
+                "".join(",".join([p, *ids]) + "\n" for p, ids in ranked.items()))
             limit = rng.randint(0, 5)
             self.assertEqual(
                 top_matches(people_rows, contact_rows, limit),
@@ -350,6 +499,33 @@ class RandomTests(unittest.TestCase):
                 match_company_contacts(people_rows, contact_rows, ["a.test"]),
                 brute(people, [c for c in contacts if not c[1].endswith("@a.test")])[0],
             )
+
+    def test_wildcard_ranking_against_expanded_rules(self):
+        # Replace each pattern by the values of a small world that fit it.
+        rng = random.Random(373)
+        world = ["a", "ab", "b", "ba", "bb"]
+        for _ in range(500):
+            wants = []
+            for field in rng.sample(["f", "g"], rng.randint(0, 2)):
+                rules = ["".join(rng.choice("ab**") for _ in range(rng.randint(1, 3)))
+                         for _ in range(rng.randint(1, 3))]
+                wants.append((field, rules))
+            contacts = [(f"c{i}", f"x{i}@a.test", {f: rng.choice(world) for f in "fg" if rng.random() < 0.8})
+                        for i in range(rng.randint(0, 8))]
+            person = "p,p@a.test," + ";".join(f"{f}={'|'.join(rules)}" for f, rules in wants)
+            rows = [f"{i},{e}," + ";".join(f"{f}={v}" for f, v in has.items()) for i, e, has in contacts]
+
+            def place(rules, value):
+                for index, rule in enumerate(rules):
+                    pattern = ".*".join(re.escape(piece) for piece in rule.split("*"))
+                    if value is not None and re.fullmatch(pattern, value):
+                        return index
+                return None
+
+            keys = [([place(rules, has.get(f)) for f, rules in wants], i) for i, _, has in contacts]
+            kept = [(key, i) for key, i in keys if None not in key]
+            expected = [i for _, i in sorted(kept, key=lambda pair: pair[0])]
+            self.assertEqual(rank_with_wildcards([person], rows), {"p": expected})
 
 
 if __name__ == "__main__":

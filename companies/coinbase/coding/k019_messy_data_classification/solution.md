@@ -39,7 +39,7 @@ With `make_messy_rows(600, 0)` and `chargeback` excluded, my run kept 5 features
 **Complexity:** Let $n$ be the rows, $d$ the encoded features, $F$ the folds, $k$ the size of a model and $T$ the training steps.
 
 - Cleaning costs $O(nc)$ for $c$ raw columns, with short cells.
-- Encoding costs $O(nd)$ time and space.
+- Transforming rows costs $O(nd)$ time and space for short cells. Fitting the builder also sorts each numeric column, which adds $O(n \log n)$ time for each such column.
 - Ranking costs $O(d\,n \log n)$, because each feature needs one sort.
 - One training run costs $O(T(nk^2 + k^3))$. $T$ is usually below 10, and the code caps it at 100.
 - Cross-validation repeats the encoding and the ranking $F$ times, and it runs one training per fold and size.

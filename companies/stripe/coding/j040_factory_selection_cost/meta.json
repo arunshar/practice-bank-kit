@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Layered dynamic programming over the rows, with two sorted sweeps that split the absolute difference by side: O(N log k) time and O(k) space for the total (the direct pairwise version is O(R k^2))."
+  "one_line": "Layered dynamic programming over the stages, with two sorted sweeps that split the absolute difference by side, and a second table for plans that already left out one stage: O(N log m) time and O(m) space for the total (the direct pairwise version is O(n m^2))."
 }

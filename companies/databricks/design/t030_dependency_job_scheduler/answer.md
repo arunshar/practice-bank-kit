@@ -41,7 +41,7 @@ The 6.5 writes are one task and one attempt at the claim, then one task, one att
 This arithmetic gives two conclusions:
 
 - About 3,600 small writes per second should fit on one well-sized relational primary. I would confirm that with a load test.
-- Every transaction touches one job only, so `job_id` is a clean shard key when one primary is no longer enough.
+- Each state change after submission stays inside one job, but one claim or heartbeat call can list tasks from several jobs. Both calls can run one shard at a time, so `job_id` is a clean shard key when one primary is no longer enough.
 
 **API:**
 

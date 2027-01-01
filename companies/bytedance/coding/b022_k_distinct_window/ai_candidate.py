@@ -27,10 +27,15 @@ def _sliding_windows(s: str, k: int) -> Iterator[Tuple[int, int, int]]:
         yield left, right, len(counts)
 
 
-def longest_at_most_k(s: str, k: int) -> int:
+def lengthOfLongestSubstringKDistinct(s: str, k: int) -> int:
     """Return the length of the longest substring with at most k distinct characters."""
     _validate_k(k)
     return max((right - left + 1 for left, right, _ in _sliding_windows(s, k)), default=0)
+
+
+def longest_at_most_two(s: str) -> int:
+    """Return the length of the longest substring with at most two distinct characters."""
+    return lengthOfLongestSubstringKDistinct(s, 2)
 
 
 def longest_at_most_k_text(s: str, k: int) -> str:

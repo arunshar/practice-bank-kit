@@ -1,0 +1,11 @@
+{
+  "id": "u130",
+  "slug": "unknown_alphabet_order",
+  "kind": "coding",
+  "title": "Letter order of an unknown alphabet",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Build one edge per neighboring word pair at the first difference and run a topological sort with a queue, returning an empty string on a cycle or a word before its own prefix: O(C) expected time for C characters, O(V + E) space."
+}

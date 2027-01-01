@@ -25,7 +25,7 @@ The key insight is that the second check gives "at most once", and the publishin
 - Each failed creation belongs to one lock acquisition. The total is therefore at most $T + f$, no matter how many calls are made. The self-request error is raised before the lock.
 - After creation, a call does one read of the reference and one comparison. A call must learn which object to return, so it has to read something. This leaves only constant work to remove.
 
-This argument covers the lock count after creation and the total. I do not claim that no other design takes fewer locks during creation. The compare-and-swap version takes none there, but it may build duplicates.
+This argument covers the lock count after creation and the total. I do not claim that no other design takes fewer locks during creation. A hardware compare-and-swap takes none there, but it may build duplicates. The Python class `FirstPublishedShared` models that instruction with a small lock, so each thread that finishes building a candidate takes that lock once.
 
 **Complexity:** Each call takes $O(1)$ time plus the time of `factory` when the object must be built. A caller may also wait while another thread builds. The holder uses $O(1)$ extra space.
 

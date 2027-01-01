@@ -155,8 +155,9 @@ loop:
     load finished steps, and rebuild the context from them
     if cancel was requested: commit "cancelled" and stop
     if a budget is used up: write the best answer so far, or fail clearly
-    take the pending steps (one LLM call, or several searches in parallel)
-    commit "started" for each one, with its event
+    take the unfinished steps: the pending ones, and any that a dead worker left as started
+    (this is one LLM call, or several searches in parallel)
+    commit "started" for each one with the next attempt number, and its event
     call the outside API, with a deadline
     commit the result, the next pending steps and the progress event
 until the LLM step returns a final answer

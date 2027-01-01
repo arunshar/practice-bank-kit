@@ -5,7 +5,251 @@ import sqlite3
 import unittest
 from functools import cmp_to_key
 
-from solution import Database
+from solution import Database, TypedDatabase
+
+USERS = [
+    {"id": "1", "name": "Alice", "birthday": "1990-05-15"},
+    {"id": "2", "name": "Bob", "birthday": "1985-08-20"},
+    {"id": "3", "name": "Charlie", "birthday": "1992-03-10"},
+]
+AGED_USERS = [
+    {"id": "1", "name": "Alice", "age": "30", "birthday": "1990-05-15"},
+    {"id": "2", "name": "Bob", "age": "25", "birthday": "1985-08-20"},
+    {"id": "3", "name": "Charlie", "age": "35", "birthday": "1992-03-10"},
+    {"id": "4", "name": "Diana", "age": "28", "birthday": "1995-12-25"},
+]
+FIFTH_USER = {"id": "5", "name": "Alice", "age": "30", "birthday": "1993-01-01"}
+
+
+def filled(columns, rows):
+    db = Database()
+    db.create_table("t", columns)
+    for row in rows:
+        db.insert("t", row)
+    return db
+
+
+def users(rows=USERS):
+    db = Database()
+    db.create_table("users", list(rows[0]))
+    for row in rows:
+        db.insert("users", row)
+    return db
+
+
+class SourceExampleTests(unittest.TestCase):
+    """Examples 1 to 7 in question.md. Each call comes from the source."""
+
+    def test_example_1_projection(self):
+        self.assertEqual(
+            users().query("users", ["id", "name"]),
+            [{"id": "1", "name": "Alice"}, {"id": "2", "name": "Bob"}, {"id": "3", "name": "Charlie"}])
+
+    def test_example_2_one_condition(self):
+        self.assertEqual(
+            users().query("users", ["name", "birthday"], where=lambda row: row["birthday"] > "1990-01-01"),
+            [{"name": "Alice", "birthday": "1990-05-15"}, {"name": "Charlie", "birthday": "1992-03-10"}])
+
+    def test_example_3_two_conditions_in_both_designs(self):
+        db = users()
+        expected = [{"id": "3", "name": "Charlie"}]
+        self.assertEqual(
+            db.query("users", ["id", "name"],
+                     where=lambda row: int(row["id"]) > 1 and row["name"].startswith("C")), expected)
+        self.assertEqual(
+            db.query("users", ["id", "name"], where=[("id", ">", "1"), ("name", "=", "Charlie")]), expected)
+
+    def test_example_3_on_the_larger_table(self):
+        rows = users(AGED_USERS).query(
+            "users", ["name", "age"],
+            where=lambda row: int(row["age"]) > 28 and row["name"][0] in ["A", "C"])
+        self.assertEqual(rows, [{"name": "Alice", "age": "30"}, {"name": "Charlie", "age": "35"}])
+
+    def test_example_4_order_by_one_column(self):
+        db = users(AGED_USERS)
+        self.assertEqual(
+            db.query("users", ["name", "age"], order_by="name"),
+            [{"name": "Alice", "age": "30"}, {"name": "Bob", "age": "25"},
+             {"name": "Charlie", "age": "35"}, {"name": "Diana", "age": "28"}])
+        self.assertEqual(
+            db.query("users", ["name", "age"], where=lambda row: int(row["age"]) > 28, order_by="name"),
+            [{"name": "Alice", "age": "30"}, {"name": "Charlie", "age": "35"}])
+
+    def test_example_5_order_by_two_columns_descending(self):
+        self.assertEqual(
+            users().query("users", ["id", "name", "birthday"], order_by=(["name", "birthday"], False)),
+            [USERS[2], USERS[1], USERS[0]])
+
+    def test_example_6_age_then_name_descending(self):
+        rows = users([*AGED_USERS, FIFTH_USER]).query(
+            "users", ["name", "age"], order_by=(["age", "name"], False))
+        self.assertEqual([(row["name"], row["age"]) for row in rows],
+                         [("Charlie", "35"), ("Alice", "30"), ("Alice", "30"), ("Diana", "28"), ("Bob", "25")])
+
+    def test_example_7_filter_and_sort(self):
+        rows = users([*AGED_USERS, FIFTH_USER]).query(
+            "users", ["id", "name"], where=lambda row: int(row["age"]) >= 28, order_by=(["name"], True))
+        self.assertEqual([(row["id"], row["name"]) for row in rows],
+                         [("1", "Alice"), ("5", "Alice"), ("3", "Charlie"), ("4", "Diana")])
+
+
+class DatabaseTests(unittest.TestCase):
+    def test_new_table_and_two_tables(self):
+        db = Database()
+        self.assertIsNone(db.create_table("t", ["a"]))
+        self.assertIsNone(db.create_table("u", ["a", "b"]))
+        self.assertIsNone(db.insert("u", {"a": 1, "b": 2}))
+        self.assertEqual(db.query("t", ["a"]), [])
+        self.assertEqual(db.query("u", ["b"]), [{"b": 2}])
+
+    def test_bad_tables(self):
+        db = Database()
+        db.create_table("t", ["a"])
+        db.insert("t", {"a": 1})
+        for name, columns in [("t", ["b"]), ("u", []), ("u", ["a", "a"])]:
+            with self.subTest(name=name, columns=columns), self.assertRaises(ValueError):
+                db.create_table(name, columns)
+        self.assertEqual(db.query("t", ["a"]), [{"a": 1}])
+        for call in (lambda: db.query("u", ["a"]), lambda: db.query("u", []),
+                     lambda: db.insert("u", {"a": 1}), lambda: db.insert("u", {}),
+                     lambda: db.query_mixed_order("u", ["a"])):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_unknown_columns_fail_on_an_empty_table(self):
+        db = Database()
+        db.create_table("t", ["a"])
+        for kwargs in ({"columns": ["b"]}, {"columns": ["a", "A"]},
+                       {"columns": ["a"], "where": [("b", "=", 1)]},
+                       {"columns": ["a"], "where": [("a", "=", 1), ("b", "=", 1)]},
+                       {"columns": ["a"], "where": [("a", "==", 1)]},
+                       {"columns": ["a"], "where": [("a", "", 1)]},
+                       {"columns": ["a"], "order_by": "b"},
+                       {"columns": ["a"], "order_by": (["a", "b"], True)}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                db.query("t", **kwargs)
+        with self.assertRaises(ValueError):
+            db.query_mixed_order("t", ["a"], order_by=[("a", True), ("b", True)])
+        with self.assertRaises(ValueError):
+            db.query_mixed_order("t", ["b"])
+
+    def test_bad_row_changes_nothing(self):
+        db = users()
+        with self.assertRaises(ValueError):
+            db.insert("users", {"id": "4", "nope": 1})
+        self.assertEqual(db.query("users", ["id", "name", "birthday"]), USERS)
+
+    def test_missing_column_holds_none(self):
+        db = filled(["a", "b"], [{"b": "x"}, {}])
+        self.assertEqual(db.query("t", ["a", "b"]), [{"a": None, "b": "x"}, {"a": None, "b": None}])
+
+    def test_changes_outside_do_not_reach_the_table(self):
+        db = Database()
+        columns, row = ["a", "b"], {"a": 1, "b": 2}
+        db.create_table("t", columns)
+        columns.append("c")
+        db.insert("t", row)
+        row["a"] = 9
+        result = db.query("t", ["a", "b"])
+        result[0]["b"] = 9
+        result.clear()
+        self.assertEqual(db.query("t", ["a", "b"]), [{"a": 1, "b": 2}])
+        with self.assertRaises(ValueError):
+            db.query("t", ["c"])
+
+    def test_sorting_does_not_change_the_stored_order(self):
+        db = filled(["a"], [{"a": 3}, {"a": 1}, {"a": 2}])
+        db.query("t", ["a"], order_by="a")
+        db.query_mixed_order("t", ["a"], order_by=[("a", False)])
+        self.assertEqual(db.query("t", ["a"]), [{"a": 3}, {"a": 1}, {"a": 2}])
+
+    def test_projection_edges(self):
+        db = users()
+        self.assertEqual(db.query("users", ["name"])[1], {"name": "Bob"})
+        self.assertEqual(db.query("users", []), [{}, {}, {}])
+        self.assertEqual(db.query("users", ["id", "id"])[0], {"id": "1"})
+
+    def test_filter_edges(self):
+        db = users()
+        everyone = db.query("users", ["id"])
+        self.assertEqual(db.query("users", ["id"], where=None, order_by=None), everyone)
+        self.assertEqual(db.query("users", ["id"], where=[]), everyone)
+        self.assertEqual(db.query("users", ["id"], where=lambda row: False), [])
+        self.assertEqual(db.query("users", ["id"], where=[("name", "=", "Zoe")]), [])
+        self.assertEqual(db.query("users", ["id"], where=lambda row: row["name"] == "Alice"), [{"id": "1"}])
+        # The filter may use a column that the result leaves out.
+        self.assertEqual(db.query("users", ["id"], where=[("birthday", "<", "1990-01-01")]), [{"id": "2"}])
+
+    def test_error_inside_the_filter_function_passes_through(self):
+        with self.assertRaises(KeyError):
+            users().query("users", ["id"], where=lambda row: row["nope"] == 1)
+
+    def test_each_operator_at_the_boundary(self):
+        db = filled(["a"], [{"a": 1}, {"a": 2}, {"a": 3}])
+        expected = {"=": [2], "!=": [1, 3], "<": [1], "<=": [1, 2], ">": [3], ">=": [2, 3]}
+        for symbol, values in expected.items():
+            with self.subTest(symbol=symbol):
+                self.assertEqual(db.query("t", ["a"], where=[("a", symbol, 2)]), [{"a": v} for v in values])
+
+    def test_none_never_passes_a_rule(self):
+        db = filled(["a"], [{"a": None}, {"a": 1}])
+        for symbol in ("=", "!=", "<", "<=", ">", ">="):
+            with self.subTest(symbol=symbol):
+                self.assertEqual(db.query("t", ["a"], where=[("a", symbol, None)]), [])
+        self.assertEqual(db.query("t", ["a"], where=[("a", "!=", 2)]), [{"a": 1}])
+        self.assertEqual(db.query("t", ["a"], where=lambda row: row["a"] is None), [{"a": None}])
+
+    def test_text_and_numbers_sort_differently(self):
+        values = ["10", "9", "1"]
+        db = filled(["s", "n"], [{"s": v, "n": int(v)} for v in values])
+        self.assertEqual([r["s"] for r in db.query("t", ["s"], order_by="s")], ["1", "10", "9"])
+        self.assertEqual([r["n"] for r in db.query("t", ["n"], order_by="n")], [1, 9, 10])
+        self.assertEqual(db.query("t", ["s"], where=[("s", ">", "5")]), [{"s": "9"}])
+        self.assertEqual(db.query("t", ["n"], where=[("n", ">", 5)]), [{"n": 10}, {"n": 9}])
+
+    def test_text_against_number(self):
+        db = filled(["a"], [{"a": "1"}, {"a": 1}])
+        self.assertEqual(db.query("t", ["a"], where=[("a", "=", 1)]), [{"a": 1}])
+        for call in (lambda: db.query("t", ["a"], where=[("a", ">", 1)]),
+                     lambda: db.query("t", ["a"], order_by="a")):
+            with self.assertRaises(TypeError):
+                call()
+
+    def test_ties_keep_insertion_order_in_both_directions(self):
+        db = filled(["k", "i"], [{"k": k, "i": i} for i, k in enumerate("abab")])
+        self.assertEqual([r["i"] for r in db.query("t", ["i"], order_by=(["k"], True))], [0, 2, 1, 3])
+        self.assertEqual([r["i"] for r in db.query("t", ["i"], order_by=(["k"], False))], [1, 3, 0, 2])
+        self.assertEqual([r["i"] for r in db.query("t", ["i"], order_by=([], False))], [0, 1, 2, 3])
+        self.assertEqual([r["i"] for r in db.query_mixed_order("t", ["i"], order_by=[("k", False)])],
+                         [1, 3, 0, 2])
+
+    def test_two_letter_sort_column_is_not_a_pair(self):
+        # "id" can be unpacked into two parts, so a careless check reads it as a pair.
+        db = filled(["id", "i", "d"], [{"id": 2, "i": 0, "d": 0}, {"id": 1, "i": 1, "d": 1}])
+        self.assertEqual(db.query("t", ["id"], order_by="id"), [{"id": 1}, {"id": 2}])
+        self.assertEqual(db.query("t", ["id"], order_by=(["id"], False)), [{"id": 2}, {"id": 1}])
+
+    def test_none_is_smallest(self):
+        db = filled(["a"], [{"a": 2}, {"a": None}, {"a": 1}])
+        self.assertEqual([r["a"] for r in db.query("t", ["a"], order_by="a")], [None, 1, 2])
+        self.assertEqual([r["a"] for r in db.query("t", ["a"], order_by=(["a"], False))], [2, 1, None])
+
+    def test_example_8_mixed_directions(self):
+        db = users([*AGED_USERS, FIFTH_USER])
+        rows = db.query_mixed_order("users", ["id"], order_by=[("age", False), ("birthday", False)])
+        self.assertEqual([row["id"] for row in rows], ["3", "5", "1", "4", "2"])
+        rows = db.query_mixed_order("users", ["id"], order_by=[("age", False), ("name", True)])
+        self.assertEqual([row["id"] for row in rows], ["3", "1", "5", "4", "2"])
+        rows = db.query_mixed_order("users", ["id"], [("age", "<", "35")], [("name", True), ("birthday", False)])
+        self.assertEqual([row["id"] for row in rows], ["5", "1", "2", "4"])
+        self.assertEqual(db.query_mixed_order("users", ["id"]), db.query("users", ["id"]))
+
+    def test_many_rows(self):
+        db = filled(["id", "group"], [{"id": i, "group": i % 7} for i in range(20_000)])
+        rows = db.query("t", ["id"], where=[("group", "=", 3), ("id", ">=", 19_000)],
+                        order_by=(["group", "id"], False))
+        self.assertEqual([r["id"] for r in rows], [i for i in range(19_999, 18_999, -1) if i % 7 == 3])
+
 
 PEOPLE = [("name", "text"), ("team", "text"), ("age", "int")]
 ROWS = [
@@ -18,21 +262,21 @@ ROWS = [
 
 
 def people():
-    db = Database()
+    db = TypedDatabase()
     db.create_table("people", PEOPLE)
     for name, team, age in ROWS:
         db.insert("people", {"name": name, "team": team, "age": age})
     return db
 
 
-class CreateAndInsertTests(unittest.TestCase):
+class TypedCreateAndInsertTests(unittest.TestCase):
     def test_new_table_is_empty(self):
-        db = Database()
+        db = TypedDatabase()
         self.assertIsNone(db.create_table("t", [("a", "int")]))
         self.assertEqual(db.select("t"), [])
 
     def test_bad_tables(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         for name, columns in [
             ("t", [("a", "int")]),
@@ -49,7 +293,7 @@ class CreateAndInsertTests(unittest.TestCase):
             db.select("u")
 
     def test_missing_column_becomes_null(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int"), ("b", "text")])
         db.insert("t", {"b": "x"})
         db.insert("t", {})
@@ -66,7 +310,7 @@ class CreateAndInsertTests(unittest.TestCase):
             db.insert("nobody", {})
 
     def test_later_change_to_input_is_not_seen(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         row = {"a": 1}
         db.insert("t", row)
@@ -75,15 +319,15 @@ class CreateAndInsertTests(unittest.TestCase):
         self.assertEqual(db.select("t"), [(1,)])
 
     def test_duplicate_rows_are_kept(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         db.insert("t", {"a": 1})
         db.insert("t", {"a": 1})
         self.assertEqual(db.select("t"), [(1,), (1,)])
 
 
-class SelectTests(unittest.TestCase):
-    def test_example_1_projection(self):
+class TypedSelectTests(unittest.TestCase):
+    def test_example_9_projection(self):
         self.assertEqual(people().select("people", ["age", "name"]),
                          [(31, "Ana"), (25, "Bo"), (25, "Cy"), (None, "Di"), (40, "Ed")])
 
@@ -94,14 +338,14 @@ class SelectTests(unittest.TestCase):
             with self.subTest(columns=columns), self.assertRaises(ValueError):
                 db.select("people", columns)
 
-    def test_example_2_where(self):
+    def test_example_9_where(self):
         db = people()
         self.assertEqual(db.select("people", ["name"], [("team", "=", "core"), ("age", ">", 25)]),
                          [("Ana",), ("Ed",)])
         self.assertEqual(db.select("people", ["name"], [("age", "!=", 25)]), [("Ana",), ("Ed",)])
 
     def test_each_operator_at_the_boundary(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         for a in (1, 2, 3):
             db.insert("t", {"a": a})
@@ -120,13 +364,13 @@ class SelectTests(unittest.TestCase):
                 self.assertEqual(db.select("people", where=[("age", op, None)]), [])
 
     def test_bad_conditions_fail_on_an_empty_table(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         for condition in [("b", "=", 1), ("a", "==", 1), ("a", "=", "1"), ("a", "=", True)]:
             with self.subTest(condition=condition), self.assertRaises(ValueError):
                 db.select("t", where=[condition])
 
-    def test_example_3_order_by(self):
+    def test_example_9_order_by(self):
         db = people()
         self.assertEqual(db.select("people", ["name"], order_by=[("age", "desc"), ("name", "asc")]),
                          [("Ed",), ("Ana",), ("Bo",), ("Cy",), ("Di",)])
@@ -147,7 +391,7 @@ class SelectTests(unittest.TestCase):
                     self.assertEqual(rows, [("Bo",), ("Cy",)])
 
     def test_text_order_is_by_code_point(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("s", "text")])
         for s in ("b", "", "a", "B", "é", "10", "9"):
             db.insert("t", {"s": s})
@@ -160,7 +404,7 @@ class SelectTests(unittest.TestCase):
                 people().select("people", order_by=[item])
 
 
-class LimitTests(unittest.TestCase):
+class TypedLimitTests(unittest.TestCase):
     def test_limit(self):
         db = people()
         order = [("age", "desc")]
@@ -188,8 +432,8 @@ class LimitTests(unittest.TestCase):
 
 
 class IndexTests(unittest.TestCase):
-    def test_example_4_fewer_rows_are_examined(self):
-        db = Database()
+    def test_example_10_fewer_rows_are_examined(self):
+        db = TypedDatabase()
         db.create_table("t", [("a", "int"), ("b", "int")])
         for i in range(1000):
             db.insert("t", {"a": i % 100, "b": i})
@@ -216,7 +460,7 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(db.rows_examined(), 5)
 
     def test_index_examines_only_the_matching_values(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         for a in (1, 2, 2, 3, 3, 3, None):
             db.insert("t", {"a": a})
@@ -227,7 +471,7 @@ class IndexTests(unittest.TestCase):
                 self.assertEqual(db.rows_examined(), count)
 
     def test_result_order_does_not_change(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int")])
         for a in (3, 1, 2):
             db.insert("t", {"a": a})
@@ -257,7 +501,7 @@ class UnhashableArgumentTests(unittest.TestCase):
 
 
 class AggregateTests(unittest.TestCase):
-    def test_example_5(self):
+    def test_example_11(self):
         db = people()
         self.assertEqual(db.aggregate("people", "count"), 5)
         self.assertEqual(db.aggregate("people", "count", "age"), 4)
@@ -294,7 +538,7 @@ class AggregateTests(unittest.TestCase):
 
 
 class WriteTests(unittest.TestCase):
-    def test_example_6(self):
+    def test_example_12(self):
         db = people()
         db.create_index("people", "age")
         self.assertEqual(db.update("people", {"age": 26}, [("age", "=", 25)]), 2)
@@ -305,7 +549,7 @@ class WriteTests(unittest.TestCase):
         self.assertEqual(db.select("people", ["name"], [("age", ">", 0)]), [("Bo",)])
 
     def test_index_with_equal_values_loses_only_the_written_row(self):
-        db = Database()
+        db = TypedDatabase()
         db.create_table("t", [("a", "int"), ("b", "int")])
         db.create_index("t", "a")
         for b in range(4):
@@ -335,8 +579,8 @@ class WriteTests(unittest.TestCase):
 
 
 class SqlTextTests(unittest.TestCase):
-    def test_example_7(self):
-        db = Database()
+    def test_example_13(self):
+        db = TypedDatabase()
         self.assertIsNone(db.execute("CREATE TABLE pets (name TEXT, age INT);"))
         self.assertIsNone(db.execute("INSERT INTO pets VALUES ('O''Neil', 3)"))
         self.assertIsNone(db.execute("insert into pets (age, name) values (-2, 'x;y')"))
@@ -419,9 +663,47 @@ def sql_where(where):
 
 class RandomTests(unittest.TestCase):
     def test_against_brute_force_and_sqlite(self):
+        rng = random.Random(230)
+        for _ in range(150):
+            rows = [{c: random_value(rng, c) for c in COLUMNS} for _ in range(rng.randint(0, 12))]
+            db = filled(COLUMNS, rows)
+            lite = sqlite3.connect(":memory:")
+            lite.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, a INTEGER, b INTEGER, s TEXT)")
+            numbered = [{**row, "id": i} for i, row in enumerate(rows)]
+            lite.executemany("INSERT INTO t VALUES (:id, :a, :b, :s)", numbered)
+            for _ in range(12):
+                columns = rng.sample(COLUMNS, rng.randint(1, 3))
+                where = random_where(rng)
+                pairs = [(c, rng.random() < 0.5) for c in rng.sample(COLUMNS, rng.randint(0, 3))]
+                clause, params = sql_where(where)
+
+                def both(order):
+                    """The answer from the brute force, which must agree with SQLite."""
+                    named = [(c, "asc" if up else "desc") for c, up in order]
+                    slow = slow_select(numbered, columns, where, named, None)
+                    keys = ", ".join([f"{c} {d}" for c, d in named] + ["id"])
+                    sql = f"SELECT {', '.join(columns)} FROM t{clause} ORDER BY {keys}"
+                    self.assertEqual(lite.execute(sql, params).fetchall(), slow)
+                    return [dict(zip(columns, row)) for row in slow]
+
+                expected = both(pairs)
+                self.assertEqual(db.query_mixed_order("t", columns, where, pairs), expected)
+                one_way = bool(pairs) and pairs[0][1]
+                names = [c for c, _ in pairs]
+                expected = both([(c, one_way) for c in names])
+                self.assertEqual(db.query("t", columns, where, (names, one_way)), expected)
+                self.assertEqual(
+                    db.query("t", columns, lambda row: slow_match(row, where), (names, one_way)), expected)
+                if names:
+                    self.assertEqual(db.query("t", columns, where, names[0]), both([(names[0], True)]))
+            lite.close()
+
+
+class TypedRandomTests(unittest.TestCase):
+    def test_against_brute_force_and_sqlite(self):
         rng = random.Random(23)
         for _ in range(60):
-            db = Database()
+            db = TypedDatabase()
             db.create_table("t", [("a", "int"), ("b", "int"), ("s", "text")])
             lite = sqlite3.connect(":memory:")
             lite.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, a INTEGER, b INTEGER, s TEXT)")

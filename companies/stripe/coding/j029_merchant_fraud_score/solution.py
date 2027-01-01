@@ -3,19 +3,39 @@
 import heapq
 from bisect import bisect_left
 from collections import defaultdict
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 
-REPEAT_COUNT = 3  # Transactions needed before a repeat rule applies.
+REPEAT_COUNT = 3  # Practice version: transactions needed before a repeat rule applies.
 
 
-class _Transaction(NamedTuple):
+class Transaction(NamedTuple):
+    """One parsed row, with two facts about the rows before it."""
+
+    merchant: str
+    amount: int
+    customer: str
+    timestamp: int
+    repeat_customer: bool  # this customer paid this merchant in an earlier row
+    repeat_time: bool      # ... and did so with the same timestamp
+
+
+class Rule(NamedTuple):
+    """One parsed rule: a threshold and three values to add."""
+
+    threshold: int
+    amount_points: int
+    customer_points: int
+    time_points: int
+
+
+class _PairedTransaction(NamedTuple):
     merchant: str
     amount: int
     customer: str
     hour: int
 
 
-class _Rule(NamedTuple):
+class _PairedRule(NamedTuple):
     min_amount: int
     factor: int
     addition: int
@@ -44,16 +64,39 @@ def _whole(text: str) -> int:
     return int(text)
 
 
-def _parse_transaction(row: str) -> _Transaction:
+def _parse_history(rows: list[str], scores: dict[str, int]) -> list[Transaction]:
+    """Parse the rows in input order and note what each one repeats."""
+    customers: set[tuple[str, str]] = set()
+    moments: set[tuple[str, str, int]] = set()
+    parsed = []
+    for row in rows:
+        merchant, amount, customer, timestamp_text = _cells(row, 4)
+        if _name(merchant) not in scores:
+            raise ValueError(f"unknown merchant: {merchant!r}")
+        timestamp = _whole(timestamp_text)
+        pair = (merchant, _name(customer))
+        moment = (*pair, timestamp)
+        parsed.append(Transaction(merchant, _whole(amount), customer, timestamp,
+                                  pair in customers, moment in moments))
+        customers.add(pair)
+        moments.add(moment)
+    return parsed
+
+
+def _parse_rule(row: str) -> Rule:
+    return Rule(*(_whole(cell) for cell in _cells(row, 4)))
+
+
+def _parse_paired_transaction(row: str) -> _PairedTransaction:
     merchant, amount, customer, hour_text = _cells(row, 4)
     hour = _whole(hour_text)
     if hour > 23:
         raise ValueError(f"the hour must be 0 to 23: {hour}")
-    return _Transaction(_name(merchant), _whole(amount), _name(customer), hour)
+    return _PairedTransaction(_name(merchant), _whole(amount), _name(customer), hour)
 
 
-def _parse_rule(row: str) -> _Rule:
-    return _Rule(*(_whole(cell) for cell in _cells(row, 4)))
+def _parse_paired_rule(row: str) -> _PairedRule:
+    return _PairedRule(*(_whole(cell) for cell in _cells(row, 4)))
 
 
 def _parse_merchants(rows: list[str]) -> dict[str, int]:
@@ -68,16 +111,16 @@ def _parse_merchants(rows: list[str]) -> dict[str, int]:
 
 def _parse_pairs(
     transactions: list[str], rules: list[str], scores: dict[str, int]
-) -> list[tuple[_Transaction, _Rule]]:
+) -> list[tuple[_PairedTransaction, _PairedRule]]:
     """Join transaction i with rule i, and check that each merchant is known."""
     if len(transactions) != len(rules):
         raise ValueError("there must be one rule per transaction")
     pairs = []
     for transaction_row, rule_row in zip(transactions, rules):
-        transaction = _parse_transaction(transaction_row)
+        transaction = _parse_paired_transaction(transaction_row)
         if transaction.merchant not in scores:
             raise ValueError(f"unknown merchant: {transaction.merchant!r}")
-        pairs.append((transaction, _parse_rule(rule_row)))
+        pairs.append((transaction, _parse_paired_rule(rule_row)))
     return pairs
 
 
@@ -85,7 +128,70 @@ def _format(scores: dict[str, int]) -> list[str]:
     return [f"{merchant},{scores[merchant]}" for merchant in sorted(scores)]
 
 
-# ------------------------------------------------- one function per rule
+# ------------------------------------------------------ the base problem
+
+def rule_matches(rule: Rule, transaction: Transaction) -> bool:
+    """Return True when the transaction's amount is greater than the threshold."""
+    return transaction.amount > rule.threshold
+
+
+def rule_contribution(rule: Rule, transaction: Transaction) -> int:
+    """Return the points that a matching rule adds for this transaction."""
+    points = rule.amount_points
+    if transaction.repeat_customer:
+        points += rule.customer_points
+    if transaction.repeat_time:
+        points += rule.time_points
+    return points
+
+
+def final_scores(
+    transactions: list[str],
+    rules: list[str],
+    merchants: list[str],
+    matches: Callable[[Rule, Transaction], bool] = rule_matches,
+    contribution: Callable[[Rule, Transaction], int] = rule_contribution,
+) -> list[str]:
+    """Return the rows "merchant_id,score" in the order of the merchants list.
+
+    Every rule is checked against every transaction. Raise ValueError on a
+    malformed row, a repeated merchant or an unknown merchant.
+    """
+    scores = _parse_merchants(merchants)
+    parsed_rules = [_parse_rule(row) for row in rules]
+    for transaction in _parse_history(transactions, scores):
+        for rule in parsed_rules:
+            if matches(rule, transaction):
+                scores[transaction.merchant] += contribution(rule, transaction)
+    return [f"{merchant},{score}" for merchant, score in scores.items()]
+
+
+def final_scores_large(
+    transactions: list[str], rules: list[str], merchants: list[str]
+) -> list[str]:
+    """Return the same rows as final_scores with its default reading of the rules."""
+    scores = _parse_merchants(merchants)
+    table = sorted(_parse_rule(row) for row in rules)
+    thresholds = [rule.threshold for rule in table]
+    # Entry j of each list is the sum over the j rules with the smallest thresholds.
+    amount_sums, customer_sums, time_sums = [0], [0], [0]
+    for rule in table:
+        amount_sums.append(amount_sums[-1] + rule.amount_points)
+        customer_sums.append(customer_sums[-1] + rule.customer_points)
+        time_sums.append(time_sums[-1] + rule.time_points)
+    for transaction in _parse_history(transactions, scores):
+        # bisect_left counts the thresholds that are strictly below the amount.
+        matched = bisect_left(thresholds, transaction.amount)
+        points = amount_sums[matched]
+        if transaction.repeat_customer:
+            points += customer_sums[matched]
+        if transaction.repeat_time:
+            points += time_sums[matched]
+        scores[transaction.merchant] += points
+    return [f"{merchant},{score}" for merchant, score in scores.items()]
+
+
+# ------------------------- practice version: one rule per transaction
 
 def penalty_direction(hour: int) -> int:
     """Return 1 if the penalty is added in this hour, -1 if it is subtracted, else 0.
@@ -139,19 +245,19 @@ def _run(steps, transactions, rules, merchants) -> list[str]:
     return _format(scores)
 
 
-# ------------------------------------------------------------- the parts
+# ------------------------------------ the parts of the practice version
 
 def score_by_amount(
     transactions: list[str], rules: list[str], merchants: list[str]
 ) -> list[str]:
-    """Return the Part 1 rows "merchant_id,score", sorted by merchant id."""
+    """Return the Part A rows "merchant_id,score", sorted by merchant id."""
     return _run([_apply_factors], transactions, rules, merchants)
 
 
 def score_with_repeat_customers(
     transactions: list[str], rules: list[str], merchants: list[str]
 ) -> list[str]:
-    """Return the Part 2 rows "merchant_id,score", sorted by merchant id."""
+    """Return the Part B rows "merchant_id,score", sorted by merchant id."""
     steps = [_apply_factors, _apply_additions]
     return _run(steps, transactions, rules, merchants)
 
@@ -159,12 +265,12 @@ def score_with_repeat_customers(
 def score_with_hourly_penalty(
     transactions: list[str], rules: list[str], merchants: list[str]
 ) -> list[str]:
-    """Return the Part 3 rows "merchant_id,score", sorted by merchant id."""
+    """Return the Part C rows "merchant_id,score", sorted by merchant id."""
     steps = [_apply_factors, _apply_additions, _apply_penalties]
     return _run(steps, transactions, rules, merchants)
 
 
-# -------------------------------------------------------------- variants
+# --------------------------------- other readings of the practice version
 
 def score_with_shared_rules(
     transactions: list[str], shared_rules: list[str], merchants: list[str]
@@ -184,7 +290,7 @@ def score_with_shared_rules(
     for _, factor in table:
         products.append(products[-1] * factor)
     for row in transactions:
-        transaction = _parse_transaction(row)
+        transaction = _parse_paired_transaction(row)
         if transaction.merchant not in scores:
             raise ValueError(f"unknown merchant: {transaction.merchant!r}")
         # bisect_left counts the minimums that are strictly below the amount.
@@ -219,7 +325,7 @@ def score_in_arrival_order(
 
 
 class RunningFraudScores:
-    """Accept transactions one at a time and report the Part 3 scores so far."""
+    """Accept transactions one at a time and report the Part C scores so far."""
 
     def __init__(self, merchants: list[str]) -> None:
         """Start every merchant at its base score."""
@@ -233,8 +339,8 @@ class RunningFraudScores:
     def record(self, transaction: str, rule: str) -> None:
         """Add one transaction and its rule. A rejected row changes nothing."""
         # Parse and check everything before the first change.
-        merchant, amount, customer, hour = _parse_transaction(transaction)
-        parsed_rule = _parse_rule(rule)
+        merchant, amount, customer, hour = _parse_paired_transaction(transaction)
+        parsed_rule = _parse_paired_rule(rule)
         if merchant not in self._product:
             raise ValueError(f"unknown merchant: {merchant!r}")
 

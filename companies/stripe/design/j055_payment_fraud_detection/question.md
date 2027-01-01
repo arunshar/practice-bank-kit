@@ -1,16 +1,31 @@
 # j055: Design a payment fraud detection system
 
-**Metadata:** kind: ml-system-design | topic: ML system design | roles: MLE | level: not stated | round: system design, stage and length not stated | reported month: not stated | mentions: 1 (marked as a single report)
+**Metadata:** kind: ml-system-design | topic: ML system design | roles: MLE | level: untagged, and the related report describes a Staff loop | round: onsite system design, length not stated | reported month: May 2026 (last asked 21 May 2026) | mentions: 1, which the source labels as a single report | difficulty: not stated
 
-**Source:** a reported Stripe interview (month not shown). The Nov 2026 process guide also lists fraud detection among its design prompts.
+**Source:** a reported Stripe interview (May 2026). The Nov 2026 process guide also lists fraud detection among its design prompts.
 
-**Evidence level:** Only a short listing summary is visible. The Problem section restates that summary first, and then it adds a standard working brief that is marked as such.
+**Evidence level:** The source gives the task, the topics on both halves, the style of the interviewer and advice for practice. It gives no traffic, latency or fraud numbers. The working brief and the numbers below are this bank's own, and they are marked as such.
 
 ## Problem
 
-A payments platform processes card payments for many merchants. Some of those payments are fraudulent. Design a machine learning system that finds them.
+A payments platform processes card payments for many merchants. Some of those payments are fraudulent. Design the machine learning system that catches these payments.
 
-The round joins two kinds of interview. You must cover the machine learning design, and you must also cover the ordinary system design. The reported emphasis falls on the whole architecture, from the payment request to the retrained model, and on how that architecture grows with traffic.
+The round joins two kinds of interview. You must cover the machine learning design, and you must also explain the servers and databases that run it at a large scale. The source says that the architecture carries most of the weight, and that standard preparation is enough for the machine learning half.
+
+**Reported machine learning topics:**
+
+1. **Data:** Where do the transactions come from, and how do you turn them into clean training rows?
+2. **Model choice:** Which models suit fraud, and how do you handle the small number of fraud cases?
+3. **Metrics:** How do you know that the model works well?
+4. **Deployment:** How does the model go into production?
+5. **After launch:** Which problems can appear, and how do you fix them?
+
+**Reported infrastructure topics:**
+
+1. **Scalability:** How does the system handle growth?
+2. **Reliability:** How does the system stay online?
+3. **Throughput:** How does it process a very large number of payments at the same time?
+4. **Diagram:** Draw the whole architecture, with the databases, the servers and the calls between them.
 
 **Working brief (standard form, not reported):**
 
@@ -20,6 +35,12 @@ The round joins two kinds of interview. You must cover the machine learning desi
 4. Train, test and release new models without risk to live payments.
 5. Explain each decision to merchants and to internal auditors.
 6. Keep payments moving when a part of the fraud system fails.
+
+## Interviewer style
+
+- The interviewer tends to guide the architecture part. Candidates who were weak in ordinary system design could still work through it with the prompts.
+- Treat the diagram as shared work at a whiteboard. State your assumptions, sketch the parts, and let the interviewer choose where to go deeper.
+- In the Staff loop, this round is paired with a machine learning coding round that is built on two regression tasks.
 
 ## Examples
 
@@ -31,13 +52,22 @@ The source shows no examples.
 - The reported weight is on end-to-end architecture and scaling, so a model-only answer misses the main signal.
 - The guide says that Stripe design rounds are often written in a Google Doc. Text diagrams are therefore worth practicing.
 
+## Practice
+
+The source suggests the first three drills, and the wording is this bank's own.
+
+1. Draw the request path, the streaming path and the training path from memory in 10 minutes. Label every data store.
+2. Walk one payment through the diagram. Say what happens when the feature store does not answer in time, and then say the same for the model.
+3. Explain in two minutes how you treat the rare fraud cases, and why a high accuracy proves nothing here.
+4. Explain the whole design again in three minutes to somebody who stops you twice with a question (this bank's own).
+
 ## Variants
 
 The source shows no variants for this question.
 
 ## Follow-ups
 
-- **Reported for this question:** The source lists none.
+- **Reported for this question:** The source lists no separate follow-ups. The nine topics above are the questions to expect.
 - **Reported for Stripe design rounds in general:** The guide says that interviewers often probe the six areas below. It does not tie them to this question.
   1. How do idempotency and retries work?
   2. Where do money flows need strong consistency?
@@ -66,4 +96,4 @@ The source shows no variants for this question.
 10. **Failure policy:** The system falls back to simpler scoring and tighter limits. It does not block every payment.
 11. **Regions:** Each payment has one home region. The first design runs in one region across three zones, and more regions are an extension.
 12. **Card data:** The risk system sees tokens and keyed fingerprints. It never sees full card numbers.
-13. **Round length:** The listing gives none, so the plan assumes 60 minutes, which matches other Stripe design rounds.
+13. **Round length:** The source gives none, so the plan assumes 60 minutes, which matches other Stripe design rounds.

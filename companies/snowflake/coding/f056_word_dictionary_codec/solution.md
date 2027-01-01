@@ -51,7 +51,7 @@ Each accepted text then describes one trie in the one order that the encoder use
 | Function | Time | Extra space |
 |---|---|---|
 | `serialize`, `serialize_compact` | $O(T)$, since sorting at most 26 children per node is constant work per child | $O(P)$ for the trie |
-| `deserialize`, `deserialize_compact` | $O(L + T)$ | $O(H)$ beyond the output and one list of size $O(T)$ |
+| `deserialize`, `deserialize_compact` | $O(L + T)$ | $O(H)$ beyond the output |
 | `iter_words` | $O(L + T)$ in total | $O(H)$ plus one chunk |
 | `serialize_any` | $O(T + P \log A)$ for $A$ different characters | $O(P)$ |
 | `deserialize_any` | $O(L + T)$ | $O(H)$ beyond the output |

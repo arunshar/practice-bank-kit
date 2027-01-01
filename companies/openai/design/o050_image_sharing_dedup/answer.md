@@ -140,7 +140,7 @@ outbox
    Viewer  <--- API checks access      compares objects with blob rows
 ```
 
-**View path:** The API loads the image row or the share link and checks access. It joins to the blob and signs a CDN address for `object_key`. The CDN caches by object key, so all owners of the same content share one cache entry. The signature carries the caller's file name, because the names can differ.
+**View path:** The API loads the image row or the share link and checks access. It joins to the blob and signs a CDN address for `object_key`. The CDN caches by object key, so all owners of the same content share one cache entry. The signature carries the caller's file name, because the names can differ. The CDN edge checks the signature and sets the `Content-Disposition` header from that signed name on every request, including cache hits. If the object store set the header instead, the cache could send one owner's file name to another owner.
 
 **Storage abstraction:** The rest of the code sees a small `BlobStore` interface with `start_upload`, `sign_part`, `list_parts`, `complete`, `open`, `delete` and `sign_read`. Tests use an in-memory version that can fail at any step.
 

@@ -1,0 +1,11 @@
+{
+  "id": "p116",
+  "slug": "card_deck_class",
+  "kind": "coding",
+  "title": "Card and deck classes with a fair shuffle, draw and sorted view",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the pile in a list with the top at the end and shuffle it in place with Fisher-Yates: for r remaining cards shuffle is O(r), draw and size are O(1), and order sorts a copy in O(r log r)."
+}

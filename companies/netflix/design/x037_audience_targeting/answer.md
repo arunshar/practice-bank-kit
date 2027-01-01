@@ -179,7 +179,7 @@ A late writer holds old offsets, so the script rejects them. The offsets in one 
 
 Membership rows are safe to write twice because their primary key is the same. Progress is safe too, because a worker writes the totals of its chunk once, together with the state DONE. The progress number is a sum over chunks, so a retry never counts a row twice.
 
-*4. Order of adds and removes.* The rule is that the later accepted job wins, by `job_seq`. All changes for one account pass through one partition, so they are applied in publish order. A removal must not wait an hour behind a large replacement. We apply it to the live segment at once. If the removal was accepted after the replacement, we also apply it to the new segment before the pointer changes. Old segments that we keep for rollback get every removal too. Otherwise a rollback would bring back a person whom the advertiser removed.
+*4. Order of adds and removes.* The rule is that the later accepted job wins, by `job_seq`. All changes for one account pass through one partition, so they are applied in publish order. A removal must not wait an hour behind a large replacement. We apply it to the live segment at once. A removal is therefore the one change that does not wait for its turn in `job_seq` order. If the removal was accepted after the replacement, we also apply it to the new segment before the pointer changes. If it was accepted after an ADD job that is still loading, we also apply it to the staging segment before those rows join the live segment. Old segments that we keep for rollback get every removal too. Otherwise a rollback would bring back a person whom the advertiser removed.
 
 *5. Privacy.* A plain hash of an email is still personal data, because anyone can hash a list of guesses.
 
@@ -227,7 +227,7 @@ Metrics and alerts:
 
 1. **Replacing 50M rows:** The new list loads under a hidden segment id. All 1,024 partitions confirm the end marker, and then one pointer changes. Each lookup uses the whole old list or the whole new list. For up to 10 seconds, two ad servers may disagree about which one is active.
 2. **Worker crash:** Another worker repeats the chunk. The membership keys make this harmless, and progress is counted per finished chunk.
-3. **Upload and removal together:** The job with the higher `job_seq` wins. A removal applies at once to the live segment and to the segments kept for rollback. If it came after a pending replacement, it is applied to that new segment before it goes live.
+3. **Upload and removal together:** The job with the higher `job_seq` wins. A removal applies at once to the live segment and to the segments kept for rollback. If it came after a pending replacement, it is applied to that new segment before it goes live. If it came after an ADD job that is still loading, it is applied to the staging segment before those rows join the live segment.
 4. **Opt-out speed:** The lookup reads the flag on each request. The delay is the time to copy one small write to each region, which is seconds.
 5. **Probing for one person:** We use the minimum size, rounded counts, no row-level match result and a check for nearly identical lists.
 6. **One huge file beside many small ones:** Work is scheduled by chunk. Each advertiser has a share, each job has a cap of 10 workers, and small files have their own queue. The Kafka publisher is rate-limited per job, so a large load cannot delay the others.

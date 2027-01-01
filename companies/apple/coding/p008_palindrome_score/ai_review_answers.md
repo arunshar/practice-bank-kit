@@ -1,6 +1,6 @@
 # p008 AI review answers
 
-Read this file only after you finish the card. Line numbers refer to the original `ai_candidate.py`.
+Read this file only after you finish the card. Line numbers refer to the original `ai_candidate.py`. The candidate has three planted bugs, and `test_solution.py` catches all of them. The original candidate fails 8 of the 43 tests. The function `is_clean_palindrome` holds no bug. It makes a cleaned copy, so it uses $O(n)$ extra space where the reference solution uses $O(1)$, and `question.md` sets no space limit.
 
 **Bug 1:** `min_edits_to_palindrome`, line 90. The edit budget is off by one.
 
@@ -23,7 +23,7 @@ Read this file only after you finish the card. Line numbers refer to the origina
 - **Minimal input:** `score_palindrome("aaabaabb").score` gives 32, and the right score is 33. The text has four pairs, three differing pairs and two edits, so the exact score is 32.5. No shorter text gives a wrong `score_palindrome` result with the default weights.
 - **Second input:** `palindromic_content_percent("aaaaabaa")` gives 62, and the right output is 63, because five of eight characters are 62.5 percent.
 - **Shortest input for the blend:** `length_normalized_blend("abab")` gives 22, and the right output is 23. No pair matches and one edit is enough, so the exact blend is 22.5.
-- **Caught by:** `test_half_rounds_up` and `test_random_against_definition`.
+- **Caught by:** `test_half_rounds_up`, `test_half_rounds_up_in_both_variants` and `test_random_against_definition`.
 - **Fix:**
 
 ```diff
@@ -37,7 +37,7 @@ Read this file only after you finish the card. Line numbers refer to the origina
 
 - **What is wrong:** The function expands around each center from nothing and never reuses earlier work. Its results are correct. The module docstring promises linear time, and `question.md` says that a Part 2 string can hold millions of characters. On a run of one repeated letter, the expansions add up to $O(n^2)$ steps. `palindromic_content_percent` calls this function, so it has the same problem.
 - **Minimal input:** The fault is in the cost, so there is no wrong return value. Take `longest_palindromic_block("a" * 8000)`. Both versions return `(0, 8000)`. In one run on the author's machine, the candidate took 0.05, 0.20 and 0.82 seconds for lengths 2000, 4000 and 8000. The time grew about four times for each doubling. The linear version took about 0.003 seconds for length 8000.
-- **Caught by:** silent: no existing test catches it. The block tests use strings of at most 13 characters, and the content test uses 1000.
+- **Caught by:** only `VariantTest.test_block_work_grows_in_step_with_the_length` catches it. That test counts the Python lines that run for lengths 200 and 800, so it does not depend on the speed of the machine. It allows a ratio below 6. The linear version gives about 4.0, and the candidate gives about 15.4. Every other test passes, because the returned values are right.
 - **Fix:** Replace the loop with Manacher's algorithm, which starts each radius from the mirrored center.
 
 ```diff
@@ -64,41 +64,18 @@ Read this file only after you finish the card. Line numbers refer to the origina
      return best_start, best_length
 ```
 
-- **Missing test:** Add this method to `VariantTest`, and add `import sys` at the top of the file. It counts executed lines, so it does not depend on the speed of the machine. Four times the length should cost about four times the lines. The candidate costs about sixteen times as many.
-
-```python
-    def test_block_cost_is_linear(self):
-        def steps(n):
-            count = 0
-
-            def tracer(frame, event, arg):
-                nonlocal count
-                count += event == "line"
-                return tracer
-
-            previous = sys.gettrace()
-            sys.settrace(tracer)
-            try:
-                self.assertEqual(longest_palindromic_block("a" * n), (0, n))
-            finally:
-                sys.settrace(previous)
-            return count
-
-        self.assertLess(steps(1600) / steps(400), 6)
-```
-
 - **Why an LLM makes this mistake:** Expansion around a center is the best known answer to the classic longest palindrome problem, where inputs are short. The model reuses it and then repeats the linear claim from the rest of the module without checking it.
 
 **Scoring:** There are 3 bugs. Give each bug up to 3 points, for a total of 9.
 
 - Give 1 point for finding the bug and naming the line.
 - Give 1 point for a proof. Bugs 1 and 2 need a failing input with both outputs. Bug 3 needs a growth measurement or a clear cost argument.
-- Give 1 point for a correct fix that breaks nothing else, with the missing test named for Bug 3.
+- Give 1 point for a correct fix that breaks nothing else.
 
 | Points | Reading |
 |---|---|
 | 8 to 9 | This is a strong result. The candidate checked the cost claim as well as the failing tests. |
-| 5 to 7 | This is a passing result. The candidate usually fixed both failing behaviors and missed the silent bug. |
+| 5 to 7 | This is a passing result. The candidate usually fixed Bugs 1 and 2 and missed Bug 3, which never returns a wrong value. |
 | 0 to 4 | This needs more practice. Read the contract line by line, and compare each boundary with the code. |
 
 Take away 1 point for each false alarm that the candidate defends after seeing evidence against it.

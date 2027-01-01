@@ -3,9 +3,9 @@
   "slug": "listing_waitlist",
   "kind": "design",
   "title": "Design a waitlist for listings",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Lock one listing's line in Postgres, walk entries in (tier, join time, ID) order, place expiring booking-system holds, and only then notify through an outbox. One allocation is linear in the entries scanned."
+  "one_line": "One row per (listing, user) partitioned by listing; an availability change is matched against that one line and sent to every match in join order, by a loop up to about 10,000 matches and a chunked batch job above that."
 }

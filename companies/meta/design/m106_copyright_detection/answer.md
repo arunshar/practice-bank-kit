@@ -2,7 +2,9 @@
 
 **Short version:** Treat this as copy detection against a registry, followed by a rights decision. Catch exact and near-exact copies with hashes. Find edited copies with a contrastively trained embedding and approximate nearest neighbor (ANN) search. Confirm each candidate with a verifier that locates the copied region. Then let a rule layer check ownership and licenses before any action. For video, match frames and then align them in time.
 
-**Plan for 45 minutes:** Spend 5 minutes on scope, 5 on arithmetic, 5 on framing and labels, 10 on the main diagram, 15 on deep dives and 5 on metrics and failures. Name adversarial edits and partial matches early, because the source points to them as the deep areas.
+**Plan for 45 minutes:** Spend 5 minutes on scope, 4 on arithmetic, 4 on framing and labels, 9 on the main diagram, 18 on adversarial edits and partial copies, and 5 on metrics and failures. The basic pipeline should be on the board by minute 22, because the source says that the second half of the round is about adversarial edits.
+
+**The pipeline in one line:** The source expects this chain: an image embedding from a pretrained VLM, an ANN index over the registry, a similarity threshold, and a check of the uploader against the registry owner. Around it sit a registry update path, human review by model confidence, and thresholds per region. This answer keeps that chain and adds a hash stage before it and a verifier after it.
 
 All sizes, throughputs and targets below are design assumptions unless a line says otherwise. The named public methods come from general knowledge, so check them before you quote details.
 
@@ -14,8 +16,18 @@ All sizes, throughputs and targets below are design assumptions unless a line sa
 | Is there a registry of protected works? | Yes. Rights holders submit works with ownership and license terms. |
 | Must the check block publishing? | Images are checked within 1 second at p95. Videos start with limited reach until the check ends. |
 | Which edits count as a copy? | Crops, filters, text overlays, flips, borders, collages, screenshots and speed changes count. |
+| Which types of copy are in scope? | All four below. I would agree on this list before I draw anything. |
 | Is a new photo of the same scene a copy? | No. This is the most important negative case. |
 | Which error is worse? | A false automatic block harms a creator directly, so precision is fixed first and recall is maximized under it. |
+
+**Types of copy, and the part that finds each one:**
+
+| Type | Example | Main part of the design |
+|---|---|---|
+| Exact | The same file, or the same pixels saved again | Hash lookup |
+| Transformed | Crop, filter, mirror, text overlay | Copy-tuned embedding plus the verifier |
+| Partial | One cell of a collage, a picture inside a picture | Region vectors and the copied region from the verifier |
+| Re-captured | A phone photo of a screen or a print | Training on re-captured images, then straightening the picture before the check |
 
 **Scale:**
 
@@ -180,6 +192,15 @@ A single classifier that maps an image to "violation" would fail. Protection is 
 
 **Why fine-tune:** A VLM embedding is trained to match meaning. Two different photos of one bridge should be close for search, but they must be far apart for copy detection. The training goal has to change from "same subject" to "same source image".
 
+**How to fine-tune the VLM:** A model such as CLIP was trained to match images with captions. I keep its vision encoder and drop the text encoder, because no caption is needed here.
+
+1. **Start small:** Train a new projection head and low-rank adapters (LoRA) on the last blocks. Unfreeze more layers at a low learning rate only if the held-out recall still grows.
+2. **Positives:** Two edited versions of one source image, with edits from the attack table in section 10. The mix gets harder during training, and two or three edits are stacked on one image.
+3. **Negatives:** Other images in the batch, plus mined hard cases. The most useful hard cases are different photos of one scene, and different photos that carry the same text.
+4. **Keep what already works:** A small penalty on the distance to the original embedding slows forgetting, since the registry covers many kinds of images.
+5. **Stop on the right test:** I watch recall at the fixed false positive rate for each edit type. Average contrastive loss can improve while one attack gets worse.
+6. **After training:** Calibrate again, embed the registry again, and switch with the plan in follow-up 8.
+
 **Loss:** For an anchor q, its edited copy p, and negatives n, I use InfoNCE:
 
 ```text
@@ -222,7 +243,60 @@ I report two coverage values. **Upload coverage** is the share of the upload tha
 
 Shared material needs a mask. A common logo, border or meme template can match thousands of references, so matches limited to such regions do not count.
 
-### 7. Video
+**A 3 by 3 collage:** The six standard views are not enough for this case, because nine cells need nine region views. One cell covers 1/9 of the frame, or about 11%. In a 224-pixel input it is only about 75 pixels wide, so the full-image vector is a blend of nine pictures and is unlikely to match any one of them.
+
+1. A cheap check looks for long straight seams that split the frame into a grid.
+2. When it finds a grid, each cell is cut from the original file at full resolution and gets its own vector. If 2% of images are grids, this adds 0.02 x 9 = 0.18 views per image, which is 3% more than the 6 standard views.
+3. One confirmed cell is enough to report a match. The result names the cell, with an upload coverage of about 11% and a reference coverage of up to 100%.
+4. Nine tests give nine chances for a false match, so the threshold per cell is stricter. Section 7 gives the numbers.
+5. The action applies to the whole post, because the platform acts on posts and not on cells. The notice shows the cell, so the user can replace it and post again.
+
+Collages without clear seams go through the region detector or the region vectors of section 8.
+
+### 7. Thresholds per region, review bands and registry updates
+
+**Three bands:** The verifier returns one calibrated probability, and two thresholds split it. Above the upper one, the rights rules act without a person. Between the two, the case goes to review. Below the lower one, the post goes out, and a random sample is still audited.
+
+**Region as a part of the image:** An upload with several views has several chances for a false match. The target is 2.3 false matches per 100,000 uploads. With 6 views, each view may use at most 2.3 / 6 = about 0.38 per 100,000, which is a safe bound even when the views are correlated. With 15 views for a 3 by 3 grid, the limit is about 0.15 per 100,000. Small regions also hold less evidence, so I set thresholds by region size on labeled data, and a small region needs more agreeing keypoints.
+
+**Region as a country:** The match probability means the same thing everywhere. The thresholds and the actions can differ, because licenses, legal duties and reviewer capacity differ by country. Each country has a row in the configuration with its two thresholds and its allowed actions. A country with few labeled pairs starts with the global thresholds and a wider review band, until its own audits are large enough.
+
+**Registry updates:**
+
+| Change | What happens |
+|---|---|
+| New work | Validate ownership, compute hashes and vectors, and write to the delta index within 5 minutes. Then scan past uploads (follow-up 7). |
+| New owner or license | Update only the registry row. The vectors do not change, and the next check uses the new terms. |
+| Removed work | Mark the row as inactive at once, so the rules ignore its matches. The nightly merge then drops its vectors. |
+| Wrong registration | Pause the reference, and review the actions that it caused. |
+
+### 8. One model for everything
+
+In one report, the candidate proposed a segmentation model followed by a similarity model, and the interviewer kept asking for one model. If I get this question, I offer the single model at once, and then I say what it costs.
+
+**Design:** One vision transformer reads the image once and returns a fixed set of outputs.
+
+```text
+image --> shared encoder --> patch features --+--> 1 full-image vector
+                                              +--> 5 to 16 region vectors, each with a box
+                                              +--> 1 "pasted region" score per box
+```
+
+- The region vectors come from a small attention layer with learned queries. Each query gathers the patches of one region, so segmentation becomes a part of the encoder.
+- **Training data:** I paste known images into other images, so the true box and the true source are known for free.
+- **Training loss:** The contrastive loss runs on the full-image vector and on each region vector that is matched to a pasted source. A box loss and a pasted-region loss are added with weights.
+- **Search:** All vectors share one space and one index, so a region of an upload can match a full reference or a region of it.
+- **Check of a candidate pair:** The same patch features are compared between the two images, and a geometric fit tests whether the matches agree. The fit is arithmetic and not a second learned model.
+
+**What it gains:** The image goes through the encoder once. The image peak of 17,400 passes per second needs about 9 GPUs at 2,000 passes per second, or about 15 at 60% utilization, where 104,000 views needed 52 and 87. There is one model to train, version and release. A detector cannot drop a region before the similarity step sees it, which is the main weakness of the two-model chain.
+
+**What it costs:** The number of region vectors is fixed, so a busy collage can have more regions than outputs. A small cell covers few patches, so very small copies need a higher input resolution, and that raises the cost per pass. The losses compete, so a release can improve the boxes and hurt the matches. Errors are also harder to trace than in a chain.
+
+**How I would decide:** My main design keeps the crops, because each part can be tested alone. I compare both designs on the same test set, by region size, and I move to the single model when it holds recall on cells of about 11%. If only the grid case misses the target, I keep the single model and add the grid route of section 6.
+
+**Short reply for the room:** "Yes, one model works. I would fold the segmentation into the encoder, so it returns one vector for the image and one vector with a box for each region. I train it on pasted images, where I know the box and the source. I lose some recall on very small regions, and I would measure that first."
+
+### 9. Video
 
 1. Split the video into shots, sample at 1 frame per second, and drop near-identical neighbors.
 2. Search each kept frame. Each hit is a triple of upload time, reference id and reference time.
@@ -231,29 +305,60 @@ Shared material needs a mask. A common logo, border or meme template can match t
 5. Resample near the ends at 4 frames per second to locate the start and end.
 6. Verify a few aligned frames with the image verifier.
 
+**Very different lengths:** A single vector per video cannot work here. Take a 30-second upload copied from a 2-hour film. The copied part is 30 / 7,200 = about 0.4% of the film, so an average over the whole film hides it. The match must be made on segments.
+
+- At 1 frame per second, the upload has 30 query frames and the film has 7,200 reference frames before neighbors are dropped.
+- Each hit votes for an offset, which is the reference time minus the upload time. For a real copy at normal speed, up to 30 votes fall on one offset. Chance hits spread over thousands of offsets.
+- Voting costs time proportional to the number of hits. With 100 hits per frame, that is 3,000 votes for this upload, and the length of the film does not matter after the index lookup.
+- The score uses the number of matched seconds and the share of frames that agree inside the matched segment. It does not divide by the length of the longer video.
+- I report both coverages. Here the upload coverage is close to 100% and the reference coverage is 0.4%. In the opposite case, a 2-hour upload holds a 12-second protected clip, and the reference coverage is the large one.
+- Policy sets the shortest segment that counts, such as 5 seconds. Shorter hits go to review or are ignored.
+
+Vectors for short windows are an alternative to single frames. Windows of 8 seconds with a step of 4 seconds give 5M x 600 / 4 = 750M reference vectors, compared with 1B frame vectors. They carry motion, but they locate the edges less exactly. I would keep frames first, because the image encoder already exists.
+
 Time agreement is strong evidence. One matching frame may be a coincidence or a stock clip, but ten frames in the right order are very unlikely to be one. Case 5 in the question gives 12 aligned frames at 1 frame per second before duplicate frames are dropped.
 
 Static video needs care, because one kept frame may stand for a long slide. Each kept frame therefore stores the duration that it covers. A mirrored clip is verified against a flipped frame. A reversed clip forms a line with a negative slope.
 
-### 8. Adversarial edits
+### 10. Adversarial edits
 
 | Attack | Defense |
 |---|---|
-| Crop, border, filter, blur, text or stickers | Training edits, region views and local verification |
+| Crop, border, filter, blur or stickers | Training edits, region views and local verification |
+| Text placed over the image | Training with random text, a masked copy for the embedding, and local verification outside the text |
 | Mirror or rotation | Train with flips and rotations, and let the verifier test both orientations. A flipped query for every view would double the search load above. |
 | Picture-in-picture or collage | Region detector and region queries |
 | Speed change, cuts or reordered clips | Several short line segments per reference |
-| Re-recording a screen | Training data with perspective, glare and moire patterns |
+| Phone photo or video of a screen or a print | Training data with perspective, glare and moire patterns, and straightening before the check |
 | Small pixel noise built to move the embedding | Adversarial training, random resizing, and a second, different encoder in the verifier |
 | Repeated uploads to probe the threshold | Rate limits, no visible scores, and grouping of near-identical attempts |
 | Generated rework of an image | Search finds close copies only, and uncertain cases go to review |
+
+**Text over the image:** The text does two kinds of harm. It hides pixels, and it can pull a VLM embedding toward the meaning of the words, because such models learned to read text in images.
+
+- In training, one image with two different texts is a positive pair. Two different images with the same text are a negative pair. The second rule matters most, because it teaches the model that the words do not identify the picture.
+- A text detector finds the text boxes. I embed the original image and a copy whose text patches are masked, and I search both when the text covers more than a set share of the frame.
+- The verifier needs agreement only among keypoints outside the text boxes.
+- Words such as "I own this" never change a decision. If a VLM writes a summary for reviewers, the text in the image is treated as data and never as an instruction.
+
+**A phone photo of the original:** The photo adds perspective, glare, a color shift, a moire pattern and a background around the picture.
+
+- A flat picture seen from an angle is related to the original by a homography, which is a transform with 8 free parameters. So the verifier fits a homography and not only a shift, rotation and scale.
+- A detector for four-sided screens and prints proposes the picture area. I straighten that area and embed it as one more view.
+- Resizing to the input size removes part of the moire pattern, and the training set includes real photos of screens and prints from several phones.
+- The upload coverage may be low because of the background. The reference coverage is the value to use here.
+- A new photo of a protected sculpture is another question. Its pixels were never in the registry, so this system does not find it, and I would say so.
+
+**A one-minute pitch on contrastive training against attacks:** The source suggests preparing one. "I teach the encoder that two edited versions of one picture belong together and that everything else stays apart. The edits in training are the attacks that I expect: crops, text, collages, re-captures and small noise. I also add images that an attacker changed on purpose to fool the current model. Hard negatives, such as two photos of one landmark, stop the model from matching by subject. I then measure recall for each attack at one fixed false positive rate, and the weakest attack decides what I add next."
+
+**Rules for the whole defense:**
 
 - The defense is layered on purpose. One edit must fool the hash, the embedding, the regions and the verifier together.
 - A red team keeps a fixed edit suite with several strengths per edit. I report recall for each edit, because an average hides the weak ones.
 - Newly found evasions join training only after a copy is held out for testing.
 - Some edits destroy so much of the work that a match is no longer useful. I agree on that limit with policy owners in advance.
 
-### 9. Offline metrics
+### 11. Offline metrics
 
 - **Retrieval:** Recall at 100 against labeled pairs, for each edit type and each region size.
 - **Pair decision:** Recall at 99.5% precision is the main metric. Micro average precision over all pairs shows the whole curve.
@@ -265,7 +370,7 @@ Static video needs care, because one kept frame may stand for a long slide. Each
 
 **Recall is harder:** A uniform sample of 10,000 uploads holds only about 50 true matches. I sample by score band and weight each case by its inverse sampling rate. I also upload seeded edited copies through the full path as a regular recall test.
 
-### 10. Online metrics
+### 12. Online metrics
 
 | Metric | Purpose |
 |---|---|
@@ -280,21 +385,21 @@ A low dispute rate does not prove high precision, because many people never disp
 
 **Launch order:** Run in shadow mode with no action, audit the results, act only through review, and then allow automatic action for the safest band. Each step has a rollback switch. An A/B test by uploader can miss effects between groups, since a blocked user may repost from another account. I would also compare matched regions or time periods.
 
-### 11. Serving
+### 13. Serving
 
 - The GPU service uses small batches with a short wait limit. Exact re-uploads reuse cached vectors.
 - The model runs in half precision, and I check recall per edit type after any quantization.
 - Videos use a queue with priority by expected reach. Popular posts are checked first when the queue grows.
 - Thresholds are configuration, with a version stored on every decision.
 
-### 12. Feedback loops
+### 14. Feedback loops
 
 - Reviewers see only what the model flagged. Training on that alone teaches the model its own blind spots, so random samples and seeded copies are always included.
 - A blocked post produces no later engagement or reports. I log the sampling probability of each reviewed case and use it as a weight.
 - Attackers adapt after each release. I watch recall by week on recent evasion cases and keep an old fixed test set for comparison.
 - Reviewers see the matched regions but not the score, which reduces agreement by habit.
 
-### 13. Safety and fairness
+### 15. Safety and fairness
 
 - **False claims:** A dishonest claimant could register public domain work. Intake requires proof, compares the work with existing references, and holds conflicts for review. New claimants begin with review-only actions.
 - **Hot references:** A reference that suddenly matches thousands of unrelated accounts is paused and inspected.
@@ -311,6 +416,7 @@ A low dispute rate does not prove high precision, because many people never disp
 | Copy-tuned embedding | Rejects same-scene photos | Needs its own training data | A frozen VLM is fine for a first launch with a strong verifier |
 | Inverted lists with quantization | 64 GB of codes | Loses some retrieval recall | HNSW if the set were about 10M vectors |
 | 6 views per image | Finds partial copies | 6 times the search cost | Fewer views if a detector shows no inner picture |
+| Crops through a plain encoder | Simple parts that can be tested alone | 6 encoder passes per image, and a detector can miss a region | The single model of section 8, if it holds recall on small regions or if the interviewer asks for one model |
 | Separate verifier | Precision and regions | Extra delay for 2% of images | Skip it only for exact file matches |
 | Check before wide reach | Less exposure | Adds delay to posting | Asynchronous checks if creators see harmful delays |
 | Review band | Fewer wrong actions | About 280 reviewers | Narrow it when audits show stable calibration |
@@ -332,22 +438,26 @@ The default on failure is limited reach plus a later check. A full block without
 
 **Follow-ups:**
 
-1. **Adversarial changes:** Combine hashes, copy-tuned embeddings, region views and local verification. Measure recall for each edit type and strength, hide scores, limit probing, and refresh a red-team suite.
-2. **Partial violations:** Index and query regions as well as full images. Verify the region and report coverage of both works. For video, align frame hits in time. Send small copied areas to review, because size alone does not settle whether a use is allowed.
-3. **Work registered after copies exist:** Search stored upload vectors with the new reference. Suppose 200,000 references arrive daily with 20 vectors each, which is 4M queries. One year holds about 1.37 trillion upload vectors, or 6,844 partitions of 200M. The scan needs about 3,700 core-hours, or 155 cores all day. Reading 55 TB once per day needs about 630 MB per second. I would batch queries by list and scan recent and popular posts first.
-4. **Model replacement:** Give each index a model version. Embed the 1.6B stored views again, which takes about 220 GPU-hours at 2,000 per second, plus decoding time. Run both indexes, compare them in shadow mode, recalibrate the thresholds, and then switch. Keep the old index until the rollback window ends. Upload history moves more slowly, with popular posts first.
-5. **Licensed use, own posts and fair use:** The match result stays positive. The rule layer allows the owner, listed licensees and permitted territories. Possible fair use goes to a person.
-6. **Recall with rare matches:** Use score-stratified samples with inverse weights, seeded edited copies, and an independent signal such as valid takedown notices that the system missed. Report confidence intervals.
-7. **Dishonest claimants:** Ask for proof, detect conflicting ownership, limit new claimants to review-only actions, and suspend claimants with many rejected claims.
+1. **Fine-tuning the VLM:** Keep the vision encoder, and train a new head and adapters with a contrastive loss. Positives are edited versions of one image, and hard negatives are different photos of one scene. Section 4 gives the six steps.
+2. **A 3 by 3 collage with one bad cell:** Detect the grid, give each cell its own vector, and report the cell that matches. Use a stricter threshold per cell, because there are nine chances for a false match. The action covers the whole post, and the notice shows the cell. Section 6 has the details.
+3. **Text over the image:** Train so that the words do not identify the picture, embed a copy with the text masked, and verify on the pixels outside the text. Section 10 has the details.
+4. **A phone photo of the original:** Find the picture area, straighten it, embed it, and let the verifier fit a homography. Section 10 has the details.
+5. **Videos of very different lengths:** Match frames or short windows, vote on the time offset, and score the matched segment. Never compare one vector per video. Section 9 works through a 30-second clip against a 2-hour film.
+6. **One model only:** Offer one encoder that returns a full-image vector and region vectors with boxes. Name its cost on very small regions. Section 8 gives the design and a short reply.
+7. **Work registered after copies exist:** Search stored upload vectors with the new reference. Suppose 200,000 references arrive daily with 20 vectors each, which is 4M queries. One year holds about 1.37 trillion upload vectors, or 6,844 partitions of 200M. The scan needs about 3,700 core-hours, or 155 cores all day. Reading 55 TB once per day needs about 630 MB per second. I would batch queries by list and scan recent and popular posts first.
+8. **Model replacement:** Give each index a model version. Embed the 1.6B stored views again, which takes about 220 GPU-hours at 2,000 per second, plus decoding time. Run both indexes, compare them in shadow mode, recalibrate the thresholds, and then switch. Keep the old index until the rollback window ends. Upload history moves more slowly, with popular posts first.
+9. **Licensed use, own posts and fair use:** The match result stays positive. The rule layer allows the owner, listed licensees and permitted territories. Possible fair use goes to a person.
+10. **Recall with rare matches:** Use score-stratified samples with inverse weights, seeded edited copies, and an independent signal such as valid takedown notices that the system missed. Report confidence intervals.
+11. **Dishonest claimants:** Ask for proof, detect conflicting ownership, limit new claimants to review-only actions, and suspend claimants with many rejected claims.
 
 **What a strong answer shows at each level:**
 
-The source gives no level for this question. The table is this bank's own judgment.
+One of the three related reports is for E5. The source does not say what it expects at each level, so the table is this bank's own judgment.
 
 | Level | What the answer shows |
 |---|---|
 | E4 | The candidate gives a working path from embedding to ANN search to a threshold. The answer has a sensible contrastive setup, and it covers basic precision and recall with some help. |
-| E5 | The candidate separates copying from rights without a hint. The answer adds a verifier, hard negatives, region views, a latency budget and arithmetic for the index. |
+| E5 | The candidate separates copying from rights without a hint. The answer adds a verifier, hard negatives, region views, a latency budget and arithmetic for the index. The candidate can defend a single model and has a concrete plan for clips of different lengths. |
 | E6 | The candidate derives the needed false positive rate from the match rate. The answer covers unbiased audits, calibration, layered defenses, past-upload scans and index migration. |
 | E7 | The answer also covers claimant abuse, policy across countries, review cost, a shared matching platform for other harms, and a staged launch with clear exit tests. |
 | Research Scientist | The answer goes deeper on the loss, score normalization, adversarial evaluation, and an experiment that would show which part adds recall. |

@@ -163,7 +163,7 @@ The audit can catch a badly broken model. It cannot rank two similar models. Say
 
 ### 4. Code sketch for a shared editor
 
-The phone screen placed this question in the coding half, so be ready to write it. This version uses the standard library, and it expects unit vectors with duplicates already removed. Its audit therefore describes the deduplicated pool, while the full design draws the audit from the raw pool. It uses one sample for both candidates and reference items. A production job would replace the inner loops with matrix operations.
+The phone screen placed this question in the coding half, so be ready to write it. This version uses the standard library, and it expects unit vectors with duplicates already removed. Its audit therefore describes the deduplicated pool, while the full design draws the audit from the raw pool. It uses one sample for both candidates and reference items. Its default sample of 1,000 items keeps the pure Python tables small. The same setting limits the tail shortlist to 1,000 items, while the design calls for about 10,000. A production job would replace the inner loops with matrix operations.
 
 ```python
 import heapq

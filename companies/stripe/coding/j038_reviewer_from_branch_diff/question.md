@@ -1,14 +1,14 @@
 # j038: Review assignment from a branch diff (JGit)
 
-**Kind:** coding | **Topic:** arrays, hashing and prefix sums | **Difficulty:** medium | **Roles:** SWE | **Level:** untagged | **Round:** integration round in Java | **Reported:** month untagged | **Mentions:** 1
+**Kind:** coding | **Topic:** arrays, hashing and prefix sums | **Difficulty:** medium | **Roles:** SWE | **Level:** untagged | **Round:** onsite coding, an integration round in Java | **Reported:** May 2026 (last asked 23 May 2026) | **Mentions:** 1 (the source calls it a single report)
 
-**Source:** a reported Stripe interview (month untagged). Only a two-line summary was available. The summary gives the task, the language and the JGit library. The signatures, the CSV layout, the examples, the variants, the follow-ups and every rule under Assumptions are mine.
+**Source:** a reported Stripe interview (May 2026). The source gives the three steps of the task, the language, the JGit library and some advice on setup. It mentions a Part 1, so the round probably has more parts, but it does not describe them. It shows no code and no data. The signatures, the CSV layout, the examples, the variants, the follow-ups and every rule under Assumptions are mine.
 
 ## Problem
 
-A team wants each pull request to get a reviewer automatically. You have a git repository with two branches, and a CSV file that says who owns each file. Compare the two branches, list the files that changed, and return the owner who owns the most of those files.
+A team wants each pull request to get a reviewer automatically. You have a git repository with two branches, and a CSV file that says who owns each file. Compare the two branches and list the files that changed. Then name the person whose files appear most often in that list.
 
-The reported round used Java, and the candidate called the JGit library to compare the branches. In this Python version, each branch is a dictionary that maps a file path to the file's content. Variant 4 runs on a real repository.
+The reported round uses Java and the JGit library to compare the branches. In this Python version, each branch is a dictionary that maps a file path to the file's content. Variant 4 runs on a real repository.
 
 - `changed_files(base, head) -> list[str]` returns the paths that differ between the two branches, in sorted order.
 - `parse_owners(csv_text) -> dict[str, str]` reads the ownership file and maps each path to its owner.
@@ -52,6 +52,11 @@ pick_reviewer(base, head, owners_csv) = "alice"
 - Both snapshots and the CSV fit in memory.
 - Paths are relative to the root of the bank and use `/`. Paths and owner names are case-sensitive.
 - The Python version uses only the standard library. Variant 4 also needs the `git` program.
+
+## Before the round
+
+- The source warns that the official JGit site and its getting-started pages have been down at times. One candidate had correct code, but a small mistake in the JGit setup stopped Part 1 from running. Prepare a project that builds and runs on your machine.
+- Ask your recruiter which Java version the starter code uses and whether Python is allowed.
 
 ## Variants
 

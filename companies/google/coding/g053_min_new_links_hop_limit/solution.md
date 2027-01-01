@@ -26,11 +26,11 @@ The reported question reduces to two closed forms, and the key step is to see th
 
 - **No limit:** A graph with $c$ components needs at least $c - 1$ new links, because one link lowers the component count by at most one. Linking one representative of each component in a chain reaches that bound.
 - **ttl = 1:** Every missing pair must become a link, because no other path has length 1. So the count of missing pairs is both a lower bound and achievable.
-- Reading the input is $\Omega(n + m)$, and both answers match that bound.
+- Any method must read every link, which takes $\Omega(m)$ time. The $ttl = 1$ method matches this bound, and the no-limit method costs $O(n + m\,\alpha(n))$.
 
 **Complexity:**
 
-- **No limit:** Union-find with path compression and union by rank costs $O(n + m\,\alpha(n))$ time and $O(n)$ space, where $\alpha$ is the inverse Ackermann function.
+- **No limit:** Union-find with path compression and union by rank costs $O(n + m\,\alpha(n))$ time, where $\alpha$ is the inverse Ackermann function. Union-find needs $O(n)$ space. The reference code also stores the set of distinct links, so it uses $O(n + m)$ space.
 - **ttl = 1:** Building the set of normalized links costs $O(m)$ time and $O(m)$ space. A sort plus unique pass also works in $O(m \log m)$ time with $O(1)$ extra space.
 
 **Variants:**

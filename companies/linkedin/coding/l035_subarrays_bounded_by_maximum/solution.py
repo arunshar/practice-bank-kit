@@ -11,7 +11,7 @@ def _check_int(value: object, what: str) -> None:
         raise ValueError(f"{what} must be an integer, got {value!r}")
 
 
-def count_max_bounded(nums: Iterable[int]) -> int:
+def count_first_last_max_subarrays(arr: Iterable[int]) -> int:
     """Return how many subarrays start and end with their own largest value.
 
     An empty input gives 0. Raise ValueError for an entry that is not an integer.
@@ -21,7 +21,7 @@ def count_max_bounded(nums: Iterable[int]) -> int:
     # strictly larger entry since. Those are the starts that are still usable.
     open_starts: List[List[int]] = []
     total = 0
-    for value in nums:
+    for value in arr:
         _check_int(value, "every entry")
         # A smaller start can never reach past this larger entry.
         while open_starts and open_starts[-1][0] < value:

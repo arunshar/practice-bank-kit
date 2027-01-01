@@ -6,7 +6,7 @@ import unittest
 
 from solution import (
     MinPlusMaxIndex,
-    best_min_plus_max,
+    largest_min_max_sum,
     best_min_plus_max_at_least,
     best_min_times_max,
     best_pair_location,
@@ -35,6 +35,7 @@ def multiply(low, high):
 class BaseTests(unittest.TestCase):
     def test_examples(self):
         cases = [
+            ([5, 12, 9, 6, 4], 21),  # source example
             ([4, 1, 6, 3, 5], 9),
             ([9, 1, 1, 8, 7], 15),
             ([3, 3, 5], 8),
@@ -43,28 +44,34 @@ class BaseTests(unittest.TestCase):
         ]
         for values, expected in cases:
             with self.subTest(values=values):
-                self.assertEqual(best_min_plus_max(values), expected)
+                self.assertEqual(largest_min_max_sum(values), expected)
+
+    def test_one_element_does_not_count(self):
+        # A single 12 would score 24, so a subarray of length 1 must not be allowed.
+        self.assertEqual(largest_min_max_sum([5, 12, 9, 6, 4]), 21)
+        self.assertEqual(best_min_plus_max_at_least([5, 12, 9, 6, 4], 1), 24)
+        self.assertEqual(largest_min_max_sum([1, 50, 1]), 51)
 
     def test_too_few_values(self):
         for values in ([], [6]):
             with self.subTest(values=values):
                 with self.assertRaises(ValueError):
-                    best_min_plus_max(values)
+                    largest_min_max_sum(values)
 
     def test_best_pair_at_each_end(self):
-        self.assertEqual(best_min_plus_max([8, 9, 1, 2]), 17)
-        self.assertEqual(best_min_plus_max([1, 2, 8, 9]), 17)
+        self.assertEqual(largest_min_max_sum([8, 9, 1, 2]), 17)
+        self.assertEqual(largest_min_max_sum([1, 2, 8, 9]), 17)
 
     def test_negative_and_zero_values(self):
-        self.assertEqual(best_min_plus_max([-5, -2, -4]), -6)
-        self.assertEqual(best_min_plus_max([0, 0]), 0)
+        self.assertEqual(largest_min_max_sum([-5, -2, -4]), -6)
+        self.assertEqual(largest_min_max_sum([0, 0]), 0)
 
     def test_stream_input(self):
-        self.assertEqual(best_min_plus_max(v for v in [9, 1, 1, 8, 7]), 15)
+        self.assertEqual(largest_min_max_sum(v for v in [9, 1, 1, 8, 7]), 15)
 
     def test_input_is_not_changed(self):
         values = [4, 1, 6, 3, 5]
-        best_min_plus_max(values)
+        largest_min_max_sum(values)
         self.assertEqual(values, [4, 1, 6, 3, 5])
 
     def test_random_against_brute_force(self):
@@ -73,17 +80,18 @@ class BaseTests(unittest.TestCase):
             low = rng.choice([1, 1, -8])
             values = [rng.randint(low, 9) for _ in range(rng.randint(2, 9))]
             self.assertEqual(
-                best_min_plus_max(values), max(brute_scores(values, 2, add)), values
+                largest_min_max_sum(values), max(brute_scores(values, 2, add)), values
             )
 
     def test_large_input(self):
         values = [1, 1000000000] * 100000 + [1000000000]
-        self.assertEqual(best_min_plus_max(values), 2000000000)
+        self.assertEqual(largest_min_max_sum(values), 2000000000)
 
 
 class LocationTests(unittest.TestCase):
     def test_known_locations(self):
         cases = [
+            ([5, 12, 9, 6, 4], (1, 2)),  # source example
             ([4, 1, 6, 3, 5], (2, 3)),
             ([9, 1, 1, 8, 7], (3, 4)),
             ([3, 3, 5], (1, 2)),
@@ -268,7 +276,7 @@ class AdversarialTests(unittest.TestCase):
         for size in range(2, 6):
             for values in itertools.product((-2, 0, 1, 3), repeat=size):
                 sums = brute_scores(values, 2, add)
-                self.assertEqual(best_min_plus_max(values), max(sums), values)
+                self.assertEqual(largest_min_max_sum(values), max(sums), values)
                 self.assertEqual(smallest_min_plus_max(values), min(sums), values)
                 products = brute_scores(values, 2, multiply)
                 self.assertEqual(best_min_times_max(values), max(products), values)
@@ -287,7 +295,7 @@ class AdversarialTests(unittest.TestCase):
         rng = random.Random(836)
         for _ in range(500):
             values = [rng.randint(-9, 9) for _ in range(rng.randint(2, 15))]
-            self.assertEqual(best_min_plus_max_at_least(values, 2), best_min_plus_max(values))
+            self.assertEqual(best_min_plus_max_at_least(values, 2), largest_min_max_sum(values))
 
     def test_every_query_for_every_small_size(self):
         # Sizes that are not powers of two are the usual trap in an iterative segment tree.
@@ -304,6 +312,31 @@ class AdversarialTests(unittest.TestCase):
         index.update(1, -50)
         self.assertEqual(index.query(0, 4), 4)
         self.assertEqual(index.query(0, 2), -49)
+
+
+class ReviewTests(unittest.TestCase):
+    def test_reversal_and_shift(self):
+        # Reading the array backwards changes no score, and adding c to each value adds 2c.
+        rng = random.Random(837)
+        for _ in range(400):
+            values = [rng.randint(-9, 9) for _ in range(rng.randint(2, 20))]
+            shift = rng.randint(-50, 50)
+            moved = [value + shift for value in values]
+            min_length = rng.randint(1, len(values))
+            for solve in (largest_min_max_sum, smallest_min_plus_max,
+                          lambda v: best_min_plus_max_at_least(v, min_length)):
+                self.assertEqual(solve(values[::-1]), solve(values), values)
+                self.assertEqual(solve(moved), solve(values) + 2 * shift, values)
+            self.assertEqual(best_pair_location(moved), best_pair_location(values))
+
+    def test_best_pair_avoids_the_two_largest_values(self):
+        # 100 and 99 have only weak neighbors, so the middle pair wins. A method that sorts, or
+        # that starts from the largest value, returns something else.
+        values = [100, 1, 1, 60, 59, 1, 1, 99]
+        self.assertEqual(largest_min_max_sum(values), 119)
+        self.assertEqual(best_pair_location(values), (3, 4))
+        self.assertEqual(best_min_plus_max_at_least(values, 3), 101)
+        self.assertEqual(MinPlusMaxIndex(values).query(4, 7), 100)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ The repository holds four parts:
 
 - **The tool:** `practicebank` is a command line program with no runtime dependencies.
 - **The bank:** `bank/` holds 12 original coding, system design and machine learning questions. [INDEX.md](INDEX.md) lists them.
-- **The company banks:** `companies/` holds 25 banks with 1,712 questions (1,296 coding, 352 system design and 64 machine learning). Each question restates an interview question that a candidate reported, and none of them is verified. [companies/README.md](companies/README.md) lists the banks, and [Company banks](#company-banks) explains the limits.
+- **The company banks:** `companies/` holds 25 banks with 1,865 questions (1,428 coding, 372 system design and 65 machine learning). Each question restates an interview question that a candidate reported, and none of them is verified. [companies/README.md](companies/README.md) lists the banks, and [Company banks](#company-banks) explains the limits.
 - **The interviewer:** A Claude Code plugin and a set of Cursor rules run a practice session, give graded hints and are told to keep the solution closed until you make an attempt.
 
 ## Quick start

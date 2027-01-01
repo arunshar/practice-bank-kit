@@ -274,7 +274,7 @@ idle -> submitting -> queued -> generating -> completed
 | Stream gateway crash | Clients reconnect elsewhere and replay | A short "reconnecting" note |
 | Redis shard loss | New work moves to other shards. Affected live streams fall back to the saved message | Text may stop and then appear whole |
 | Limit counters unavailable | Each instance applies a small local limit, so the model tier stays protected | Lower limits for a while |
-| Database unavailable | It refuses new requests. Workers hold finished answers in the buffer and retry the commit | A busy notice for new requests |
+| Database unavailable | It refuses new requests. Workers keep each finished answer in memory, extend the expiry of its buffered events and retry the commit | A busy notice for new requests |
 | Retry storm | `Retry-After`, random delays and a retry budget limit the extra load | A countdown |
 
 **Degradation order:** Each step has a switch, and each one shows a short note when it changes the answer.

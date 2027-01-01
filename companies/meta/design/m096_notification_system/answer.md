@@ -127,7 +127,7 @@ One normal notification takes this path:
 2. Ingestion validates the template and writes the notification and the outbox entry in one transaction. It then returns the ID.
 3. The publisher reads the outbox and appends an event to the log for that priority. It may publish twice after a crash, and later steps tolerate that.
 4. A fan-out worker resolves the audience, loads preferences in batches and applies policy. It emits one job per recipient, channel and destination.
-5. A channel worker checks the expiry and claims the delivery record. It renders the template in the user's language and sends.
+5. A channel worker checks the expiry and a list of canceled notifications that have not expired yet. It then claims the delivery record, renders the template in the user's language and sends. Workers refresh the list every few seconds, so a cancel can miss sends in that short gap.
 6. The worker saves the result and then commits its log offset. Provider callbacks later update the final status.
 
 **Deep dives:**

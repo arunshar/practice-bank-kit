@@ -36,7 +36,7 @@ I would then list my topics on the board: single host, WAL and recovery, locks, 
 - **Normal load:** Each shard takes 20.8k reads and 4.2k writes per second. A node leads at most two shards, so it serves at most 41.7k reads and 8.3k writes.
 - **One zone lost:** Twelve nodes remain and each one leads two shards. The load is still 41.7k reads and 8.3k writes, which fits the assumed node limits.
 
-The per-node limits are assumptions, so a load test must confirm them. That test must include the log appends of all three replicas, which come to 300k / 18 = 16.7k per second on each node. If each of the four replicas on a node fsyncs every 1 ms, the drive sees 4,000 fsyncs per second. At 0.1 ms each, that is 0.4 seconds of disk time in each second. If the test shows a problem, I let the replicas on one node share a log file and one fsync.
+These figures treat the read limit and the write limit as separate budgets. If the two share one budget, a node that leads two shards is at 41.7 / 50 + 8.3 / 10 = 1.67 of its capacity. I would then use 36 nodes with two replicas each and balance the leaders. A node then leads at most one shard, even after a zone is lost, and it is at 0.83. The per-node limits are assumptions, so a load test must confirm them. That test must include the log appends of all three replicas, which come to 300k / 18 = 16.7k per second on each node. If each of the four replicas on a node fsyncs every 1 ms, the drive sees 4,000 fsyncs per second. At 0.1 ms each, that is 0.4 seconds of disk time in each second. If the test shows a problem, I let the replicas on one node share a log file and one fsync.
 
 **API:**
 

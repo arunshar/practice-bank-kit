@@ -1,14 +1,14 @@
 """Terrain rendering and water drop simulation.
 
 The module draws a terrain as a text column chart, simulates water that falls one
-unit at a time, and offers two variants: a terrain without end walls, and a layer
-based version for very large amounts of water.
+unit at a time, and offers three variants: a rule that prefers the lower side, a
+terrain without end walls, and a layer based version for very large amounts of water.
 """
 from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-GROUND = "#"
+GROUND = "+"
 WATER = "W"
 AIR = " "
 
@@ -35,7 +35,8 @@ def _validate_drop(heights: Sequence[int], units: int, column: int) -> None:
 def render_terrain(heights: Sequence[int], water: Optional[Sequence[int]] = None) -> str:
     """Return the terrain as text, highest row first.
 
-    Every row has one character per column. Water is drawn on top of the ground.
+    Every row has one character per column. Water is drawn on top of the ground, and a
+    full row of ground lies under all columns.
     Raise ValueError for bad entries or when the two lengths differ.
     """
     _require_whole(heights, "heights")
@@ -56,6 +57,8 @@ def render_terrain(heights: Sequence[int], water: Optional[Sequence[int]] = None
             else:
                 row.append(AIR)
         rows.append("".join(row))
+    if heights:
+        rows.append(GROUND * len(heights))
     return "\n".join(rows)
 
 
@@ -92,9 +95,22 @@ def drop_water(heights: Sequence[int], units: int, column: int) -> List[int]:
     return [level - ground for level, ground in zip(levels, heights)]
 
 
-def terrain_after_drop(heights: Sequence[int], units: int, column: int) -> str:
+def dump_water(terrain: Sequence[int], water_amount: int, column: int) -> str:
     """Return the picture of the terrain after all the water has settled."""
-    return render_terrain(heights, drop_water(heights, units, column))
+    return render_terrain(terrain, drop_water(terrain, water_amount, column))
+
+
+def drop_water_lower_side(heights: Sequence[int], units: int, column: int) -> List[int]:
+    """Return the water on each column when each unit takes the side with the lower place.
+
+    Equal places go to the left. The other rules are those of drop_water.
+    """
+    _validate_drop(heights, units, column)
+    levels = list(heights)
+    for _ in range(units):
+        targets = [_flow(levels, column, step)[0] for step in (LEFT, RIGHT)]
+        levels[min(targets, key=lambda place: levels[place])] += 1
+    return [level - ground for level, ground in zip(levels, heights)]
 
 
 def drop_water_open_edges(
@@ -213,4 +229,4 @@ def drop_water_bulk(heights: Sequence[int], units: int, column: int) -> List[int
 
 
 if __name__ == "__main__":
-    print(terrain_after_drop([4, 2, 1, 3, 2, 0, 2, 5], 6, 3))
+    print(dump_water([5, 4, 3, 2, 1, 3, 4, 0, 3, 4], 8, 1))

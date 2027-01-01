@@ -2,7 +2,7 @@
 
 This is the answer key for `ai_candidate.py`. Finish the review before you read it. The line numbers refer to the original file.
 
-The unchanged candidate passes 49 of the 52 tests. The three failing tests come from Bugs 1 and 2, and Bug 3 is silent.
+The unchanged candidate passes 54 of the 58 tests. One failing test comes from Bug 1, two come from Bug 2, and one comes from Bug 3.
 
 ## The bugs
 
@@ -30,7 +30,7 @@ The unchanged candidate passes 49 of the 52 tests. The three failing tests come 
 - **Minimal input:** Build `c = AdjustableLFUCache(2)`, then run `c.put(1, 10)`, `c.put(2, 20)`, `c.get(2)`, `c.resize(1)`, `c.put(3, 30)`.
 - **Wrong output:** The last `put` raises `StopIteration`.
 - **Right output:** The last `put` evicts key 2. After that, `c.get(2)` returns `-1` and `c.get(3)` returns `30`.
-- **Caught by:** `TestAdjustableLFUCache.test_example_4` and `TestAdjustableLFUCache.test_random_with_delete_and_resize`
+- **Caught by:** `TestAdjustableLFUCache.test_follow_up_1_example` and `TestAdjustableLFUCache.test_random_with_delete_and_resize`
 - **Fix:** Always walk to the first bucket that still holds a key, and leave the cursor there.
 
 ```diff
@@ -53,7 +53,7 @@ The unchanged candidate passes 49 of the 52 tests. The three failing tests come 
 - **Minimal input:** Build `c = AdjustableLFUCache(1)`, run `c.put(1, None)`, then call `c.delete(1)`.
 - **Wrong output:** `False`. If you continue with `c.put(2, 20)` and `c.put(3, 30)`, the last call raises `KeyError: 1`.
 - **Right output:** `True`. The two later calls succeed, and key 3 is the only key left.
-- **Caught by:** silent: no existing test catches it. The tests store `None` only in a cache on which they never call `delete`.
+- **Caught by:** `TestAdjustableLFUCache.test_delete_key_whose_value_is_none`. No other test calls `delete` on a key whose value is `None`.
 - **Fix:**
 
 ```diff
@@ -66,19 +66,6 @@ The unchanged candidate passes 49 of the 52 tests. The three failing tests come 
 ```
 
 - **Why an LLM makes this mistake:** `pop(key, None)` followed by a `None` check is a common short form that saves one lookup. It is safe when the values are nodes or numbers, and this code stores the caller's raw values. `get` in the same file uses `key not in self._values`, so comparing the two methods exposes the bug.
-
-This test catches Bug 3. Add it to `TestAdjustableLFUCache` in `test_solution.py`.
-
-```python
-def test_delete_key_whose_value_is_none(self):
-    cache = AdjustableLFUCache(1)
-    cache.put(1, None)
-    self.assertTrue(cache.delete(1))
-    self.assertFalse(cache.delete(1))
-    cache.put(2, 20)
-    cache.put(3, 30)
-    self.assertEqual([cache.get(k) for k in (1, 2, 3)], [-1, -1, 30])
-```
 
 ## Code that looks suspicious but is correct
 
@@ -97,8 +84,8 @@ Give up to 3 points for each of the 3 bugs, for a total of 9.
 
 | Points | Reading |
 |---|---|
-| 8 to 9 | This is a strong review. The silent bug was found and proved. |
-| 5 to 7 | This is a solid review. The usual gap is the silent bug or a missing proof. |
+| 8 to 9 | This is a strong review. All three bugs were found, and almost all were proved and fixed. |
+| 5 to 7 | This is a solid review. The usual gap is Bug 3 or a missing proof. |
 | 0 to 4 | Practice again. Start from the failing tests, and then compare each method with the assumptions in `question.md`. |
 
 Take away 1 point for each reported problem that is not real.

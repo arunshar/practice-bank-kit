@@ -40,10 +40,10 @@ Any correct algorithm must read every letter of the query, because changing one 
 
 **Follow-ups:**
 
-1. **Millions of queries:** Build the signature index offline and store only the best word per signature, or a short best-first list per signature. Each query is then one hash lookup. Put a cache in front for popular queries.
+1. **Millions of queries:** Build the signature index offline and store the two best words per signature, because the query itself can be the best one. A longer best-first list also works if you need more results. Each query is then one hash lookup. Put a cache in front for popular queries.
 2. **Unicode or mixed case:** Normalize first, with Unicode NFC or NFKC plus case folding, and decide whether accents matter. A 26-count array no longer works, so use a sorted string of code points or a sorted tuple of (character, count) pairs as the key.
 3. **Dictionary too large for one machine:** Shard by a hash of the signature. All anagrams of a word land on the same shard, so a query touches exactly one shard. Sub-anagram queries must fan out to the shards that hold each enumerated signature.
-4. **Live updates:** Keep each bucket as a heap or a sorted container keyed by (negative weight, word). An insert, delete or weight change then costs $O(\log b)$ for a bucket of size $b$, and a query reads the top entry.
+4. **Live updates:** Keep each bucket as a heap or a sorted container keyed by (negative weight, word). An insert, delete or weight change then costs $O(\log b)$ for a bucket of size $b$, and a query reads the top entry, or the second best entry when the top one is the query itself.
 5. **Long racks:** Enumerating $2^k$ subsets grows too fast. Use a trie of words with letters in sorted order and walk it with the rack counts, pruning any branch that needs a letter the rack lacks. Visit high-value branches first and stop when an upper bound on the remaining score cannot beat the best found.
 
 **Pitfalls:**
@@ -61,5 +61,5 @@ Any correct algorithm must read every letter of the query, because changing one 
 1. "First I want to pin down what best means, whether the query counts and whether case matters. I will assume a weight with alphabetical tie breaks."
 2. "Anagrams share a multiset of letters, so I will map each word to a signature, either its sorted letters or a 26-count tuple."
 3. "For a single query I scan once and compare counts, which is linear in the dictionary size. For many queries I build a hash map from signature to a best-first list."
-4. "A query then costs one signature computation and one lookup, which is linear in the query length and matches the lower bound."
+4. "A query then costs one signature computation and one lookup. With count signatures this is linear in the query length and matches the lower bound."
 5. "Then I will test the query-excluded case, ties, empty input and case folding, and talk about the Scrabble subset version and sharding by signature."

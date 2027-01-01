@@ -3,9 +3,9 @@
   "slug": "live_auction",
   "kind": "design",
   "title": "Real-time auction bidding",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Append each bid to a log partitioned by auction, let one processor per partition decide in O(1) per bid and commit bids, price and log offset in one SQL transaction, then push merged state over SSE through Redis and gateways."
+  "one_line": "Append each bid to a Kafka log partitioned by auction, let one processor per partition drive the auction state machine in O(1) per bid and commit bids, state and log offset in one MySQL transaction, then push merged price and recent bids over SSE, with WebSocket for busy final windows."
 }

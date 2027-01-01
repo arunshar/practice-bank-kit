@@ -111,7 +111,7 @@ Follow-ups 1 to 5 come from the source. The others were written for this bank.
 - **Scope:** The answer treats the narrow version as the default, so the three fixed items stay fixed. It then says what the wider version adds.
 - **Shedding is not rate limiting:** A per-customer limit is ruled out by the document. Refusing work that can no longer meet its deadline is overload handling, so the answer allows it after checking with the interviewer.
 - **Batch size:** The phone-screen prompt gives no batch size, so the answer keeps a formula with B and C. For the practice document, the maximum is 100 prompts.
-- **Batch slots:** A slot is a place where one batch can run on its own. Work out the number of slots per server for each model from the document, and do not trust the document's own count.
+- **Batch slots:** A slot is a place where one batch can run on its own.
 - **Batch latency:** Every batch takes 100 ms, and a running batch cannot be stopped.
 - **Pure function:** The batch function has no side effects, so running a request twice wastes GPU time but does no other harm.
 - **Seniority:** The source states no level. The answer describes what senior, staff and manager candidates should each show.

@@ -45,7 +45,7 @@ For $10^5$ names with 50 scalars each, that is about 5 million values. The sets 
 2. **OR conditions:** An OR is a union of the sets of its parts. It is exact only when every part is exact.
 3. **No preparation:** `execute_by_scan` carries a list of all values at the current path and applies the query to that list. The index reuses this test for its final check, so the two share one definition of a match.
 4. **One item must satisfy everything:** This is step 7. Another design gives each array item its own id and indexes it as a small document. That avoids the final check, but nested arrays need links from items to parents.
-5. **Changing configs:** `put` and `remove` flatten only one config, and they touch only the sets of that config. Their cost is $O(s \cdot D)$ for a config with $s$ nodes. Empty sets are dropped, so old values do not pile up.
+5. **Changing configs:** `put` and `remove` flatten only one config, and they touch only the sets of that config. Their cost is $O(s \cdot D)$ for a config with $s$ nodes. A `put` that replaces a config first removes the old one, so in that case $s$ counts the nodes of both configs. Empty sets are dropped, so old values do not pile up.
 6. **In-memory SQL select:** A table row is a config with depth 1 and one value per column. A `WHERE` clause maps to this query tree. Column choice and `ORDER BY` would run on the matching configs at the end.
 
 **Follow-ups:**

@@ -13,13 +13,13 @@ This bank holds 85 questions.
 | [l003](coding/l003_lru_cache/question.md) | LRU cache with expiry and thread-safety extensions | Trees, tries and linked lists | medium | unknown | 7 | yes |
 | [l004](coding/l004_merge_nary_trees/question.md) | Merge two N-ary trees by node key | Trees, tries and linked lists | unknown | unknown | 5 | yes |
 | [l005](coding/l005_max_stack/question.md) | Max stack with popMax | Stacks, queues and monotonic structures | medium | unknown | 4 | yes |
-| [l006](coding/l006_meeting_point_on_line/question.md) | Meeting point on a line with the smallest total distance | Arrays, hashing and prefix sums | unknown | unknown | 4 | yes |
+| [l006](coding/l006_meeting_point_on_line/question.md) | Meeting point on a line with the smallest total distance | Arrays, hashing and prefix sums | medium | unknown | 4 | yes |
 | [l007](coding/l007_uniform_from_biased_coin/question.md) | Uniform 0 to 6 sampler from a biased coin | Probability and statistics | medium | unknown | 3 | yes |
 | [l008](coding/l008_multi_dim_array_sum/question.md) | Sum of an array with an unknown number of dimensions | Backtracking and recursion | unknown | unknown | 3 | yes |
 | [l009](coding/l009_shortest_word_distance/question.md) | Shortest word distance with repeated queries | Two pointers and sliding window | unknown | unknown | 3 | yes |
 | [l010](coding/l010_alert_monitor/question.md) | Alert monitor with a rolling count, severity histogram and next higher volume | Stacks, queues and monotonic structures | unknown | unknown | 3 | yes |
 | [l011](coding/l011_robot_unknown_grid/question.md) | Robot path in an unknown grid | Shortest paths and grid search | medium | unknown | 2 | yes |
-| [l012](coding/l012_fire_station_distance/question.md) | Nearest fire station distance on a city grid with lakes | Shortest paths and grid search | unknown | unknown | 2 | yes |
+| [l012](coding/l012_fire_station_distance/question.md) | Nearest fire station distance on a city grid with lakes | Shortest paths and grid search | medium | unknown | 2 | yes |
 | [l013](coding/l013_debug_logistic_regression/question.md) | Debug a logistic regression implementation | ML coding from scratch | hard | unknown | 2 | yes |
 | [l014](coding/l014_lfu_cache/question.md) | LFU cache | Trees, tries and linked lists | hard | unknown | 2 | yes |
 | [l015](coding/l015_earliest_meeting_slot/question.md) | Earliest free slot for a new meeting | Heaps, top-k, intervals and sweep line | medium | unknown | 2 | yes |
@@ -38,11 +38,11 @@ This bank holds 85 questions.
 | [l028](coding/l028_distinct_in_huge_sorted_array/question.md) | Count distinct values in a huge sorted array | Binary search on index and on answer | unknown | unknown | 1 |  |
 | [l029](coding/l029_k_closest_in_sorted_array/question.md) | K closest elements in a sorted array | Binary search on index and on answer | unknown | unknown | 1 |  |
 | [l030](coding/l030_matrix_region_totals/question.md) | Matrix rectangle sums with updates (online assessment) | Arrays, hashing and prefix sums | medium | unknown | 1 |  |
-| [l031](coding/l031_stratified_sampler/question.md) | Class-balanced sampler from bucketed JSON | ML coding from scratch | unknown | unknown | 1 |  |
+| [l031](coding/l031_stratified_sampler/question.md) | Class-balanced sampler from bucketed JSON | ML coding from scratch | easy | unknown | 1 |  |
 | [l032](coding/l032_rank_eviction_cache/question.md) | Cache that evicts the lowest rank | Heaps, top-k, intervals and sweep line | unknown | unknown | 1 |  |
 | [l033](coding/l033_deleted_path_impact/question.md) | Services affected by deleted paths | Graph traversal, topological order and union-find | medium | unknown | 1 |  |
-| [l034](coding/l034_sparse_products/question.md) | Sparse vector and sparse matrix products | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
-| [l035](coding/l035_subarrays_bounded_by_maximum/question.md) | Count subarrays whose first and last elements are the maximum | Stacks, queues and monotonic structures | unknown | unknown | 1 |  |
+| [l034](coding/l034_sparse_products/question.md) | Sparse vector and sparse matrix products | Arrays, hashing and prefix sums | hard | unknown | 1 |  |
+| [l035](coding/l035_subarrays_bounded_by_maximum/question.md) | Count subarrays whose first and last elements are the maximum | Stacks, queues and monotonic structures | medium | unknown | 1 |  |
 | [l036](coding/l036_ranked_choice_voting/question.md) | Ranked-choice voting winner | Arrays, hashing and prefix sums | medium | unknown | 1 |  |
 | [l037](coding/l037_largest_number/question.md) | Largest number from non-negative integers | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
 | [l038](coding/l038_unique_permutations/question.md) | Unique permutations of an array with duplicates | Backtracking and recursion | medium | unknown | 1 |  |
@@ -78,9 +78,9 @@ This bank holds 85 questions.
 | [l057](design/l057_metrics_platform/question.md) | Metrics and monitoring platform | system design | medium | unknown | 6 |  |
 | [l058](design/l058_malicious_ip_detection/question.md) | Detect and block malicious IP addresses across data centers | system design | unknown | unknown | 3 |  |
 | [l059](design/l059_single_machine_kv_store/question.md) | Single-machine key-value store that spills to files | system design | unknown | unknown | 3 |  |
-| [l060](design/l060_typeahead_suggestions/question.md) | Type-ahead suggestions | system design | unknown | unknown | 2 |  |
+| [l060](design/l060_typeahead_suggestions/question.md) | Type-ahead suggestions | ML system design | unknown | unknown | 2 |  |
 | [l061](design/l061_news_feed/question.md) | Ranked news feed or timeline | system design | medium | unknown | 1 |  |
-| [l062](design/l062_collaborative_code_editor/question.md) | Real-time collaborative code editor | system design | unknown | unknown | 1 |  |
+| [l062](design/l062_collaborative_code_editor/question.md) | Real-time collaborative code editor | ML system design | unknown | unknown | 1 |  |
 | [l063](design/l063_post_keyword_search/question.md) | Post search with required and excluded keywords | system design | unknown | unknown | 1 |  |
 | [l064](design/l064_distributed_kv_store/question.md) | Internal distributed key-value store for a small company | system design | unknown | unknown | 1 |  |
 | [l065](design/l065_error_message_counter/question.md) | Error message counter | system design | unknown | unknown | 1 |  |
@@ -114,13 +114,13 @@ This bank holds 85 questions.
 | l003 | A hash map from key to node plus a doubly linked list in recency order gives O(1) average get and put with O(capacity) space. A deadline heap adds expiry at O(log C) amortized per put, and one lock or one lock per part adds thread safety. |
 | l004 | Walk matched node pairs with an explicit stack and index children by key, in expected O(n + m) time and O(n + m) space, plus O(sum of d log d) to sort siblings for the text output. |
 | l005 | A doubly linked list in push order plus a heap keyed on (value, serial) with lazy deletion and rebuilds gives O(log N) push and amortized O(log N) pop and popMax, O(1) top and peekMax, and O(N) space. |
-| l006 | Return the lower median, proved optimal by pairing the smallest with the largest positions, in expected O(n) time with quickselect or O(n log n) with sorting. |
+| l006 | Return the lower median, proved optimal by a small shift that compares the people on each side, in expected O(n) time with three-way quickselect or O(n log n) with sorting. |
 | l007 | Pair unequal biased flips into fair bits, pack three bits, and reject 7; the mean cost is 24/(7p(1-p)) coin calls, with O(1) space and no worst-case bound. |
 | l008 | Count through all index tuples like an odometer and skip size-1 axes: exactly N get calls (proven minimum), O(N + k) traversal time outside get, O(k) extra space. |
 | l009 | Store the sorted positions of each word once in O(n) time and space, then answer each query with a two-pointer merge in O(k1 + k2) time and O(1) extra space. |
 | l010 | A queue of per-second counts with a running total, three counters for the latest alert's hour, at most 15 minute counts and a stack of unanswered minutes: O(1) amortized record and count, O(1) histogram, O(15) spike query, bounded memory. |
 | l011 | BFS that discovers the grid lazily: jump to the parent, step onto the cell, then probe four sides while standing still. It takes O(V) time and space with at most 4V wall tests. The guided variant uses A* with Manhattan distance in O(V log V). |
-| l012 | Run one multi-source BFS seeded with every station, using -1 as the unvisited mark, in O(RC) time and O(RC) space. |
+| l012 | Run one multi-source BFS seeded with every station in O(RC) time for any number of stations, with a deque whose extra memory follows the frontier, then map each distance to a capped percentage price in O(1) per cell. |
 | l013 | The sigmoid slope cancels with the cross-entropy derivative, so the gradient is X^T (h - y) / m, computed in O(md) time and O(m + d) extra space. |
 | l014 | Key-to-node map plus one doubly linked list per use count and a minimum-count cursor gives O(1) average get and put with O(n) space. |
 | l015 | Keep disjoint busy blocks in a treap that stores the largest gap per subtree, giving expected O(log n) add and find (the one-off list form is a sort and one sweep, O(n log n)). |
@@ -139,10 +139,10 @@ This bank holds 85 questions.
 | l028 | Jump from run to run with a binary search for each run's right edge, in O(k log n) time and O(1) space. Galloping improves this to O(k + k log(n/k)). |
 | l029 | Binary search for the start of the length-k window with the signed test x - A[mid] &gt; A[mid+k] - x, in O(log(n - k + 1) + k) time and O(1) extra space. |
 | l030 | A 2-D Fenwick tree over a stored copy of the cells builds in O(RC) and answers each get and set in O(log R log C), with O(RC) memory. |
-| l031 | Keep the non-empty labels and their examples in lists, then draw a uniform class position and a uniform example position: O(C + N) setup and O(1) expected time per sample. |
+| l031 | Pick a uniform non-empty class and then a uniform example in O(C) expected time per call, and for shards keep one reservoir example and a count per class, then weight the shard draw by its count. |
 | l032 | Hash map plus a lazy-deletion min-heap on (rank, last seen) gives O(1) get and O(log n) amortized put; rank buckets in last-seen order under an indexed heap give O(1) get and O(log n) worst-case eviction, apart from hashing. |
 | l033 | Put listed paths in a trie by path part and BFS over services, treating each bad output like a deleted path (O(T + S log S) for the combined set), then run Kahn's sort with a heap for each distinct deleted path (repeats the search per path, up to O(WS) writer, output and reader combinations each). |
-| l034 | Two-pointer dot product on sorted nonzero indices in O(k1 + k2), and a row-by-row (Gustavson) matrix product on compressed nonempty rows in O(nnz(A) + nnz(B) + F log N) expected time, where F is the number of matching nonzero pairs. |
+| l034 | Hash maps of nonzero cells give O(min(k1, k2)) expected dot products and a row-by-row (Gustavson) matmul in O(nnz(A) + F) expected time, where F is the number of matching nonzero pairs, with CSR as the compact end state. |
 | l035 | Scan once with a strictly decreasing stack of [value, count] pairs and add the top count for each end, in O(n) time and O(n) space. |
 | l036 | Keep a pile of ballots per candidate and a forward-only position per ballot, so only the removed candidate's ballots move: O(C + V + L + min(C,V)^2) expected time, which is O(CV) for full rankings. |
 | l037 | Sort the decimal strings by comparing a+b with b+a, join them, and return one "0" if all values are zero: O(n k log n) time and O(n k) space. |
@@ -174,9 +174,9 @@ This bank holds 85 questions.
 | l057 | Push agents write to a replicated log read by sharded time-series nodes, with blocks in object storage, 5-minute and 1-hour rollups by a compactor, a planner that picks the coarsest valid resolution, and a strict label cardinality cap. Reads cost O(matching series x steps), and top-K uses mergeable Space-Saving panes with error at most N/m. |
 | l058 | Each gateway holds the full policy in memory (O(1) hash probe plus a prefix-trie walk bounded by address length), each site runs its own streaming detector with expiring bans, and sites share bans and T/D-threshold partial counts asynchronously. |
 | l059 | Small LSM tree with a full in-memory key index (log, memtable, sorted 1 GB segments, compaction by dead bytes): a put is O(log m) for a memtable of m entries plus a sequential append, a get is O(1) with at most one disk read, and the index needs about 57 to 64 GB for 10^9 keys. |
-| l060 | Range-sharded sorted phrase array with stored top-100 lists only for prefixes with over 100 matches, a streaming delta overlay and a light personal ranker; lookup is O(L log N) for a rare prefix or O(L) for a stored one, then at most about 150 candidates are ranked. |
+| l060 | Start from a prefix-sharded trie with a stored top list per node, compact it into a range-sharded sorted phrase array with top-100 lists only for prefixes with over 100 matches, and add a streaming delta overlay and a light personal re-ranker; lookup is O(L log N) for a rare prefix or O(L) for a stored one, then at most about 150 candidates are ranked. |
 | l061 | Hybrid fan-out: push post IDs to active followers for authors under about 50,000 active followers, pull larger authors from memory at read time, add a strong read of the viewer's own posts, then rank in two stages. Publish is one synchronous write, and first-page work is bounded by the inbox size plus the cached pull entries. |
-| l062 | A single session owner numbers each edit, commits it, then publishes it once per gateway; viewers apply edits in number order and joiners load a snapshot plus the later edits, so an edit costs O(viewers) deliveries and a join costs O(document size + edits since the snapshot). |
+| l062 | A single session owner numbers each edit, commits it to an append-only log, then publishes it once per gateway; viewers apply edits in number order and joiners load a snapshot plus the later edits, so an edit costs O(viewers) deliveries and a join costs O(document size + edits since the snapshot). |
 | l063 | Inverted index of (post_id, count) sharded by post ID: intersect required lists, probe excluded lists, keep a top-K heap with block-max skipping. Worst case is linear in the postings read, plus O(log K) per heap update. |
 | l064 | Hash-range shards, each a three-replica Raft group across zones, with a separate control plane and client-cached shard maps; a write costs one majority round trip and a linearizable read uses a batched ReadIndex check. |
 | l065 | Fingerprint and count errors on each host every 10 seconds, send count records through Kafka to an idempotent bucket aggregator and a columnar store, and rank by summing buckets per group; load is O(hosts x distinct errors) and does not follow the raw event rate. |
@@ -184,7 +184,7 @@ This bank holds 85 questions.
 | l067 | Fixed pipeline: fetch four inputs in parallel, rank cited fact cards from one profile, make one prompted LLM call, check each sentence, then the recruiter edits and sends (about 560 drafts/s peak, p95 under 4 s, under planning assumptions) |
 | l068 | Multi-source retrieval led by a two-tower ANN index narrows 20M items to about 1,000, then a calibrated multi-task ranker and a re-ranker with evidence-backed reasons return 10 items within a 200 ms p99 budget; ranking cost is O(1,000) item scores per request, and the ranker updates about every 3 hours. |
 | l069 | Two-stage multi-task ranker (1,000 to 200 to 20) that models active dwell as a censored duration with hazard buckets, weights it by predicted worthwhile time and negative feedback, and launches on qualified minutes per member; per request it costs 1,000 light and 200 heavy scores. |
-| l070 | A small tagger, a retrieve-then-score linker with NIL, a calibrated edge model and a LambdaMART ranker run on stream and batch paths, with human-approved skill discovery; about 7.6B tokens per day and 4,560 GPU hours per full backfill under stated assumptions. |
+| l070 | Four layers (mining, normalization, scoring, taxonomy maintenance) run on stream and batch paths with a small tagger, a retrieve-then-score linker with NIL, calibrated gradient-boosted edge scores on about 220 features, a LambdaMART ranker and an embedding-novelty detector with human approval; about 7.6B tokens per day and 4,560 GPU hours per full backfill under stated assumptions. |
 | l071 | Two-stage learning to rank: a light tree model cuts 1,000 candidates to 100 and a distilled cross-encoder orders them within a 120 ms p95 ranking budget, trained on position-bias-corrected outcomes and launched on successful-search rate; about 3.5M light and 350K heavy scores a second at the assumed peak. |
 | l072 | Calibrated pCTR and pCVR set each impression's value, hourly traffic and price-to-win forecasts give spend at each multiplier, and a per-minute bisection picks the multiplier under a separate hard budget ledger (about 10.4M scores/s at peak, 96M controller evaluations per minute). |
 | l073 | Hybrid retrieval of 2,000 profiles, then a LambdaMART fit ranker and an optional cross-encoder on the top 200, with an LLM that only writes cited evidence and drafts, and recruiter approval for every action that reaches a candidate (about 463 requests/s at peak, 500 ms p95). |

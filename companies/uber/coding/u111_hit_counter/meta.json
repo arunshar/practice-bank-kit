@@ -1,0 +1,11 @@
+{
+  "id": "u111",
+  "slug": "hit_counter",
+  "kind": "coding",
+  "title": "Count the hits of the last five minutes",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use 300 slots indexed by t mod 300, each holding its second and count (hit O(1), query a fixed 300 steps, O(300) memory), or a deque of (second, count) pairs with a running total for amortized O(1) per call."
+}

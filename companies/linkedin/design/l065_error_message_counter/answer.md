@@ -197,7 +197,7 @@ Each region runs the full path and keeps working when the link to other regions 
 | Gateway is down | Agents cannot send | Agents spool to disk up to a fixed limit, then drop the oldest samples first |
 | Agent spool is full | Counts are lost | The agent keeps a dropped total and reports it, so the gap is visible |
 | Agent crashes | A short delay | It resumes from the saved batch and log offset |
-| Kafka partition loses its leader | A brief pause | Replication factor 3 and acks from all in-sync replicas prevent loss |
+| Kafka partition loses its leader | A brief pause | Replication factor 3, acks=all and min.insync.replicas set to 2 keep acknowledged records when one broker fails |
 | Aggregator crashes | Counts become stale | It restores the checkpoint and replays |
 | OLAP store is slow | Dashboards become stale | Kafka keeps 3 days, and the aggregator catches up |
 | A bad masking rule ships | Groups explode or merge wrongly | Release rules to 1% of hosts first, and roll back on a jump in new groups |

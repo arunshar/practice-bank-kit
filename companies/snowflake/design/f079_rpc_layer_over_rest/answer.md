@@ -317,7 +317,7 @@ This handles four cases:
 | Service database is down | Keyed methods fail | They fail closed. Running without the filter could apply a change twice. |
 | A bad runtime release | Every caller could break | Staged release, version pinning and a remote switch for each new feature |
 | A breaking contract passes CI | Decode errors rise for some callers | Canary by caller revision, then roll back the server |
-| Cleanup of old keys stops | The duplicate table grows | Delete by time partition, and alert on table size |
+| Cleanup of old keys stops | The duplicate table grows | Delete old rows in small batches, and alert on table size |
 
 **What the runtime records without extra work by callers:** It records call count, errors by type, latency, attempts per call and message size. Each metric has labels for caller, method, contract revision and transport. It passes one trace ID through every service, and each attempt has its own span. It never logs request bodies by default, because they may hold customer data.
 

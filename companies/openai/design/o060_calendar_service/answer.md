@@ -223,7 +223,7 @@ outbox       (id, calendar_id, payload)
 | Relay or message log is slow | Other devices and guests see old data | The write is safe in the outbox. Devices still catch up through `changes`. |
 | Gateway crashes | About 100,000 devices reconnect | Clients wait a random time, then send their `seq` numbers |
 | Primary database fails | Writes on that shard stop for a short time | Promote a synchronous replica, so confirmed writes survive |
-| Copy job runs twice or out of order | An old title could replace a new one | Apply a copy only when its `source_version` is higher |
+| Copy job runs twice or out of order | An old title could replace a new one | Apply a copy only when its `source_version` is higher, and keep the version of a deleted entry so that a late copy cannot bring it back |
 | Copy job keeps failing | One guest misses a change | Move it to a dead-letter queue, alert, and let a repair job compare versions |
 | Bad rule from an import | Expansion runs too long | Validate rules, and cap the number of occurrences per request |
 

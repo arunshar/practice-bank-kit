@@ -20,7 +20,7 @@ The key insight is independence. Team $i$'s path and its opponent's path run thr
 
 The answer is $w_n(t)$ with $n = \log_2 N$. The same table gives every team's answer for free.
 
-**Why it is optimal:** The answer for team `t` can depend on every entry `P[i][j]` where $i$ and $j$ could meet. In the worst case, any pair from opposite halves of some block can meet, and that covers all $\binom{N}{2}$ pairs. An algorithm that skips reading an entry can be fooled by changing it, so $\Omega(N^2)$ time is required to read the input. This holds even for a single `t`. Team `t` meets at most $n$ opponents, but who those opponents are depends on matches among the other teams, so every pair can matter. The DP runs in $O(N^2)$, so it matches the lower bound.
+**Why it is optimal:** Team `t` plays at most $n$ matches, but matches among the other teams decide who its opponents are. The largest opposing sub-bracket holds $N/2$ teams, and every pair inside it can matter. An algorithm that skips such an entry can be fooled by changing it, so it must read $\Omega(N^2)$ entries even for a single `t`. Some entries never matter, such as a match between two other teams that can happen only after `t` has lost. The DP runs in $O(N^2)$, so it matches the lower bound.
 
 **Complexity:** Round $r$ costs $N \cdot 2^{r-1}$ multiply-adds. The total is $N(1 + 2 + \dots + N/2) = N(N-1) = O(N^2)$ time. Space is $O(N)$ if I keep only the previous round, or $O(N \log N)$ if I keep the full table for Variant B.
 

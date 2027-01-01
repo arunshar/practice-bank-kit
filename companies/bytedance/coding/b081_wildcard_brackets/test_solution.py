@@ -5,18 +5,18 @@ import random
 import unittest
 
 from solution import (
-    can_be_valid,
+    allValidStrings,
     can_be_valid_multi_type,
     can_be_valid_stream,
     can_be_valid_two_stacks,
+    checkValidString,
     count_assignments,
     iter_valid_strings,
-    list_valid_strings,
     list_valid_strings_backtracking,
     shortest_valid_string,
 )
 
-# Every example was written for the bank. The source shows none.
+# The source gives no input and output pairs. Its notes name "(*))" as a good test.
 EXAMPLES = [
     ("", True),
     ("()", True),
@@ -73,11 +73,35 @@ def brute_assignments(text, choices=("", "(", ")"), pairs=None):
     return [result for result in results if is_plain_valid(result, pairs)]
 
 
+class TestReportedForm(unittest.TestCase):
+    def test_keyword_name_and_types(self):
+        self.assertIs(checkValidString(s="(*))"), True)
+        self.assertEqual(allValidStrings(s="(*))"), ["(())"])
+        self.assertIsInstance(allValidStrings(s="**"), list)
+
+    def test_the_five_kinds_of_cases_that_the_source_suggests(self):
+        # Empty, only stars, balanced, deeply unbalanced, mixed.
+        cases = [("", [""]), ("**", ["", "()"]), ("(())()", ["(())()"]),
+                 ("(((((((*", []), ("(*)(*", ["()()"])]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertIs(checkValidString(text), bool(expected))
+                listed = allValidStrings(text)
+                self.assertEqual(listed, expected)
+                self.assertTrue(all(map(is_plain_valid, listed)))
+
+    def test_equal_strings_are_reported_once(self):
+        for text in ("***", "(***)", "*" * 7):
+            listed = allValidStrings(text)
+            self.assertEqual(len(listed), len(set(listed)))
+            self.assertLess(len(listed), count_assignments(text))
+
+
 class TestDecision(unittest.TestCase):
     def test_examples(self):
         for text, expected in EXAMPLES:
             with self.subTest(text=text):
-                self.assertIs(can_be_valid(text), expected)
+                self.assertIs(checkValidString(text), expected)
                 self.assertIs(can_be_valid_two_stacks(text), expected)
 
     def test_every_short_string(self):
@@ -85,7 +109,7 @@ class TestDecision(unittest.TestCase):
             for chars in itertools.product("()*", repeat=size):
                 text = "".join(chars)
                 expected = bool(brute_assignments(text))
-                self.assertIs(can_be_valid(text), expected, text)
+                self.assertIs(checkValidString(text), expected, text)
                 self.assertIs(can_be_valid_two_stacks(text), expected, text)
 
     def test_two_methods_agree_on_long_random_text(self):
@@ -94,8 +118,8 @@ class TestDecision(unittest.TestCase):
         for _ in range(500):
             size = rng.randint(20, 80)
             text = "".join(rng.choices("()*", weights=(4, 4, 2), k=size))
-            answer = can_be_valid(text)
-            seen.add(answer)
+            answer = checkValidString(text)
+            seen |= {answer}
             self.assertIs(can_be_valid_two_stacks(text), answer, text)
         self.assertEqual(seen, {True, False})
 
@@ -109,14 +133,14 @@ class TestDecision(unittest.TestCase):
             ("*" * half + ")" * (half + 1), False),
             ("(" * (half + 1) + "*" * half, False),
         ]:
-            self.assertIs(can_be_valid(text), expected)
+            self.assertIs(checkValidString(text), expected)
             self.assertIs(can_be_valid_two_stacks(text), expected)
 
     def test_bad_characters(self):
         functions = [
-            can_be_valid,
+            checkValidString,
             can_be_valid_two_stacks,
-            list_valid_strings,
+            allValidStrings,
             list_valid_strings_backtracking,
             iter_valid_strings,  # it must raise at the call itself
             shortest_valid_string,
@@ -133,7 +157,7 @@ class TestListing(unittest.TestCase):
     def test_examples(self):
         for text, expected in LISTINGS:
             with self.subTest(text=text):
-                self.assertEqual(list_valid_strings(text), expected)
+                self.assertEqual(allValidStrings(text), expected)
                 self.assertEqual(list_valid_strings_backtracking(text), expected)
 
     def test_every_short_string(self):
@@ -141,7 +165,7 @@ class TestListing(unittest.TestCase):
             for chars in itertools.product("()*", repeat=size):
                 text = "".join(chars)
                 expected = sorted(set(brute_assignments(text)))
-                self.assertEqual(list_valid_strings(text), expected, text)
+                self.assertEqual(allValidStrings(text), expected, text)
                 self.assertEqual(
                     list_valid_strings_backtracking(text), expected, text)
 
@@ -154,7 +178,7 @@ class TestListing(unittest.TestCase):
             rng.shuffle(chars)
             text = "".join(chars)
             expected = sorted(set(brute_assignments(text)))
-            self.assertEqual(list_valid_strings(text), expected, text)
+            self.assertEqual(allValidStrings(text), expected, text)
             self.assertEqual(
                 list_valid_strings_backtracking(text), expected, text)
 
@@ -162,18 +186,18 @@ class TestListing(unittest.TestCase):
         # Catalan numbers 1, 1, 2, 5, 14, 42 for 0 to 5 pairs.
         for size, expected in [(0, 1), (1, 1), (2, 2), (4, 4), (6, 9),
                                (8, 23), (10, 65), (11, 65)]:
-            self.assertEqual(len(list_valid_strings("*" * size)), expected)
+            self.assertEqual(len(allValidStrings("*" * size)), expected)
 
     def test_deep_input_has_no_recursion_limit(self):
         text = "(" * 3000 + "*" + ")" * 3000
-        self.assertEqual(list_valid_strings(text), ["(" * 3000 + ")" * 3000])
+        self.assertEqual(allValidStrings(text), ["(" * 3000 + ")" * 3000])
 
     def test_hopeless_text_is_rejected_without_a_search(self):
         # A search that enters dead branches would not finish here.
-        self.assertEqual(list_valid_strings("*" * 60 + "("), [])
-        self.assertEqual(list_valid_strings("(" + "*" * 60 + "(("), [])
+        self.assertEqual(allValidStrings("*" * 60 + "("), [])
+        self.assertEqual(allValidStrings("(" + "*" * 60 + "(("), [])
         # Here the lower end of the range of balances that can still finish does the pruning.
-        self.assertEqual(list_valid_strings("*" * 60 + ")" * 61), [])
+        self.assertEqual(allValidStrings("*" * 60 + ")" * 61), [])
         self.assertEqual(list_valid_strings_backtracking("*" * 60 + ")" * 61), [])
 
     def test_iterator_is_lazy(self):
@@ -249,7 +273,7 @@ class TestVariants(unittest.TestCase):
             for chars in itertools.product("()*", repeat=size):
                 text = "".join(chars)
                 self.assertIs(
-                    can_be_valid_multi_type(text), can_be_valid(text), text)
+                    can_be_valid_multi_type(text), checkValidString(text), text)
 
     def test_multi_type_bad_characters(self):
         for text in ["<>", "( )", "\uff3b\uff3d"]:
@@ -287,7 +311,7 @@ class TestAdversarial(unittest.TestCase):
             for char in text:
                 balances = {b + m for b in balances for m in moves[char] if b + m >= 0}
             expected = 0 in balances
-            self.assertIs(can_be_valid(text), expected, text)
+            self.assertIs(checkValidString(text), expected, text)
             self.assertIs(can_be_valid_stream([text]), expected, text)
             self.assertIs(can_be_valid_two_stacks(text), expected, text)
             shortest = shortest_valid_string(text)
@@ -302,18 +326,47 @@ class TestAdversarial(unittest.TestCase):
     def test_star_between_two_failures(self):
         # The bracket totals can balance here, but the order makes it impossible.
         for text in (")*(", "())*(", "*)*((", "()*)(*("):
-            self.assertIs(can_be_valid(text), False, text)
+            self.assertIs(checkValidString(text), False, text)
             self.assertIs(can_be_valid_two_stacks(text), False, text)
-            self.assertEqual(list_valid_strings(text), [], text)
+            self.assertEqual(allValidStrings(text), [], text)
             self.assertIsNone(shortest_valid_string(text), text)
             self.assertEqual(count_assignments(text), 0, text)
 
     def test_digits_of_any_script_are_rejected(self):
         for text in ("1", "\uff11", "\u0661", "(\u00b2)"):
             with self.assertRaises(ValueError):
-                can_be_valid(text)
+                checkValidString(text)
             with self.assertRaises(ValueError):
                 can_be_valid_multi_type(text)
+
+
+class TestReview(unittest.TestCase):
+    def test_reading_from_the_right_with_swapped_brackets(self):
+        # Reversing a text and swapping its brackets keeps every answer. A scan that treats the
+        # two ends differently would fail here.
+        swap = str.maketrans("()", ")(")
+        rng = random.Random(8182)
+        for _ in range(600):
+            text = "".join(rng.choices("()*", weights=(3, 3, 2), k=rng.randint(0, 16)))
+            mirror = text[::-1].translate(swap)
+            self.assertIs(checkValidString(mirror), checkValidString(text), text)
+            self.assertIs(can_be_valid_two_stacks(mirror), checkValidString(text), text)
+            self.assertEqual(count_assignments(mirror), count_assignments(text), text)
+            listed = sorted(item[::-1].translate(swap) for item in allValidStrings(mirror))
+            self.assertEqual(allValidStrings(text), listed, text)
+
+    def test_wildcards_that_must_take_all_three_meanings(self):
+        # The first wildcard must open, the last one must close, and the middle one can do nothing.
+        text = "*)(*)(*"
+        self.assertIs(checkValidString(text), True)
+        self.assertEqual(shortest_valid_string(text), "()()()")
+        self.assertEqual(count_assignments(text), len(brute_assignments(text)))
+        self.assertEqual(allValidStrings(text), sorted(set(brute_assignments(text))))
+        # One more bracket on either side breaks the text, because no wildcard stands beyond it.
+        for broken in (")" + text, text + "("):
+            self.assertIs(checkValidString(broken), False)
+            self.assertIs(can_be_valid_multi_type(broken), False)
+            self.assertEqual(allValidStrings(broken), [])
 
 
 if __name__ == "__main__":

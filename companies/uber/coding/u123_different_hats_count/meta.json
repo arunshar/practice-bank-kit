@@ -1,0 +1,11 @@
+{
+  "id": "u123",
+  "slug": "different_hats_count",
+  "kind": "coding",
+  "title": "Number of ways to give each person a different hat",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Process hats one at a time with a bitmask of the people who already have a hat, updating masks from high to low, in O(E * 2^n) time and O(2^n + E) space for n people and total list length E."
+}

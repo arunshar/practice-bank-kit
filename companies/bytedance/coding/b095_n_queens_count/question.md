@@ -59,7 +59,7 @@ The source shows no variant. I added these four for practice, and the tests cove
 
 The source shows no follow-up. I wrote these as likely next questions:
 
-1. Why are bit masks better than sets or boolean arrays here?
+1. How do you record which cells are attacked, and why did you choose that form?
 2. How do you return the boards, and what does that cost?
 3. Can you use symmetry to do less work?
 4. Can you use rotations as well, or count boards that differ only by symmetry as one?

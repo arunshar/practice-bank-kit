@@ -1,0 +1,11 @@
+{
+  "id": "g148",
+  "slug": "jump_game_with_profit",
+  "kind": "coding",
+  "title": "Jump game where each index can be taken for profit with a fixed jump, or skipped",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill a table from the right, where best[i] is the larger of best[i+1] and profit[i] + best[i+1+jump[i]], and every position past the end is worth 0. This takes O(n) time and O(n) space."
+}

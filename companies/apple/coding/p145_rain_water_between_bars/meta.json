@@ -1,0 +1,11 @@
+{
+  "id": "p145",
+  "slug": "rain_water_between_bars",
+  "kind": "coding",
+  "title": "Rain water held between bars of different heights",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk inward from both ends and always settle the lower bar with its own side's maximum, in O(n) time and O(1) extra space; the grid variant uses a min-heap from the border in O(RC log(RC))."
+}

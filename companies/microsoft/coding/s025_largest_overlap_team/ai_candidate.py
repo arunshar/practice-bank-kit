@@ -37,13 +37,13 @@ def _sizes_by_core(start_times: Sequence[int], end_times: Sequence[int]) -> List
     ]
 
 
-def largest_team_size(start_times: Sequence[int], end_times: Sequence[int]) -> int:
+def getMaximumTeamSize(startTime: Sequence[int], endTime: Sequence[int]) -> int:
     """Return the size of the largest valid team, or 0 with no employees.
 
     Runs in O(n log n) time and O(n) space.
     """
-    _validate(start_times, end_times)
-    return max(_sizes_by_core(start_times, end_times), default=0)
+    _validate(startTime, endTime)
+    return max(_sizes_by_core(startTime, endTime), default=0)
 
 
 def largest_team(

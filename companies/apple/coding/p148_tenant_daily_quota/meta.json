@@ -1,0 +1,11 @@
+{
+  "id": "p148",
+  "slug": "tenant_daily_quota",
+  "kind": "coding",
+  "title": "Daily quota per tenant with reserve, commit and query",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep one number per (tenant, day) for used plus held units and a map from id to open reservation, so each operation is a few hash map steps, O(L) average time for a tenant name of length L."
+}

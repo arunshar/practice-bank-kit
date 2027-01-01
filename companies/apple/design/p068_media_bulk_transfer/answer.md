@@ -212,7 +212,7 @@ Training on the raw files would fail badly. Assume that 256 GPUs each use 500 im
 
 The table covers a job that trains on images. A 1 MB video clip needs 10 times the read rate per sample, so I would size a video job separately. The decode rates per core are planning guesses, and I would benchmark them. The pipeline then has these stages:
 
-1. **Prepare offline:** Decode once, drop broken files, resize images and cut videos into 4-second clips. At about 8 Mbps, 140 TB of video is about 38,900 hours, or 35 million clips. Clips of 1 MB and images of 100 KB give about 37 TB. At twice real time per core, the video work needs about 19,400 core-hours, or 10 hours on 2,000 cores.
+1. **Prepare offline:** Decode once, drop broken files, resize images and cut videos into 4-second clips. At about 8 Mbps, 140 TB of video is about 38,900 hours, or 35 million clips. I also re-encode each clip at a lower resolution and about 2 Mbps, so a 4-second clip is about 1 MB. Clips of 1 MB and images of 100 KB give about 37 TB. At twice real time per core, the video work needs about 19,400 core-hours, or 10 hours on 2,000 cores.
 2. **Pack into shards:** Write about 37,000 shards of 1 GB. Place samples at random when packing, so that no shard holds a single class or source.
 3. **Stream:** Each worker reads whole shards in order with a few large requests. This replaces millions of small reads.
 4. **Cache and prefetch:** Each machine keeps its shards on local NVMe. It downloads the next shards while the current ones are being used.

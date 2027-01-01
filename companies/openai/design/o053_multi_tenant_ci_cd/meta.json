@@ -3,9 +3,9 @@
   "slug": "multi_tenant_ci_cd",
   "kind": "design",
   "title": "Multi-tenant CI/CD workflow system",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Per-tenant cells keep one database row per job; claims use compare-and-swap with leases and epochs, so each job has one accepted result, and dependency release costs O(V + E) per run."
+  "one_line": "Create one PENDING row per job with a step_index, claim jobs with a guarded UPDATE plus a lease and attempt number, and start the next step from a change signal backed by a sweep: O(1) expected work per step, with tenant-fair dispatch before the queue."
 }

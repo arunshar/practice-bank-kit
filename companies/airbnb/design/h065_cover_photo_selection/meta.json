@@ -4,8 +4,8 @@
   "kind": "design",
   "title": "Choose the cover photo that improves booking",
   "topic": "ML system design",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Rank each listing's eligible photos by P(click) x P(book | click) with a shared content model trained on 5% randomized covers, replace the host's cover only at high confidence, precompute the choice for an O(1) lookup per card, and judge launch by a guest-level A/B test on bookings."
+  "one_line": "A per-photo quality score feeds a per-listing ranker trained on randomized covers. A daily batch stores the choice in the listing record for listings with 5 or more photos. Clicks are the main goal, and a loss in bookings blocks a launch in the guest-level A/B test."
 }

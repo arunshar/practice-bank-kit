@@ -132,7 +132,7 @@ I split by size at 10,000 ads, because 10,000 / 5,000 is 2 seconds. Below the li
 
 *6. Miss and stampede.* Each pod lets one request per key go to the next layer, and the others wait for its result. With 100 pods, a popular key that is missing from L2 causes at most 100 store reads. The store can handle that, so I would not start with a distributed lock. If rebuilds became expensive, I would add a short lock with a timeout. L1 also refreshes hot entries in the background after 1 second, so most users never wait for a refresh.
 
-*7. Avalanche.* Expiry times get about 10% random jitter. Ten million keys over 6 hours is about 460 expiries per second, which fits inside the 1,000 per second store budget. Warm-up after a restart is staggered. The events handle freshness, so the long TTL is only a safety net.
+*7. Avalanche.* Each entry gets a random TTL between 6 and 9 hours. Ten million keys filled at the same moment would then expire at about 930 per second, which is still below the 1,000 per second store budget. Jitter of only 10% would allow about 4,600 per second. Warm-up after a restart is also staggered. The events handle freshness, so the long TTL is only a safety net.
 
 *8. Hot key.* Suppose one ad gets 20% of peak traffic, or 40,000 requests per second. Each of 100 pods sees 400 per second. With a 1-second refresh, L2 sees only about 100 reads per second for that key. L1 is therefore the main defense. Replica reads for hot keys are the second one.
 

@@ -165,6 +165,7 @@ class FlatPerGantryPricing:
 class TripRepository(Protocol):
     def get_open_trip(self, vehicle_id: str) -> Optional[Trip]: ...
     def save(self, trip: Trip, expected_version: int) -> None: ...
+    def save_with_seen(self, trip: Trip, event_id: str, expected_version: int) -> None: ...
 
 class Ledger(Protocol):
     def post(self, charge: Charge) -> bool: ...   # returns False if charge_id already exists
@@ -186,16 +187,19 @@ class TollService:
         # and the read would be lost.
         self.trips.save_with_seen(trip, ev.event_id,
                                   expected_version=trip.version - 1)
-        if trip.state == TripState.CLOSED:
-            self.charge(trip, vehicle)
+        # When the trip is CLOSED, save_with_seen also writes a TripClosed outbox
+        # row in the same transaction. A charging worker reads that row and calls
+        # charge(). An inline call here would be lost if the worker crashed,
+        # because the replayed event is already marked seen.
 
     def on_timeout(self, trip: Trip, vehicle: Vehicle) -> None:
         # Fired by the 24 h timer or the watermark. The policy fills the missing
         # side with an inferred gantry (flagged as inferred), so pricing never
         # sees a None entry or exit.
         trip = close_by_policy(trip)                   # state becomes TIMED_OUT
+        # save() writes a TripClosed outbox row for a TIMED_OUT trip in the same
+        # transaction, and the charging worker calls charge() from that row.
         self.trips.save(trip, expected_version=trip.version - 1)
-        self.charge(trip, vehicle)
 
     def charge(self, trip: Trip, vehicle: Vehicle) -> None:
         rates = self.rates_at(trip.entry.event_time)   # price fixed by entry time
@@ -209,7 +213,7 @@ class TollService:
         self.ledger.post(charge)                       # unique key makes retries a no-op
 ```
 
-**Design points to say out loud:** `PricingStrategy` is the strategy pattern, so open road and closed system pricing share one service. `apply_event` is a pure function from (trip, event) to a new trip, so it is easy to unit test with the examples. `Charge` rows are append-only, and corrections are new rows. The worked example gives one trip G1 to G4 and a charge of 55 km x 0.10 x 1.5 = 8.25, and the duplicate `e1` is dropped by `seen.add_if_absent`.
+**Design points to say out loud:** `PricingStrategy` is the strategy pattern, so open road and closed system pricing share one service. `apply_event` is a pure function from (trip, event) to a new trip, so it is easy to unit test with the examples. `Charge` rows are append-only, and corrections are new rows. The worked example gives one trip G1 to G4 and a charge of 55 km x 0.10 x 1.5 = 8.25, and the duplicate `e1` is dropped by the `seen.contains` check.
 
 ## API
 
@@ -243,7 +247,7 @@ raw_events      (append-only log, then columnar archive)
   key: event_id = gantry_id:seq     fields: all PassageEvent fields, ingest_time
   retention: 7 years in cold storage, queried by BigQuery-style analytics
 
-event_dedupe    (key-value with TTL 14 days)
+event_dedupe    (table in the same database as trips, rows expire after 14 days)
   key: event_id
 
 trips           (strongly consistent store, e.g. Spanner, sharded by vehicle_id)

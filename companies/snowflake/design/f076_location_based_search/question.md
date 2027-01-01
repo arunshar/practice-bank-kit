@@ -41,7 +41,7 @@ The source shows no examples. This bank wrote the cases below to fix the expecte
 | Sort by distance | E, A, B |
 | Sort by best match, with score = 0.6 x quality + 0.4 x (1 - distance / radius) | A (0.871), B (0.550), E (0.535) |
 
-**Boundary case:** The points (51.5, -0.0001) and (51.5, 0.0001) are 13.8 m apart. Their geohashes are `gcpuzzr` and `u10hbp2`, which share no prefix. A search from one point must still find the other.
+**Boundary case:** The points (51.5, -0.0001) and (51.5, 0.0001) are 13.8 m apart. They lie on opposite sides of the prime meridian. A search from one point must still find the other.
 
 ## Constraints
 
@@ -67,7 +67,7 @@ The source reports no variants. This bank adds these for practice:
 
 The source reports no follow-ups. This bank adds these for practice:
 
-1. Why did you choose geohash over a quadtree, an R-tree, S2 or H3?
+1. Which geographic index did you choose, and why do you prefer it to the other options?
 2. What happens when two close places sit on different sides of a cell boundary?
 3. How do you handle Manhattan and a desert with the same index?
 4. Do you shard by location or by place id? What happens to a hot shard?

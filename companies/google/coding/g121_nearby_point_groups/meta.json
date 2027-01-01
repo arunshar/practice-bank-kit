@@ -1,0 +1,11 @@
+{
+  "id": "g121",
+  "slug": "nearby_point_groups",
+  "kind": "coding",
+  "title": "Count clusters of 2D points that are linked within a radius",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Count connected components with a search that compares each reached point with all unreached points by squared distance, in O(n^2) time and O(n) space. A grid with cells of side r plus union-find handles many points or points that arrive over time."
+}

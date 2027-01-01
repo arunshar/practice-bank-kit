@@ -33,7 +33,7 @@ These numbers are rough planning figures, and I state them as assumptions.
 1. Uploads: about 4 billion photos per day across the product, which is roughly 4e9 / 86,400 ≈ 46,000 photos per second on average.
 2. Faces: about 40 percent of photos contain faces, with an average of 2.5 faces each. That gives 4e9 × 0.4 × 2.5 = 4e9 faces per day, or about 46,000 face crops per second.
 3. Compute: a small CNN on a 128 × 128 crop costs about 0.3 GFLOPs. So 46,000 × 0.3e9 ≈ 1.4e13 FLOPs per second, which is about 14 TFLOPs sustained. A few accelerators handle that, and batch inference at peak (about 3 times average) still needs only tens of them.
-4. Evaluation set: to measure precision within ±1 point at 95 percent confidence near p = 0.95, I need n ≈ 1.96² × 0.95 × 0.05 / 0.01² ≈ 1,825 predicted positives per slice. With 20 slices, that is roughly 40,000 positive faces, and a balanced set near 100,000 labeled faces.
+4. Evaluation set: to measure precision within ±1 point at 95 percent confidence near p = 0.95, I need n ≈ 1.96² × 0.95 × 0.05 / 0.01² ≈ 1,825 predicted positives per slice. With 20 slices, that is roughly 40,000 positive faces, and a balanced set near 100,000 labeled faces. Precision depends on how often smiles occur, so before I compute it I weight the sampled faces back to the production mix of smiling and not-smiling faces. I estimate that mix from a random sample.
 5. Labeling cost: three raters per face at about 5 seconds each gives 100,000 × 3 × 5 = 1.5 million seconds, or about 420 rater-hours.
 
 **API:**

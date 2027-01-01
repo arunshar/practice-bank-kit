@@ -22,7 +22,7 @@ class TreeNode:
 
 
 def longest_path_binary(root: Optional[TreeNode]) -> int:
-    """Return the number of edges on the longest path between any two nodes.
+    """Return the length in edges of the longest path that joins two nodes.
 
     An empty tree and a single node both give 0.
     """
@@ -99,7 +99,7 @@ def _breadth_first(neighbors: list[list[int]], start: int) -> tuple[list[int], l
 
 
 def longest_path_edges(edges: Sequence[Sequence[int]]) -> int:
-    """Return the number of edges on the longest path of an undirected tree.
+    """Return the length in edges of the longest path of an undirected tree.
 
     The tree has len(edges) + 1 nodes, labeled from 0. Raise ValueError if the
     input is not a valid tree.
@@ -171,4 +171,63 @@ def longest_weighted_path(edges: Sequence[Sequence[int]]) -> int:
         return first
 
     best_chain(order[0])
+    return best
+
+
+class NaryNode:
+    """A tree node with a value and a list of any number of children."""
+
+    def __init__(self, val: int, children: Optional[Sequence[NaryNode]] = None) -> None:
+        self.val = val
+        self.children = list(children) if children is not None else []
+
+    def __repr__(self) -> str:
+        return f"NaryNode({self.val})"
+
+
+def longest_path_nary(root: Optional[NaryNode]) -> int:
+    """Return the length in edges of the longest path of a tree with child lists.
+
+    An empty tree and a single node both give 0.
+    """
+    if root is None:
+        return 0
+    order = [root]
+    for node in order:
+        order.extend(node.children)
+    height: dict[int, int] = {}
+    best = 0
+    for node in reversed(order):
+        first = second = 0
+        for child in node.children:
+            chain = height[id(child)]
+            if chain > first:
+                first, second = chain, first
+            elif chain > second:
+                second = chain
+        best = max(best, first + second)
+        height[id(node)] = 1 + first
+    return best
+
+
+def longest_sorted_path_bst(root: Optional[TreeNode]) -> int:
+    """Return the edges on the longest path of a search tree whose values are sorted.
+
+    Every path that qualifies goes down through left children on one side of its
+    top node and through right children on the other side.
+    """
+    if root is None:
+        return 0
+    order = [root]
+    for node in order:
+        for child in (node.left, node.right):
+            if child is not None:
+                order.append(child)
+    runs: dict[int, tuple[int, int]] = {}  # steps down by left links, by right links
+    best = 0
+    for node in reversed(order):
+        left_run = 1 + runs[id(node.left)][0] if node.left else 0
+        right_run = 1 + runs[id(node.right)][1] if node.right else 0
+        best = max(best, left_run + right_run)
+        runs[id(node)] = (left_run, right_run)
     return best

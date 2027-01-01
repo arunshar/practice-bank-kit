@@ -2,120 +2,171 @@
 
 from __future__ import annotations
 
-from typing import Iterable, NamedTuple
+from typing import Iterable, NamedTuple, TypedDict
 
 TEXT_HEADER = "timestamp,account_id,amount"
 
 _ASCII_DIGITS = frozenset("0123456789")
 
 
-class Transaction(NamedTuple):
+class Transaction(TypedDict):
     """One transaction. A negative amount is a withdrawal, in cents."""
 
     account_id: str
     amount: int
 
 
-class TimedTransaction(NamedTuple):
+class TimedTransaction(Transaction):
     """One transaction together with the time at which it happened."""
 
     timestamp: int
-    account_id: str
-    amount: int
 
 
-class CheckedResult(NamedTuple):
-    """Final balances, and the 0-based positions of rejected transactions."""
+class LimitedResult(NamedTuple):
+    """Balances, rejected transactions, and the total paid for each helped account."""
 
     balances: dict[str, int]
-    rejected: list[int]
-
-
-class CoveredResult(NamedTuple):
-    """Balances, rejected positions, and the total paid for each helped account."""
-
-    balances: dict[str, int]
-    rejected: list[int]
+    rejected: list[Transaction]
     covered: dict[str, int]
 
 
 class RepaidResult(NamedTuple):
-    """Balances, rejected positions, and the unpaid debt of each account that owes."""
+    """Balances, rejected transactions, and the unpaid debt of each account that owes."""
 
     balances: dict[str, int]
-    rejected: list[int]
+    rejected: list[Transaction]
     owed: dict[str, int]
 
 
-def _check_id(account_id: object) -> None:
+def _check_id(account_id: object) -> str:
     if not isinstance(account_id, str) or not account_id.strip():
         raise ValueError(f"bad account id: {account_id!r}")
+    return account_id
 
 
-def _check_int(value: object, name: str) -> None:
+def _check_int(value: object, name: str) -> int:
     # bool is a subclass of int, so it needs its own test.
     if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError(f"{name} must be an integer: {value!r}")
+    return value
 
 
-def _check_transaction(account_id: object, amount: object) -> None:
-    _check_id(account_id)
-    _check_int(amount, "amount")
+def _read(txn: Transaction) -> tuple[str, int]:
+    """Return (account_id, amount) after checking both values."""
+    if not isinstance(txn, dict) or "account_id" not in txn or "amount" not in txn:
+        raise ValueError(f"expected account_id and amount: {txn!r}")
+    return _check_id(txn["account_id"]), _check_int(txn["amount"], "amount")
 
 
 # ----- Step 1 -----
 
 
-def final_balances(transactions: Iterable[Transaction]) -> dict[str, int]:
-    """Return the final balance of every account in the list.
+def get_account_balances(transactions: Iterable[Transaction]) -> dict[str, int]:
+    """Return the final balance of every account that ends above 0.
 
-    Nothing is rejected, so a balance may be negative.
-    Raise ValueError for a bad account id or amount.
+    Nothing is rejected, so a balance may be negative along the way.
+    Raise ValueError for a bad transaction.
     """
     balances: dict[str, int] = {}
-    for account_id, amount in transactions:
-        _check_transaction(account_id, amount)
+    for txn in transactions:
+        account_id, amount = _read(txn)
         balances[account_id] = balances.get(account_id, 0) + amount
-    return balances
+    return {account_id: total for account_id, total in balances.items() if total > 0}
 
 
 # ----- Step 2 -----
 
 
-def balances_without_overdraft(transactions: Iterable[Transaction]) -> CheckedResult:
-    """Return the balances and the rejected positions.
+def process_transactions(
+    transactions: Iterable[Transaction],
+) -> tuple[dict[str, int], list[Transaction]]:
+    """Return the final balances and the rejected transactions in input order.
 
     A withdrawal that would take its account below 0 is rejected.
-    Raise ValueError for a bad account id or amount.
+    An account appears in the balances once one of its transactions is accepted.
+    Raise ValueError for a bad transaction.
     """
     balances: dict[str, int] = {}
-    rejected: list[int] = []
-    for position, (account_id, amount) in enumerate(transactions):
-        _check_transaction(account_id, amount)
-        balance = balances.setdefault(account_id, 0)
-        if balance + amount < 0:
-            rejected.append(position)
+    rejected: list[Transaction] = []
+    for txn in transactions:
+        account_id, amount = _read(txn)
+        new_balance = balances.get(account_id, 0) + amount
+        # A stored balance is never below 0, so a deposit always passes this test.
+        if new_balance < 0:
+            rejected.append(txn)
         else:
-            balances[account_id] = balance + amount
-    return CheckedResult(balances, rejected)
+            balances[account_id] = new_balance
+    return balances, rejected
 
 
-# ----- Step 3 and variant 1 -----
+# ----- Step 3 -----
 
 
-def _run_with_platform(
+def process_with_coverage(
+    transactions: Iterable[Transaction], platform_account_id: str
+) -> int:
+    """Return the total amount that the platform account paid for other accounts.
+
+    The platform is assumed to have enough money, so nothing is rejected.
+    Raise ValueError for a bad transaction or platform account id.
+    """
+    _check_id(platform_account_id)
+    balances: dict[str, int] = {}
+    total_covered = 0
+    for txn in transactions:
+        account_id, amount = _read(txn)
+        if account_id == platform_account_id:
+            # The platform's own balance never changes the answer in this step.
+            continue
+        new_balance = balances.get(account_id, 0) + amount
+        if new_balance < 0:
+            total_covered -= new_balance
+            new_balance = 0
+        balances[account_id] = new_balance
+    return total_covered
+
+
+# ----- Variant 1 -----
+
+
+def minimum_reserve(transactions: Iterable[Transaction], platform_account_id: str) -> int:
+    """Return the smallest starting platform balance that keeps it at 0 or more.
+
+    The rules are those of process_with_coverage.
+    Raise ValueError for a bad transaction or platform account id.
+    """
+    _check_id(platform_account_id)
+    balances: dict[str, int] = {}
+    platform = 0  # Change in the platform balance since the start.
+    lowest = 0
+    for txn in transactions:
+        account_id, amount = _read(txn)
+        if account_id == platform_account_id:
+            platform += amount
+        else:
+            after = balances.get(account_id, 0) + amount
+            platform += min(after, 0)
+            balances[account_id] = max(after, 0)
+        lowest = min(lowest, platform)
+    return -lowest
+
+
+# ----- Variants 2 and 3 -----
+
+
+def _run_with_limit(
     transactions: Iterable[Transaction], platform_id: str, repay: bool
-) -> tuple[dict[str, int], list[int], dict[str, int]]:
-    """Run the platform rules.
+) -> tuple[dict[str, int], list[Transaction], dict[str, int]]:
+    """Run the rules in which the platform can run out of money.
 
     The last item is the total lent per account, less any repayments.
     """
     _check_id(platform_id)
     balances: dict[str, int] = {platform_id: 0}
-    rejected: list[int] = []
+    rejected: list[Transaction] = []
     lent: dict[str, int] = {}
-    for position, (account_id, amount) in enumerate(transactions):
-        _check_transaction(account_id, amount)
+    for txn in transactions:
+        account_id, amount = _read(txn)
         balance = balances.setdefault(account_id, 0)
 
         if repay and amount > 0 and account_id in lent:
@@ -135,79 +186,54 @@ def _run_with_platform(
             lent[account_id] = lent.get(account_id, 0) + shortfall
         else:
             # Nothing has changed yet, so a rejection needs no undo.
-            rejected.append(position)
+            rejected.append(txn)
     return balances, rejected, lent
 
 
-def balances_with_platform(
-    transactions: Iterable[Transaction], platform_id: str
-) -> CoveredResult:
-    """Return the balances, the rejected positions and the amounts covered.
+def process_with_limited_platform(
+    transactions: Iterable[Transaction], platform_account_id: str
+) -> LimitedResult:
+    """Return the balances, the rejected transactions and the amounts covered.
 
     The platform account pays the shortfall of a withdrawal when it can.
     Otherwise the withdrawal is rejected. Later deposits pay nothing back.
-    Raise ValueError for a bad account id, platform id or amount.
+    Raise ValueError for a bad transaction or platform account id.
     """
-    return CoveredResult(*_run_with_platform(transactions, platform_id, repay=False))
+    return LimitedResult(*_run_with_limit(transactions, platform_account_id, repay=False))
 
 
-def balances_with_repayment(
-    transactions: Iterable[Transaction], platform_id: str
+def process_with_repayment(
+    transactions: Iterable[Transaction], platform_account_id: str
 ) -> RepaidResult:
-    """Return the balances, the rejected positions and the unpaid debts.
+    """Return the balances, the rejected transactions and the unpaid debts.
 
-    The rules match balances_with_platform, but a deposit first pays what its
-    account owes the platform. Accounts that owe nothing are not in owed.
-    Raise ValueError for a bad account id, platform id or amount.
+    The rules match process_with_limited_platform, but a deposit first pays what
+    its account owes the platform. Accounts that owe nothing are not in owed.
+    Raise ValueError for a bad transaction or platform account id.
     """
-    return RepaidResult(*_run_with_platform(transactions, platform_id, repay=True))
+    return RepaidResult(*_run_with_limit(transactions, platform_account_id, repay=True))
 
 
-# ----- Variant 2 -----
+# ----- Variant 4 -----
 
 
-def minimum_reserve(transactions: Iterable[Transaction], platform_id: str) -> int:
-    """Return the smallest starting platform balance that avoids every rejection.
-
-    The rules are those of balances_with_platform, without payback.
-    Raise ValueError for a bad account id, platform id or amount.
-    """
-    _check_id(platform_id)
-    balances: dict[str, int] = {}
-    platform = 0  # Change in the platform balance if everything is accepted.
-    lowest = 0
-    for account_id, amount in transactions:
-        _check_transaction(account_id, amount)
-        if account_id == platform_id:
-            platform += amount
-        else:
-            after = balances.get(account_id, 0) + amount
-            platform += min(after, 0)
-            balances[account_id] = max(after, 0)
-        lowest = min(lowest, platform)
-    return -lowest
-
-
-# ----- Variant 3 -----
-
-
-def order_by_time(rows: Iterable[TimedTransaction]) -> list[Transaction]:
-    """Return the transactions by increasing timestamp.
+def order_by_time(rows: Iterable[TimedTransaction]) -> list[TimedTransaction]:
+    """Return the same rows by increasing timestamp.
 
     Rows with equal timestamps keep their input order.
-    Raise ValueError for a bad timestamp, account id or amount.
+    Raise ValueError for a bad timestamp or a bad transaction.
     """
     checked: list[TimedTransaction] = []
-    for timestamp, account_id, amount in rows:
-        _check_int(timestamp, "timestamp")
-        if timestamp < 0:
-            raise ValueError(f"timestamp must not be negative: {timestamp}")
-        _check_transaction(account_id, amount)
-        checked.append(TimedTransaction(timestamp, account_id, amount))
-    # The key is the timestamp alone. Python's sort is stable, so ties keep
-    # their order. Sorting whole tuples would reorder ties by account id.
-    checked.sort(key=lambda row: row.timestamp)
-    return [Transaction(row.account_id, row.amount) for row in checked]
+    for row in rows:
+        _read(row)
+        if "timestamp" not in row:
+            raise ValueError(f"expected timestamp: {row!r}")
+        if _check_int(row["timestamp"], "timestamp") < 0:
+            raise ValueError(f"timestamp must not be negative: {row!r}")
+        checked.append(row)
+    # Python's sort is stable, so the timestamp alone is a sufficient key.
+    checked.sort(key=lambda row: row["timestamp"])
+    return checked
 
 
 def _parse_int(cell: str, allow_minus: bool) -> int:
@@ -232,12 +258,11 @@ def parse_timed_transactions(text: str) -> list[TimedTransaction]:
         if len(cells) != 3:
             raise ValueError(f"expected 3 cells: {line!r}")
         timestamp, account_id, amount = cells
-        _check_id(account_id)
         rows.append(
-            TimedTransaction(
-                _parse_int(timestamp, allow_minus=False),
-                account_id,
-                _parse_int(amount, allow_minus=True),
-            )
+            {
+                "timestamp": _parse_int(timestamp, allow_minus=False),
+                "account_id": _check_id(account_id),
+                "amount": _parse_int(amount, allow_minus=True),
+            }
         )
     return rows

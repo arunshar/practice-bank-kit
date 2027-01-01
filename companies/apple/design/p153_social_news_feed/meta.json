@@ -1,0 +1,11 @@
+{
+  "id": "p153",
+  "slug": "social_news_feed",
+  "kind": "design",
+  "title": "Social news feed at large scale, with ranking added last",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy post IDs to active followers' cached feeds for normal accounts and gather huge accounts at read time, merge k lists in O(n log k) with read-time filters, then add two-stage ranking on the same candidates; about 694,000 feed writes/s at peak under assumed traffic."
+}

@@ -6,9 +6,9 @@
 
 You are given several item types. Each type has a value per copy and a limit on how many copies exist. Every single copy weighs exactly 1. You also get a capacity `W`. Pick any number of copies of each type, up to its limit, so that the total weight stays at or below `W`. Return the largest total value you can reach.
 
-The problem looks like a bounded knapsack, so many candidates start writing a DP table. The interviewer expects you to notice that unit weights make every slot in the knapsack interchangeable, which allows a greedy answer and then a linear-time answer.
+Start with any correct method, and then look for a faster one.
 
-The report described three solution levels. A trends summary said the question looks like classic DP but hides a simpler structure. A DP or memoized search runs in $O(n \cdot W)$. A sort followed by a greedy pass runs in $O(n \log n)$. A quickselect that partitions types by value runs in expected $O(n)$.
+The report described three solution levels of increasing speed.
 
 ## Examples (as data)
 
@@ -28,13 +28,13 @@ The source record did not keep an example, so these examples are constructed for
 2. **Equal non-unit weights:** Every copy weighs the same `k` instead of 1.
 3. **Many capacity queries:** The item list is fixed and you must answer many queries `W_1, W_2, ...`.
 4. **Exactly W copies:** You must fill the knapsack exactly, so you must take exactly `W` copies and the answer is undefined (or `None`) when fewer than `W` copies exist. Negative values then matter.
-5. **General weights:** Copies of different types have different integer weights. This is the true bounded knapsack, and greedy no longer works.
+5. **General weights:** Copies of different types have different integer weights. This is the true bounded knapsack.
 
 ## Follow-ups
 
-1. Prove that the greedy choice is optimal.
-2. Why does the DP work, and why is it wasteful here?
-3. How do you get from $O(n \log n)$ to expected $O(n)$, and what is the worst case of quickselect?
+1. Prove that your choice of copies is optimal.
+2. Does a DP table solve this problem, and what does it cost?
+3. What is the fastest expected running time you can reach, and what is the worst case of that method?
 4. What if counts and `W` are huge, for example up to $10^{18}$?
 5. What changes if items arrive as a stream and memory is limited?
 6. When does the problem become NP-hard, and how would you solve the general-weight version?

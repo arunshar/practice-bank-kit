@@ -1,6 +1,6 @@
 # t029: Stock trading agent with order deadlines, design answer
 
-**Main idea:** Store every order and its deadline in one database row before anything else happens. A small scanner reads an index on the deadline and turns due orders into cancel commands. Workers send commands to the broker under one shared rate limit. The broker decides the final result, so an order is only closed after the broker confirms it.
+**Main idea:** Store every order and its deadline in one database row before anything else happens. A small scanner reads an index on the deadline and turns due orders into cancel commands. Workers send commands to the broker under one shared rate limit. The broker decides the final result, so an order that the broker may hold is closed only after the broker confirms it. The one exception is an order with an unclear submit that is past its deadline or has a cancel request. If the broker still does not list it after 60 seconds, we close it and keep watching, as deep dive 2 explains.
 
 **Where the difficulty is:** Fifty thousand timers are easy for one index. The hard parts are the broker's rate limit when many deadlines fall together, and unclear results when a broker call times out.
 

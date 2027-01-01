@@ -103,7 +103,7 @@ The variance of the average label is then inflated by about $1+2(0.8+0.6+0.4+0.2
 
 **Next follow-up:** How do you validate the 5-day model?
 
-**Answer:** I would use walk-forward splits in time. I would purge training rows whose label window overlaps the test window, and I would leave an embargo gap for features with long memory. I would report standard errors that allow for overlap, such as Newey-West with at least 4 lags on daily data. All stocks from one date must stay in the same fold.
+**Answer:** I would use walk-forward splits in time. I would purge training rows whose label window overlaps the test window, and I would leave an embargo gap for features with long memory. I would report standard errors that allow for overlap, such as Newey-West with well over 4 lags on daily data. Its weights shrink each lag, so exactly 4 lags can understate the standard error. All stocks from one date must stay in the same fold.
 
 ### Concept 5: model choice
 

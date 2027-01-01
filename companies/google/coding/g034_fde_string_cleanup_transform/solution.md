@@ -16,7 +16,7 @@ The interviewer in this report was hard to understand. Restating each rule back 
 
 **Brute force:**
 
-- Base task: apply each rule as a separate full pass. One pass removes control characters, a loop replaces two spaces with one until nothing changes, and then the code strips and lower-cases. The repeated replace loop costs $O(n^2)$ in the worst case, such as one long run of spaces.
+- Base task: apply each rule as a separate full pass. One pass removes control characters, a loop finds the first pair of adjacent spaces and replaces it with one space until no pair remains, and then the code strips and lower-cases. The repeated replace loop costs $O(n^2)$ in the worst case, such as one long run of spaces.
 - Variant A: find the first marker, cut it and the character before it, and repeat. That is $O(n^2)$.
 - Variant B: scan for any block of `k` equal characters, cut it, and restart the scan. Each pass removes `k` characters, so there are at most $O(n / k)$ passes of $O(n)$ each, which is $O(n^2 / k)$ and so $O(n^2)$ for a fixed `k`.
 - Variant C: at each position, test every key with `startswith`. That is $O(n \cdot m \cdot L)$ for `m` keys of length at most `L`.
@@ -36,7 +36,7 @@ The key insight for all five is the same. Each rule only needs to look at a smal
 
 Every output depends on every input character. A control character or a marker anywhere can change the result, so any correct algorithm must read all $n$ characters. That gives a lower bound of $\Omega(n)$, and the base task and Variants A, B, D and E meet it. The output can be as long as the input, so $O(n)$ space for the output is also required.
 
-For Variant C, the trie walk from position `i` stops after at most `L` steps, so the scan costs $O(n \cdot L)$ plus the trie build of $O(\sum |key|)$. Aho-Corasick can remove the factor `L` with failure links, giving $O(n + \sum |key| + \text{output})$. Leftmost-longest matching with jumps needs extra care on top of the standard automaton, so I would only build it when keys are long. For short keys such as street abbreviations, the plain trie is simpler and fast enough.
+For Variant C, the trie walk from position `i` stops after at most `L` steps, so the scan costs $O(n \cdot L)$. The trie build adds $O(\sum |key|)$, and writing the output adds its length, which can be much longer than the input. Aho-Corasick can remove the factor `L` with failure links, giving $O(n + \sum |key| + \text{output})$. Leftmost-longest matching with jumps needs extra care on top of the standard automaton, so I would only build it when keys are long. For short keys such as street abbreviations, the plain trie is simpler and fast enough.
 
 **Complexity:**
 
@@ -45,7 +45,7 @@ For Variant C, the trie walk from position `i` stops after at most `L` steps, so
 | Base normalize | $O(n)$ | $O(n)$ output |
 | A backspace | $O(n)$ | $O(n)$ stack |
 | B k-duplicates | $O(n)$ | $O(n)$ stack |
-| C replace | $O(n \cdot L + \sum \lvert key \rvert)$ | $O(\sum \lvert key \rvert)$ trie |
+| C replace | $O(n \cdot L + \sum \lvert key \rvert + \text{output})$ | $O(\sum \lvert key \rvert)$ trie plus the output |
 | D case conversion | $O(n)$ | $O(n)$ |
 | E streaming | $O(\text{chunk})$ per call | $O(1)$ state |
 

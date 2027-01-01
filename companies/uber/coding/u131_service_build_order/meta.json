@@ -1,0 +1,11 @@
+{
+  "id": "u131",
+  "slug": "service_build_order",
+  "kind": "coding",
+  "title": "Build order for one target service",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Group the pairs by service, then run an iterative depth-first search from the target with active and done sets: O(n + m) once for grouping, then O(V + E) time and O(V) extra space for the part that the target reaches."
+}

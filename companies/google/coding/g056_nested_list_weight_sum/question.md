@@ -27,7 +27,7 @@ The interviewer expects two traversals of the parsed structure. The first is a d
 
 ## Follow-ups
 
-1. **Raw string input:** The nested structure arrives as a string such as `"[3, 8, [2, 14], [2, [91]]]"`. Compute the answer in one pass without building the list. The depth rises at `[` and falls at `]`. Digits build up multi-digit numbers. Each finished number adds its value times the current depth, so a number must be flushed at a comma, at a closing bracket and at the end of the input.
+1. **Raw string input:** The nested structure arrives as a string such as `"[3, 8, [2, 14], [2, [91]]]"`. Compute the answer in one pass without building the list.
 2. **Stack behavior:** Explain when recursion depth becomes unsafe and which version you would ship for input with very deep nesting.
 
 ## Assumptions

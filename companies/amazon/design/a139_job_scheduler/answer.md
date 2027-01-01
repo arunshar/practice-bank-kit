@@ -57,6 +57,7 @@ The worker protocol is separate from the user API.
 claim(run_id, worker_id)         -> {token, attempt_no, payload, effect_key, lease_s}, or lost
 renew(run_id, token)             -> {ok, cancel_requested}, or lost
 finish(run_id, token, outcome)   -> ok, or lost
+record_intent(run_id, token)     -> ok, or lost   (sets effect_intent_at before a call to an API with no key support)
 ```
 
 Two keys do two different jobs. The `idempotency_key` stops a client from creating the same job twice. The `effect_key` stops a run from committing its effect twice.

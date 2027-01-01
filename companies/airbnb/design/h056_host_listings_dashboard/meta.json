@@ -3,9 +3,9 @@
   "slug": "host_listings_dashboard",
   "kind": "design",
   "title": "Speed up the host listings page with totals per listing",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Replace the N+1 queries with one grouped, indexed query, then read a (host, date) booked-nights table plus monthly totals, so a request costs O(listings x (months + edge days)), with a versioned cache last."
+  "one_line": "Show that the naive Listings, Reservations and Pricing join pairs up to 60 million rows, limit both tables by date in one grouped query, then read a daily summary keyed by (host, listing, date) with monthly partitions, kept current by versioned delta events, with a 60 second cache last."
 }

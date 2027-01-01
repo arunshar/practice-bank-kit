@@ -1,0 +1,11 @@
+{
+  "id": "w085",
+  "slug": "road_user_behavior_prediction",
+  "kind": "design",
+  "title": "Predict the behavior of road users from sensor and camera data",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Perception tracks plus the lane graph feed a factorized attention encoder and a 6-future decoder with probabilities and covariances, trained with a winner-take-all loss, calibrated on held-out drives and released on closed-loop results; about 286K attention pairs per layer and a 50 ms P99 target at 10 Hz."
+}

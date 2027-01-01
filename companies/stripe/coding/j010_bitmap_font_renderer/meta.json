@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 6,
-  "one_line": "Join the same row of every glyph, wrap greedily with a running pixel width, and decode with a shape-to-character table, all linear in the font, text and bitmap size: O(F + n + H*W)."
+  "one_line": "Join the same 0/1 row of every glyph and convert to symbols once at the end; decode run-length rows by position parity, so a zero run still takes its turn; wrap greedily with a running width. O(n + F + P) for text length n, used font cells F and picture cells P."
 }

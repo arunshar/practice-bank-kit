@@ -18,7 +18,7 @@ The known column lies inside this run. Going left from it, the columns are black
 3. Do the same on rows for the top and bottom edges.
 4. Return `(bottom - top) * (right - left)`.
 
-**Complexity:** One column test reads up to $m$ cells, and one row test reads up to $n$ cells. The total time is $O(m \log n + n \log m)$, with $O(1)$ extra memory. The brute force can be faster on a very thin grid, because with $m = 1$ the row tests alone read up to $n$ cells. The tests on a grid of 2000 by 2000 check that the code reads less than 3 percent of the cells.
+**Complexity:** One column test reads up to $m$ cells, and one row test reads up to $n$ cells. The total time is $O(m \log n + n \log m)$, with $O(1)$ extra memory. The saving is smaller on a long grid with two rows, because the single row test can already read $n$ cells, which is half of the grid. The tests on a grid of 2000 by 2000 check that the code reads less than 3 percent of the cells.
 
 **Variants:**
 

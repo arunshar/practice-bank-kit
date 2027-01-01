@@ -1,0 +1,11 @@
+{
+  "id": "w077",
+  "slug": "led_display_half_turn",
+  "kind": "coding",
+  "title": "Digit display that reads the same after a half turn",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers from both ends check that the turned left digit equals the right digit: O(n) time, O(1) extra memory for the walk plus an O(n) checked copy; listing all n-digit numbers costs O(n * 5^(n/2))."
+}

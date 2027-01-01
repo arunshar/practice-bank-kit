@@ -1,0 +1,11 @@
+{
+  "id": "w067",
+  "slug": "car_maze_unknown_map",
+  "kind": "coding",
+  "title": "Car in a maze that reveals neighbors only on arrival",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Depth-first search with an explicit stack and a parent map that also marks seen positions: O(V + E) expected time and O(V) space, with a queue for the shortest path and at most 2(V - 1) moves when the car must really drive."
+}

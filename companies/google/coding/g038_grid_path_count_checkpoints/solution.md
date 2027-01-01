@@ -29,18 +29,19 @@ For checkpoints, the walker is in exactly one row of each column. A checkpoint a
 
 **Why it is optimal:**
 
-The answer depends on whether each of the $n \cdot m$ cells is reachable, so in general a solution must touch every cell. A checkpoint or blocked cell anywhere can change the answer, so no algorithm can skip a cell without reading its input. That gives an $\Omega(n \cdot m)$ lower bound for the version with arbitrary checkpoints, and the DP meets it. The $O(n)$ space is the natural size of one column of counts. It is not a proven lower bound, but no simpler state captures the walker's possible rows. For the plain base problem with huge m and small n, the matrix-power method below is faster.
+The DP does a constant amount of work for each cell, so it makes $O(n \cdot m)$ additions. This is not a proven lower bound. A cell that cannot be reached from the start, or that cannot reach the end, never affects the answer, so a tighter sweep could skip it. When n is much smaller than m, only a small share of the cells are of that kind. The $O(n)$ space is the natural size of one column of counts. It is not a proven lower bound, but no simpler state captures the walker's possible rows. For the plain base problem with huge m and small n, the matrix-power method below is faster.
 
 **Complexity:**
 
 - Base problem: time $O(n \cdot m)$, space $O(n)$.
 - Checkpoints: time $O(n \cdot m + k)$ with $k$ checkpoints, space $O(n + k)$ for the rolling column plus the column-to-row map.
 - Matrix power: time $O(n^3 \log m)$, space $O(n^2)$.
+- Number size: these bounds count each arithmetic operation as one step, which holds when a fixed-size modulus is given. An exact count can have $O(m)$ digits, so exact arithmetic costs more time and memory as m grows.
 
 **Variants:**
 
 - **Checkpoints in any order:** The order is forced, because columns only increase. Build a map from column to required row. If two different rows map to one column, return 0. Then run the same sweep and zero out the other rows in each checkpoint column. This is `count_paths_with_checkpoints`.
-- **Checkpoints in a given order:** First check that the list's columns strictly increase. If they do not, return 0. If they do, the ordered version is the same as the unordered version. The space stays $O(n)$ for the rolling column. If the checkpoint list arrives sorted, you can walk a pointer through it during the sweep and avoid even the map. This is `count_paths_ordered_checkpoints`.
+- **Checkpoints in a given order:** First check that the list's columns strictly increase. If they do not, return 0. If they do, the ordered version is the same as the unordered version. The space stays $O(n)$ for the rolling column. The function `count_paths_ordered_checkpoints` still builds the map from column to required row, which costs $O(k)$ extra space. After the column check, the list is known to be sorted by column, so you could walk a pointer through it during the sweep and drop the map.
 - **General endpoints and blocked cells:** Seed column 0 at the chosen start row, zero out blocked cells after each column, and read the answer at the chosen end row. This is `count_paths_general`.
 - **Very wide grid:** One column step is a fixed tridiagonal $n \times n$ matrix T with ones on the main diagonal and the two diagonals beside it. The answer is entry (n-1, n-1) of $T^{m-1}$, which fast exponentiation computes in $O(n^3 \log m)$. This is `count_paths_matrix_power`. With checkpoints, you raise T to the gap length between consecutive checkpoint columns and project onto the checkpoint row between gaps.
 

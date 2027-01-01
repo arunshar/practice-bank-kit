@@ -33,7 +33,7 @@ The source suggests `apply(Cart)`. I pass a small context, because a percent rul
 
 **Why it is optimal:** Let $L$ be the number of lines, $C$ the number of coupon codes and $R$ the number of rules. A correct quote has to read every line, because a change to any one price can change the total. That gives a lower bound of $\Omega(L)$. This solution adds only the sorting of the lines of one promoted item and of the coupon codes. A quantity is handled by arithmetic, so the time does not depend on the number of units. The free units could be found in linear time with a selection algorithm, but a cart is far too small for that to matter.
 
-**Complexity:** A quote takes $O(L \log L + C \log C + R)$ time for the usual single buy-one-get-one offer, and $O(L + C + R)$ space. Each further offer adds one pass over the lines. A cart change takes $O(L)$, because it copies the line map to keep old views unchanged. The strategies are sorted once, when the engine is built.
+**Complexity:** A quote takes $O(L \log L + C \log C + R)$ time for the usual single buy-one-get-one offer, and $O(L + C + R)$ space. Each further offer adds one pass over the lines. A change to a line takes $O(L)$, because it copies the line map to keep old views unchanged. A coupon change takes $O(C)$, because it rebuilds only the tuple of codes. These bounds treat the number of options per item as a constant. If an item allows up to $A$ options and a line has up to $k$ chosen ones, a quote spends an extra $O(L(A + k))$ time, because it looks up the options of every line again. The strategies are sorted once, when the engine is built.
 
 **Variants:**
 

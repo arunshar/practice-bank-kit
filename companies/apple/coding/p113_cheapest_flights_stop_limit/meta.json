@@ -1,0 +1,11 @@
+{
+  "id": "p113",
+  "slug": "cheapest_flights_stop_limit",
+  "kind": "coding",
+  "title": "Cheapest flight route with at most k stops",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bellman-Ford with R = min(k+1, n-1) rounds that read the old row and write a new one: O(n + E + R(n + E)) time and O(n) memory for the two rows."
+}

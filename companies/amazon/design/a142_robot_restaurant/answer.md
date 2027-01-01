@@ -28,7 +28,7 @@ The targets are:
 - **Busy robots:** 800 x 180 / 3,600 = 40 robots.
 - **Fleet size:** At 70% utilization we need 40 / 0.7 = 57 available robots. A robot that runs 4 hours and charges for 1 is available 80% of the time, so 57 / 0.8 = 72. We buy 80 to cover repairs.
 - **Chargers:** 80 x 1/5 = 16 robots charge on average. At 80% charger use we need 16 / 0.8 = 20 chargers.
-- **Floor traffic:** 800 x 75 / 3,600 = 17 robots move at once on average. A 120 m one-way loop has 60 segments of 2 m. A moving robot holds its own segment and 2 ahead, so the hard limit is 60 / 3 = 20 robots. We cap a loop at 15, so one loop is too small. Two loops allow 30, which also covers a burst of 1.5 x 17 = 26.
+- **Floor traffic:** 800 x 75 / 3,600 = 17 robots move at once on average. A 60 m one-way loop, which is one round trip, has 30 segments of 2 m. A moving robot holds its own segment and 2 ahead, so the hard limit is 30 / 3 = 10 robots. We cap a loop at 8, so two loops are too few. Four loops allow 32, which also covers a burst of 1.5 x 17 = 26.
 - **Database writes:** With about 6 changes per task, 0.22 x 6 = 1.3 writes per second. Floor grants add about 17 robots / 2.5 s per segment = 7 per second.
 - **Telemetry:** 80 robots x 5 messages per second x 200 bytes = 80 KB per second, or about 3.5 GB in a 12-hour day.
 - **Chain of 1,000 sites:** The total is 222 tasks per second. Raw telemetry would be 400,000 messages per second and 80 MB per second. We keep raw data on site and send one summary per robot every 10 s, which is 8,000 messages per second.
@@ -169,7 +169,7 @@ The task check alone is not enough. Without the robot check, two workers could g
 
 The robot renews the 15 s lease every 5 s. It counts its own lease from the moment it sent the renewal, and it stops work 3 s early. It therefore gives up before the server gives the task away.
 
-The first lease needs the same care, because an `assign` command can arrive late. The robot does not start work when the command arrives. It sends an ack, and the server accepts it only if the fence is current and the lease has not expired. The robot counts its first lease from the moment it sent that ack.
+The first lease needs the same care, because an `assign` command can arrive late. The robot does not start work when the command arrives. It sends an ack, and the server accepts it only if the fence is current and the lease has not expired. An accepted ack also renews the lease. The robot waits for that answer before it starts, and it counts its first lease from the moment it sent the ack.
 
 ### 2. Physical actions and fencing
 
@@ -197,12 +197,12 @@ A robot moves only inside segments that it holds, and it releases a segment afte
 I prevent deadlock by design with five rules:
 
 1. Main aisles are one-way loops. Each loop passes the shelf and the chargers, and one trip uses one loop.
-2. Each loop admits fewer robots than it has segments. The cap is 15 for 60 segments.
+2. Each loop admits fewer robots than it has segments. The cap is 8 for 30 segments.
 3. A robot enters a loop only after it has reserved its destination spot off the loop. Entry permits are first come, first served.
 4. Every robot owns a permanent home spot, so it always has somewhere to go.
 5. A delivery robot reserves the table spot before it takes the food. A robot that cannot get its next spot goes home and frees the one it holds.
 
-The argument is short. Stopped robots at the cap hold 15 of the 60 segments, and the other 45 are free. At least one robot therefore has 3 free segments ahead of it and can move forward. Each robot on the loop has a spot to exit to, so it leaves in time and frees a permit. A robot off the loop never holds a spot while it waits for another, because it can always reserve its home.
+The argument is short. Stopped robots at the cap hold 8 of the 30 segments, and the other 22 are free. At least one robot therefore has 3 free segments ahead of it and can move forward. Each robot on the loop has a spot to exit to, so it leaves in time and frees a permit. A robot off the loop never holds a spot while it waits for another, because it can always reserve its home.
 
 The argument assumes that every robot can move. A dead robot breaks that, so a wait-for check still looks for robots stuck longer than 20 s. It then closes the segment, reroutes others and calls staff.
 
@@ -264,7 +264,7 @@ Every message carries the order and task ids, so one trace shows the whole life 
 **Follow-ups:**
 
 1. **Lost confirmation:** The robot saves the delivery event locally and resends it until it gets an answer. If the lease has not expired, the task completes normally. If the robot stays silent, the task has custody, so no second robot is sent. Staff check the table before anyone cooks again.
-2. **Dead robot in the only aisle:** Its segments stay blocked and the zone closes. Other robots go home or use the second loop. Staff push the robot out and confirm that the segments are clear. A site with one aisle has a single point of failure, so I would ask for a second route.
+2. **Dead robot in the only aisle:** Its segments stay blocked and the zone closes. Other robots go home or use another loop. Staff push the robot out and confirm that the segments are clear. A site with one aisle has a single point of failure, so I would ask for a second route.
 3. **Internet loss:** Ordering, cooking, dispatch and movement continue on site. Card payment uses its offline policy or a staff member. Events queue and upload later.
 4. **1,000 restaurants:** Each site is its own cell with its own database, so one failure stays local. The cloud handles releases, configuration and reports. Robot software goes to a few sites first and rolls back if safety stops or late dishes rise.
 5. **Best assignment or quick rule:** I start with the cost rule, because it is easy to explain. I then replay recorded evenings in a simulator to see if batch matching lowers p95 delivery time. I keep the rule as the fallback if the matcher misses its time limit.

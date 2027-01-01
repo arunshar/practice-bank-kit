@@ -1,4 +1,4 @@
-"""m032: distance from every room to its nearest gate."""
+"""m032: distance from every room to its nearest gate, with related grid problems."""
 
 from collections import deque
 from heapq import heappop, heappush
@@ -18,14 +18,19 @@ def _check_shape(grid: Grid) -> None:
         raise ValueError("all rows must have the same length")
 
 
-def _check_rooms(rooms: Grid) -> None:
-    """Raise ValueError unless rooms is a valid unfilled floor."""
-    _check_shape(rooms)
-    for row in rooms:
+def _check_values(grid: Grid, allowed: Tuple[int, ...]) -> None:
+    """Raise ValueError unless grid is a rectangle of allowed integers."""
+    _check_shape(grid)
+    for row in grid:
         for value in row:
             # type() is used because False == 0 would pass as a gate.
-            if type(value) is not int or value not in (WALL, GATE, EMPTY):
+            if type(value) is not int or value not in allowed:
                 raise ValueError(f"unexpected cell value: {value!r}")
+
+
+def _check_rooms(rooms: Grid) -> None:
+    """Raise ValueError unless rooms is a valid unfilled floor."""
+    _check_values(rooms, (WALL, GATE, EMPTY))
 
 
 def _neighbors(grid: Grid, row: int, col: int) -> Iterator[Cell]:
@@ -40,14 +45,19 @@ def _neighbors(grid: Grid, row: int, col: int) -> Iterator[Cell]:
         yield row, col + 1
 
 
-def _gates(grid: Grid) -> List[Cell]:
-    """Return the gates from top to bottom, and left to right in a row."""
+def _cells_equal(grid: Grid, wanted: int) -> List[Cell]:
+    """Return the cells that hold wanted, top to bottom and left to right."""
     return [
         (r, c)
         for r, row in enumerate(grid)
         for c, value in enumerate(row)
-        if value == GATE
+        if value == wanted
     ]
+
+
+def _gates(grid: Grid) -> List[Cell]:
+    """Return the gates from top to bottom, and left to right in a row."""
+    return _cells_equal(grid, GATE)
 
 
 def fill_gate_distances(rooms: Grid) -> None:
@@ -65,6 +75,52 @@ def fill_gate_distances(rooms: Grid) -> None:
             if rooms[r][c] == EMPTY:
                 rooms[r][c] = rooms[row][col] + 1
                 queue.append((r, c))
+
+
+def nearest_zero_distances(matrix: Grid) -> List[List[Optional[int]]]:
+    """Return a new grid with the number of steps from each cell to the nearest 0.
+
+    The matrix holds only 0 and 1, and every cell can be entered. A cell that
+    is 0 gets 0. Every cell holds None when the matrix has no 0.
+    Raise ValueError when the matrix is not valid. The input does not change.
+    """
+    _check_values(matrix, (0, 1))
+    steps: List[List[Optional[int]]] = [[None] * len(row) for row in matrix]
+    queue = deque(_cells_equal(matrix, 0))
+    for row, col in queue:
+        steps[row][col] = 0
+    while queue:
+        row, col = queue.popleft()
+        for r, c in _neighbors(matrix, row, col):
+            if steps[r][c] is None:
+                steps[r][c] = steps[row][col] + 1
+                queue.append((r, c))
+    return steps
+
+
+def minutes_until_all_rotten(grid: Grid) -> int:
+    """Return the minutes that pass until no fresh orange is left.
+
+    A cell is 0 (no orange), 1 (fresh) or 2 (rotten). In each minute, every
+    fresh orange beside a rotten one becomes rotten. Return 0 when there is no
+    fresh orange at the start, and -1 when some orange stays fresh forever.
+    Raise ValueError when the grid is not valid. The input does not change.
+    """
+    _check_values(grid, (0, 1, 2))
+    fresh = set(_cells_equal(grid, 1))
+    front = _cells_equal(grid, 2)
+    minutes = 0
+    # Stop as soon as nothing is fresh, or the last layer would add a minute.
+    while fresh and front:
+        reached: List[Cell] = []
+        for row, col in front:
+            for cell in _neighbors(grid, row, col):
+                if cell in fresh:
+                    fresh.remove(cell)
+                    reached.append(cell)
+        minutes += 1
+        front = reached
+    return -1 if fresh else minutes
 
 
 def nearest_gates(rooms: Grid) -> List[List[Optional[Cell]]]:

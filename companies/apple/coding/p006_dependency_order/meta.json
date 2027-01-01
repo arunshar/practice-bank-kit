@@ -6,6 +6,6 @@
   "topic": "Graph traversal, topological order and union-find",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 2,
-  "one_line": "Kahn's algorithm with a min-heap gives the lexicographically smallest order (empty on a cycle) in O(E + V log V) time and O(V + E) space."
+  "mentions": 3,
+  "one_line": "Kahn's algorithm with a min-heap gives the lexicographically smallest order (empty on a cycle) in O(E + V log V) time and O(V + E) space; the course form (can all courses be finished?) drops the heap and counts removed courses in O(V + E)."
 }

@@ -89,5 +89,5 @@ The source leaves every point below open. Each choice is ours, and `answer.md` u
 9. **Retention:** Raw points stay 90 days, one-minute rollups 30 days and one-hour rollups 400 days.
 10. **Owner of the canonical names:** The team that owns a metric approves its mappings. A small platform team runs the registry and settles disputes.
 11. **Cost of errors:** A wrong merge is worse than a missing merge, because a wrong merge gives a believable number and no warning.
-12. **Row h1:** It is kept and can be queried by its own name. It stays out of the certified metric, because its unit cannot be proved.
+12. **Row h1:** It has no client version. What your system does with it is part of the task.
 13. **Out of scope:** Logs, traces and crash dumps are not part of this design.

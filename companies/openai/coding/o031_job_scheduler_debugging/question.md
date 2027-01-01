@@ -92,7 +92,7 @@ The first one comes from the source. The others are mine.
 - **Clock:** `run_at` is a reading of the scheduler's own clock. The timeout of `wait` always counts real seconds. Use a test clock with `run_pending()`, because moving a test clock does not wake a started scheduler.
 - **Exceptions:** Every exception marks the job as `FAILED`, including `SystemExit`. On the event loop, a cancellation or a `SystemExit` is recorded and then raised again. A job that is cancelled before its first step also becomes `FAILED`.
 - **Validation:** `submit` raises `ValueError` when `run_at` is a Boolean, not a number, NaN, infinite or too large for a float. It raises `TypeError` when `func` is not callable.
-- **One submission:** A job can be submitted once, to one scheduler. A second `submit` raises `ValueError`, and so does `wait` on a job that was never submitted.
+- **One submission:** A job should be submitted once, to one scheduler. A second `submit` to the same scheduler raises `ValueError`, and so does a `submit` of a finished job. The code does not check whether another scheduler still holds an unfinished job. `wait` on a job that was never submitted also raises `ValueError`.
 - **Stop:** `stop()` does not interrupt running jobs. Waiting jobs stay `PENDING`, and a later `start()` picks them up. A second `start()` does nothing.
 - **Process exit:** The threads are daemon threads, so the end of the program ends them. A caller waits for the jobs that matter.
 - **Plain functions in the async scheduler:** They run directly on the event loop, so they must be short.

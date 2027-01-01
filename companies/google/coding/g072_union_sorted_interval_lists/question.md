@@ -6,7 +6,7 @@
 
 You receive two lists of intervals. Each list is sorted by start point, and no two intervals inside the same list overlap. Return the union of both lists as one sorted list of intervals in which no two intervals overlap.
 
-The interviewer expected a two-pointer walk. At each step you pick the interval with the smaller start from the two lists. You then either extend the last interval in the output or append the picked interval as a new one. The problem is the mirror image of the classic "interval list intersections" problem, which asks for the overlap of the two lists.
+This problem is the mirror image of the classic "interval list intersections" problem, which asks for the overlap of the two lists.
 
 ## Examples
 
@@ -32,16 +32,16 @@ union = [[0, 10]]
 
 ## Variants
 
-**K sorted lists:** Merge K lists, each sorted and internally disjoint, into one union. Use a min-heap keyed by start so the cost is $O(N \log K)$ over $N$ total intervals.
+**K sorted lists:** Merge K lists, each sorted and internally disjoint, into one union. State the time cost in terms of $K$ and the $N$ total intervals.
 
-**Streaming input:** The lists are too large to fit in memory and arrive as iterators. Keep only one current interval per list and pull the next one after it is consumed. Working memory is $O(K)$, not counting the output, which is also emitted as a stream.
+**Streaming input:** The lists are too large to fit in memory and arrive as iterators. Emit the output as a stream too, and state the working memory you need.
 
-**Lists with internal overlaps:** The intervals may overlap inside a single list, or arrive unsorted. Sort all intervals by start and run the standard merge scan.
+**Lists with internal overlaps:** The intervals may overlap inside a single list, or arrive unsorted.
 
 ## Follow-ups
 
 1. How do the endpoint rules change the answer? Touching closed intervals such as [1, 2] and [2, 3] merge. Touching half-open intervals such as [1, 2) and [2, 3) do not overlap.
-2. What invariant makes the two-pointer walk correct?
+2. What invariant makes your method correct?
 3. How would you extend the solution to K lists, and what does it cost?
 4. What changes if the data does not fit in memory?
 5. What if the input lists are not internally disjoint?

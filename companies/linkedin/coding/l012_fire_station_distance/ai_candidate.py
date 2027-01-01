@@ -18,21 +18,21 @@ LAKE = -2
 
 @dataclass(frozen=True)
 class PriceTable:
-    """Prices by distance, in the smallest money unit."""
+    """Prices by distance. Money is in the smallest unit, and rates are whole percents of base."""
 
-    base: int            # price at distance 2
-    discount_at_0: int   # amount taken off the base at distance 0
-    discount_at_1: int   # amount taken off the base at distance 1
-    surcharge_step: int  # amount added for each step beyond distance 2
-    cap: int             # highest price for one cell
+    base: int                # price at distance 2
+    discount_pct_at_0: int   # percent taken off the base at distance 0
+    discount_pct_at_1: int   # percent taken off the base at distance 1
+    surcharge_pct_step: int  # percent added for each step beyond distance 2
+    cap: int                 # highest price for one cell
 
     def __post_init__(self) -> None:
-        amounts = (self.base, self.discount_at_0, self.discount_at_1,
-                   self.surcharge_step, self.cap)
-        if any(type(a) is not int or a < 0 for a in amounts):
-            raise ValueError("every amount must be a non-negative integer")
-        if max(self.discount_at_0, self.discount_at_1) > self.base:
-            raise ValueError("a discount cannot exceed the base price")
+        values = (self.base, self.discount_pct_at_0, self.discount_pct_at_1,
+                  self.surcharge_pct_step, self.cap)
+        if any(type(v) is not int or v < 0 for v in values):
+            raise ValueError("every value must be a non-negative integer")
+        if max(self.discount_pct_at_0, self.discount_pct_at_1) > 100:
+            raise ValueError("a discount cannot exceed 100 percent")
         if self.cap < self.base:
             raise ValueError("the cap cannot be below the base price")
 
@@ -76,6 +76,14 @@ def nearest_station_distances(city: Grid) -> Grid:
     return result
 
 
+def response_times(city: Grid, minutes_per_step: int) -> Grid:
+    """Return a new grid with the response time in minutes for each reachable home."""
+    if type(minutes_per_step) is not int or minutes_per_step < 1:
+        raise ValueError("minutes_per_step must be a positive integer")
+    return [[d * minutes_per_step if d > 0 else d for d in row]
+            for row in nearest_station_distances(city)]
+
+
 def full_coverage_time(city: Grid) -> int:
     """Return the first minute when every home is covered, or -1 if one never is."""
     _check_city(city)
@@ -104,11 +112,13 @@ def service_cost(distance: int, table: PriceTable) -> int:
     if type(distance) is not int or distance < 0:
         raise ValueError("distance must be a non-negative integer")
     if distance == 0:
-        return table.base - table.discount_at_0
-    if distance == 1:
-        return table.base - table.discount_at_1
-    surcharge = table.surcharge_step * (distance - 2)
-    return min(table.base + surcharge, table.cap)
+        percent = 100 - table.discount_pct_at_0
+    elif distance == 1:
+        percent = 100 - table.discount_pct_at_1
+    else:
+        percent = 100 + table.surcharge_pct_step * (distance - 2)
+    price = (table.base * percent + 50) // 100
+    return min(price, table.cap)
 
 
 def cost_grid(city: Grid, table: PriceTable) -> list[list[Optional[int]]]:

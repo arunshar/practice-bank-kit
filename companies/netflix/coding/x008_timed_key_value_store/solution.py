@@ -1,4 +1,9 @@
-"""Thread-safe key-value stores: plain, with expiry, in parts, and with a capacity."""
+"""A timed cache with its reported variants, a plain concurrent store, and a practice store.
+
+TimedCache answers the main problem. PrintDeduper, SharedExpiryCache, PeriodicTask,
+ConcurrentTimedCache and KeyValueStore answer variants 1 to 5. The classes from
+TimedKeyValueStore on belong to variant 6, which this bank made up for practice.
+"""
 
 from __future__ import annotations
 
@@ -27,6 +32,219 @@ def _check_positive_int(name: str, number: Any) -> int:
     if isinstance(number, bool) or not isinstance(number, int) or number < 1:
         raise ValueError(f"{name} must be a positive integer")
     return number
+
+
+class TimedCache:
+    """A cache in which every entry has its own fixed time to live.
+
+    An entry put at time t with time to live d is live before t + d, and it is
+    expired from t + d on. An expired entry is invisible to get, and it stays in
+    memory until delete_expired frees it. clock returns the current time in
+    seconds and must never go backwards. Every call behaves as if the calls had
+    run one at a time in some order.
+    """
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._entries: dict[Hashable, tuple[Any, float]] = {}  # key -> (value, expiry time)
+
+    def put(self, key: Hashable, value: Any, ttl: float) -> None:
+        """Store value under key for ttl seconds, and replace any old value and its life.
+
+        Raise ValueError and change nothing unless ttl is a positive finite number.
+        """
+        _check_duration("ttl", ttl)
+        with self._lock:
+            self._entries[key] = (value, self._clock() + ttl)
+
+    def get(self, key: Hashable, default: Any = None) -> Any:
+        """Return the live value of key, or default when there is none.
+
+        Reading neither extends a life nor frees an expired entry.
+        """
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None or entry[1] <= self._clock():
+                return default
+            return entry[0]
+
+    def delete_expired(self, now: float) -> int:
+        """Free every entry whose expiry time is at most now and return how many were freed.
+
+        now must come from the same clock. A later time would also free entries
+        that are still live.
+        """
+        with self._lock:
+            expired = [key for key, (_, expiry) in self._entries.items() if expiry <= now]
+            for key in expired:
+                del self._entries[key]
+            return len(expired)
+
+    def stored_count(self) -> int:
+        """Return how many entries are held, including expired ones not yet freed."""
+        with self._lock:
+            return len(self._entries)
+
+
+class SharedExpiryCache:
+    """A cache with one time to live for all entries.
+
+    The methods mean the same as in TimedCache, and put takes no ttl. Raise
+    ValueError unless ttl is a positive finite number.
+    """
+
+    def __init__(self, ttl: float, clock: Callable[[], float] = time.monotonic) -> None:
+        self._ttl = _check_duration("ttl", ttl)
+        self._clock = clock
+        self._lock = threading.Lock()
+        # Oldest write first. All lives are equally long and the clock never goes
+        # backwards, so this is also the order in which the entries expire.
+        self._entries: OrderedDict[Hashable, tuple[Any, float]] = OrderedDict()
+
+    def put(self, key: Hashable, value: Any) -> None:
+        """Store value under key, and replace any old value and its life."""
+        with self._lock:
+            self._entries[key] = (value, self._clock() + self._ttl)
+            self._entries.move_to_end(key)  # A replaced key would keep its old place.
+
+    def get(self, key: Hashable, default: Any = None) -> Any:
+        """Return the live value of key, or default when there is none."""
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None or entry[1] <= self._clock():
+                return default
+            return entry[0]
+
+    def delete_expired(self, now: float) -> int:
+        """Free every entry whose expiry time is at most now and return how many were freed."""
+        freed = 0
+        with self._lock:
+            while self._entries and next(iter(self._entries.values()))[1] <= now:
+                self._entries.popitem(last=False)
+                freed += 1
+        return freed
+
+    def stored_count(self) -> int:
+        """Return how many entries are held, including expired ones not yet freed."""
+        with self._lock:
+            return len(self._entries)
+
+
+class PrintDeduper:
+    """Print the value of a key unless that key was already printed within the last window seconds.
+
+    output receives the value. Raise ValueError unless window is a positive
+    finite number.
+    """
+
+    def __init__(
+        self,
+        window: float = 10,
+        clock: Callable[[], float] = time.monotonic,
+        output: Callable[[Any], Any] = print,
+    ) -> None:
+        self._printed = SharedExpiryCache(_check_duration("window", window), clock)
+        self._clock = clock
+        self._output = output
+        self._lock = threading.Lock()
+
+    def print_value(self, key: Hashable, value: Any) -> bool:
+        """Return whether the value was printed.
+
+        The window of key starts when a call decides to print. A call that prints
+        nothing does not extend it. An error from output reaches the caller, and
+        the window stays.
+        """
+        with self._lock:  # The check and the mark must be one step.
+            self._printed.delete_expired(self._clock())
+            if self._printed.get(key, False):
+                return False
+            self._printed.put(key, True)
+        self._output(value)  # Outside the lock, so slow output delays no other call.
+        return True
+
+
+class ConcurrentTimedCache:
+    """A TimedCache on which calls for different keys rarely wait for each other.
+
+    concurrency says about how many such calls should be able to run side by
+    side. The methods mean the same as in TimedCache, but delete_expired and
+    stored_count are not one atomic step. Their results can be out of date
+    while other threads write. Raise ValueError unless concurrency is a
+    positive int.
+    """
+
+    def __init__(
+        self, concurrency: int = 16, clock: Callable[[], float] = time.monotonic
+    ) -> None:
+        _check_positive_int("concurrency", concurrency)
+        # Independent caches, each with its own lock. A key belongs to one of them.
+        self._parts = [TimedCache(clock) for _ in range(concurrency)]
+
+    def _part(self, key: Hashable) -> TimedCache:
+        # hash(n) == n for small ints, so keys 0, 16, 32 would all share one
+        # part. Hashing a one-element tuple mixes the bits first.
+        return self._parts[hash((key,)) % len(self._parts)]
+
+    def put(self, key: Hashable, value: Any, ttl: float) -> None:
+        """Store value under key for ttl seconds, and replace any old value and its life."""
+        self._part(key).put(key, value, ttl)
+
+    def get(self, key: Hashable, default: Any = None) -> Any:
+        """Return the live value of key, or default when there is none."""
+        return self._part(key).get(key, default)
+
+    def delete_expired(self, now: float) -> int:
+        """Free every entry whose expiry time is at most now and return how many were freed."""
+        # Only one part is locked at a time.
+        return sum(part.delete_expired(now) for part in self._parts)
+
+    def stored_count(self) -> int:
+        """Return how many entries are held, including expired ones not yet freed."""
+        return sum(part.stored_count() for part in self._parts)
+
+
+class PeriodicTask:
+    """A background thread that calls action() again and again.
+
+    It waits interval seconds before the first call and after the end of each
+    call. Use it as a context manager, or call start and stop. action must not
+    call stop, because the thread cannot wait for its own end. Raise ValueError
+    unless interval is a positive finite number that a thread can wait for.
+    """
+
+    def __init__(self, action: Callable[[], Any], interval: float) -> None:
+        self._interval = _check_duration("interval", interval)
+        if interval > threading.TIMEOUT_MAX:
+            raise ValueError("interval is too long to wait for")
+        self._action = action
+        self._stopping = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self) -> None:
+        """Start the thread. Raise RuntimeError on a second start."""
+        self._thread.start()
+
+    def stop(self) -> None:
+        """Stop the thread and wait until it has ended. A second stop does nothing."""
+        self._stopping.set()
+        if self._thread.ident is not None:  # join fails on an unstarted thread.
+            self._thread.join()
+
+    def __enter__(self) -> PeriodicTask:
+        """Start the thread and return this task."""
+        self.start()
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        """Stop the thread."""
+        self.stop()
+
+    def _run(self) -> None:
+        # wait returns False after the interval and True as soon as stop runs.
+        while not self._stopping.wait(self._interval):
+            self._action()
 
 
 class KeyValueStore:
@@ -256,21 +474,22 @@ class BoundedTimedStore(TimedKeyValueStore):
             self._recency.popitem(last=False)
 
 
-class PartitionedTimedStore:
-    """A TimedKeyValueStore made of independent parts.
+class ConcurrentTimedStore:
+    """A TimedKeyValueStore on which calls for different keys rarely wait for each other.
 
-    Each key belongs to one part, and equal keys belong to the same part.
-    Calls on keys of different parts do not wait for each other. The methods
-    mean the same as in TimedKeyValueStore. Counts over all parts can be out
-    of date while other threads write. Raise ValueError unless parts is a
-    positive int.
+    concurrency says about how many such calls should be able to run side by
+    side. The methods mean the same as in TimedKeyValueStore, but
+    remove_expired, stored_count and len are not one atomic step. Their results
+    can be out of date while other threads write. Raise ValueError unless
+    concurrency is a positive int.
     """
 
     def __init__(
-        self, parts: int = 16, clock: Callable[[], float] = time.monotonic
+        self, concurrency: int = 16, clock: Callable[[], float] = time.monotonic
     ) -> None:
-        _check_positive_int("parts", parts)
-        self._parts = [TimedKeyValueStore(clock) for _ in range(parts)]
+        _check_positive_int("concurrency", concurrency)
+        # Independent stores, each with its own lock. A key belongs to one of them.
+        self._parts = [TimedKeyValueStore(clock) for _ in range(concurrency)]
 
     def _part(self, key: Hashable) -> TimedKeyValueStore:
         # hash(n) == n for small ints, so keys 0, 16, 32 would all share one
@@ -300,7 +519,7 @@ class PartitionedTimedStore:
         return self._part(key).update(key, function, default, ttl)
 
     def remove_expired(self, limit: Optional[int] = None) -> int:
-        """Free expired entries, at most limit over all parts, and return how many were freed."""
+        """Free expired entries, at most limit in total, and return how many were freed."""
         if limit is not None:
             _check_positive_int("limit", limit)
         removed = 0
@@ -320,47 +539,21 @@ class PartitionedTimedStore:
         return sum(len(part) for part in self._parts)
 
 
-class PeriodicCleaner:
+class PeriodicCleaner(PeriodicTask):
     """A background thread that calls store.remove_expired every interval seconds.
 
     One call frees at most batch entries, and the calls repeat until nothing
-    expired is left. Use it as a context manager, or call start and stop.
-    Raise ValueError unless interval is a positive finite number that a thread
-    can wait for, and batch is a positive int.
+    expired is left. Raise ValueError unless batch is a positive int and
+    interval is valid for a PeriodicTask.
     """
 
     def __init__(self, store: Any, interval: float, batch: int = 1000) -> None:
-        self._interval = _check_duration("interval", interval)
-        if interval > threading.TIMEOUT_MAX:
-            raise ValueError("interval is too long to wait for")
+        super().__init__(self._clean, interval)
         self._batch = _check_positive_int("batch", batch)
         self._store = store
-        self._stopping = threading.Event()
-        self._thread = threading.Thread(target=self._run, daemon=True)
 
-    def start(self) -> None:
-        """Start the thread. Raise RuntimeError on a second start."""
-        self._thread.start()
-
-    def stop(self) -> None:
-        """Stop the thread and wait until it has ended. A second stop does nothing."""
-        self._stopping.set()
-        if self._thread.ident is not None:  # join fails on an unstarted thread.
-            self._thread.join()
-
-    def __enter__(self) -> PeriodicCleaner:
-        """Start the thread and return this cleaner."""
-        self.start()
-        return self
-
-    def __exit__(self, *exc_info: object) -> None:
-        """Stop the thread."""
-        self.stop()
-
-    def _run(self) -> None:
-        # wait returns False after the interval and True as soon as stop runs.
-        while not self._stopping.wait(self._interval):
-            # Small batches release the lock between calls.
-            while self._store.remove_expired(self._batch) == self._batch:
-                if self._stopping.is_set():
-                    return
+    def _clean(self) -> None:
+        # Small batches release the lock between calls.
+        while self._store.remove_expired(self._batch) == self._batch:
+            if self._stopping.is_set():
+                return

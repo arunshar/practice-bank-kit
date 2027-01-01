@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "OpenSheet: spreadsheet with cell dependencies",
   "topic": "Graph traversal, topological order and union-find",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Treat the sheet as a dependency graph and read with an iterative depth-first search that evaluates each needed formula once and checks the current path for cycles. A read costs O(P) in the reachable cells and formula size, and the variants give O(1) reads or writes with no formula evaluation."
+  "one_line": "Treat the sheet as a dependency graph. Part 1 reads with an iterative depth-first search in O(P) over the reachable cells and formulas. Part 2 recomputes the D affected cells in topological order on setCell in O(L + D), so getCell is O(1)."
 }

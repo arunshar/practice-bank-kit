@@ -33,7 +33,7 @@
 
 1. **Separate paths:** Depth-first search keeps the current path and a set of the ids on it. Every step extends to at least one more path, so the search never wastes a long branch. With a cap of $L$ paths and a longest path of $D$ links, it takes $O(L \cdot D)$ steps. The cap is required, because 60 diamonds in a row already give $2^{60}$ paths.
 2. **Nearest cause:** Use the same breadth-first search with a parent pointer per service, and stop at the first level that holds a service in trouble. The path shows the operator why the service is affected.
-3. **Effective status of everything:** One search per service costs $O(V(V + E))$. Reverse the direction instead. Start from all missing ids and mark everything that depends on them, then do the same for `down`, `degraded` and so on. The worst status arrives first, so each service is marked once. The marking takes $O(V + E)$ in total, and cycles need no special step. My code also sorts the missing ids, but the answer does not need that.
+3. **Effective status of everything:** One search per service costs $O(V(V + E))$. Reverse the direction instead. Start from all missing ids and mark everything that depends on them, then do the same for `down`, `degraded` and so on. The worst status arrives first, so each service is marked once. The marking takes $O(V + E)$ in total, and cycles need no special step. My code gets the missing ids from `missing_dependencies`, which sorts every id that some service depends on. The answer does not need that sort, and its cost comes on top of the marking.
 4. **Missing report:** The dependents list already maps each target to the services that name it. Keep the targets that have no record.
 
 **Follow-ups:**

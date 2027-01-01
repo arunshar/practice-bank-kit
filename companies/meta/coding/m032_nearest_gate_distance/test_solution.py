@@ -5,7 +5,9 @@ import unittest
 from solution import (
     cheapest_gate_costs,
     fill_gate_distances,
+    minutes_until_all_rotten,
     nearest_gates,
+    nearest_zero_distances,
     open_gate,
 )
 
@@ -79,6 +81,30 @@ def random_rooms(rng):
     return [rng.choices([-1, 0, E], weights, k=cols) for _ in range(rows)]
 
 
+def brute_zero(matrix):
+    best = relax([[1] * len(row) for row in matrix], cells_with(matrix, 0))
+    return [[None if d == INF else d for d in row] for row in best]
+
+
+def brute_rot(grid):
+    """Rebuild the whole grid once per minute until nothing changes."""
+    minutes = 0
+    while True:
+        rotten = set(cells_with(grid, 2))
+        following = [
+            [
+                2 if value == 1 and rotten & {(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)}
+                else value
+                for c, value in enumerate(row)
+            ]
+            for r, row in enumerate(grid)
+        ]
+        if following == grid:
+            return -1 if cells_with(grid, 1) else minutes
+        grid = following
+        minutes += 1
+
+
 class FillTests(unittest.TestCase):
     def check(self, rooms, expected):
         self.assertIsNone(fill_gate_distances(rooms))
@@ -87,6 +113,12 @@ class FillTests(unittest.TestCase):
     def test_example_two_gates(self):
         self.check(
             first_example(), [[1, 0, 1, 2], [2, -1, -1, 1], [3, 2, 1, 0]]
+        )
+
+    def test_example_four_by_four(self):
+        self.check(
+            [[0, E, -1, E], [E, -1, E, E], [E, E, E, -1], [E, -1, E, 0]],
+            [[0, 1, -1, 5], [1, -1, 3, 4], [2, 3, 2, -1], [3, -1, 1, 0]],
         )
 
     def test_example_walk_around_wall(self):
@@ -152,6 +184,73 @@ class FillTests(unittest.TestCase):
             expected = brute_fill(rooms)
             fill_gate_distances(rooms)
             self.assertEqual(rooms, expected)
+
+
+class NearestZeroTests(unittest.TestCase):
+    def test_examples(self):
+        matrix = [[1, 1, 1], [0, 1, 1], [1, 1, 1], [1, 1, 0]]
+        before = copy.deepcopy(matrix)
+        self.assertEqual(
+            nearest_zero_distances(matrix), [[1, 2, 3], [0, 1, 2], [1, 2, 1], [2, 1, 0]]
+        )
+        self.assertEqual(matrix, before)
+
+    def test_no_zero_all_zero_and_empty(self):
+        self.assertEqual(nearest_zero_distances([[1, 1]]), [[None, None]])
+        self.assertEqual(nearest_zero_distances([[0, 0], [0, 0]]), [[0, 0], [0, 0]])
+        self.assertEqual(nearest_zero_distances([]), [])
+        self.assertEqual(nearest_zero_distances([[]]), [[]])
+
+    def test_bad_input(self):
+        for bad in ([[0, 1], [1]], [[0, 2]], [[0, -1]], [[0, True]], [["0"]], [[None]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                nearest_zero_distances(bad)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(542)
+        for _ in range(400):
+            rows, cols = rng.randint(1, 6), rng.randint(1, 6)
+            matrix = [rng.choices([0, 1], [1, 5], k=cols) for _ in range(rows)]
+            self.assertEqual(nearest_zero_distances(matrix), brute_zero(matrix))
+
+
+class RottenTests(unittest.TestCase):
+    def test_examples(self):
+        cases = [
+            ([[2, 1, 1], [0, 1, 1], [1, 0, 1]], -1),
+            ([[2, 1, 1], [0, 1, 1], [0, 0, 1]], 4),
+            ([[2, 1, 1, 1, 2]], 2),
+            ([[0, 2]], 0),
+            ([[0, 1]], -1),
+            ([[0, 0]], 0),
+            ([], 0),
+            ([[]], 0),
+        ]
+        for grid, expected in cases:
+            before = copy.deepcopy(grid)
+            with self.subTest(grid=grid):
+                self.assertEqual(minutes_until_all_rotten(grid), expected)
+                self.assertEqual(grid, before)
+
+    def test_rotten_oranges_that_reach_nothing_do_not_add_time(self):
+        self.assertEqual(minutes_until_all_rotten([[2, 1, 0, 2, 2]]), 1)
+        self.assertEqual(minutes_until_all_rotten([[2, 2], [2, 2]]), 0)
+
+    def test_corner_touch_does_not_spread(self):
+        self.assertEqual(minutes_until_all_rotten([[2, 0], [0, 1]]), -1)
+
+    def test_bad_input(self):
+        for bad in ([[2, 1], [1]], [[3]], [[-1]], [[2, True]], [["2"]], [[1.0]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                minutes_until_all_rotten(bad)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(994)
+        for _ in range(500):
+            rows, cols = rng.randint(1, 6), rng.randint(1, 6)
+            weights = rng.choice([(1, 6, 1), (2, 4, 1), (1, 9, 0)])
+            grid = [rng.choices([0, 1, 2], weights, k=cols) for _ in range(rows)]
+            self.assertEqual(minutes_until_all_rotten(grid), brute_rot(grid))
 
 
 class NearestGateTests(unittest.TestCase):
@@ -277,6 +376,30 @@ class CostTests(unittest.TestCase):
 
 
 class AdversarialTests(unittest.TestCase):
+    def test_winding_corridor(self):
+        # Full walls with one gap at alternating ends force a walk through every open row.
+        width, lanes = 7, 6
+        rooms, expected, steps = [], [], 0
+        for lane in range(lanes):
+            if lane:
+                gap = width - 1 if lane % 2 else 0
+                rooms.append([E if c == gap else -1 for c in range(width)])
+                expected.append([steps if c == gap else -1 for c in range(width)])
+                steps += 1
+            line = list(range(steps, steps + width))
+            rooms.append([E] * width)
+            expected.append(line[::-1] if lane % 2 else line)
+            steps += width
+        rooms[0][0] = 0
+        fill_gate_distances(rooms)
+        self.assertEqual(rooms, expected)
+
+    def test_rot_from_both_ends_meets_in_the_middle(self):
+        self.assertEqual(minutes_until_all_rotten([[2, 1, 1, 1, 1, 2]]), 2)
+        self.assertEqual(minutes_until_all_rotten([[2, 1, 1, 1, 1, 1, 2]]), 3)
+        # The hole in the ring holds no orange, so the rot walks around it both ways.
+        self.assertEqual(minutes_until_all_rotten([[2, 1, 1], [1, 0, 1], [1, 1, 1]]), 4)
+
     def test_every_cell_is_a_gate(self):
         rooms = [[0] * 30 for _ in range(20)]
         fill_gate_distances(rooms)

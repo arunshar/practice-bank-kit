@@ -4,6 +4,8 @@
 
 **Source:** a reported Uber interview (May 2026 and Jul 2026). A full question page, one interview report and a trend listing were available. The report used this problem in the screen. The straight-line version, entry u046, came in the onsite rounds of the same loop.
 
+Variant 4, many words at once, is a question of its own. It comes from a separate report (Feb 2026, phone screen, SWE, difficulty hard, labeled "single report"). It is not counted in the mentions above.
+
 ## Problem
 
 You are given a rectangular grid of characters and a target word that has at least one character. Decide whether the word can be spelled by walking through the grid.
@@ -42,21 +44,33 @@ The two reported forms give different limits.
 1. **Small limits:** The question page allows at most 25 cells and a word of 10 characters.
 2. **Large limits:** The interview report allows 400 cells and a word that is as long as the whole board. Say what changes for your solution.
 3. **Return the walk (mine):** Write `find_word_path(board, word)`, which returns the list of `(row, column)` cells, or `None` when no walk exists.
+4. **Many words (reported on its own, Feb 2026):** You get the board and a list of words. Return every word that the board can spell under the same rules. Write `find_words(board, words) -> list[str]`.
+
+   Both examples below come from the source.
+
+   | board | words | output |
+   |---|---|---|
+   | `["abcd","saat","acke","acdn"]` | `["bat","cat","back","backend","stack"]` | `["cat","back","backend"]` |
+   | `["xo","xo"]` | `["xoxo"]` | `[]` |
+
+   - **Limits:** The board has 1 to 12 rows and 1 to 12 columns. The list has 1 to 30,000 different words with 1 to 10 characters each. The board and the words hold only lowercase English letters.
+   - **Cases to test, from the source:** Use two words that share a prefix, and a word that is a prefix of another word.
+   - **Goal:** One separate search for each of the 30,000 words repeats a lot of work. Explain which work you avoid.
 
 ## Follow-ups
 
 The source shows no follow-up questions. All of these are mine.
 
-1. **Many words:** Search for many words at once. Write `find_words(board, words)`, which returns every word that the board can spell. Explain which repeated work you avoid.
-2. **Diagonal steps:** What changes when diagonal steps are allowed?
-3. **Cell reuse allowed:** What changes when a walk may visit a cell more than once?
-4. **Bad input for your code:** Which boards and words make your solution slow, and what can you do about them?
-5. **Very long words:** What happens in your language when the word has thousands of characters?
-6. **Shared board:** What can go wrong when several threads search the same board at the same time?
+1. **Diagonal steps:** What changes when diagonal steps are allowed?
+2. **Cell reuse allowed:** What changes when a walk may visit a cell more than once?
+3. **Bad input for your code:** Which boards and words make your solution slow, and what can you do about them?
+4. **Very long words:** What happens in your language when the word has thousands of characters?
+5. **Shared board:** What can go wrong when several threads search the same board at the same time?
+6. **One word list, many boards (for variant 4):** How do you serve many boards with the same large list?
 
 ## Assumptions
 
-1. **Limits:** The two sets of limits conflict, so the code enforces neither. It accepts any board size and any word length.
+1. **Limits:** The sets of limits differ between the reports, so the code enforces none of them. It accepts any board size and any word length.
 2. **Characters:** A cell holds exactly one character of any kind, which includes the letters that the source allows. Matching is exact, so `a` and `A` differ.
 3. **Board form:** Each row is a string or a list of one-character strings. The board has at least one row and one column.
 4. **Bad input:** A board that is not a list of rows, an empty board, a ragged board, a cell that is not a one-character string, or an empty word raises `ValueError`.
@@ -64,6 +78,6 @@ The source shows no follow-up questions. All of these are mine.
 6. **Word longer than the board:** The answer is `False`, because a walk cannot have more cells than the board.
 7. **Touching:** Two cells touch only when they share a side. A shared corner does not count, and the grid does not wrap around at its borders.
 8. **Ties for the returned walk:** When several walks work, return the smallest list of `(row, column)` pairs in Python list order. In Example 6, the walk through `(0, 2)` beats the walk through `(1, 3)`.
-9. **Many-word output:** Each found word appears once, in the order of its first appearance in the input list. An empty list gives an empty result. Any iterable of words is accepted, but one bare string raises `ValueError`.
+9. **Many-word output:** The source does not state an order, and its example keeps the order of the list. Each found word appears once, in the order of its first appearance in the input list. The source promises different words, and the code also accepts repeats. An empty list gives an empty result. Any iterable of words is accepted, but one bare string raises `ValueError`.
 10. **Many-word reuse:** The reuse rule applies inside one word. Two different words may share cells.
 11. **Caller's data:** The functions leave the board unchanged.

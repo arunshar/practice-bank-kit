@@ -1,6 +1,6 @@
 # u004 AI review answers
 
-Read this file only after your own attempt. The candidate has 3 planted bugs. The existing tests catch two of them, and one is silent.
+Read this file only after your own attempt. The candidate has 3 planted bugs. The tests catch all three. Two of them give wrong answers, and the third gives correct answers too slowly.
 
 **Bug 1:** `IslandMap.add_land`, line 81. The code flattens the neighbor to an id without checking its row and column first.
 
@@ -21,19 +21,19 @@ Read this file only after your own attempt. The candidate has 3 planted bugs. Th
 
 - **Why an LLM makes this mistake:** With a full grid, a missing bounds check often crashes, so the check is a habit there. With a dictionary, a lookup of a missing id is safe, and the check looks redundant. The model drops it to make the loop shorter.
 
-**Bug 2:** `rounds_to_infect`, line 164. The counter starts at -1, and the loop adds one for each layer, including the starting layer.
+**Bug 2:** `minutes_until_all_rotten`, line 164. The counter starts at -1, and the loop adds one for each layer, including the starting layer.
 
-- **What is wrong:** The offset is right only when the grid has at least one infected cell. When no cell is infected, the loop never runs and the counter stays at -1. If no cell is healthy either, the answer must be 0, because nothing is left to infect.
-- **Minimal input:** `rounds_to_infect([[0]])` returns `-1`. The right output is `0`. The empty grid `[]` has the same problem.
-- **Caught by:** `SpreadTests.test_examples` fails on `[[0, 0]]`, `[]` and `[[]]`. `SpreadTests.test_random` also fails.
+- **What is wrong:** The offset is right only when the grid has at least one rotten orange. When no orange is rotten, the loop never runs and the counter stays at -1. If no orange is fresh either, the answer must be 0, because nothing is left to rot.
+- **Minimal input:** `minutes_until_all_rotten([[0]])` returns `-1`. The right output is `0`. The empty grid `[]` has the same problem.
+- **Caught by:** `RottenTests.test_nothing_fresh` fails on `[[0, 0]]`, `[[0]]`, `[[]]` and `[]`. `RottenTests.test_random` also fails. Both source examples pass, so they do not show this bug.
 - **Fix:**
 
 ```diff
--    rounds = -1
+-    minutes = -1
 -    while frontier:
-+    rounds = 0
-+    while healthy and frontier:
-         rounds += 1
++    minutes = 0
++    while fresh and frontier:
+         minutes += 1
 ```
 
 - **Why an LLM makes this mistake:** Starting at -1 is a common trick for layered search, and it gives the right answer on every normal example. The value -1 also means "impossible" here, so the wrong result looks like a deliberate one.
@@ -42,7 +42,7 @@ Read this file only after your own attempt. The candidate has 3 planted bugs. Th
 
 - **What is wrong:** The values are correct, but the cost is not. `largest_island_sizes` calls the method after each addition, so $k$ separate islands cost $1 + 2 + \dots + k = k(k+1)/2$ reads. That is $O(k^2)$ time in place of $O(k\,\alpha(k))$. With $k = 2 \cdot 10^5$ it is about $2 \cdot 10^{10}$ reads.
 - **Minimal input:** Use land cells that never touch, such as `largest_island_sizes(1, 2 * k, [(0, 2 * i) for i in range(k)])`. The output is `[1] * k`, which is right. The wrong part is the time: doubling `k` makes the run about four times longer, and it should take about twice as long. One long line of land does not show the problem, because it always forms one island.
-- **Caught by:** silent: no existing test catches it. The test with 200,000 cells calls only `num_islands2`, and the tests of `largest_island_sizes` use small inputs.
+- **Caught by:** `LimitTests.test_largest_stays_fast_with_many_islands` is the only test that catches it, because it is the only one that checks the time. The test with 200,000 cells calls only `num_islands2`, and the other tests of `largest_island_sizes` use small inputs.
 - **Fix:** Only the island of the new cell can grow, and no island ever shrinks. Keep a running maximum.
 
 ```diff
@@ -62,15 +62,15 @@ Read this file only after your own attempt. The candidate has 3 planted bugs. Th
 ```
 
 - **Why an LLM makes this mistake:** The sizes are already in a dictionary, so `max` over the values is one short and correct line. The model states the cost of an addition and does not add up the cost of the calls that the variant makes.
-- **Missing test:** This method catches the bug. Add it to `LimitTests` and add `import time` at the top of the file. The limit of 1 second leaves a wide margin on both sides. In one measured run, the candidate took about 12 seconds and the fixed code took about 0.04 seconds.
+- **The test:** This is the method in `LimitTests`. It measures processor time, so other programs on a busy machine hardly change the result. The limit of 1 second leaves a wide margin on both sides. In measured runs on Python 3.14.6, the candidate took 7 to 8 seconds and the reference solution took about 0.05 seconds.
 
 ```python
     def test_largest_stays_fast_with_many_islands(self):
-        k = 40_000
+        k = 30_000
         positions = [(0, 2 * i) for i in range(k)]
-        start = time.perf_counter()
+        start = time.process_time()
         self.assertEqual(largest_island_sizes(1, 2 * k, positions), [1] * k)
-        self.assertLess(time.perf_counter() - start, 1.0)
+        self.assertLess(time.process_time() - start, 1.0)
 ```
 
 **Scoring:** Give up to 3 points for each bug, for 9 points in total.
@@ -79,4 +79,4 @@ Read this file only after your own attempt. The candidate has 3 planted bugs. Th
 - **Prove:** 1 point for a small failing input with the wrong and the right output. For Bug 3, the input shape and the quadratic step count earn this point.
 - **Fix:** 1 point for a small fix that keeps the other tests green.
 
-A score of 8 or 9 is a strong pass. A score of 6 or 7 is a pass if Bug 3 was at least found. With any other result, repeat the card after a week. Take away 1 point for each correct piece of code that you report as a bug and cannot prove. Finding Bug 3 without a hint is the best sign of a senior reviewer, because no existing test fails on account of it. The tests of `largest_island_sizes` that fail here fail because of Bug 1, and they pass once Bug 1 is fixed.
+A score of 8 or 9 is a strong pass. A score of 6 or 7 is a pass if Bug 3 was at least found. With any other result, repeat the card after a week. Take away 1 point for each correct piece of code that you report as a bug and cannot prove. Finding Bug 3 before you run the tests is the best sign of a senior reviewer, because every value that the code returns for it is correct. Some other tests that call `largest_island_sizes` also fail here, such as `test_corner_touch_does_not_join`. They fail only because of Bug 1, and they pass once Bug 1 is fixed.

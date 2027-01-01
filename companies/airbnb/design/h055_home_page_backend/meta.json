@@ -3,9 +3,9 @@
   "slug": "home_page_backend",
   "kind": "design",
   "title": "Design the home page backend with search, availability and ranking",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "The read path uses geographic in-memory index shards with per-listing availability bitmaps (48 bytes per listing, one mask test per candidate), a light-to-heavy ranking funnel over 300 to 400 homes, and a final live calendar check, while versioned outbox events keep it in step with the booking service."
+  "one_line": "Geographic in-memory index shards with per-listing availability bitmaps return about 1,000 homes, a two-tower model keeps 100, a heavy ranker orders them, and a final live calendar check protects the page. Shared candidate sets are cached for 60 seconds, and personal rankings are not shared."
 }

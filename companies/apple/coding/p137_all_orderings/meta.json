@@ -1,0 +1,11 @@
+{
+  "id": "p137",
+  "slug": "all_orderings",
+  "kind": "coding",
+  "title": "List every ordering of distinct integers",
+  "topic": "Backtracking and recursion",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Fill positions left to right by backtracking over unused elements and copy each full path: O(n * n!) time and O(n) extra memory besides the output."
+}

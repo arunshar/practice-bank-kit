@@ -1,19 +1,19 @@
-"""Key-value stores that answer reads about any point in time."""
+"""o042: key-value stores that answer reads about any point in time.
+
+Parts 1 and 2: TimeMap, which takes float seconds and a clock function.
+Part 3: StrictTimeMap, CounterTimeMap and NudgedTimeMap.
+Part 4: LockedTimeMap, KeyLockedTimeMap, ReadWriteLock and ReadWriteLockedTimeMap.
+The bank's own practice versions: VersionedStore (Variants 1 to 4) and LiveTimeMap (Variant 5).
+"""
 
 from bisect import bisect_left, bisect_right
+from contextlib import contextmanager
+import math
 import threading
 import time
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 Event = Tuple[int, Optional[str]]
-
-
-def _check_time(timestamp: int) -> None:
-    # bool is a subclass of int, so it needs its own test.
-    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
-        raise ValueError("timestamp must be an integer")
-    if timestamp < 0:
-        raise ValueError("timestamp must be at least 0")
 
 
 def _check_key(key: str) -> None:
@@ -26,55 +26,299 @@ def _check_value(value: str) -> None:
         raise ValueError("value must be a string")
 
 
-class TimeMap:
-    """A store whose writes for each key arrive in time order."""
+def _checked_seconds(timestamp: float) -> float:
+    """Return timestamp unchanged, or raise ValueError unless it is a finite real number."""
+    # bool is a subclass of int, so it needs its own test.
+    if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)):
+        raise ValueError("timestamp must be a number of seconds")
+    try:
+        finite = math.isfinite(timestamp)
+    except OverflowError as error:  # for example the int 10**400
+        raise ValueError("timestamp is too large") from error
+    if not finite:
+        raise ValueError("timestamp must be finite")
+    return timestamp
+
+
+# ----------------------------------------------------------------------
+# Parts 1 and 2: the store, with a clock that a test can replace
+# ----------------------------------------------------------------------
+class _History:
+    """The writes of one key, as two parallel lists. The times are strictly increasing."""
 
     def __init__(self) -> None:
-        # Each key maps to two parallel lists: write times and values.
-        # The times are strictly increasing, because a tie overwrites.
-        self._data: Dict[str, Tuple[List[int], List[str]]] = {}
+        self.times: List[float] = []
+        self.values: List[str] = []
 
-    def set(self, key: str, value: str, timestamp: int) -> None:
-        """Record that key holds value from timestamp onward.
+    def put(self, when: float, value: str) -> None:
+        """Insert one write. A write at a time that exists already replaces the old value."""
+        if not self.times or when > self.times[-1]:  # the usual case: the newest write
+            self.times.append(when)
+            self.values.append(value)
+            return
+        index = bisect_left(self.times, when)  # a valid index, because when <= the last time
+        if self.times[index] == when:
+            self.values[index] = value
+        else:
+            self.times.insert(index, when)
+            self.values.insert(index, value)
 
-        A write at the same time as the key's last write replaces it.
-        Raise ValueError for a bad argument, or when timestamp is earlier
-        than the key's last write. A rejected call changes nothing.
+    def at(self, when: float) -> str:
+        # count is the number of writes with time <= when.
+        count = bisect_right(self.times, when)
+        # Without this guard, index -1 would return the newest value.
+        return self.values[count - 1] if count else ""
+
+
+class TimeMap:
+    """A store that remembers every value of a key. Times are seconds, and may be floats."""
+
+    def __init__(self, time_provider: Optional[Callable[[], float]] = None) -> None:
+        """Use time_provider() as the current time, or time.time when it is None."""
+        self._now = time.time if time_provider is None else time_provider
+        self._histories: Dict[str, _History] = {}
+
+    def _stamp(self, timestamp: Optional[float]) -> float:
+        return _checked_seconds(self._now() if timestamp is None else timestamp)
+
+    def _accept(self, key: str, stamp: float) -> float:
+        """Return the time to store for this write. Part 3 overrides this rule."""
+        return stamp
+
+    def set(self, key: str, value: str, timestamp: Optional[float] = None) -> float:
+        """Record that key holds value from timestamp onward, and return the stored time.
+
+        Without a timestamp, use the clock. Writes may arrive in any time order. A write at
+        the same time as an earlier write of the key replaces it. Raise ValueError for a bad
+        argument or a bad clock result. A rejected call changes nothing.
         """
         _check_key(key)
         _check_value(value)
-        _check_time(timestamp)
-        times, values = self._data.setdefault(key, ([], []))
-        if times and timestamp < times[-1]:
-            raise ValueError("writes for one key must arrive in time order")
-        if times and timestamp == times[-1]:
-            values[-1] = value
-        else:
-            times.append(timestamp)
-            values.append(value)
+        stamp = self._accept(key, self._stamp(timestamp))
+        if key not in self._histories:
+            self._histories[key] = _History()
+        self._histories[key].put(stamp, value)
+        return stamp
 
-    def get(self, key: str, timestamp: int) -> str:
+    def get(self, key: str, timestamp: Optional[float] = None) -> str:
         """Return the value of the key's latest write at or before timestamp.
 
-        Return "" when there is no such write. Raise ValueError for a bad
-        argument.
+        Without a timestamp, use the clock. Return "" when there is no such write. Raise
+        ValueError for a bad argument or a bad clock result.
         """
         _check_key(key)
-        _check_time(timestamp)
-        if key not in self._data:
-            return ""
-        times, values = self._data[key]
-        # count is the number of writes with time <= timestamp.
-        count = bisect_right(times, timestamp)
-        # Without this guard, index -1 would return the newest value.
-        return values[count - 1] if count else ""
+        stamp = self._stamp(timestamp)
+        history = self._histories.get(key)
+        return "" if history is None else history.at(stamp)
+
+
+# ----------------------------------------------------------------------
+# Part 3: three ways to keep the times of a key strictly increasing
+# ----------------------------------------------------------------------
+class StrictTimeMap(TimeMap):
+    """A TimeMap that rejects a write unless its time is after the key's last write."""
+
+    def _accept(self, key: str, stamp: float) -> float:
+        history = self._histories.get(key)
+        if history is not None and stamp <= history.times[-1]:
+            raise ValueError(f"time {stamp} must be greater than {history.times[-1]}")
+        return stamp
+
+
+class NudgedTimeMap(TimeMap):
+    """A TimeMap that moves a late or equal write to just after the key's last write."""
+
+    def __init__(
+        self, epsilon: float = 0.001, time_provider: Optional[Callable[[], float]] = None
+    ) -> None:
+        """Move a write to epsilon seconds after the last one when it is not later.
+
+        Raise ValueError unless epsilon is a finite number above 0.
+        """
+        super().__init__(time_provider)
+        if _checked_seconds(epsilon) <= 0:
+            raise ValueError("epsilon must be above 0")
+        self._epsilon = epsilon
+
+    def _accept(self, key: str, stamp: float) -> float:
+        history = self._histories.get(key)
+        if history is None or stamp > history.times[-1]:
+            return stamp
+        last = history.times[-1]
+        # A tiny epsilon can vanish in rounding. The next float is always larger than last.
+        return _checked_seconds(max(last + self._epsilon, math.nextafter(last, math.inf)))
+
+
+class CounterTimeMap:
+    """A store that numbers the writes of each key 1, 2, 3, ... and does not use a clock."""
+
+    def __init__(self) -> None:
+        self._values: Dict[str, List[str]] = {}
+
+    def set(self, key: str, value: str) -> int:
+        """Store the next version of key and return its number.
+
+        Raise ValueError for a bad argument, and then change nothing.
+        """
+        _check_key(key)
+        _check_value(value)
+        versions = self._values.setdefault(key, [])
+        versions.append(value)
+        return len(versions)
+
+    def get(self, key: str, version: Optional[int] = None) -> str:
+        """Return the key's value at a version number, or its newest value without one.
+
+        A number above the newest version also gives the newest value. Return "" for an
+        unknown key and for version 0. Raise ValueError for a bad key, and unless version is
+        an integer of at least 0.
+        """
+        _check_key(key)
+        versions = self._values.get(key, [])
+        if version is None:
+            version = len(versions)
+        _check_time(version)
+        count = min(version, len(versions))
+        return versions[count - 1] if count else ""
+
+
+# ----------------------------------------------------------------------
+# Part 4: three ways to serve many threads
+# ----------------------------------------------------------------------
+class LockedTimeMap(TimeMap):
+    """A TimeMap for many threads, with one lock around every call."""
+
+    def __init__(self, time_provider: Optional[Callable[[], float]] = None) -> None:
+        super().__init__(time_provider)
+        self._lock = threading.Lock()
+
+    def set(self, key: str, value: str, timestamp: Optional[float] = None) -> float:
+        """Do the same as TimeMap.set, as one single step."""
+        with self._lock:
+            return super().set(key, value, timestamp)
+
+    def get(self, key: str, timestamp: Optional[float] = None) -> str:
+        """Do the same as TimeMap.get, as one single step."""
+        with self._lock:
+            return super().get(key, timestamp)
+
+
+class KeyLockedTimeMap(TimeMap):
+    """A TimeMap for many threads, in which calls for different keys do not wait for each other."""
+
+    def __init__(self, time_provider: Optional[Callable[[], float]] = None) -> None:
+        super().__init__(time_provider)
+        self._guard = threading.Lock()  # protects the two dictionaries, and only briefly
+        self._locks: Dict[str, threading.Lock] = {}  # one lock for each history
+
+    def set(self, key: str, value: str, timestamp: Optional[float] = None) -> float:
+        """Do the same as TimeMap.set, as one single step for this key."""
+        _check_key(key)
+        _check_value(value)
+        stamp = self._stamp(timestamp)
+        with self._guard:
+            if key not in self._locks:
+                self._locks[key] = threading.Lock()
+                self._histories[key] = _History()
+            lock, history = self._locks[key], self._histories[key]
+        with lock:
+            history.put(stamp, value)
+        return stamp
+
+    def get(self, key: str, timestamp: Optional[float] = None) -> str:
+        """Do the same as TimeMap.get, as one single step for this key."""
+        _check_key(key)
+        stamp = self._stamp(timestamp)
+        with self._guard:
+            if key not in self._locks:  # a read must not create a lock
+                return ""
+            lock, history = self._locks[key], self._histories[key]
+        with lock:
+            return history.at(stamp)
+
+
+class ReadWriteLock:
+    """A lock that admits many readers or one writer.
+
+    New readers wait while a writer waits, so a steady stream of readers cannot hold back a
+    writer for ever. A thread must not take the lock again while it holds it.
+    """
+
+    def __init__(self) -> None:
+        self._changed = threading.Condition()
+        self._readers = 0
+        self._writing = False
+        self._waiting_writers = 0
+
+    @property
+    def waiting_writers(self) -> int:
+        """Return how many writers wait for the lock now."""
+        with self._changed:
+            return self._waiting_writers
+
+    @contextmanager
+    def reading(self) -> Iterator[None]:
+        """Hold the lock together with other readers, as in "with lock.reading():"."""
+        with self._changed:
+            self._changed.wait_for(lambda: not self._writing and not self._waiting_writers)
+            self._readers += 1
+        try:
+            yield
+        finally:
+            with self._changed:
+                self._readers -= 1
+                self._changed.notify_all()
+
+    @contextmanager
+    def writing(self) -> Iterator[None]:
+        """Hold the lock alone, as in "with lock.writing():"."""
+        with self._changed:
+            self._waiting_writers += 1
+            self._changed.wait_for(lambda: not self._writing and not self._readers)
+            self._waiting_writers -= 1
+            self._writing = True
+        try:
+            yield
+        finally:
+            with self._changed:
+                self._writing = False
+                self._changed.notify_all()
+
+
+class ReadWriteLockedTimeMap(TimeMap):
+    """A TimeMap for many threads, in which reads can run at the same time."""
+
+    def __init__(self, time_provider: Optional[Callable[[], float]] = None) -> None:
+        super().__init__(time_provider)
+        self._lock = ReadWriteLock()
+
+    def set(self, key: str, value: str, timestamp: Optional[float] = None) -> float:
+        """Do the same as TimeMap.set, while no other call runs."""
+        with self._lock.writing():
+            return super().set(key, value, timestamp)
+
+    def get(self, key: str, timestamp: Optional[float] = None) -> str:
+        """Do the same as TimeMap.get, while no write runs."""
+        with self._lock.reading():
+            return super().get(key, timestamp)
+
+
+# ----------------------------------------------------------------------
+# The bank's own practice versions. Their times are integers from 0 up.
+# ----------------------------------------------------------------------
+def _check_time(timestamp: int) -> None:
+    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+        raise ValueError("timestamp must be an integer")
+    if timestamp < 0:
+        raise ValueError("timestamp must be at least 0")
 
 
 class VersionedStore:
-    """A store that accepts writes and deletes in any time order."""
+    """Variants 1 to 4: a store that accepts writes and deletes in any time order."""
 
     def __init__(self) -> None:
-        # Same layout as TimeMap. A value of None marks a delete.
+        # Each key maps to two parallel lists: event times and values.
+        # A value of None marks a delete.
         self._data: Dict[str, Tuple[List[int], List[Optional[str]]]] = {}
         self._cutoff = 0
 
@@ -197,7 +441,7 @@ def _system_millis() -> int:
 
 
 class LiveTimeMap:
-    """A store that stamps each write itself and serves many threads."""
+    """Variant 5: a store that stamps each write itself and serves many threads."""
 
     def __init__(self, clock: Optional[Callable[[], int]] = None) -> None:
         """Use clock() as the current time, or the computer's clock in ms."""
@@ -240,5 +484,6 @@ class LiveTimeMap:
         Return "" when there is no such write. Raise ValueError for a bad
         argument.
         """
+        _check_time(timestamp)
         with self._lock:
             return self._store.get(key, timestamp)

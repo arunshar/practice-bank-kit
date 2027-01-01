@@ -41,7 +41,7 @@ These are average costs because the code uses hash tables. A send that disconnec
 
 **Variants:**
 
-- **Slow clients:** The offer checks the capacity before it adds a message. Dropping the oldest suits live chat, because recent messages matter more. Dropping the newest keeps the start of the backlog. Disconnecting is the honest choice when a silent gap is not acceptable, because the client knows that it must reconnect and reload.
+- **Slow clients:** The offer checks the capacity before it adds a message. Dropping the oldest suits live chat, because recent messages matter more. Dropping the newest keeps the start of the backlog. Disconnecting is the honest choice when a silent gap is not acceptable, because the client knows that it must reconnect and reload. This disconnect is not one atomic step. The inbox closes during delivery, so `receive` can raise `ClosedError` shortly before `send` removes the client from its channels and frees the name. A client that reconnects at once should retry after `DuplicateNameError`.
 - **Detecting a gap:** While a client stays a member with echo on, a jump in `seq` shows that it lost messages. With echo off, its own sends also cause jumps.
 - **History:** The channel keeps a queue with a maximum length. `join` returns the copy, so history cannot overflow a small inbox.
 - **No echo:** The delivery loop skips the sender. Members then hold different lists, but the shared messages still have the same order.

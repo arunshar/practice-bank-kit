@@ -1,0 +1,11 @@
+{
+  "id": "w078",
+  "slug": "words_with_prefix",
+  "kind": "coding",
+  "title": "Return all words in a list that start with a prefix",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Trie walk to the prefix node, then an iterative depth-first search with sorted children: O(S) expected build and O(P + T log sigma) expected per query for T nodes below the prefix."
+}

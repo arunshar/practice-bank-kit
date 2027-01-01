@@ -99,7 +99,8 @@ class Grouping:
     def union(self, first: int, second: int) -> bool:
         """Return True when the call merged two groups, and False otherwise.
 
-        The call returns False when the items already shared a group. Raise ValueError for an unknown item.
+        The call returns False when the items already shared a group. Raise
+        ValueError for an unknown item.
         """
         root_a, root_b = self.find(first), self.find(second)
         if root_a == root_b:
@@ -141,10 +142,11 @@ def counts_as_land_appears(
 ) -> list[int]:
     """Return the island count after each position turns into land.
 
-    The map starts as all water. Each position is (row, col), counted from 0.
-    A position that is already land leaves the count unchanged. Raise
-    ValueError when rows or cols is not an integer of at least 1, or when a
-    position lies outside the map.
+    The map starts as all water. Each position is a list or tuple (row, col),
+    counted from 0. A position that is already land leaves the count unchanged.
+    Raise ValueError when rows or cols is not an integer of at least 1, or when
+    a position has the wrong length, holds a value that is not an integer, or
+    lies outside the map.
     """
     if not _is_int(rows) or not _is_int(cols) or rows < 1 or cols < 1:
         raise ValueError("rows and cols must be integers of at least 1")

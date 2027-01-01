@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "In-memory database with SQL-like operations",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Run select as a pipeline (check, filter, stable sorts from last key to first, limit, project) in O(nc + s m log m + mp), with a sorted per-column index for faster filters."
+  "one_line": "Run query as a pipeline (check, filter, sort on a list of column values with one direction, project) in O((n+1)(c+1) + s m log m + mp + p + s), use stable passes for mixed directions, and discuss hash, B-tree and composite indexes."
 }

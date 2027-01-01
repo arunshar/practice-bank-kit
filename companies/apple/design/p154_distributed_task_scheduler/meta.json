@@ -1,0 +1,11 @@
+{
+  "id": "p154",
+  "slug": "distributed_task_scheduler",
+  "kind": "design",
+  "title": "Distributed task scheduler with priorities, dependencies and retries",
+  "topic": "ML system design",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The task row is the queue entry in 512 hash partitions, workers pull with 30 s leases and rising tokens, a blocker count resolves dependencies, and priority is a fixed time offset; lease O(q + log n) amortized, about 29,000 row writes/s at peak on 8 primaries under assumed load."
+}

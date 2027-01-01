@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Put the values in a hash set and walk upward only from values whose predecessor is absent, which takes O(n) expected time and O(n) space."
+  "one_line": "Put the values in a hash set and walk upward only from values whose predecessor is absent, which takes O(n) expected time and O(n) space; the first and last value of the best run also give its members."
 }

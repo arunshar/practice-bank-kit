@@ -1,0 +1,11 @@
+{
+  "id": "p115",
+  "slug": "tree_value_count",
+  "kind": "coding",
+  "title": "Count the tree nodes that hold a given value, then make it faster and safe with writers",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk every node with an explicit stack: O(n) time and O(h+1) memory. Then split into separate subtrees for workers, use a reader-writer lock or path-copying snapshots for writers, and use an index or flat list without threads."
+}

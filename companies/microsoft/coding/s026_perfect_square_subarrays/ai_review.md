@@ -1,6 +1,6 @@
 # s026 AI review card
 
-**Task:** You get an array of positive integers from 1 to 200. `count_special_subarrays` returns how many contiguous, nonempty subarrays have a product with an odd number of divisors, which means that the product is a perfect square. Three variants go further. `longest_special_subarray` returns the length of the longest such subarray. `count_power_subarrays` counts the products that are a perfect `power`-th power. `count_special_subarrays_large` solves the base task for values up to 1000000. `question.md` has the full statement, the examples, the limits and the assumptions.
+**Task:** You get an array of positive integers from 1 to 200. `countSpecialSubarrays` returns how many contiguous, nonempty subarrays have a product with an odd number of divisors, which means that the product is a perfect square. Three variants go further. `longest_special_subarray` returns the length of the longest such subarray. `count_power_subarrays` counts the products that are a perfect `power`-th power. `count_special_subarrays_large` solves the base task for values up to 1000000. `question.md` has the full statement, the examples, the limits and the assumptions.
 
 **The code:** An AI assistant produced `ai_candidate.py` from that statement. It has the same functions as the reference solution. Nobody has reviewed it yet.
 

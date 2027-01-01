@@ -182,7 +182,7 @@ I exclude names, photos, age, gender, and fields that hint at them, such as grad
 | Network and spare | 90 |
 | **Total** | **500** |
 
-The language model is outside this budget. The shortlist appears first with matched profile text, and the generated cards fill in later.
+The language model is outside this budget. The shortlist appears first with matched profile text, and the generated cards fill in later. Generated text has its own target of 3 seconds at p95. I generate the missing cards of a page in parallel and show each one after it passes the checker. A card that is late keeps the matched profile text until it is ready.
 
 ## **Deep dives:**
 
@@ -209,7 +209,7 @@ There are three separate problems, and each needs its own remedy.
 
 | Problem | Example | Remedy |
 |---|---|---|
-| Position bias | Rank 1 is viewed more than rank 10 | Weight by the chance of being viewed |
+| Position bias | Rank 1 is viewed more than rank 10 | Weight by one divided by the chance of being viewed |
 | Selection bias | People never shown get no label | Small logged exploration and reviewer grades |
 | Human bias | Recruiters repeat old choices | Labels defined by requirements, plus audits |
 
@@ -312,7 +312,7 @@ Offline splits go by time, and all candidates of one role stay on the same side 
 1. **New role with no feedback:** The features describe the match between a role and a person, so the model works without role history. I start from the confirmed must-haves and ask the recruiter to grade 5 to 10 varied examples. Those answers adjust the role's requirements and not the global model.
 2. **Acceptance rises but interviews do not:** I first check whether the 45-day window has closed. Then I check whether recruiters accept without reading, whether reviewer grades moved, and whether an easier job mix explains the change. If grades are flat, the model learned habits and not fit. I would stop the launch.
 3. **Too many recruiters contact one person:** I keep one contact budget per candidate across all recruiters, for example 3 messages a week. The action service enforces it with an atomic counter. The ranker also lowers people whose budget is almost used, so exposure spreads to other qualified people.
-4. **Hidden instructions in a profile:** The text can at worst spoil one card. The claim checker removes unsupported claims, and the reading step cannot send or change a stage. I also log the case and add it to a fixed set of attack tests.
+4. **Hidden instructions in a profile:** The text can spoil the card or the draft for that candidate. It could also cause a wrong internal note or stage suggestion, which is logged and can be undone. The claim checker removes unsupported claims from cards, and no draft is sent without the recruiter's approval. The reading step cannot send a message or change a stage. I also log the case and add it to a fixed set of attack tests.
 5. **One group is shown less often:** I find the first step where the gap appears: the filter, retrieval, the light ranker or the heavy ranker. I check for a requirement with no job reason and for features that act as proxies. Fixes include a wider filter, better retrieval, or a reviewed ranking constraint. Legal staff review any fix that uses group data.
 6. **An LLM as the whole ranker:** It cannot read 300M profiles for each query. Even for 200 people at 1,500 tokens each, one request reads 300,000 tokens. At the assumed price, that is 7.5 cents per request. The 8M requests in a day would cost $600,000. I use an LLM offline to help reviewers grade, and I measure its agreement with people first.
 7. **Profile deletion:** The deletion event blocks serving at once through a deny list. The index drops the person within one hour. Cards, drafts and caches are cleared within 24 hours. Training data drops the person at the next build, and the audit log keeps only what the law requires.

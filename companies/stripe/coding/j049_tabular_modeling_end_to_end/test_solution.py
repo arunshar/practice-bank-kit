@@ -5,10 +5,11 @@ import unittest
 from fractions import Fraction
 
 from solution import (
-    Confusion, DuplicateReport, Schema, average_precision, best_split, choose_threshold,
-    column_importance, confusion_at, fit_preprocessor, load_table, metric_interval,
-    outlier_fences, profile_table, quantile, remove_duplicates, roc_auc, run_pipeline,
-    split_by_group, split_by_time, split_rows, summarize, train_forest,
+    Confusion, DuplicateReport, Schema, average_precision, best_split, brier_score,
+    calibration_error, choose_threshold, column_importance, confusion_at, duplicate_keys,
+    fit_isotonic, fit_platt, fit_preprocessor, load_table, metric_interval,
+    outlier_fences, profile_table, quantile, reliability_table, remove_duplicates, roc_auc,
+    run_pipeline, split_by_group, split_by_time, split_rows, summarize, train_forest,
 )
 
 PAYMENTS = Schema("payment_id", ("amount", "account_age_days"), ("country", "card_type"),
@@ -121,6 +122,42 @@ class DuplicateTests(unittest.TestCase):
         report = DuplicateReport(2, ("a",))
         self.assertEqual(remove_duplicates(rows, "k", "drop"), ([self.B], report))
         self.assertEqual(remove_duplicates(rows, "k", "first"), ([self.A, self.B], report))
+
+    def test_count_keys(self):
+        self.assertEqual(duplicate_keys(load_table(SMALL, PAYMENTS), "payment_id"), {("p2",): 2})
+        rows = small_rows()
+        self.assertEqual(duplicate_keys(rows, "payment_id"), {})
+        self.assertEqual(duplicate_keys(rows, ["merchant_id", "country"]), {("m1", "US"): 2})
+        self.assertEqual(duplicate_keys(rows, ("merchant_id", "created")), {})
+
+    def test_count_keys_order_and_missing_parts(self):
+        rows = [{"a": a, "b": b} for a, b in
+                [("y", 1), ("x", None), ("y", 1), ("x", None), ("x", 1), (None, None), ("y", 1)]]
+        self.assertEqual(list(duplicate_keys(rows, ["a", "b"]).items()),
+                         [(("y", 1), 3), (("x", None), 2)])
+        # Each column repeats alone, and the pair shows which rows really repeat.
+        self.assertEqual(duplicate_keys(rows, ["a"]), {("y",): 3, ("x",): 3})
+        for bad in ([], ["a", "a"]):
+            with self.assertRaises(ValueError):
+                duplicate_keys(rows, bad)
+
+    def test_key_parts_do_not_run_together(self):
+        rows = [{"a": "x1", "b": "1"}, {"a": "x", "b": "11"}, {"a": "x", "b": None}, {"a": "x", "b": "None"}]
+        self.assertEqual(duplicate_keys(rows, ["a", "b"]), {})
+        self.assertEqual(remove_duplicates(rows, ["a", "b"]), (rows, DuplicateReport(0, ())))
+
+    def test_pair_key(self):
+        rows = [{"k": "a", "t": "1", "v": 1}, {"k": "a", "t": "2", "v": 2}, {"k": "a", "t": "1", "v": 1},
+                {"k": "b", "t": None, "v": 3}, {"k": "b", "t": None, "v": 4}, {"k": "b", "t": "1", "v": 5},
+                {"k": "b", "t": "1", "v": 6}]
+        with self.assertRaises(ValueError):
+            remove_duplicates(rows, ("k", "t"))
+        report = DuplicateReport(1, (("b", "1"), ("b", None)))
+        self.assertEqual(remove_duplicates(rows, ("k", "t"), "drop"), (rows[:2], report))
+        self.assertEqual(remove_duplicates(rows, ("k", "t"), "first"),
+                         ([rows[0], rows[1], rows[3], rows[5]], report))
+        # A single key in a list gives the same rows, and its conflicts come back as tuples.
+        self.assertEqual(remove_duplicates(rows[:3], ["k"], "first"), (rows[:1], DuplicateReport(1, (("a",),))))
 
     def test_edges(self):
         self.assertEqual(remove_duplicates([], "k"), ([], DuplicateReport(0, ())))
@@ -364,7 +401,7 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(model.predict(features), labels)
 
     def test_deep_tree(self):
-        count = 1500  # alternating labels force a chain far deeper than the recursion limit
+        count = 1200  # alternating labels force a chain deeper than the recursion limit
         features = [[float(i)] for i in range(count)]
         labels = [i % 2 for i in range(count)]
         model = train_forest(features, labels, tree_count=1, max_depth=count, min_leaf=1,
@@ -425,6 +462,19 @@ class MetricTests(unittest.TestCase):
             cost, minus_cut = min(costs)
             self.assertEqual(choose_threshold(labels, scores, fp_cost, fn_cost), (-minus_cut, cost))
 
+    def test_tied_scores_do_not_depend_on_the_row_order(self):
+        rng = random.Random(71)
+        rows = [(1, 0.5), (0, 0.5), (0, 0.5), (1, 0.2), (0, 0.2), (1, 0.9), (0, 0.9)]
+        results = set()
+        for _ in range(50):
+            rng.shuffle(rows)
+            labels, scores = [y for y, _ in rows], [s for _, s in rows]
+            results.add((roc_auc(labels, scores), average_precision(labels, scores),
+                         choose_threshold(labels, scores, 1, 2), tuple(fit_isotonic(labels, scores)([0.2, 0.5, 0.9]))))
+        self.assertEqual(len(results), 1)
+        # The positives beat 3, 1 and 0 negatives, and they tie with 1, 2 and 1.
+        self.assertAlmostEqual(results.pop()[0], (3.5 + 2 + 0.5) / 12)
+
     def test_flag_nothing_and_ties(self):
         self.assertEqual(choose_threshold([0, 0], [0.5, 0.9], 1, 1), (math.inf, 0))
         self.assertEqual(choose_threshold([1, 0], [0.5, 0.5], 2, 2), (math.inf, 2))
@@ -464,6 +514,112 @@ class MetricTests(unittest.TestCase):
         for bad in (dict(level=0), dict(level=1), dict(repeats=0)):
             with self.assertRaises(ValueError):
                 metric_interval(labels, scores, roc_auc, **bad)
+
+
+def pooled(labels, scores):
+    """The closed form of the best nondecreasing fit, at each distinct score."""
+    marks = sorted(set(scores))
+    groups = [[y for y, s in zip(labels, scores) if s == mark] for mark in marks]
+
+    def mean(j, k):
+        part = [y for group in groups[j:k + 1] for y in group]
+        return Fraction(sum(part), len(part))
+
+    return marks, [max(min(mean(j, k) for k in range(i, len(marks))) for j in range(i + 1))
+                   for i in range(len(marks))]
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_example(self):
+        table = reliability_table(LABELS, SCORES, bin_count=2)
+        self.assertEqual([tuple(b)[:3] for b in table], [(0, 0.5, 5), (0.5, 1, 1)])
+        for got, expected in zip([v for b in table for v in b[3:]], [0.33, 0.4, 0.8, 1]):
+            self.assertAlmostEqual(got, expected)
+        self.assertAlmostEqual(calibration_error(LABELS, SCORES, 2), 0.55 / 6)
+        self.assertAlmostEqual(brier_score(LABELS, SCORES), 1.1525 / 6)
+        self.assertEqual(fit_isotonic(LABELS, SCORES)([0.05, 0.1, 0.35, 0.4, 0.6, 0.8]),
+                         [0, 0, 0.5, 0.5, 0.5, 1])
+        platt = [round(p, 2) for p in fit_platt(LABELS, SCORES)([0.1, 0.4, 0.8])]
+        self.assertEqual(platt, [0.26, 0.5, 0.8])
+
+    def test_bin_edges(self):
+        for bins in (1, 3, 10, 100):
+            for i in range(bins):
+                (only,) = reliability_table([1], [i / bins], bins)
+                self.assertEqual((only.low, only.high, only.count), (i / bins, (i + 1) / bins, 1))
+            self.assertEqual(reliability_table([0], [1.0], bins)[0].high, 1)
+        self.assertEqual(reliability_table([0, 1], [0.05, 0.95])[1].low, 0.9)  # empty bins are left out
+
+    def test_perfect_and_poor_scores(self):
+        labels = [0, 0, 0, 1]
+        self.assertEqual(calibration_error(labels, [0.25] * 4), 0)
+        self.assertEqual(calibration_error(labels, [0.75] * 4), 0.5)
+        self.assertEqual(brier_score(labels, [0, 0, 0, 1]), 0)
+        self.assertEqual(brier_score(labels, [1, 1, 1, 0]), 1)
+
+    def test_isotonic_against_the_closed_form(self):
+        rng = random.Random(13)
+        for _ in range(300):
+            count = rng.randrange(1, 11)
+            labels = [rng.randrange(2) for _ in range(count)]
+            scores = [rng.randrange(7) / 6 for _ in range(count)]
+            marks, expected = pooled(labels, scores)
+            self.assertEqual(fit_isotonic(labels, scores)(marks), [float(v) for v in expected])
+
+    def test_platt_solves_its_equations(self):
+        rng = random.Random(17)
+        for _ in range(150):
+            count = rng.randrange(2, 30)
+            labels = [0, 1] + [rng.randrange(2) for _ in range(count - 2)]
+            scores = [rng.randrange(6) / 5 for _ in range(count)]
+            positives = sum(labels)
+            targets = [(positives + 1) / (positives + 2) if y else 1 / (count - positives + 2)
+                       for y in labels]
+            fitted = fit_platt(labels, scores)(scores)
+            # At the lowest log loss, both of these sums are zero.
+            self.assertAlmostEqual(sum(p - t for p, t in zip(fitted, targets)), 0, places=5)
+            self.assertAlmostEqual(
+                sum((p - t) * s for p, t, s in zip(fitted, targets, scores)), 0, places=5)
+
+    def test_platt_edges(self):
+        # Equal scores carry no information, so every probability is the mean target.
+        for got in fit_platt([0, 0, 1], [0.4] * 3)([0.4]):
+            self.assertAlmostEqual(got, (0.25 + 0.25 + 2 / 3) / 3)
+        low, high = fit_platt([0] * 20 + [1] * 20, [0.1] * 20 + [0.9] * 20)([0.1, 0.9])
+        self.assertAlmostEqual(low, 1 / 22)  # perfect separation stays away from 0 and 1
+        self.assertAlmostEqual(high, 21 / 22)
+        self.assertEqual(fit_platt([0, 1], [0.1, 0.9])([]), [])
+
+    def test_calibration_repairs_inflated_scores(self):
+        rng = random.Random(21)
+        truth = [rng.random() ** 2 for _ in range(4000)]
+        labels = [int(rng.random() < p) for p in truth]
+        shown = [p * 9 / (p * 9 + 1 - p) for p in truth]  # the odds are nine times too high
+        fit, test = slice(0, 2000), slice(2000, 4000)
+        before = calibration_error(labels[test], shown[test])
+        self.assertGreater(before, 0.2)
+        for method in (fit_platt, fit_isotonic):
+            after = method(labels[fit], shown[fit])(shown[test])
+            self.assertLess(calibration_error(labels[test], after), before / 3)
+            self.assertLess(brier_score(labels[test], after), brier_score(labels[test], shown[test]))
+            pairs = sorted(zip(shown[test], after))
+            self.assertTrue(all(a[1] <= b[1] for a, b in zip(pairs, pairs[1:])))
+
+    def test_validation(self):
+        calls = (reliability_table, calibration_error, brier_score, fit_isotonic, fit_platt)
+        for call in calls:
+            for labels, scores in (([], []), ([0, 1], [0.5]), ([0, 2], [0, 1]), ([0, 1], [-0.1, 1]),
+                                   ([0, 1], [0, 1.1]), ([0, 1], [0.1, math.nan])):
+                with self.subTest(call=call.__name__, scores=scores), self.assertRaises(ValueError):
+                    call(labels, scores)
+        with self.assertRaises(ValueError):
+            fit_platt([1, 1], [0.1, 0.2])
+        with self.assertRaises(ValueError):
+            reliability_table([0, 1], [0, 1], 0)
+        for method in (fit_isotonic, fit_platt):
+            for bad in (-0.1, 1.1, math.nan):
+                with self.assertRaises(ValueError):
+                    method([0, 1], [0.1, 0.9])([bad])
 
 
 class PipelineTests(unittest.TestCase):

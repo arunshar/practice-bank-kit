@@ -117,7 +117,7 @@ players -> gateway -> Kafka (3 days) -> stream writer, commit every 5 min
 run_log, metrics and alerts watch every arrow
 ```
 
-**Kafka sizing:** At 5 MB/s per partition, the 694 MB/s peak needs 139 partitions. I would create 256 for headroom. The key is `session_id`, which keeps a session in order and spreads the load. A key of `title_id` would overload one partition when a show launches.
+**Kafka sizing:** At 5 MB/s per partition, the 694 MB/s peak needs 139 partitions. I would create 400, which leaves headroom and gives each of the 400 stream writers its own partition to read. The key is `session_id`, which keeps a session in order and spreads the load. A key of `title_id` would overload one partition when a show launches.
 
 **Deep dives:**
 

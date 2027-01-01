@@ -1,14 +1,36 @@
 # j056: Design an account takeover prediction system
 
-**Metadata:** kind ml-system-design | topic ML system design | roles MLE | level not stated | round ML system design, 50 minutes | reported month not stated | mentions 1 (a single report)
+**Metadata:** kind ml-system-design | topic ML system design | roles MLE | level not stated | round onsite system design, 50 minutes | reported October 2025 | mentions 1 (the page calls it a single report)
 
-**Source:** a reported Stripe interview (month not stated). Only a short summary of this question was visible. The Assumptions section and the practice prompts below were added for study, and they are not part of the report.
+**Source:** a reported Stripe interview (Oct 2025). The full page was available. The Problem, the time plan, the topic list and the first follow-up come from it. The practice prompts and the Assumptions section were added for study, and they are not part of the report.
 
 ## Problem
 
-You work at a company that runs a payments platform. An account takeover (ATO) happens when someone other than the rightful owner gains control of an account. Design a machine learning system that predicts the risk of account takeover.
+You work at a company that runs a payments platform. An account takeover (ATO) happens when an attacker uses stolen login details or a fake identity to get into the account of a real user. Design a machine learning system that predicts the risk of account takeover.
 
 The interviewer keeps the prompt broad on purpose. You are expected to ask about the scenario, settle its rules and write down the requirements before you design anything. That early work is part of what the round tests.
+
+**Reported time plan:** The round has three parts, and the times are approximate.
+
+1. **Model, about 20 minutes:**
+   - Features, both numeric and categorical. The report names account actions (login time, location, device type), transactions (amount and frequency) and data about the IP address.
+   - Preparation of the data, which covers missing values, scaling of numbers and encoding of categories.
+   - The choice of model and the way you measure it.
+   - Risks, which include class imbalance, duplicate features and overfitting.
+2. **System, about 15 minutes:**
+   - The main parts: a module that collects data, a prediction service that works in real time or in batches, storage, and tools that watch the health of the system.
+   - Fast responses under heavy load.
+   - Data that arrives late.
+   - An update of the model while it serves live traffic.
+   - Monitoring of both prediction quality and system speed.
+3. **Business value, about 15 minutes:**
+   - Proof that the model helps, such as fewer hacked accounts and more user trust.
+   - The damage done when the system blocks a real user.
+   - Later improvements that would bring more value.
+
+The serving part carries a lot of weight in this round.
+
+**Reported practice advice:** Put your whole answer on one page. Go from features to the model, then to serving, and end with the value for the business. Say it aloud and check that each part fits its block of time.
 
 ## Examples
 
@@ -18,7 +40,7 @@ The report gives no example inputs or outputs.
 
 - The round lasts 50 minutes.
 - The setting is a payments platform, and the answer must be a machine learning system.
-- The report gives no scale, latency target, label definition, action list or success metric. You must propose each one and confirm it.
+- The report gives no scale, latency target, label definition or cost figure. You must propose each one and confirm it.
 
 ## Variants
 
@@ -30,16 +52,22 @@ The report lists no variants. These practice variants were added for study:
 
 ## Follow-ups
 
-The report lists no follow-ups. These practice follow-ups were added for study:
+**Reported:**
 
-1. How do you get labels when victims report a takeover weeks later?
-2. Your system challenges risky sessions. How do you train the next model when those challenges changed the outcomes?
-3. How do you score a new account that has no history?
-4. A large credential stuffing attack starts now. What happens in the first ten minutes?
-5. An attacker learns which signals you use. What still works?
-6. How do you prove that the system reduced losses?
-7. What happens when the feature store or the model is down?
-8. How do you protect travelers, shared offices and people who use assistive technology from repeated challenges?
+1. Very few training examples are takeovers. How do you split the data and sample it for training? The interviewer expects you to discuss oversampling, SMOTE and stratified sampling.
+
+**Practice follow-ups (added for study, not reported):**
+
+2. Explain in two minutes why you resample after the split, and why you resample only the training data.
+3. Compare the cost of a missed takeover with the cost of a blocked real user. How does the comparison set the threshold? (The page advises you to prepare this answer and the one before it.)
+4. How do you get labels when victims report a takeover weeks later?
+5. Your system challenges risky sessions. How do you train the next model when those challenges changed the outcomes?
+6. How do you score a new account that has no history?
+7. A large credential stuffing attack starts now. What happens in the first ten minutes?
+8. An attacker learns which signals you use. What still works?
+9. How do you prove that the system reduced losses?
+10. What happens when the feature store or the model is down?
+11. How do you protect travelers, shared offices and people who use assistive technology from repeated challenges?
 
 ## Assumptions
 

@@ -191,7 +191,7 @@ On top of these, a small ranker such as gradient-boosted trees decides page vers
 
 ## Serving and latency
 
-**Serving:** Scoring runs in-stream on stateful workers, with no network call per point. For a service metric, the budget is about 30 seconds of watermark, a few seconds of scoring, one more 1-minute point for the 2-of-3 persistence rule, and a few seconds to group and route. The total is about 1.5 to 2 minutes after the first anomalous point, which meets the 2-minute goal. A very high score (such as |z| > 10) can skip the persistence rule and page after the first point. Business metrics use a longer watermark and the 3-of-5 rule, and they still finish well inside 15 minutes.
+**Serving:** Scoring runs in-stream on stateful workers, with no network call per point. For a service metric, the budget is about 30 seconds of watermark, a few seconds of scoring, one more 1-minute point for the 2-of-3 persistence rule, and a few seconds to group and route. The total is about 1.5 to 2 minutes after the first anomalous point, which meets the 2-minute goal. A very high score (such as |z| > 10) can skip the persistence rule and page after the first point. Business metrics use a longer watermark. Those that report every minute use the 3-of-5 rule and still finish inside 15 minutes. Three points take at least 10 minutes on a 5-minute metric, before the watermark, and at least 2 hours on an hourly metric. Those slower metrics alert on a single point with a higher threshold.
 
 ## Fairness and safety checks
 

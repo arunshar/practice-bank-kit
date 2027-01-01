@@ -1,0 +1,11 @@
+{
+  "id": "u136",
+  "slug": "top_k_frequent_numbers",
+  "kind": "coding",
+  "title": "The k most frequent numbers in an array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count with a hash map, put values into n + 1 buckets indexed by count and read from the top, in O(n) expected time and O(n) space; a size-k min-heap takes O(n + U log k) for U distinct values, and quickselect takes O(n) expected time."
+}

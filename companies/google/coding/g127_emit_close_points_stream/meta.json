@@ -1,0 +1,11 @@
+{
+  "id": "g127",
+  "slug": "emit_close_points_stream",
+  "kind": "coding",
+  "title": "Emit and remove K streamed points that lie close together",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the active points sorted, insert the new point, and test the at most K windows of K consecutive points that contain it with last - first <= d. A balanced tree gives O(log n + K) amortized per point, the Python sorted list adds an O(n) shift, and a grid of cells of width d gives O(K log K) expected."
+}

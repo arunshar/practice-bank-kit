@@ -29,7 +29,7 @@ Here is a trace for `s = "zababq"`, `m = 2`, `k = 2`. The target is $2 \cdot 1 =
 
 The repeat starts at $i - m(k-1) + 1 = 2 - 2 + 1 = 1$.
 
-When `k = 1` the target is 0 matches. The code handles this case after the length check, because the loop would never see a counter of 0 as a success.
+When `k = 1` the target is 0 matches. The code handles this case right after the length check. The loop tests the counter only after a comparison, so on its own it would return `-1` for `"aa"` with `m = 1`, where the one comparison raises the counter to 1.
 
 **Why it is optimal:** The scan makes at most $n - m$ comparisons. The following argument shows that linear time is needed in the worst case for $k \ge 2$ and $n \ge mk$, when the alphabet is large.
 

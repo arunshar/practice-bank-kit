@@ -249,7 +249,7 @@ WHERE hold_id = :h AND user_id = :u AND state = 'HELD' AND expires_at > now()
 RETURNING hold_id;                 -- no row: return the current state, or 410 if it expired
 ```
 
-`GREATEST` protects a buyer who pays early, because a plain `now() + 2 minutes` would shorten a fresh hold. The longest possible hold is 7 minutes. The time can move only once, because the update needs the state `HELD`. If a card is declined, the hold stays in `PAYING`, and the buyer can try another card until that time. Each try is a new row in `payments`, and only one try may be open at once. The database clock makes every time decision, so clock differences between servers do not matter.
+`GREATEST` protects a buyer who pays early, because a plain `now() + 2 minutes` would shorten a fresh hold. In normal operation the longest hold is about 7 minutes. A database outage or a payment provider that does not answer can make it longer. The time can move only once, because the update needs the state `HELD`. If a card is declined, the hold stays in `PAYING`, and the buyer can try another card until that time. Each try is a new row in `payments`, and only one try may be open at once. The database clock makes every time decision, so clock differences between servers do not matter.
 
 **Confirm the sale:**
 

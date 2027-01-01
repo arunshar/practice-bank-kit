@@ -1,18 +1,27 @@
 # o027: Sharded matrix multiplication with a debugged backward pass
 
-**Kind:** coding | **Topic:** ML coding from scratch | **Roles:** MLE, RE | **Level:** untagged | **Round:** untagged | **Reported:** month not shown | **Mentions:** 2 linked discussions | **Difficulty:** untagged | **Frequency:** low
+**Kind:** coding | **Topic:** ML coding from scratch | **Roles:** MLE, RE | **Level:** untagged | **Round:** onsite coding | **Reported:** Jul 2026 | **Mentions:** 2 linked discussions | **Difficulty:** hard | **Frequency:** low
 
-**Source:** a reported OpenAI interview (month not shown). Only a one-sentence summary was available. It says that the candidate derives a simplified sharded matrix multiplication, writes its forward and backward behavior across devices in NumPy or PyTorch, and debugs a fixed set of planted defects. The API, the starter file, the planted bugs and all numbers below are mine.
+**Source:** a reported OpenAI interview (Jul 2026). The source gives the steps, the style of the debugging part and the number of bugs. It shows no API, no starter code, no bug list and no example. The API, the starter file, the five planted bugs and all numbers below are mine.
+
+**What the source says about the round:**
+
+- You derive the forward pass of a simplified matrix product whose data or work is split over devices. You implement it with its backward pass in NumPy or PyTorch. You repair a starter file, and you explain each gradient and each message from the rules of matrix multiplication.
+- A current rotation hands out a large file with an MLP and its backpropagation. It holds exactly five planted bugs.
+- The bugs come from basic matrix multiplication and gradients. They do not test knowledge of a framework.
+- The starter code, the split dimension and the bug list change between interviews.
+- When you stop making progress, the interviewer may ask you to print the tensor shapes and to compare the shard boundaries.
 
 ## Problem
 
 A linear layer computes `y = x @ weight + bias`. The matrix `weight` is too large for one device, so `world` devices store one piece each. Every device runs the same program. A device may use only the arrays that it holds, and it exchanges numbers with the others only through collective calls.
 
-Your work has three steps:
+Your work has three steps, after some questions:
 
+0. **Ask:** Before you write code, ask which dimension is split, what each device owns, and where the sums over devices happen.
 1. **Derive:** For one device, write `dL/dx` and `dL/dweight` in terms of `dL/dy`. Then derive the same results when `weight` is split. Say for each array who holds which part, and where the devices must talk.
 2. **Implement:** Write the forward and the backward pass of the sharded layers. The results must match the layer on one device.
-3. **Debug:** `starter_buggy.py` holds a version of the whole file with six planted bugs in Parts 2 to 4. Its docstrings are correct. Find each bug, show a tiny input that fails, explain the cause and fix it.
+3. **Debug:** `starter_buggy.py` holds a version of the whole file with exactly five planted bugs in Parts 2 to 4. Its docstrings are correct. Find each bug, show a tiny input that fails, explain the cause and fix it.
 
 **How to drill:** For step 2, fill in the blank `exercise.py`. For step 3, copy `starter_buggy.py` over `exercise.py`, run `practicebank test o027` and repair the copy.
 
@@ -69,12 +78,14 @@ x = [[1, 2],      weight = [[1, 0, 2],
 
 ## Variants
 
-The source reports no variants. These are mine.
+The source says only that the starter code, the split dimension and the bugs vary. The variants below are mine.
 
 1. **Split layouts:** With `gather_output=False`, the column layer returns only the local columns of `y`, and `backward` receives only those columns of `dL/dy`. With `input_is_sharded=True`, device `r` passes only its own columns of `x`, and `backward` returns only those columns of `dL/dx`.
 2. **Two layers:** `ShardedMLP(w1, b1, w2, b2, world)` computes `y = max(x @ w1 + b1, 0) @ w2 + b2`. It splits `w1` by columns and `w2` by rows. `first` and `second` are the two layers, `comm` is their shared channel, and `forward`, `backward` and `zero_grad` work as above. Input and output are copies. The full forward and backward pass may use at most two collective calls together.
    - My example 5 uses `w1 = [[1, -1, 2], [1, 1, -1]]`, `b1 = [0, 0, 1]`, `w2 = [[1], [10], [100]]`, `b2 = [5]` and `x = [[2, 1]]`. The output is `[[408]]`. With `dy = [[1]]`, the input gradient is `[[201, -99]]`.
-3. **Gradient check:** `numerical_gradient(loss, point, eps=1e-5)` estimates the gradient of a scalar function by calls to `loss` only. My example 6 is the sum of squares at `[[1, -2], [0.5, 3]]`, which gives about `[[2, -4], [1, 6]]`.
+3. **Shape table:** `mlp_shapes(n, d, h, m, world)` returns the shapes that one forward and backward pass of `ShardedMLP` has on each device. Here `H = h` is the hidden size. The result maps each of `x`, `w1`, `b1`, `hidden`, `w2`, `b2` and `y` to a list with one shape per device. Each name also appears with the prefix `d_`, which stands for the gradient. Fill in the table by hand first, and then compare it with the shapes that the starter prints.
+   - My example 7 is `mlp_shapes(2, 3, 5, 4, 2)`. It gives `[(3, 3), (3, 2)]` for `w1`, `[(2, 3), (2, 2)]` for `hidden` and `[(3, 4), (2, 4)]` for `w2`.
+4. **Gradient check:** `numerical_gradient(loss, point, eps=1e-5)` estimates the gradient of a scalar function by calls to `loss` only. My example 6 is the sum of squares at `[[1, -2], [0.5, 3]]`, which gives about `[[2, -4], [1, 6]]`.
 
 ## Follow-ups
 
@@ -89,14 +100,14 @@ The source reports no follow-ups. These are mine.
 
 ## Assumptions
 
-- **Split axis:** The source does not state it. The column split is the base problem, and I add the row split because the two need different messages.
+- **Split axis:** The source says that it varies. The column split is the base problem, and I add the row split because the two need different messages.
 - **Devices and messages:** The source does not give the device count or the calls. I simulate the devices in one process and use the two collective calls above.
-- **Planted bugs:** The source says that the set is fixed, but it does not show the bugs. My six are my own choice.
-- **Hidden tags:** The listing shows four tags and says that three more exist. I cannot see those three.
+- **Planted bugs:** The source gives the count of five and the kind of bug, but it does not show the bugs. My five are my own choice.
 - **Uneven sizes:** The first devices take the extra rows or columns, one each. More devices than rows or columns raises `ValueError`, so no shard is empty.
 - **Bad input:** A wrong shape, an empty array, a wrong number of arrays, a Boolean or text array, or a device count that is not a positive integer raises `ValueError`. NaN and infinity pass through.
 - **Equal copies:** The layer checks the shapes of the copies. It does not check that their values agree, because real devices would need a message for that.
 - **Order of calls:** `backward` needs its own `forward` before it. A missing or used `forward` raises `RuntimeError`.
 - **Ownership:** A layer copies its inputs. A caller may change its arrays after a call without any effect on the gradients.
 - **Zero input to the maximum:** The slope of `max(h, 0)` at `h = 0` counts as 0.
+- **Shape table input:** `n`, `d` and `m` must be positive integers, and `1 <= world <= h`. Anything else raises `ValueError`.
 - **Step size:** `eps` must be above 0, or `numerical_gradient` raises `ValueError`.

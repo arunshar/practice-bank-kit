@@ -1,6 +1,6 @@
 # h064: Estimate the lifetime value of a listing, full design answer
 
-**Answer in brief:** I predict each listing's completed booking value for the next 12 months, and I convert it to company revenue with a fee rate. The first model has two parts. A classifier gives the chance of any revenue, and a regression gives the expected amount when there is some. Labels take a year to complete, so I add shorter horizon models that learn from recent months. The three users need different numbers. Ranking needs a small, capped signal, outreach needs the effect of contact, and acquisition needs the value that a new listing adds after it takes some bookings from its neighbors.
+**Answer in brief:** I treat this as a regression in dollars, because the users need calibrated amounts. I predict each listing's completed booking value for the next 12 months, and I convert it to company revenue with a fee rate. The first model has two parts. A classifier gives the chance of any revenue, and a regression gives the expected amount when there is some. Labels take a year to complete, so I add shorter horizon models that learn from recent months. A new listing gets the average of its market segment, a range and a low confidence flag. The three users need different numbers. Ranking needs a small, capped boost, outreach needs the effect of contact, and acquisition needs the value that a new listing adds after it takes some bookings from its neighbors.
 
 **Plan for 60 minutes:**
 
@@ -21,21 +21,26 @@ I would ask these questions first, and I state the answer that I assume.
 
 | Question | Assumed answer | Why it matters |
 |---|---|---|
+| Is it the next 12 months or a calendar year? | The next 12 months from the scoring date | A calendar year would give a smaller target every month, so two scores from different dates could not be compared. |
 | Is revenue the booking value or our fees? | Predict booking value, then apply a fee rate | Fee rules can change without any change in demand. |
 | Do cancelled stays count? | No, only completed stays count, net of refunds | A gross target rewards listings that cancel often. |
 | Which listings are in scope? | All listings active on the scoring date, plus prospects | Prospects have no platform features. |
 | What decision does each team make? | Rank, contact, or spend | Each decision needs a different number. |
-| How fresh must it be? | Daily, and minutes for a new listing | A 12-month value moves slowly. |
+| How fresh must it be? | Daily in a batch (source), and minutes for a new listing | A 12-month value moves slowly. |
 | Is an average enough? | No, also give a range | A spending decision depends on risk. |
 
 **Framing:** The input is everything known about a listing at time T. The output is the expected completed booking value from T to T plus 12 months, with a P10 to P90 range. This is a regression with many zeros and a long right tail.
+
+**Regression or classification, in one minute:** "The users of this value need dollars. Finance adds the values up, and outreach compares them with a cost. So I predict an amount. If I cut revenue into bands and predict the band, I lose the differences inside a band, and two listings on both sides of a border look very different. I also have to choose the borders, and they move with prices. Bands have real strengths. They resist a few extreme homes, and a three-level priority is easy to act on. I keep those strengths in two ways. A classifier inside my model handles the zeros, and I can cut the predicted dollars into bands at the end for a team that wants levels."
+
+The source reports that a bands-only answer was accepted and that the regression answer scores higher. If I had to start from bands, I would turn them back into dollars by adding up the chance of each band times its average value.
 
 **Two kinds of value:** I separate these at the start, because mixing them is the most expensive mistake here.
 
 - **Baseline value:** This is what the listing will earn under current policy. It is a prediction problem.
 - **Incremental value:** This is how much more the company earns because the listing exists or because we acted. It is a causal problem, and it needs experiments.
 
-**Goals:** The totals should be calibrated in each market, the order should be useful within a market, and new listings should get sensible values.
+**Goals:** The amounts should be calibrated in dollars, in total and in each market, the order should be useful within a market, and new listings should get sensible values.
 
 **Out of scope:** I leave out setting the price of a night, fraud detection, and value beyond 12 months.
 
@@ -79,6 +84,7 @@ GET /v1/listings/{listing_id}/value
        "p10_booking_value_usd": 0,
        "p90_booking_value_usd": 26000,
        "history_tier": "warm",
+       "confidence": "normal",
        "model_version": "v7"
      }
 
@@ -89,7 +95,7 @@ POST /v1/prospects:value
 
 **Check on the example:** The chance of revenue is 0.80 and the expected amount when active is 15,000. The product is 12,000, and a 15% fee gives 1,800. The P10 is zero because 20% of the outcomes are zero.
 
-**Contract:** The response always carries the scoring date, the version and the history tier. A user of the score can then ignore values that are old or weakly supported.
+**Contract:** The response always carries the scoring date, the version, the history tier and a confidence field. The field is `"low"` when the value rests mainly on the segment average, as for a new listing. Ranking then skips the boost, and the host-success team sees the range beside the amount.
 
 ## **Data model:**
 
@@ -106,7 +112,7 @@ POST /v1/prospects:value
 
 **Point-in-time rule:** Every feature row stores when the fact became known. A join for date T reads only facts known by T. Current tables are not enough, because a listing's status, price and rating are overwritten over time.
 
-**Label rule:** The label is the sum of completed booking value with checkout after T and up to T plus 12 months. I wait 30 more days for late refunds, and then I mark the label complete.
+**Label rule:** The label is the sum of completed booking value with checkout after T and up to T plus 12 months. The source describes the target as the number of future bookings times an average nightly price. Adding up the real booking values is more exact, because stays differ in length and price. I wait 30 more days for late refunds, and then I mark the label complete.
 
 **Closed listings stay in:** A listing that closes after T keeps its row, often with a low or zero label. If I dropped these rows, the model would learn only from survivors and would predict too high.
 
@@ -162,12 +168,24 @@ Quantiles do not add up across horizons. I therefore fit the range on the 12-mon
 
 Revenue already on the books is a strong feature. A listing scored in May may already hold its summer bookings, and the model mainly needs to estimate what is still to come.
 
+**Censoring, the most subtle part:** A label is censored when part of its 12 months is still in the future, so we do not know it yet. A closed listing is a different case. Its revenue after closing is known, and it is zero. The source accepts two treatments, and I compare them with mine.
+
+| Option | How it works | Strength | Weakness |
+|---|---|---|---|
+| Train only on listings that are at least one year old | Drop every younger listing | Very simple, and no label is missing | The model never sees how new listings behave. If early closers are dropped too, it learns from survivors and predicts too high. |
+| Survival analysis | Model the chance that a listing is still active in month m, and learn it from partial histories as well | Uses recent and young listings correctly | A second model, and a pause is not a true end |
+| Complete windows plus horizon models (my choice) | Keep every listing that was active at T. Use each horizon as soon as its own months are over | Uses recent data and keeps closed listings with their zeros | More models to run |
+
+**Why survivors mislead:** Suppose that an active listing earns 1,000 a month and that 3% of listings close each month. The expected value is 1,000 x (0.97 + 0.97^2 + ... + 0.97^12), which is about 9,900. A model trained only on listings that stayed open would say 12,000, or 21% too much.
+
+**Host pauses:** A paused listing is still a listing, so I keep it. The blocked nights in its calendar are a feature, and its zero months are true zeros. I would use the survival version when the product also needs the date on which a listing is likely to leave.
+
 ### 2. Features
 
 | Group | Examples |
 |---|---|
 | Listing | home type, capacity, bedrooms, amenities, cancellation rule, instant booking |
-| Own history | booked nights and value over 30, 90 and 365 days, same season last year, cancellation rate |
+| Own history | booked nights and value over 30, 90 and 365 days, same season last year, conversion rate from view to booking, cancellation rate |
 | Future calendar | value already booked, open nights, blocked nights, listed prices |
 | Host | time on platform, response rate, number of listings, share of requests accepted |
 | Quality | rating, review count, recent review trend, photo and text embeddings later |
@@ -186,7 +204,7 @@ Revenue already on the books is a strong feature. A listing scored in May may al
 I would build two baselines before any model.
 
 - **Established listing:** Use the value of the last 12 months, times the growth of its market.
-- **New listing:** Use the average for the same market, home type and size.
+- **New listing:** Use the average for the same market, home type and size. Return it with a P10 to P90 range from the actual results of past new listings in that segment, and set the confidence to low.
 
 For listings in between, I blend the two. Suppose a listing has 2 months of history at 900 per month after a seasonal adjustment. Its segment earns 1,500 per month, and the prior counts as 4 months. The estimate is (2 x 900 + 4 x 1,500) / 6 = 1,300 per month, or 15,600 per year.
 
@@ -194,7 +212,7 @@ This baseline is easy to explain, and it is the fallback when the model fails. T
 
 ### 4. Model
 
-I use gradient boosted trees, because the inputs are tables with mixed types, missing values and interactions.
+I use gradient boosted trees, which the source calls the standard answer. The inputs are tables with mixed types, missing values and interactions. Most features are filled for most listings, so a deep network has little hidden structure to find. Trees are also easier to explain to the teams that spend money on the result.
 
 - **Part one:** A classifier predicts P(value > 0), trained with log loss.
 - **Part two:** A regression predicts the mean amount for rows with a positive label, trained with a gamma loss.
@@ -213,20 +231,21 @@ I use gradient boosted trees, because the inputs are tables with mixed types, mi
 
 **Split:** I split by time and leave a full label window between training and test. With a test snapshot of November 2025, the newest training snapshot is from about October 2024, once the 30-day refund wait is counted. After the gate, I retrain on all complete labels.
 
-A random split is wrong here. Snapshots of the same listing overlap in time, and the market's future would leak into training.
+**Why a random split is wrong:** It puts the future into the training data. The snapshot of May and the snapshot of June of one listing share eleven months of their label. If one sits in training and the other in the test, the model has nearly seen the answer. Other listings also reveal how the whole market developed in the test months. In production the model never has this knowledge, so the test result would be too good.
 
 | Question | Metric |
 |---|---|
 | Are the totals right? | Predicted total / actual total, by market and by decile |
-| How large are the errors? | Tweedie deviance, weighted absolute percentage error and mean absolute error |
+| Is each dollar level right? | A calibration plot, which shows the average actual value against the average prediction in ten groups |
+| How large are the errors? | Mean absolute error and root mean squared error (both from the source), Tweedie deviance and weighted absolute percentage error |
 | Is the order right? | Spearman correlation and normalized Gini within a market |
 | Is the activity model right? | Log loss, AUC and a calibration curve |
 | Is the range honest? | Share of actuals inside P10 to P90, and the pinball loss |
 | Would decisions improve? | Actual value captured in the top 10% that the model picks |
 
-I do not use plain percentage error, because many actual values are zero. Absolute error has its own trap, because a median forecast minimizes it, and the median sits below the mean here. I therefore also report Tweedie deviance, which rewards the correct mean.
+I do not use plain percentage error, because many actual values are zero. Absolute error has its own trap, because a median forecast minimizes it, and the median sits below the mean here. Root mean squared error rewards the mean, but a few luxury homes can decide it. I therefore also report Tweedie deviance, which rewards the correct mean with less weight on the largest homes.
 
-**Slices:** I report prospects, new listings, established listings, small markets, seasonal markets and large hosts. A good average can hide a poor result for new listings, and acquisition depends on them.
+**Slices:** The source names two, which are new against mature listings and low against high value. I also report prospects, small markets, seasonal markets and large hosts. A good average can hide a poor result for new listings, and acquisition depends on them.
 
 **Gate:** The new model must beat the baseline and the live model on Tweedie deviance, and its absolute error must not get worse by more than an agreed margin. Its totals must stay within 5% overall and within 10% in each large market. I would agree on these limits with finance.
 
@@ -259,11 +278,11 @@ Revenue is noisier. If its standard deviation is three times its mean, detecting
 
 ### 8. Using the value for ranking
 
-I would not multiply the search score by the 12-month value. The value does not depend on the guest's query, and it already includes past exposure. Popular listings would get more exposure, more bookings and a still higher value.
+The source says that ranking boosts listings with a high value, so I design for that and limit its size. I would not multiply the search score by the 12-month value. The value does not depend on the guest's query, and it already includes past exposure. Popular listings would get more exposure, more bookings and a still higher value.
 
 I propose three safer uses:
 
-1. Break near ties with a capped weight, after relevance to the guest.
+1. Add a small, capped boost for high-value listings, after relevance to the guest. It decides near ties and never lifts a poor match. A value with low confidence gets no boost.
 2. Give promising new listings a small, fixed exploration budget.
 3. Use the value for reports on supply health, outside the live ranker.
 
@@ -276,7 +295,7 @@ For one search, the right economic term is the chance of booking times the value
 - A daily job builds features, scores every listing and writes a new dated partition.
 - Checks run on the row count, missing features and total value. The pointer to the current partition moves only after they pass.
 - A publish event triggers a score for a new listing within minutes.
-- The search index receives the field in its regular update.
+- The job also writes the value and its confidence to the feature store, and the search index receives the field in its regular update.
 - Outreach and acquisition read the table, because they work in batches.
 
 ### 10. Feedback loops, fairness and safety
@@ -319,25 +338,30 @@ For one search, the right economic term is the chance of booking times the value
 
 ## **Follow-ups:**
 
-1. **Booking value or fees?** I predict booking value because guests' demand drives it. I multiply by the fee rate for that host type and country. Finance owns the fee table.
-2. **How do you train on recent behavior?** I add horizon models whose first labels complete in about four months, with the refund wait included. I also apply a market correction that is shrunk for small markets.
-3. **How do you score a listing with no history?** I use the location, home type, capacity, price position and local demand. The estimate starts at the segment average and moves toward the listing's own results as nights accumulate.
-4. **Why not regress on log revenue?** Zeros break it, and the simple transform back returns the median. In the example above, that is 8,103 against a mean of 16,647.
-5. **Did the company gain the full 1,800?** Probably not. At an elasticity of 0.6, about 1,080 is new, and the rest moved from other listings.
-6. **Should search multiply by this value?** No. It would double count exposure and hurt relevance. I allow a capped tie-break and a separate exploration budget.
-7. **Should outreach target the highest values?** No. I target the largest expected change from contact, net of cost. A randomized group without contact is needed to learn that.
-8. **How do you catch a bad model early?** I watch calibration on 30 and 90-day results, booking pace, and score changes between versions.
-9. **What happens in a shock?** The 12-month labels cannot show it yet. I use recent booking pace, planners' scenarios and wider ranges. I also pause automatic spending in the affected region.
-10. **How would you use photos and text?** I compute embeddings once when a listing changes and add them as features. I measure the gain on new listings, where history is missing.
+1. **Regression or classification?** I choose regression, because the users need calibrated dollars. The one-minute version is in the framing section. I would defend bands only for a team that acts on levels, and I can always cut the dollars into bands later.
+2. **Why is a random split wrong?** Snapshots of one listing share most of their label months, and other listings reveal the market of the test period. The future leaks into training, and the test looks too good. I split by time and leave a full label window between the two parts.
+3. **What does a listing with no history get?** It gets the average of its market segment, adjusted by location, home type, capacity and price position. It comes with a P10 to P90 range and a low confidence flag. The estimate moves toward the listing's own results as nights accumulate.
+4. **How do you train when months are missing?** I separate closed listings, whose zeros are known, from windows that are not over yet. Horizon models use each part of the year as soon as it is complete. Survival analysis is the other good choice. Training only on listings that are at least a year old is the quick version, and it predicts too high if early closers are missing.
+5. **Booking value or fees?** I predict booking value because guests' demand drives it. I multiply by the fee rate for that host type and country. Finance owns the fee table.
+6. **How do you train on recent behavior?** I add horizon models whose first labels complete in about four months, with the refund wait included. I also apply a market correction that is shrunk for small markets.
+7. **Why not regress on log revenue?** Zeros break it, and the simple transform back returns the median. In the example above, that is 8,103 against a mean of 16,647.
+8. **Did the company gain the full 1,800?** Probably not. At an elasticity of 0.6, about 1,080 is new, and the rest moved from other listings.
+9. **Should search multiply by this value?** No. It would double count exposure and hurt relevance. I allow a small, capped boost and a separate exploration budget.
+10. **Should outreach target the highest values?** No. I target the largest expected change from contact, net of cost. A randomized group without contact is needed to learn that.
+11. **How do you catch a bad model early?** I watch calibration on 30 and 90-day results, booking pace, and score changes between versions.
+12. **What happens in a shock?** The 12-month labels cannot show it yet. I use recent booking pace, planners' scenarios and wider ranges. I also pause automatic spending in the affected region.
+13. **How would you use photos and text?** I compute embeddings once when a listing changes and add them as features. I measure the gain on new listings, where history is missing.
 
-**Classification version:** If the interviewer wants classes, I would predict zero, low, medium and high bands that are set within each market. The bands are ordered, so I would use an ordinal loss. I would still keep the expected amount, because a spending limit needs a number.
+**Classification version (reported):** If the interviewer wants classes, I would predict zero, low, medium and high bands that are set within each market. The bands are ordered, so I would use an ordinal loss. I would still keep the expected amount, because a spending limit needs a number.
 
 **Host version:** I add up the expected values of the host's listings. I also add a model for the chance that the host leaves, because one departure removes all of them together.
 
 ## **What a strong answer shows at each level:**
 
+The source adds one hint: the regression version is the senior answer.
+
 - **Mid-level:** The candidate defines the 12-month target, lists sensible features, trains a tree model and names an error metric. The candidate needs prompts on label delay and new listings.
-- **Senior:** The candidate asks what revenue means, handles zeros and the long tail, builds as-of features and splits by time with a gap. The design has a baseline, calibration checks and a fallback.
+- **Senior:** The candidate asks what revenue means, defends regression against bands, handles zeros and the long tail, builds as-of features and splits by time with a gap. The design has a baseline, calibration checks and a fallback.
 - **Staff:** The candidate starts from the three decisions and separates baseline value from incremental value. The candidate prices an acquisition, explains why ranking should use the score with care, and plans experiments that allow for listings competing with each other.
 
 **Common mistakes:** Weak answers start with a neural network, use a random split, drop closed listings, or hand one number to all three teams.

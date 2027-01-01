@@ -1,0 +1,11 @@
+{
+  "id": "g119",
+  "slug": "exam_score_groups",
+  "kind": "coding",
+  "title": "Count exam scores that fail, pass, or pass with honors",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass with three counters: below 50 is a fail, above 80 is honors, and everything else is a plain pass. Time is O(N) and extra space is O(1)."
+}

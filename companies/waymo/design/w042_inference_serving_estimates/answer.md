@@ -118,7 +118,7 @@ An idle GPU gives a TTFT near 33 ms plus the network. In BF16 at B = 64, each ou
 | First sample, output check and first flush | 50 ms |
 | Total | 500 ms |
 
-The 100 ms prefill line covers a prompt of about 2,900 tokens in BF16. The longest prompt of 8,192 tokens needs about 302 ms, so it misses the target if it also waits the full 250 ms in the queue. I would give long prompts their own TTFT target, or serve them from a separate pool.
+The 100 ms prefill line covers a prompt of about 2,900 tokens in BF16 when the prompt runs alone. Chunked prefill on a shared GPU is slower, because each 512-token chunk shares its step with 64 decodes and takes about 21 to 31 ms. The same 100 ms then covers only 3 to 4 chunks, or about 1,500 to 2,000 tokens. The longest prompt of 8,192 tokens needs about 302 ms alone and about 370 to 540 ms in 16 chunks, so it misses the target if it also waits the full 250 ms in the queue. I would give long prompts their own TTFT target, or serve them from a separate pool.
 
 ## **API:**
 

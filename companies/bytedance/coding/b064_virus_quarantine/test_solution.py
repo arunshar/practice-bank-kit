@@ -191,6 +191,12 @@ class TestLog(unittest.TestCase):
             [((0, 2), 3, 3), ((0, 0), 1, 2)],
         )
 
+    def test_two_regions_for_two_days(self):
+        self.assertEqual(
+            [tuple(x) for x in quarantine_log([[1, 0, 0, 0, 0, 1, 0]])],
+            [((0, 5), 2, 2), ((0, 0), 1, 1)],
+        )
+
     def test_tie_goes_to_the_smallest_first_cell(self):
         self.assertEqual(quarantine_log([[0, 1], [1, 0]])[0].first_cell, (0, 1))
         # The same row read from the other side gives a different total.
@@ -239,6 +245,43 @@ class TestFewest(unittest.TestCase):
         self.assertEqual(fewest_infected([[1, 0] * 8]), 15)
         with self.assertRaises(ValueError):
             fewest_infected([[1, 0] * 9])
+
+
+class TestReview(unittest.TestCase):
+    def test_rotations_keep_the_total_when_no_day_has_a_tie(self):
+        # Turning or flipping the grid may change the answer only through the tie rule.
+        rng = random.Random(67)
+        checked = 0
+        while checked < 150:
+            grid = random_grid(rng, 6)
+            rows, cols = len(grid), len(grid[0])
+            infected, walls, tie = {(r, c) for r in range(rows) for c in range(cols)
+                                    if grid[r][c]}, set(), False
+            while regions := wall_model_regions(infected, walls, rows, cols):
+                regions.sort(key=lambda x: -len({b for _, b in x[2]}))
+                sizes = [len({b for _, b in x[2]}) for x in regions]
+                tie = tie or sizes.count(sizes[0]) > 1
+                walls |= {frozenset(edge) for edge in regions[0][2]}
+                infected |= {b for x in regions[1:] for _, b in x[2]}
+            if tie:
+                continue
+            checked += 1
+            turned = [list(row) for row in zip(*grid[::-1])]
+            for other in (turned, [row[::-1] for row in grid], grid[::-1]):
+                self.assertEqual(contain_virus(other), len(walls), grid)
+                self.assertEqual(contain_virus_fast(other), len(walls), grid)
+
+    def test_a_region_arrives_beside_an_old_wall(self):
+        # The cell (0, 2) is walled on day 1. The other region infects (0, 3) that night, on the
+        # far side of that wall. It must not merge with (0, 2), and the old wall is not paid again.
+        grid = [[0, 0, 1, 0, 1], [0, 0, 0, 0, 0]]
+        self.assertEqual(
+            [tuple(x) for x in quarantine_log(grid)], [((0, 2), 3, 3), ((0, 3), 1, 2)]
+        )
+        for solve in (contain_virus, contain_virus_fast):
+            self.assertEqual(solve(grid), 5)
+        self.assertEqual(infected_at_end(grid), 4)
+        self.assertEqual(brute_simulate(grid)[1:], (5, 4))
 
 
 if __name__ == "__main__":

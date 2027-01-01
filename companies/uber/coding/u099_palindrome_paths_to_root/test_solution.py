@@ -6,6 +6,7 @@ from solution import (
     count_palindrome_ancestors,
     count_palindrome_leaf_paths,
     count_palindrome_pairs,
+    palindrome_path_counts,
     solve,
 )
 
@@ -126,6 +127,57 @@ class TestAncestors(unittest.TestCase):
             self.assertEqual(got, expected, (labels, parent, queries))
 
 
+class TestFunctionForm(unittest.TestCase):
+    def test_source_examples(self):
+        self.assertEqual(palindrome_path_counts(4, "zaaa", [0, 0, 1], [1, 2, 3], [3]), [3])
+        got = palindrome_path_counts(5, "abaca", [0, 0, 1, 1], [1, 2, 3, 4], [3, 4, 2, 0])
+        self.assertEqual(got, [1, 2, 2, 1])
+
+    def test_one_node(self):
+        self.assertEqual(palindrome_path_counts(1, "a", [], [], [0, 0]), [1, 1])
+
+    def test_edge_direction_does_not_matter(self):
+        got = palindrome_path_counts(5, "abaca", [1, 0, 3, 1], [0, 2, 1, 4], [3, 4, 2, 0])
+        self.assertEqual(got, [1, 2, 2, 1])
+
+    def test_invalid(self):
+        for args in [
+            (2, "a", [0], [1], [0]),
+            (1, "aa", [0], [1], [0]),
+            (2, "aa", [0], [], [0]),
+            (2, "aa", [0], [1, 1], [0]),
+            (2, "aa", [0, 0], [1], [0]),
+            (2, "aa", [0], [2], [0]),
+            (2, "aa", [0], [1], [2]),
+            (0, "", [], [], []),
+        ]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    palindrome_path_counts(*args)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(121)
+        for _ in range(200):
+            n = rng.randint(1, 10)
+            s = "".join(rng.choice("abc") for _ in range(n))
+            parent = random_parent(rng, n)
+            edges = shuffled_edges(rng, parent)
+            queries = [rng.randrange(n) for _ in range(5)]
+            expected = []
+            for u in queries:
+                path = up_path(parent, u)
+                expected.append(
+                    sum(
+                        can_be_palindrome(s[x] for x in path[: k + 1])
+                        for k in range(len(path))
+                    )
+                )
+            got = palindrome_path_counts(
+                n, s, [a for a, _ in edges], [b for _, b in edges], queries
+            )
+            self.assertEqual(got, expected, (s, parent, queries))
+
+
 class TestSolve(unittest.TestCase):
     def test_source_examples(self):
         self.assertEqual(solve("4\nzaaa\n0 1\n0 2\n1 3\n1\n3\n"), "3")
@@ -188,8 +240,20 @@ class TestLeafPaths(unittest.TestCase):
 class TestPairs(unittest.TestCase):
     def test_examples(self):
         self.assertEqual(count_palindrome_pairs([-1, 0, 0, 1, 1, 2], "acaabc"), 8)
+        self.assertEqual(count_palindrome_pairs([-1, 0, 0, 0, 0], "aaaaa"), 10)
+        self.assertEqual(count_palindrome_pairs([-1, 0, 1], "abc"), 2)
         self.assertEqual(count_palindrome_pairs([-1], "a"), 0)
         self.assertEqual(count_palindrome_pairs([-1, 0], "?b"), 1)
+
+    def test_parent_with_a_larger_number_than_its_child(self):
+        # The chain is 0 - 2 - 1. Edge 2-0 holds b, and edge 1-2 holds a.
+        self.assertEqual(count_palindrome_pairs([-1, 2, 0], "xab"), 2)
+        self.assertEqual(count_palindrome_pairs([-1, 2, 0], "xaa"), 3)
+
+    def test_count_passes_32_bits(self):
+        # Every pair counts in a chain of one letter.
+        n = 100_000
+        self.assertEqual(count_palindrome_pairs(list(range(-1, n - 1)), "a" * n), 4_999_950_000)
 
     def test_invalid(self):
         for parent, s in [
@@ -248,6 +312,29 @@ class TestAdversarial(unittest.TestCase):
             self.assertLess(
                 count_palindrome_ancestors(labels, chain(n), [n - 1])[0], n, x
             )
+
+
+class TestReviewCases(unittest.TestCase):
+    def test_every_letter_twice_on_one_chain(self):
+        # Node 51 qualifies alone, with the path that skips the root, and with the whole path.
+        # Node 50 qualifies alone and with the whole path, which holds only one z.
+        labels = "abcdefghijklmnopqrstuvwxyz" * 2
+        got = palindrome_path_counts(
+            52, labels, list(range(51)), list(range(1, 52)), [51, 50, 26, 25, 0]
+        )
+        self.assertEqual(got, [3, 2, 1, 1, 1])
+
+    def test_pairs_on_a_long_chain_with_falling_numbers(self):
+        # The chain is 0, n - 1, n - 2, ..., 1, so almost every parent has the larger number.
+        # The edge letters alternate, and only masks that differ in both letters fail.
+        n = 40_001
+        parent = [-1] + [i + 1 for i in range(1, n - 1)] + [0]
+        s = "".join("ab"[(n - 1 - i) % 2] for i in range(n))
+        sizes = Counter([0, 1, 3, 2][depth % 4] for depth in range(n))
+        failing = sizes[0] * sizes[3] + sizes[1] * sizes[2]
+        self.assertEqual(
+            count_palindrome_pairs(parent, s), n * (n - 1) // 2 - failing
+        )
 
 
 if __name__ == "__main__":

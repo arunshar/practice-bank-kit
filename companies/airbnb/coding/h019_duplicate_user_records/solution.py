@@ -1,4 +1,4 @@
-"""Label, group and merge user records that share identifiers."""
+"""Find, group and merge user records that share attribute values."""
 
 from __future__ import annotations
 
@@ -9,13 +9,14 @@ Record = Mapping[str, Optional[str]]
 
 NEW = "new"
 DUPLICATE = "duplicate"
-DEFAULT_IDENTIFIERS = ("email", "phone")
 
 _ASCII_DIGITS = frozenset("0123456789")
 _PHONE_PUNCTUATION = frozenset(" +-.()")
 
 
-def _check_identifiers(identifiers: Sequence[str]) -> tuple[str, ...]:
+def _check_identifiers(identifiers: Optional[Sequence[str]]) -> Optional[tuple[str, ...]]:
+    if identifiers is None:
+        return None
     # A bare string would be read as a list of one-letter attributes.
     if isinstance(identifiers, str):
         raise ValueError("identifiers must be a list of names, not one string")
@@ -29,10 +30,17 @@ def _check_identifiers(identifiers: Sequence[str]) -> tuple[str, ...]:
     return names
 
 
-def _present_values(record: Record, attributes: Sequence[str]) -> list[tuple[str, str]]:
-    """Return the (attribute, value) pairs that are not missing."""
+def _present_values(
+    record: Record, names: Optional[tuple[str, ...]]
+) -> list[tuple[str, str]]:
+    """Return the (attribute, value) pairs that are not missing.
+
+    When names is None, every attribute of the record is read.
+    """
     pairs = []
-    for attribute in attributes:
+    for attribute in record if names is None else names:
+        if not isinstance(attribute, str) or not attribute:
+            raise ValueError("every attribute name must be a non-empty string")
         value = record.get(attribute)
         if value is None:
             continue
@@ -83,13 +91,50 @@ class _DisjointSets:
         return self._smallest[self._root(index)]
 
 
+def find_duplicates(
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
+) -> list[int]:
+    """Return the indices of the duplicate records, smallest first.
+
+    A record is a duplicate when it holds a value that an earlier registered
+    record owns for the same attribute. A duplicate registers nothing.
+    identifiers names the attributes that count, and None means all of them.
+    Raise ValueError for a bad identifier list or a non-string value.
+    """
+    owners = find_owners(records, identifiers)
+    return [index for index, owner in enumerate(owners) if owner is not None]
+
+
+def find_owners(
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
+) -> list[Optional[int]]:
+    """Return, per record, the smallest index that owns one of its values, or None.
+
+    The rules are those of find_duplicates, so None marks a registered record.
+    Raise ValueError for bad input.
+    """
+    names = _check_identifiers(identifiers)
+    owner: dict[tuple[str, str], int] = {}
+    result: list[Optional[int]] = []
+    for index, record in enumerate(records):
+        pairs = _present_values(record, names)
+        hits = [owner[pair] for pair in pairs if pair in owner]
+        if hits:
+            result.append(min(hits))
+        else:
+            result.append(None)
+            for pair in pairs:
+                owner[pair] = index
+    return result
+
+
 def label_records(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
 ) -> list[str]:
     """Return NEW or DUPLICATE for each record, in input order.
 
-    A record is a duplicate when it collides with any earlier record, even one
-    that is a duplicate itself. Raise ValueError for bad input.
+    Here a record is a duplicate when it collides with any earlier record, even
+    one that is a duplicate itself. Raise ValueError for bad input.
     """
     return [
         NEW if hit is None else DUPLICATE
@@ -97,28 +142,8 @@ def label_records(
     ]
 
 
-def label_records_registered_only(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
-) -> list[str]:
-    """Return labels when only earlier records labeled NEW can cause a collision.
-
-    Raise ValueError for bad input.
-    """
-    names = _check_identifiers(identifiers)
-    registered: set[tuple[str, str]] = set()
-    labels = []
-    for record in records:
-        pairs = _present_values(record, names)
-        if any(pair in registered for pair in pairs):
-            labels.append(DUPLICATE)
-        else:
-            labels.append(NEW)
-            registered.update(pairs)
-    return labels
-
-
 def first_collisions(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
 ) -> list[Optional[int]]:
     """Return, per record, the earliest earlier index it collides with, or None.
 
@@ -138,7 +163,7 @@ def first_collisions(
 
 
 def group_records(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
 ) -> list[list[int]]:
     """Return groups of record indices linked by a chain of collisions.
 
@@ -156,9 +181,9 @@ def group_records(
 
 
 def label_records_final(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
 ) -> list[str]:
-    """Return labels where only the earliest record of each group is NEW.
+    """Return labels where only the earliest record of each group is "new".
 
     Groups are those of group_records. Raise ValueError for bad input.
     """
@@ -169,7 +194,7 @@ def label_records_final(
 
 
 def merge_records(
-    records: Sequence[Record], identifiers: Sequence[str] = DEFAULT_IDENTIFIERS
+    records: Sequence[Record], identifiers: Optional[Sequence[str]] = None
 ) -> list[dict[str, list[str]]]:
     """Return one profile per group, in the order of group_records.
 
@@ -183,7 +208,7 @@ def merge_records(
         merged: dict[str, dict[str, None]] = {}
         for index in group:
             record = records[index]
-            for attribute, value in _present_values(record, list(record)):
+            for attribute, value in _present_values(record, None):
                 merged.setdefault(attribute, {})[value] = None
         profiles.append({name: list(values) for name, values in merged.items()})
     return profiles
@@ -192,7 +217,7 @@ def merge_records(
 class UserDirectory:
     """Accept records one at a time and answer questions about their groups."""
 
-    def __init__(self, identifiers: Sequence[str] = DEFAULT_IDENTIFIERS) -> None:
+    def __init__(self, identifiers: Optional[Sequence[str]] = None) -> None:
         """Start empty. Raise ValueError for a bad identifier list."""
         self._identifiers = _check_identifiers(identifiers)
         self._sets = _DisjointSets()

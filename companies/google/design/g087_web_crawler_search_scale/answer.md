@@ -154,7 +154,7 @@ Worked example with three hosts:
 | B | 5 s | b1 (F1), b2 (F1) |
 | C | 0.5 s | c1 (F2), c2 (F3), c3 (F3) |
 
-At time 0 all three hosts are ready, so the fetcher sends a1, b1 and c1. Assume each fetch takes 0.2 s. Host C is ready again at 0.7 s and sends c2. Host A is ready at 1.2 s and sends a2. Host C sends c3 at 1.4 s. Host B waits until 5.2 s for b2, even though b2 is high priority. This trace shows the core trade-off. Priority decides the order within a host and across hosts that are ready, but politeness always wins for a single host.
+At time 0 all three hosts are ready, so the fetcher sends a1, b1 and c1. Assume each fetch takes 0.2 s. Host C is ready again at 0.7 s and sends c2. Host A is ready at 1.2 s and sends a2. Host C sends c3 at 1.4 s. Host B waits until 5.2 s for b2, even though b2 is high priority. This trace shows the core trade-off. Priority decides which URLs reach the back queues first, and the heap then picks the host with the earliest allowed time. Politeness always wins for a single host.
 
 Two refinements matter at scale. The delay should adapt to the server, so a host that answers slowly or returns 429 or 503 gets a longer delay. Many sites also share one IP address, so politeness should cap requests per IP as well as per host.
 
@@ -168,11 +168,11 @@ I would state this error budget and add three guards:
 
 - Hosts on an important-domain list use an exact seen set, which is a sorted on-disk table with an in-memory index. The cost is more memory and disk for those hosts.
 - Sitemap URLs and URLs with many inlinks bypass the Bloom filter and check the exact URL table.
-- The filter is rebuilt from the URL table during each checkpoint cycle, so it does not fill up and drift above its target rate.
+- The filter is rebuilt from the URL table in the background, for example once a week, and it is made larger when the URL count grows, so it does not drift above its target rate. This needs a URL table row for every seen URL. The 100 billion seen URLs then take about 20 TB, which is more than the 4 TB estimated for the 20 billion corpus pages.
 
 **Exact content dedup:** The parser computes a 128-bit hash of the normalized body text. A 64-bit hash is too short at this scale, because 20 billion documents would give about ten expected collisions by the birthday bound (n squared divided by 2 to the 65th power), and each collision would silently drop a real page. At 128 bits the expected count is effectively zero. A matching hash means the page is an exact copy, so the crawler records the URL as an alias of the canonical URL and stores nothing new.
 
-**Near-duplicate dedup:** The parser also computes a 64-bit SimHash over weighted shingles of the text. Two pages count as near copies when their fingerprints differ in at most 3 bits. To find matches without comparing against 20 billion fingerprints, the fingerprint is split into 4 blocks of 16 bits. By the pigeonhole principle, two fingerprints within 3 bits must agree exactly on at least one block. The index therefore keeps 4 tables, each keyed by one block, and a lookup checks only the candidates that share a block.
+**Near-duplicate dedup:** The parser also computes a 64-bit SimHash over weighted shingles of the text. Two pages count as near copies when their fingerprints differ in at most 3 bits. To find matches without comparing against 20 billion fingerprints, the fingerprint is split into 4 blocks of 16 bits. By the pigeonhole principle, two fingerprints within 3 bits must agree exactly on at least one block. The index therefore keeps 4 tables, each keyed by one block, and a lookup checks only the candidates that share a block. At this scale that is still a lot of work, because each 16-bit bucket holds about 300,000 fingerprints and one lookup compares about 1.2 million candidates. If that costs too much, I would split the fingerprint into 6 blocks and key 20 tables on every choice of 3 blocks. The keys are then about 32 bits long and a lookup compares only about 100 candidates, but the index grows from about 640 GB to about 3.2 TB of fingerprints.
 
 This index is sharded by block value. Content dedup crosses hosts, so it cannot live inside the host shard. The same page at several URLs is resolved by the canonical tag first, then by the content match, and the shorter or more linked URL wins as canonical.
 

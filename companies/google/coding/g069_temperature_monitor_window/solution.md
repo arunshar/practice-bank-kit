@@ -29,7 +29,7 @@
 
 1. **Count versus days:** A count window expires exactly one reading per insert once it is full. A day window can expire zero or many readings per call, and it can empty out with no new insert. That is why the day version lets queries pass `now`.
 2. **Empty or partial window:** My choice is to return the statistics of the readings present, which matches "all readings when fewer than N have arrived." A query on an empty window raises an error. Another valid design returns None or reports that N readings are not ready yet. The key point is to agree on the rule with the interviewer first.
-3. **Worst case of insert:** One insert can pop up to N pairs, for example after a long decreasing run followed by a very large reading. Amortized cost is O(1) by the enter-once, leave-once argument. If a hard O(1) bound per insert is required, you can trade it away with lazy deletion or a deamortized structure, but that is rarely needed here.
+3. **Worst case of insert:** One insert can pop up to N pairs, for example after a long decreasing run followed by a very large reading. Amortized cost is O(1) by the enter-once, leave-once argument. If a hard O(1) bound per insert is required, a deamortized sliding window structure such as DABA can provide it, but that is rarely needed here.
 4. **Overflow:** The sum can reach $2 \cdot 10^5 \times 10^9 = 2 \cdot 10^{14}$ in absolute value, which overflows 32 bits. Use a 64-bit `long` in Java or C++. Python integers do not overflow. Compute the average as a double only at query time.
 5. **Minimum too:** Add a second deque with non-decreasing values and the mirror pop rule ($\ge$ instead of $\le$). The solution includes `get_min_temp` to show this.
 

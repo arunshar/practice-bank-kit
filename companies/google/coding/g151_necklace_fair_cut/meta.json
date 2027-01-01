@@ -1,0 +1,11 @@
+{
+  "id": "g151",
+  "slug": "necklace_fair_cut",
+  "kind": "coding",
+  "title": "Cut a circular necklace at most twice so both pieces hold equal counts of each letter",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each piece must have exactly m = |s|/2 letters with m/2 D's. The count in a window of length m moves by at most 1 per step and the counts at starts 0 and m add up to m, so a fair window exists exactly when m is even. Slide one window: O(n) time, O(1) space. With stored running counts, binary search finds a split in O(log n)."
+}

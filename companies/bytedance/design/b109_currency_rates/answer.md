@@ -288,7 +288,7 @@ If only one provider covers a pair, a large jump stays in quarantine until sever
 
 A lease picks the leader, and the lease holder gets a growing epoch number. The insert into `snapshots` succeeds only if its epoch is the current one and its version is the next one. An old leader that wakes up after a pause fails this check, so its table never becomes a version. Servers load only versions that appear in `snapshots`.
 
-A new leader rebuilds its memory from the last snapshot and the log offsets saved with it. The takeover target is under 3 seconds. A slower takeover breaks the 5-second target for a short time, and the age label shows this.
+A new leader rebuilds its memory from the last snapshot and the log offsets saved with it. The takeover target is under 3 seconds. A takeover close to that limit can push some ages past the 5-second target for a short time, and the age label shows this. When providers confirm rates once per second, the takeover must finish in about 2 seconds to stay inside the target.
 
 ## **Trade-offs:**
 
@@ -334,7 +334,7 @@ A new leader rebuilds its memory from the last snapshot and the log offsets save
 4. **A rate 100 times too large:** The jump check sends it to quarantine, and the second provider keeps the pair fresh. A real crash appears at several providers, so the agreement check accepts it.
 5. **Main provider lost:** After 2 seconds nothing changes. By 10 seconds the second provider is serving. After 5 minutes the same is true for pairs with a second provider. Pairs with only one provider were `STALE` after 5 seconds and have failed since 60 seconds.
 6. **Correction for yesterday:** The raw log gets a new event, and `history_edges` gets new rows for the affected seconds. Published snapshots and old quotes never change. If other teams used the old rate, a correction event tells them.
-7. **Proof after two years:** The quote token gives the version. The version gives the direct rates, the observation IDs, the policy and the checksum. The service computes the amount again and compares. The code for each policy version must stay runnable, and the old signing keys must stay available for checks.
+7. **Proof after two years:** The quote token gives the version. The version gives the direct rates, the observation IDs, the policy and the checksum. The service computes the amount again and compares. The caller must keep the `quote_id`, because the service does not store it. If the business must prove any conversion on its own, I would add the conversion log from deep dive 5, which is about 30 MB/s at peak. The code for each policy version must stay runnable, and the old signing keys must stay available for checks.
 8. **Old builder wakes up:** The insert into `snapshots` fails because its epoch is old. Its uploaded files have no version row, so a cleanup job removes them.
 9. **Ten times the traffic, or 500 ms freshness:** More traffic needs only more servers, because reads share nothing. A tree of relays can then spread the snapshots. A 500 ms target needs builds every 100 ms, changes sent as deltas, a health limit near 200 ms, and providers that confirm that often. The provider contract becomes the main limit.
 10. **Quotes that must be honored:** This is a different product. It needs bid and ask prices, a spread, a stored quote with a state, one-time use, limits on exposure, and stronger rules for old data. A labeled stale rate would no longer be acceptable.

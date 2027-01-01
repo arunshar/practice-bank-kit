@@ -181,7 +181,7 @@ The jobs form a durable queue, so many workers can process sibling folders in pa
 
 **7. Immutable content and versions:**
 
-Content under a `file_id` never changes. A reader who started on `f1` keeps reading `f1`, and new readers get `f2`. Nobody needs a lock during a long download. Chunks can be cached anywhere without invalidation, and checksums stay valid. The cost is that a one-byte change writes a new file. Sharing unchanged chunks between versions would reduce that cost, but the GC would then need reference counts.
+Content under a `file_id` never changes. To enforce this, each signed upload URL requires a conditional write that fails if the key already exists (`If-None-Match: *` on S3), so a client cannot overwrite a chunk after the server has checked it. If a retry fails for this reason, the client records the chunk as usual, and the server checks the stored bytes. A reader who started on `f1` keeps reading `f1`, and new readers get `f2`. Nobody needs a lock during a long download. Chunks can be cached anywhere without invalidation, and checksums stay valid. The cost is that a one-byte change writes a new file. Sharing unchanged chunks between versions would reduce that cost, but the GC would then need reference counts.
 
 **8. Hot directories:**
 

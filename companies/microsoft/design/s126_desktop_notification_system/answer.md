@@ -148,9 +148,9 @@ outbox         (seq PK, kind, notification_id, revision, created_at, done)
 
 1. The presenter sends the notification ID, the revision that was on the screen, the action ID and any input.
 2. The broker checks that the entry is active and that this action still means the same thing.
-3. One transaction inserts the invocation, marks the entry read or removed, and adds an outbox row.
+3. One transaction inserts the invocation, marks the entry read, and adds an outbox row.
 4. The dispatcher starts the application, or calls it if it is running, and passes the invocation ID.
-5. The application does the work and calls `CompleteAction`.
+5. The application does the work and calls `CompleteAction`. The broker then removes the entry with the reason `acted` if this action closes it. A failed action leaves the entry active, so the user can click again.
 
 **Restart flow:** The broker opens the store, hides expired rows, resumes unfinished outbox rows and serves a snapshot. Applications do nothing.
 
@@ -282,7 +282,7 @@ I ran this function on SQLite with the four steps of trace 1, a key conflict, tw
 
 ### 3. Policy, priority and grouping
 
-The rules run in a fixed order immediately before display. The first rule that restricts the banner decides the result.
+The rules run in a fixed order immediately before display. The first rule that blocks or replaces the banner decides the result. A rule that only hides private text does not end the check, so the later rules still run.
 
 | Order | Rule | Result |
 |---|---|---|

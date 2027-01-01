@@ -4,20 +4,27 @@
 - **Topic:** stacks, queues and monotonic structures
 - **Difficulty:** hard
 - **Roles:** SWE
-- **Level:** untagged on the listing
-- **Round:** onsite debug round, 60 minutes
-- **Reported month:** untagged on the listing. A Q1 2026 trend report counts it.
-- **Mentions:** 3 related discussions on the listing, and 1 in the Q1 2026 trend report
+- **Level:** untagged on the page
+- **Round:** onsite coding (debug round), 60 minutes
+- **Reported month:** May 2026 (last asked 23 May 2026). A Q1 2026 trend report also counts it.
+- **Mentions:** 3 related discussions on an earlier listing, and 1 in the Q1 2026 trend report. The page gives the frequency as low.
 - **Tags:** debugging, code reading
-- **Source:** a reported Stripe interview (Q1 2026)
+- **Source:** a reported Stripe interview (May 2026)
 
-Only a short summary of this question was available. It names the library, the language and the round format. The trend report adds four keywords, which are Java, YAML parsing, CSV and boolean. The source does not show the failing tests, the bugs or any example. The loader below is a practice model in Python. Its contract and its bugs were written for this bank, and it copies no code from SnakeYAML.
+The source describes the symptoms of the bugs in two sessions, and they are listed below. It does not show the repository, the failing tests or the faulty lines, and it says that much less is known about this round than about the Mako round. The loader below is a practice model in Python. Its contract was written for this bank, and it copies no code from SnakeYAML.
 
 ## Problem
 
-**The reported round:** You clone a Java repository in the style of SnakeYAML, a library that reads and writes YAML. Some tests fail. You run them, find the faults inside the YAML parser and fix them. Python candidates usually get the Mako template engine in the same round.
+**The reported round:** You clone a Java repository in the style of SnakeYAML, a library that reads and writes YAML 1.1. You install the dependencies and run the failing tests in your own IDE. Then you find the faults inside the YAML parser and fix them. The setup is the same as in the Mako debug round (j004 in this bank). This is the standard replacement for candidates who code in Java, because recent rounds did not offer Mako in Java.
 
-**The practice round:** The file `buggy_loader.py` in this folder is a small YAML loader with the same layers. It has four independent planted bugs. Copy it over `exercise.py`, run the tests, and repair the loader without a rewrite. For each bug, say the symptom, the root cause and the fix out loud.
+**The reported bugs:**
+
+| Session | First bug | Second bug |
+|---|---|---|
+| One | The word `On` is not converted to a boolean. | A path that parses CSV throws an error while the YAML is parsed. |
+| Another | `flag: on` fails to parse as the YAML 1.1 boolean. | CSV parsing drops the quotes around quoted fields. |
+
+**The practice round:** The file `buggy_loader.py` in this folder is a small YAML loader with the same layers. It has five planted bugs. Three of them model the reported symptoms, which are the switch words, the CSV error and the lost quotes. The other two were added for this bank. Copy the file over `exercise.py`, run the tests, and repair the loader without a rewrite. For each bug, say the symptom, the root cause and the fix out loud.
 
 ```bash
 cp coding/j022_snakeyaml_library_debugging/buggy_loader.py coding/j022_snakeyaml_library_debugging/exercise.py
@@ -44,13 +51,13 @@ You can also write the loader from the blank `exercise.py`, because the contract
 - **Block style:** Indentation with spaces gives the nesting. A line `key: value` adds to a mapping, and a line `- value` adds to a list. An item can hold a mapping or another item on the same line, as in `- id: 7`.
 - **Flow style:** `[a, b]` is a list and `{a: 1, b: 2}` is a mapping, on one line. A comma after the last entry is allowed and adds nothing.
 - **Plain scalars:** An unquoted scalar ends at a colon that a blank or the end follows. It also ends at a `#` that follows a blank. Inside flow style, each of the characters `,[]{}` ends it too.
-- **Quoted scalars:** They are always strings. In single quotes, `''` means one quote. Double quotes accept backslash escapes.
+- **Quoted scalars:** A scalar that begins with a quote is a quoted scalar, and it is always a string. In single quotes, `''` means one quote. Double quotes accept backslash escapes. A quote later in a plain scalar is an ordinary character, and the value keeps it.
 - **Booleans in version 1.1:** The words are `yes`, `no`, `true`, `false`, `on` and `off`. Each may be written in lower case, in upper case or with one capital, as in `Yes`.
 - **Comments:** A `#` at the start of a line or after a blank starts a comment.
 
 ## Examples
 
-The source shows no examples. All of these examples were written for this bank.
+The source gives one input, which is the line `flag: on` in Example 2. All other text and all results were written for this bank.
 
 **Example 1:** A block value holds commas.
 
@@ -65,11 +72,11 @@ buggy loader: YamlError, line 1: unexpected ',' after a value
 **Example 2:** A file uses switch words.
 
 ```text
-retries: on
-sandbox: off
+flag: on
+sandbox: Off
 
-expected: {"retries": True, "sandbox": False}
-buggy loader: {"retries": "on", "sandbox": "off"}
+expected: {"flag": True, "sandbox": False}
+buggy loader: {"flag": "on", "sandbox": "Off"}
 ```
 
 **Example 3:** A file uses `yes` and `No`.
@@ -91,7 +98,18 @@ expected: {"currencies": ["usd", "eur"]}
 buggy loader: {"currencies": ["usd", "eur", None]}
 ```
 
-**Example 5:** This text already works in the buggy loader, so it must keep working.
+**Example 5:** A value is a CSV row with a quoted field. The quotes are part of the text, because the value does not begin with one.
+
+```text
+row: 7,"Smith, Jo",usd
+
+expected: {"row": '7,"Smith, Jo",usd'}
+buggy loader: YamlError, line 1: unexpected ',' after a value
+```
+
+This example has two causes. After a repair of the first one, the value still loses its quotes and becomes `7,Smith, Jo,usd`.
+
+**Example 6:** This text already works in the buggy loader, so it must keep working.
 
 ```text
 accounts:
@@ -127,14 +145,15 @@ These facts about the round come from the source:
 
 ## Follow-ups
 
-The source gives no exact follow-up questions, so these were written for this bank.
+The source gives no follow-up questions. It does say that the interviewer probably knows this code even when you do not. These questions were written for this bank.
 
 1. How did you find each bug, and why did you use a debugger?
 2. Which of the bugs is the most dangerous in production, and why?
 3. How would you stop the resolver and the constructor from disagreeing again?
 4. A customer's file has `country: no` for Norway. What would you change?
-5. Is it safe to load YAML that a customer uploads?
-6. How would you support files that are too large for memory?
+5. A plain value holds a CSV row with quoted fields. Which code should remove those quotes, and when?
+6. Is it safe to load YAML that a customer uploads?
+7. How would you support files that are too large for memory?
 
 ## Assumptions
 

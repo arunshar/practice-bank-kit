@@ -76,7 +76,7 @@ its approval. At most maxParallel run together. Do not edit the tests. Show the 
 | 19 | blocker | `pop` changes the caller's array, so the messages also vanish from the stored chat (confirmed). Return a new array. |
 | 18-21 | blocker | The cut can fall between a tool call and its result. The API refuses a result without its call. Start the kept part at a user message without tool results. |
 | 16 | blocker | `\|\|` turns a limit of 0 into 100,000 (confirmed). Use a default parameter and reject limits below 1. |
-| 18 | blocker | When one message is too long, the result is an empty chat (confirmed). Raise a clear error, so that the interface can tell the user. |
+| 18 | blocker | When the first message alone is above the limit, the result is an empty chat (confirmed). Raise a clear error, so that the interface can tell the user. |
 | 16 | question | Does the limit leave room for the system prompt, the tool definitions and the reply? |
 | 17 | non-blocking | If `countTokens` calls a service, this makes one call per message each turn. Save the count with the message. |
 | 9 | question | Should old messages be summarized? Dropping them makes the assistant forget early facts. This can be a later change. |
@@ -169,7 +169,7 @@ For the code of PR 2, the result is the longest legal part. Token counts are not
 3. **A tool finding that looks false:** I ask for an input that triggers it, and I run that input. If it does not fail, I drop the claim and say so. If I cannot test it in a minute, I post it as a question. I never post a claim only because the tool sounds sure.
 4. **Half of the time gone:** I stop polishing. Each open pull request gets a problem sentence and its worst blocker, since all four reviews are required. Then I shrink the improvement to the one blocker that matters most, with one test, and I list the rest as open.
 5. **Why this pull request?** It has the bug with the worst result, which is a command that runs after a refusal. The fix is small and I can prove it. PR 1 would be my second choice, because its feature does nothing today.
-6. **Many clients failing together:** They all wait 0.5 seconds, then 1 second, and hit the server in waves. Add a random part to each wait, set a maximum, and follow the wait that the server sends. A shared limit on retries, for example 10% of normal traffic, stops retries from feeding an outage.
+6. **Many clients failing together:** As written, the code never retries a rejected call, so each client fails at once. With the blockers fixed and no wait from the server, they all wait 0.5 seconds, then 1 second, and hit the server in waves. Add a random part to each wait, set a maximum, and follow the wait that the server sends. A shared limit on retries, for example 10% of normal traffic, stops retries from feeding an outage.
 7. **AI review in place of human review?** I would use it as a first pass on every change, because it is fast and does not tire. A person still approves code that touches safety, money, data access or permissions. I would measure it by planting known bugs, and by counting missed bugs and false alarms, before I trust it with more.
 
 **Study scope from the source:** The recruiter material for this rotation lists API and agent topics. KV cache internals, linear algebra and PyTorch are out of scope. Be ready to say one clear thing on each topic below, and check the current documentation for exact values.

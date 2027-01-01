@@ -1,0 +1,11 @@
+{
+  "id": "p155",
+  "slug": "app_store_search",
+  "kind": "design",
+  "title": "Search and ranking for an app store",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Union BM25F and embedding search to about 1,000 apps, cut to 100 with boosted trees, then order by a weighted sum of tap, install, kept and removed predictions, with personal order on the phone for open queries only; 180 ms p99 budget and about 82 accelerators at 50,000 queries/s."
+}

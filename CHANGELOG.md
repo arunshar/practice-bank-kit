@@ -13,7 +13,7 @@ This file records the notable changes to the project. Version numbers follow sem
 - The `practice-bank` skill and the plugin files support use from Claude Code.
 - The first questions are in `bank/`.
 - A flat bank is a folder with a `bank.json` file. The `--bank` option, the `banks` command and the `--all-banks` option work with a project that holds many banks.
-- `companies/` holds 25 flat banks, one per company, with 1,712 questions (1,296 coding, 352 system design and 64 machine learning). Each question restates an interview question that a candidate reported. The questions are unverified, and the README states their limits.
+- `companies/` holds 25 flat banks, one per company, with 1,865 questions (1,428 coding, 372 system design and 65 machine learning). Each question restates an interview question that a candidate reported. The questions are unverified, and the README states their limits.
 - `CONTRIBUTING.md` has separate origin rules for `bank/` and for `companies/`, and a "Removal request" issue template asks for a question to be removed or corrected.
 - The optional dependency group `banks` installs numpy, which some company questions need. `make install-banks`, `make gates BANK=...`, `make gates-all`, `make index-all` and `make check-all` work with the company banks.
 - The continuous integration runs the gates of each company bank as its own job.

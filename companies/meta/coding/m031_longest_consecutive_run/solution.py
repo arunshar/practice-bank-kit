@@ -1,7 +1,7 @@
 """Reference solution for m031: longest run of consecutive integers."""
 from __future__ import annotations
 
-from typing import Dict, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 
 def _check_int(value: int) -> None:
@@ -11,7 +11,7 @@ def _check_int(value: int) -> None:
 
 
 def longest_consecutive_run(nums: Sequence[int]) -> int:
-    """Return the length of the longest run of consecutive integers in nums.
+    """Return how many members the longest consecutive run in nums has.
 
     The members may appear anywhere in nums, and repeats count once.
     Return 0 for an empty list. nums stays unchanged.
@@ -22,7 +22,7 @@ def longest_consecutive_run(nums: Sequence[int]) -> int:
 
 
 def longest_run_bounds(nums: Sequence[int]) -> Optional[Tuple[int, int]]:
-    """Return (first, last) of the longest run of consecutive integers in nums.
+    """Return the (first, last) members of the longest consecutive run in nums.
 
     When several runs share the longest length, return the one with the
     smallest first value. Return None for an empty list. nums stays unchanged.
@@ -49,6 +49,17 @@ def longest_run_bounds(nums: Sequence[int]) -> Optional[Tuple[int, int]]:
             best = (first, last)
             best_length = length
     return best
+
+
+def longest_run_members(nums: Sequence[int]) -> List[int]:
+    """Return the members of the longest run in nums, in ascending order.
+
+    When several runs share the longest length, return the one with the
+    smallest first value. Return [] for an empty list. nums stays unchanged.
+    Raise ValueError when a value is not an integer.
+    """
+    bounds = longest_run_bounds(nums)
+    return [] if bounds is None else list(range(bounds[0], bounds[1] + 1))
 
 
 class RunTracker:

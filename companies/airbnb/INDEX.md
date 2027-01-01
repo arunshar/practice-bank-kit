@@ -17,8 +17,8 @@ This bank holds 65 questions.
 | [h007](coding/h007_two_listing_split_stay/question.md) | Split stay covered by two listings | Arrays, hashing and prefix sums | unknown | unknown | 4 | yes |
 | [h008](coding/h008_review_token_tagging/question.md) | Tag tokens inside a review text | Trees, tries and linked lists | medium | unknown | 4 | yes |
 | [h009](coding/h009_layover_experiences/question.md) | Layover experiences that exactly fill the time | Dynamic programming on sequences, knapsack and intervals | medium | unknown | 3 | yes |
-| [h010](coding/h010_menu_minimum_cost/question.md) | Menu bundles at the lowest total cost | Dynamic programming on 1-D arrays and grids | unknown | unknown | 3 | yes |
-| [h011](coding/h011_terrain_water_drop/question.md) | Terrain rendering and water drop simulation | Two pointers and sliding window | unknown | unknown | 3 | yes |
+| [h010](coding/h010_menu_minimum_cost/question.md) | Menu bundles at the lowest total cost | Dynamic programming on 1-D arrays and grids | medium | unknown | 3 | yes |
+| [h011](coding/h011_terrain_water_drop/question.md) | Terrain rendering and water drop simulation | Two pointers and sliding window | medium | unknown | 3 | yes |
 | [h012](coding/h012_task_manager_levels/question.md) | Task manager with quotas, expiring assignments and overdue history | Arrays, hashing and prefix sums | hard | unknown | 2 | yes |
 | [h013](coding/h013_retry_wrapper/question.md) | Configurable retry wrapper | Arrays, hashing and prefix sums | medium | unknown | 2 |  |
 | [h014](coding/h014_working_hours_register/question.md) | Working hours register with promotions, salary and double pay | Arrays, hashing and prefix sums | hard | unknown | 2 |  |
@@ -26,11 +26,11 @@ This bank holds 65 questions.
 | [h016](coding/h016_connect_k_board_game/question.md) | Connect-4 style drop-disc game | Arrays, hashing and prefix sums | unknown | unknown | 2 |  |
 | [h017](coding/h017_cascading_sum_keys/question.md) | Key store with cascading sum keys | Graph traversal, topological order and union-find | medium | unknown | 2 |  |
 | [h018](coding/h018_linked_list_intersection/question.md) | Intersection of two linked lists that may have cycles | Trees, tries and linked lists | medium | unknown | 2 |  |
-| [h019](coding/h019_duplicate_user_records/question.md) | Account merge and duplicate user records | Graph traversal, topological order and union-find | unknown | unknown | 2 |  |
-| [h020](coding/h020_refund_waterfall/question.md) | Refund waterfall across payment methods | Arrays, hashing and prefix sums | unknown | unknown | 2 |  |
-| [h021](coding/h021_board_region_score/question.md) | Board score from connected areas and crowns | Graph traversal, topological order and union-find | unknown | unknown | 2 |  |
+| [h019](coding/h019_duplicate_user_records/question.md) | Account merge and duplicate user records | Graph traversal, topological order and union-find | medium | unknown | 2 |  |
+| [h020](coding/h020_refund_waterfall/question.md) | Refund waterfall across payment methods | Arrays, hashing and prefix sums | medium | unknown | 2 |  |
+| [h021](coding/h021_board_region_score/question.md) | Board score from connected areas and crowns | Graph traversal, topological order and union-find | medium | unknown | 2 |  |
 | [h022](coding/h022_ski_path_score/question.md) | Ski path with the best score | Graph traversal, topological order and union-find | medium | unknown | 2 |  |
-| [h023](coding/h023_max_profit_jobs/question.md) | Maximum profit from non-overlapping jobs | Dynamic programming on sequences, knapsack and intervals | unknown | unknown | 2 |  |
+| [h023](coding/h023_max_profit_jobs/question.md) | Maximum profit from non-overlapping jobs | Dynamic programming on sequences, knapsack and intervals | medium | unknown | 2 |  |
 | [h024](coding/h024_bank_account_history/question.md) | Bank account with time-range history | Binary search on index and on answer | easy | unknown | 2 |  |
 | [h025](coding/h025_super_host_filter/question.md) | Find super hosts from listing reviews | Arrays, hashing and prefix sums | unknown | unknown | 2 |  |
 | [h026](coding/h026_parcel_attribute_store/question.md) | Parcel attribute store with conditional update, listing and TTL | Arrays, hashing and prefix sums | medium | unknown | 1 |  |
@@ -41,7 +41,7 @@ This bank holds 65 questions.
 | [h031](coding/h031_round_robin_streams/question.md) | Round-robin iterator over several streams | Stacks, queues and monotonic structures | medium | unknown | 1 |  |
 | [h032](coding/h032_boxes_keys_candies/question.md) | Boxes, keys and candies | Graph traversal, topological order and union-find | medium | unknown | 1 |  |
 | [h033](coding/h033_property_group_combination/question.md) | Pick properties for a group with the least spare capacity | Backtracking and recursion | medium | unknown | 1 |  |
-| [h034](coding/h034_small_sql_database/question.md) | Small in-memory SQL database | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
+| [h034](coding/h034_small_sql_database/question.md) | Small in-memory SQL database | Arrays, hashing and prefix sums | hard | unknown | 1 |  |
 | [h035](coding/h035_document_redaction/question.md) | Document redaction with a replacement dictionary | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
 | [h036](coding/h036_grid_infection_spread/question.md) | Grid infection spread with a diagonal follow-up | Shortest paths and grid search | unknown | unknown | 1 |  |
 | [h037](coding/h037_fifo_order_allocator/question.md) | Inventory order allocator with the oldest batches first | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
@@ -62,22 +62,22 @@ This bank holds 65 questions.
 | Id | Question | Topic | Difficulty | Minutes | Mentions | Review drill |
 |---|---|---|---|---|---|---|
 | [h049](design/h049_group_chat_messaging/question.md) | Design a group chat and messaging system | system design | medium | unknown | 7 |  |
-| [h050](design/h050_distributed_key_value_store/question.md) | Design a distributed key-value store | system design | unknown | unknown | 4 |  |
+| [h050](design/h050_distributed_key_value_store/question.md) | Design a distributed key-value store | ML system design | medium | unknown | 4 |  |
 | [h051](design/h051_booking_system/question.md) | Design a home booking system | system design | medium | unknown | 3 |  |
 | [h052](design/h052_job_scheduler_payments/question.md) | Design a job scheduler, extended to payment jobs | system design | unknown | unknown | 2 |  |
-| [h053](design/h053_notification_system/question.md) | Design a notification system for events and batches | system design | unknown | unknown | 2 |  |
+| [h053](design/h053_notification_system/question.md) | Design a notification system for events and batches | ML system design | medium | unknown | 2 |  |
 | [h054](design/h054_support_ticket_routing/question.md) | Design a support ticket routing and claiming system | system design | medium | unknown | 1 |  |
-| [h055](design/h055_home_page_backend/question.md) | Design the home page backend with search, availability and ranking | system design | unknown | unknown | 1 |  |
-| [h056](design/h056_host_listings_dashboard/question.md) | Speed up the host listings page with totals per listing | system design | unknown | unknown | 1 |  |
-| [h057](design/h057_user_activity_query/question.md) | Design a query system for user activity by time and region | Spatial structures (k-d tree, quadtree, geohash, nearest neighbor) | unknown | unknown | 1 |  |
-| [h058](design/h058_listing_waitlist/question.md) | Design a waitlist for listings | system design | unknown | unknown | 1 |  |
+| [h055](design/h055_home_page_backend/question.md) | Design the home page backend with search, availability and ranking | ML system design | hard | unknown | 1 |  |
+| [h056](design/h056_host_listings_dashboard/question.md) | Speed up the host listings page with totals per listing | ML system design | medium | unknown | 1 |  |
+| [h057](design/h057_user_activity_query/question.md) | Design a query system for user activity by time and region | Spatial structures (k-d tree, quadtree, geohash, nearest neighbor) | medium | unknown | 1 |  |
+| [h058](design/h058_listing_waitlist/question.md) | Design a waitlist for listings | ML system design | medium | unknown | 1 |  |
 | [h059](design/h059_ab_testing_platform/question.md) | Design an A/B testing platform | Evaluation and experiment design | unknown | unknown | 1 |  |
 | [h060](design/h060_booking_metrics_data_model/question.md) | Data model for cumulative booking metrics | system design | unknown | unknown | 1 |  |
 | [h061](design/h061_home_search_ranker/question.md) | Design a ranker for home search results with no text query | ML system design | unknown | unknown | 1 |  |
 | [h062](design/h062_support_policy_assistant/question.md) | Design a RAG system that guides support agents through company policy | ML system design | unknown | unknown | 1 |  |
-| [h063](design/h063_experiences_search_ranking/question.md) | Design search ranking for Experiences | ML system design | unknown | unknown | 1 |  |
-| [h064](design/h064_listing_lifetime_value/question.md) | Estimate the lifetime value of a listing | ML system design | unknown | unknown | 1 |  |
-| [h065](design/h065_cover_photo_selection/question.md) | Choose the cover photo that improves booking | ML system design | unknown | unknown | 1 |  |
+| [h063](design/h063_experiences_search_ranking/question.md) | Design search ranking for Experiences | ML system design | medium | unknown | 1 |  |
+| [h064](design/h064_listing_lifetime_value/question.md) | Estimate the lifetime value of a listing | ML system design | medium | unknown | 1 |  |
+| [h065](design/h065_cover_photo_selection/question.md) | Choose the cover photo that improves booking | ML system design | medium | unknown | 1 |  |
 
 <details>
 <summary>Approaches. Open this only after an attempt.</summary>
@@ -90,11 +90,11 @@ This bank holds 65 questions.
 | h004 | One record per file and per user, with every storage change charged as a signed delta to the owner: O(1) expected per call, search O(F + M log M). |
 | h005 | Follow the bound's digits with ten counts, leave it at the last position where a larger unused digit fits, then append the rest in ascending order: O(D) time and O(D) memory for D digits. |
 | h006 | Drop the fragment, split on &amp; and the first =, decode only after splitting, and group repeated keys in a dictionary: O(n) expected time and O(n) space. |
-| h007 | Measure each listing's free streak from the first day (head) and back from the last day (tail), sort by tail, and pair listings when head + tail &gt;= n: O(D + L log L + K log L) time. |
+| h007 | Measure each listing's free streak from the first day (head) and back from the last day (tail), sort by tail, and pair listings when head + tail &gt;= n: O(D + L log L + K log L) time for unordered pairs, each once. |
 | h008 | Clean case and whitespace, scan with a trie for the longest match at each start in O(T + nL + output), and use Aho-Corasick on reversed tokens for large maps in O(n + T + output). |
 | h009 | Scale the hours to integer tenths, then run fewest-coins dynamic programming over the total with repeats allowed: O(n*T) time and O(T) space, where T is the layover in tenths. |
-| h010 | Keep the cheapest order for each set (bitmask) of wanted foods and process the deduplicated bundles in menu order: O(F + u log u + u * 2^k * k) time and O(2^k * k) space for k wanted foods, u distinct bundles and F food names. |
-| h011 | Render level by level in O(n*H). Drop each unit with one non-rising walk per side in O(W*n), or pour whole layers into a stack of flat steps in O(n) for huge W. |
+| h010 | Keep the cheapest order for each set (bitmask) of wanted foods: O(F + u log u + u * 2^k * k) time and O(2^k * k) space with the tie-break, or O(F + (u + 1) * 2^k) time and O(2^k) space with parent links. |
+| h011 | Render level by level plus a base row in O(n * (H + 1)). Drop each unit with one non-rising walk per side in O(W * n), or pour whole layers into a stack of flat steps in O(n) for huge W. |
 | h012 | Per-user active list sorted by (finish, start), with expired records moved once to an always-sorted overdue list: O(a + e) per user call for a active and e newly expired, and O(N log k) for search and listing through one shared ordering helper. |
 | h013 | A small retry loop composes separate wait policies, an error filter, hooks and a locked circuit breaker, with O(m(1+h)) own work for m attempts and h hooks, and O(1) space per call. |
 | h014 | Each employee is an outside/inside state machine whose finished sessions store their own pay, and grant periods nested in others are dropped so one binary search tests containment: O(1) events, O(E log n) ranking, O(k log G) salary. |
@@ -102,12 +102,12 @@ This bank holds 65 questions.
 | h016 | After each drop, scan the four axes outward from the new disc, capped at K - 1 steps each way: O(K) time per standard move and O(R*C) space. |
 | h017 | Keep every value ready and push each difference times its repeat count through a reverse index in topological order: O(1) reads and O(V_a + E_a) writes over the affected keys. The fast-write variant stores formulas with a versioned memo and has O(1) amortized set_value. |
 | h018 | Find each list's ending with Floyd's slow and fast pointers, then compare last nodes or walk one lap of the cycle; the first shared node comes from the cycle entries plus a two-pointer walk, in O(n + m) time and O(1) space. |
-| h019 | One pass with a dictionary keyed by (attribute, value) labels records in O(nk) expected time and O(nk) space, and union-find with a stored smallest index handles the grouping and merge variants. |
-| h020 | Subtract prior refunds, sort payments by method priority then newest first, and take min(left, remaining) from each: O(n log n + r) time, O(n) space for n payments and r prior refunds. |
-| h021 | Run one iterative flood fill per same-type region, count its cells and crowns, and add the product once the region is complete: O(RC) time and O(RC) space. |
-| h022 | DP over the best score at each node in topological order (Kahn), O(V + E) time and O(V + E) space. |
-| h023 | Sort jobs by end time, binary search the compatible prefix, and take the larger of skip and take: O(n log n) time and O(n) space. |
-| h024 | Append to a time-sorted list with running balances and binary search the range ends: O(1) amortized writes, O(log n) balance, O(log n + k) history, O(n) space. |
+| h019 | One pass with a dictionary keyed by (attribute, value) that only registered records fill gives the duplicate indices in O(nk) expected time and O(nk) space for any attribute list, and union-find groups linked records in O(nk alpha(n)). |
+| h020 | Subtract prior refunds, sort payments by (method rank, newest date), and drain min(left, remaining) from each with labels in allocation order: O(n log n + r) time and O(n) space for n payments and r prior refunds. |
+| h021 | Run one iterative flood fill per same-type region, count its cells and crowns, and add the product once the region is complete: O(RC) time and O(RC) space. A strict parser reads a board from text in O(L). |
+| h022 | DP over the best score at each node in topological order (Kahn), O(V + E) time and space; a team of skiers uses a bitmask of visited nodes on small graphs or min-cost flow when each skier pays. |
+| h023 | Sort jobs by end time, binary search the compatible prefix, and take the larger of skip and take: O(n log n) time and O(n) space, or an O(n + T) scan over the timeline when all times are small integers. |
+| h024 | Append signed entries to a time-sorted list with running balances and binary search the range ends: O(1) amortized writes, O(log n) balance, O(log n + k) history. Late entries use a treap with subtree sums and smallest running sums for O(log n) expected writes. O(n) space. |
 | h025 | One pass keeps the rating sum, review count and latest date per listing, then each host is checked with exact comparisons: O(n) expected time plus sorting the answers, O(hosts + listings) space. |
 | h026 | Nested dictionary parcel -&gt; attribute -&gt; (value, written_at, ttl) with one is_alive check: set, get and update_if_match run in O(1) expected time, and a listing takes O(F log F) for F attributes of the parcel. |
 | h027 | Nested dictionaries hold each value with its start and end, and one expiry check serves timed reads, listing and cleanup: O(1) expected single-field calls, O(F + r log r) prefix scan, O(N) cleanup, O(N + r log r) listing. |
@@ -117,7 +117,7 @@ This bank holds 65 questions.
 | h031 | Keep the live streams in a queue, read from the front and move it to the back, and drop a finished stream once: O(N + k) time for a full pass and O(k) space. |
 | h032 | Breadth-first reachability with an immutable Box class: a box opens on whichever comes second, finding it or getting its key, in O(n + m) average time and space for n boxes and m listed keys and children (the report also sorts the locked ids). |
 | h033 | Take-or-skip search with pruning on the tuple (total capacity, count), O(2^n) worst case; a table of the fewest properties per total below G solves long lists in O(n*G). |
-| h034 | Check the filter once into a three-valued row test, then scan: O(n*p + m*k) per select. An optional hash index cuts the scan to the matching bucket for equality filters. |
+| h034 | Check a predicate tree (Eq, Gt, And, Or) once, then scan dictionary rows with three-valued logic: O(n*p + m*k) per select. Hash and ordered indexes cut the scan, and copy-on-write tables give snapshot transactions. |
 | h035 | Scan the original document once, taking the leftmost-longest key from a trie in O(T + nL + r); reversed-key Aho-Corasick makes it O(T + n + r). |
 | h036 | Breadth-first search from all infected cells at once with a direction table (4 pairs, 8 for the diagonal follow-up), O(mn) time and O(mn) space. |
 | h037 | Make one pass from the oldest batch and take min(remaining, available) from each, in O(N) time with O(1) working memory beyond the output (the duplicate-id check adds O(N) memory). |
@@ -133,21 +133,21 @@ This bank holds 65 questions.
 | h047 | Treat every match as an interval and merge the union into tag pairs. The live-round scan takes O(n*S) worst case, and the Aho-Corasick version takes O(n + S) expected time, for text length n and total word length S. |
 | h048 | Sort the starts and the ends separately, walk both once, and keep the largest value of starts seen minus ends passed: O(n log n) time and O(n) space. |
 | h049 | Commit each message to a per-chat sequenced durable log, use WebSocket pub/sub as a best-effort fast path with gap detection and cursor sync, and pick push (O(members) pointer writes per message) or pull (O(1) per message) by chat size and rate. |
-| h050 | Leaderless consistent hash ring with virtual nodes and one replica per zone (N=3, W=2, reads at ONE or QUORUM), versioned cells with absolute expiry, and tombstones that are removed only after repair or a namespace maximum TTL. Adding a node moves about 1/n of a zone's copy. |
+| h050 | Leaderless consistent hash ring with virtual nodes and one replica per zone (N=3, W=2, reads at ONE or QUORUM), versioned cells with absolute expiry, LRU eviction when memory is full, and gossip, hinted handoff and repair for failures. Adding a node moves about 1/n of a zone's copy. |
 | h051 | Keep one row per (listing_id, night) sharded by listing, and hold a stay with an ordered-lock conditional update whose row count must equal the nights (O(nights) per hold). Payment gets its own state and keyed attempts, and search uses a separate index with keyset pages. |
 | h052 | Sharded SQL holds the truth and a queue holds due work; workers claim by conditional update, save intent before sending with a fixed provider key, and resolve UNKNOWN outcomes by query, sized for 10M jobs/day and a 2,000/s provider limit. |
-| h053 | Two front halves (outbox-driven events and snapshot-and-chunk campaigns) feed shared channel workers with separate queues and quota shares, at-least-once with keyed deduplication; 17.4k/s event peak plus 13.9k/s paced bulk. |
+| h053 | Two front halves (outbox-driven events and a scheduled snapshot-and-chunk batch path) feed shared channel workers with separate queues, a token bucket per provider account and keyed deduplication; 5.2k/s event peak plus 2.8k/s for a 10M-row batch paced over an hour. |
 | h054 | Channel adapters feed one ticket model through a durable queue, versioned rules stamp a queue on arrival, one conditional UPDATE makes each claim atomic, and hourly and daily sum-and-count rollups answer metric windows without a full history scan. |
-| h055 | The read path uses geographic in-memory index shards with per-listing availability bitmaps (48 bytes per listing, one mask test per candidate), a light-to-heavy ranking funnel over 300 to 400 homes, and a final live calendar check, while versioned outbox events keep it in step with the booking service. |
-| h056 | Replace the N+1 queries with one grouped, indexed query, then read a (host, date) booked-nights table plus monthly totals, so a request costs O(listings x (months + edge days)), with a versioned cache last. |
-| h057 | Key an hourly bulk-loaded ordered store by user then time and filter region in memory (about 120 searches per average 90-day window, capped at 20,000 rows), with a multi-level geohash index only for heavy users (at most 64 range scans). |
-| h058 | Lock one listing's line in Postgres, walk entries in (tier, join time, ID) order, place expiring booking-system holds, and only then notify through an outbox. One allocation is linear in the entries scanned. |
+| h055 | Geographic in-memory index shards with per-listing availability bitmaps return about 1,000 homes, a two-tower model keeps 100, a heavy ranker orders them, and a final live calendar check protects the page. Shared candidate sets are cached for 60 seconds, and personal rankings are not shared. |
+| h056 | Show that the naive Listings, Reservations and Pricing join pairs up to 60 million rows, limit both tables by date in one grouped query, then read a daily summary keyed by (host, listing, date) with monthly partitions, kept current by versioned delta events, with a 60 second cache last. |
+| h057 | One-minute stream batches write a user-first copy for lookups, a day-partitioned and geohash-sorted copy for region sweeps, and a region-by-hour roll-up for counts and sums, so data is about 2 minutes old against the 5-minute limit. |
+| h058 | One row per (listing, user) partitioned by listing; an availability change is matched against that one line and sent to every match in join order, by a loop up to about 10,000 matches and a chunked batch job above that. |
 | h059 | Local O(1) assignment by salted hash (layer slot, then variant bucket) from a cached versioned config, with exposure logged at the point of change and a daily first-exposure join feeding SRM checks and significance tests. |
 | h060 | Append-only booking events become signed changes in a sparse guest-day fact with running totals, plus month-end and recent dense snapshots. An all-guest as-of read costs one checkpoint plus at most 30 days, and SCD Type 2 is used only for attributes. |
 | h061 | A pre-ranker cuts 2,000 eligible homes to 200, LambdaMART trees (later calibrated multi-outcome heads) order them by expected completed-stay value, and a re-ranker adds variety and exploration within 100 ms at p95. |
 | h062 | Filter policy versions by region, role and governing date, run hybrid search with reranking, generate schema-bound cited steps, then check each step and abstain or escalate; an exact scan over about 60,000 filtered chunks takes about 25 ms. |
-| h063 | Filter by place, dates and seats, score every eligible candidate (about 500) with a multi-task ranker over a LambdaMART baseline, and use a two-tower model only for broad searches. Cost is about 250,000 rows scored per second at peak. |
-| h064 | A two-part gradient boosted model (chance of any revenue times expected amount) predicts 12-month booking value, with shorter horizon models for label delay and a separate incremental-value layer. Daily scoring is linear in listings, about 1,600 core-seconds for an assumed 8M listings. |
-| h065 | Rank each listing's eligible photos by P(click) x P(book \| click) with a shared content model trained on 5% randomized covers, replace the host's cover only at high confidence, precompute the choice for an O(1) lookup per card, and judge launch by a guest-level A/B test on bookings. |
+| h063 | Name two-tower retrieval plus a boosted-tree or deep cross ranker as the standard design, then filter by place, dates and seats and score every eligible candidate (about 500) with a multi-task ranker inside a 100 ms p99 ranking budget. Cost is about 250,000 rows scored per second at peak. |
+| h064 | A two-part gradient boosted regression (chance of any revenue times expected amount) predicts calibrated 12-month booking value in dollars, with horizon models for censored labels and a segment average with a low confidence flag for new listings. Daily scoring is linear in listings, about 1,600 core-seconds for an assumed 8M listings. |
+| h065 | A per-photo quality score feeds a per-listing ranker trained on randomized covers. A daily batch stores the choice in the listing record for listings with 5 or more photos. Clicks are the main goal, and a loss in bookings blocks a launch in the guest-level A/B test. |
 
 </details>

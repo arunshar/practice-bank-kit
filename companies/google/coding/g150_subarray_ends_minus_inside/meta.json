@@ -1,0 +1,11 @@
+{
+  "id": "g150",
+  "slug": "subarray_ends_minus_inside",
+  "kind": "coding",
+  "title": "Best subarray score when the two ends count for you and the inside counts against you",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The score splits into a left part 2*nums[L] + S[L] and a right part nums[R] - S[R], so one scan keeps the best left end so far and scores each right end before it may become a left end. O(n) time, O(1) space. The length-limit variant uses a deque in O(n), and range queries with updates use a segment tree in O(log n) each."
+}

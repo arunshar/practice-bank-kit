@@ -1,4 +1,4 @@
-# g018: Count Perfect Wake Numbers up to N (digit DP)
+# g018: Count Perfect Wake Numbers up to N
 
 **Metadata:** kind coding, topic dynamic programming on sequences, roles SWE, level not fully stated (one report was an SDE III round, which used the minority rule), round phone screen, tech screen or onsite coding (45 minutes), reported Oct 2026, mentions 1. Source: a reported Google interview (Oct 2026). Difficulty was reported as hard.
 
@@ -41,11 +41,11 @@ One round fixed the range to `[1, 9999]`. Under the main rule the count is 1425.
 ## Follow-ups
 
 1. What is the complexity of the Part 1 checker, and of a brute-force count?
-2. The interviewer may first restrict the count to the first two digits only. Generalize from there to the full digit DP.
+2. The interviewer may first restrict the count to the first two digits only. Generalize from there to the full count.
 3. How does the solution change for the exactly-K-digit count?
 4. **Extra practice (not in the report):** What happens when `n` is huge, such as $10^{18}$?
 5. **Extra practice (not in the report):** How would you count in a range `[L, R]`?
-6. Can you verify the DP with a generator or a closed form? The preparation notes suggested comparing a backtracking generator with brute force up to 9999.
+6. Can you verify your count with a generator or a closed form? The preparation notes suggested comparing a backtracking generator with brute force up to 9999.
 
 ## Assumptions
 

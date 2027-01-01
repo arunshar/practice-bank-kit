@@ -1,0 +1,11 @@
+{
+  "id": "p139",
+  "slug": "rebuild_flight_itinerary",
+  "kind": "coding",
+  "title": "Rebuild a trip that uses every airline ticket once",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Find an Eulerian path with iterative Hierholzer, taking the smallest unused ticket first and reversing the finish order: O(E log E) time and O(E) space for E tickets."
+}

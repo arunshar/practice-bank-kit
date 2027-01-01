@@ -115,24 +115,61 @@ class Base(unittest.TestCase):
             self.assertTrue(math.isclose(got, want, rel_tol=1e-9), msg or (got, want))
 
 
+class TestSourceExamples(Base):
+    BASIC = "USD:EUR:0.85,EUR:GBP:0.88,USD:JPY:110"
+    SEVERAL = "USD:EUR:0.85,USD:GBP:0.75,EUR:GBP:0.88,GBP:CAD:1.7,EUR:CAD:1.45"
+    CHAIN = "USD:EUR:0.85,EUR:GBP:0.88,GBP:JPY:150,JPY:AUD:0.012"
+
+    def test_phase_1(self):
+        bank = CurrencyConverter(self.BASIC, phase=1)
+        self.assertEqual(bank.getRate("USD", "EUR"), 0.85)
+        self.close(bank.getRate("EUR", "USD"), 1 / 0.85)
+        self.assertIsNone(bank.getRate("USD", "GBP"))
+
+    def test_phase_2(self):
+        bank = CurrencyConverter(self.BASIC, phase=2)
+        self.close(bank.getRate("USD", "GBP"), 0.748)
+        self.assertIsNone(bank.getRate("GBP", "JPY"))
+        self.assertEqual(bank.getRate("USD", "EUR"), 0.85)
+        self.close(bank.getRate("GBP", "USD"), 1 / 0.748)
+
+    def test_phase_3(self):
+        bank = CurrencyConverter(self.SEVERAL, phase=3)
+        self.close(bank.getRate("USD", "CAD"), 1.275)
+        self.assertEqual(bank.best_route("USD", "CAD")[1], ["USD", "GBP", "CAD"])
+        # Without the record USD:GBP, the chain with two middle currencies wins.
+        fewer = CurrencyConverter(self.SEVERAL.replace("USD:GBP:0.75,", ""), phase=3)
+        self.close(fewer.getRate("USD", "CAD"), 1.2716)
+
+    def test_phase_3_example_has_a_profitable_loop(self):
+        bank = CurrencyConverter(self.SEVERAL)
+        self.assertEqual(bank.best_rate_with_repeats("USD", "CAD"), math.inf)
+        loop = CurrencyConverter("USD:EUR:0.85,USD:GBP:0.75,EUR:GBP:0.88").find_gain_loop()
+        self.assertEqual(sorted(loop[1:]), ["EUR", "GBP", "USD"])
+
+    def test_phase_4(self):
+        bank = CurrencyConverter(self.CHAIN)
+        self.close(bank.getRate("USD", "AUD"), 1.3464)
+        self.close(bank.getRate("AUD", "USD"), 1 / 1.3464)
+        self.assertIsNone(CurrencyConverter(self.CHAIN, phase=2).getRate("USD", "AUD"))
+
+
 class TestExamples(Base):
     def test_table(self):
-        bank = CurrencyConverter(SHOP)
         rows = [
-            # source, target, phase 1, phase 2, phase 3, phase 4
-            ("USD", "GBP", 0.7, 0.7, 0.72, 0.72),
-            ("EUR", "USD", None, 1 / 0.9, 0.8 / 0.7, 0.8 / 0.7),
-            ("USD", "CHF", None, None, 0.875, 0.9),
-            ("CHF", "USD", None, None, 1 / 1.25 / 0.7, 1 / 1.25 / 0.7),
-            ("USD", "USD", 1.0, 1.0, 1.0, 1.0),
-            ("USD", "JPY", None, None, None, None),
+            # source, target, phase 1, phase 2, phases 3 and 4
+            ("USD", "GBP", 0.7, 0.7, 0.72),
+            ("EUR", "USD", 1 / 0.9, 1 / 0.9, 0.8 / 0.7),
+            ("USD", "CHF", None, 0.875, 0.9),
+            ("CHF", "USD", None, 1 / 1.25 / 0.7, 1 / 1.25 / 0.7),
+            ("USD", "USD", 1.0, 1.0, 1.0),
+            ("USD", "JPY", None, None, None),
         ]
-        for a, b, one, two, three, four in rows:
-            with self.subTest(pair=(a, b)):
-                self.close(bank.direct_rate(a, b), one)
-                self.close(bank.two_way_rate(a, b), two)
-                self.close(bank.one_stop_rate(a, b), three)
-                self.close(bank.best_rate(a, b), four)
+        for phase in (1, 2, 3, 4):
+            bank = CurrencyConverter(SHOP, phase=phase)
+            for row in rows:
+                with self.subTest(phase=phase, pair=row[:2]):
+                    self.close(bank.getRate(*row[:2]), row[min(phase, 3) + 1])
 
     def test_route_and_convert(self):
         bank = CurrencyConverter(SHOP)
@@ -141,92 +178,104 @@ class TestExamples(Base):
         self.assertEqual(route, ["USD", "EUR", "GBP", "CHF"])
         self.close(bank.convert(200, "USD", "CHF"), 180.0)
 
+    def test_phase_2_takes_the_best_middle_currency(self):
+        for records in (
+            [("A", "M", 1), ("M", "B", 2), ("A", "N", 1), ("N", "B", 3)],
+            [("A", "N", 1), ("N", "B", 3), ("A", "M", 1), ("M", "B", 2)],
+        ):
+            self.close(CurrencyConverter(records, phase=2).getRate("A", "B"), 3.0)
+
+    def test_phase(self):
+        for phase in (0, 5, -1, 1.0, True, "1", None):
+            with self.subTest(phase=phase), self.assertRaises(ValueError):
+                CurrencyConverter(SHOP, phase=phase)
+
     def test_poor_first_exchange(self):
         bank = CurrencyConverter([("A", "B", 0.9), ("A", "C", 0.5), ("C", "B", 3.0)])
-        self.close(bank.best_rate("A", "B"), 1.5)
+        self.close(bank.getRate("A", "B"), 1.5)
 
     def test_gain_loop(self):
         bank = CurrencyConverter([("A", "B", 2), ("B", "A", 0.6), ("B", "C", 1)])
-        self.close(bank.best_rate("A", "C"), 2.0)
+        self.close(bank.getRate("A", "C"), 2.0)
         self.assertEqual(bank.best_rate_with_repeats("A", "C"), math.inf)
         self.close(bank.best_rate_limited("A", "C", 4), 2.4)
 
 
 class TestSinglePair(Base):
     def test_recorded_rate_wins_over_inverse(self):
-        bank = CurrencyConverter([("A", "B", 0.5), ("B", "A", 1.6)])
-        self.assertEqual(bank.two_way_rate("A", "B"), 0.5)
-        self.assertEqual(bank.two_way_rate("B", "A"), 1.6)
-        self.assertEqual(bank.one_stop_rate("A", "B"), 0.5)
-        self.close(bank.best_rate("A", "B"), 0.5)
-        self.close(bank.best_rate("B", "A"), 1.6)
+        for phase in (1, 2, 3, 4):
+            bank = CurrencyConverter([("A", "B", 0.5), ("B", "A", 1.6)], phase=phase)
+            self.close(bank.getRate("A", "B"), 0.5)
+            self.close(bank.getRate("B", "A"), 1.6)
 
     def test_later_record_replaces_earlier(self):
-        bank = CurrencyConverter([("A", "B", 0.7), ("A", "B", 0.5)])
-        self.assertEqual(bank.direct_rate("A", "B"), 0.5)
-        self.close(bank.best_rate("A", "B"), 0.5)
+        for phase in (1, 4):
+            bank = CurrencyConverter("A:B:0.7,A:B:0.5", phase=phase)
+            self.close(bank.getRate("A", "B"), 0.5)
 
     def test_set_rate_changes_every_phase(self):
-        bank = CurrencyConverter([("A", "B", 0.5), ("B", "C", 0.5)])
-        self.close(bank.best_rate("A", "C"), 0.25)
-        bank.set_rate("A", "B", 0.8)
-        self.close(bank.one_stop_rate("A", "C"), 0.4)
-        self.close(bank.best_rate("A", "C"), 0.4)
-        bank.set_rate("A", "C", 0.9)
-        self.assertEqual(bank.direct_rate("A", "C"), 0.9)
-        self.close(bank.best_rate("A", "C"), 0.9)
+        for phase in (2, 4):
+            bank = CurrencyConverter([("A", "B", 0.5), ("B", "C", 0.5)], phase=phase)
+            self.close(bank.getRate("A", "C"), 0.25)
+            bank.set_rate("A", "B", 0.8)
+            self.close(bank.getRate("A", "C"), 0.4)
+            bank.set_rate("A", "C", 0.9)
+            self.close(bank.getRate("A", "C"), 0.9)
 
     def test_same_currency(self):
-        bank = CurrencyConverter([("A", "B", 2), ("B", "A", 2)])
+        records = [("A", "B", 2), ("B", "A", 2)]
         for code in ("A", "ZZZ"):
-            self.assertEqual(bank.direct_rate(code, code), 1.0)
-            self.assertEqual(bank.two_way_rate(code, code), 1.0)
-            self.assertEqual(bank.one_stop_rate(code, code), 1.0)
-            self.assertEqual(bank.best_route(code, code), (1.0, [code]))
+            for phase in (1, 2, 3, 4):
+                bank = CurrencyConverter(records, phase=phase)
+                self.assertEqual(bank.getRate(code, code), 1.0)
+                self.assertEqual(bank.best_route(code, code), (1.0, [code]))
         self.assertEqual(bank.best_rate_with_repeats("A", "A"), math.inf)
         self.assertEqual(bank.best_rate_with_repeats("ZZZ", "ZZZ"), 1.0)
 
     def test_empty_and_unknown(self):
-        for bank in (CurrencyConverter(), CurrencyConverter([("A", "B", 1)])):
-            self.assertIsNone(bank.direct_rate("A", "Z"))
-            self.assertIsNone(bank.two_way_rate("Z", "A"))
-            self.assertIsNone(bank.one_stop_rate("A", "Z"))
-            self.assertEqual(bank.best_route("Z", "A"), (None, []))
-            self.assertIsNone(bank.best_rate_limited("A", "Z", 5))
-            self.assertIsNone(bank.best_rate_with_repeats("A", "Z"))
-            self.assertIsNone(bank.convert(5, "A", "Z"))
+        for phase in (1, 2, 3, 4):
+            for rates in ("", " ", [], [("A", "B", 1)]):
+                bank = CurrencyConverter(rates, phase=phase)
+                self.assertIsNone(bank.getRate("A", "Z"))
+                self.assertIsNone(bank.getRate("Z", "A"))
+                self.assertEqual(bank.best_route("Z", "A"), (None, []))
+                self.assertIsNone(bank.best_rate_limited("A", "Z", 5))
+                self.assertIsNone(bank.best_rate_with_repeats("A", "Z"))
+                self.assertIsNone(bank.convert(5, "A", "Z"))
+
+    def test_disconnected_pair(self):
+        for phase in (1, 2, 3, 4):
+            self.assertIsNone(CurrencyConverter("A:B:2,C:D:3", phase=phase).getRate("A", "D"))
 
     def test_codes_are_case_sensitive(self):
-        self.assertIsNone(CurrencyConverter([("usd", "EUR", 0.5)]).direct_rate("USD", "EUR"))
+        self.assertIsNone(CurrencyConverter("usd:EUR:0.5").getRate("USD", "EUR"))
 
     def test_queries_do_not_add_currencies(self):
         bank = CurrencyConverter([("A", "B", 0.5)])
-        bank.one_stop_rate("Z", "A")
-        bank.best_rate("Z", "A")
-        self.assertIsNone(bank.best_rate("A", "Z"))
+        bank.getRate("Z", "A")
+        self.assertIsNone(bank.getRate("A", "Z"))
         self.assertIsNone(bank.find_gain_loop())
 
 
 class TestNoInverse(Base):
     def test_direction(self):
-        bank = CurrencyConverter([("A", "B", 0.5), ("B", "C", 0.5)], allow_inverse=False)
-        self.close(bank.one_stop_rate("A", "C"), 0.25)
-        self.close(bank.best_rate("A", "C"), 0.25)
-        self.assertIsNone(bank.one_stop_rate("C", "A"))
-        self.assertIsNone(bank.best_rate("C", "A"))
-        self.assertIsNone(bank.best_rate("B", "A"))
-        self.assertIsNone(bank.best_rate_limited("B", "A", 3))
-        self.assertIsNone(bank.best_rate_with_repeats("B", "A"))
-        # Phase 2 is the inverse phase, so the setting does not change it.
-        self.assertEqual(bank.two_way_rate("B", "A"), 2.0)
+        for phase in (1, 2, 3, 4):
+            bank = CurrencyConverter("A:B:0.5,B:C:0.5", phase=phase, allow_inverse=False)
+            self.close(bank.getRate("A", "C"), 0.25 if phase > 1 else None)
+            self.assertIsNone(bank.getRate("C", "A"))
+            self.assertIsNone(bank.getRate("B", "A"))
+            self.assertIsNone(bank.best_rate_limited("B", "A", 3))
+            self.assertIsNone(bank.best_rate_with_repeats("B", "A"))
 
 
 class TestLongChains(Base):
     def test_exactly_one_stop(self):
         bank = CurrencyConverter([("A", "B", 1), ("B", "C", 1), ("C", "D", 1)])
-        self.close(bank.one_stop_rate("A", "C"), 1.0)
-        self.assertIsNone(bank.one_stop_rate("A", "D"))
-        self.close(bank.best_rate("A", "D"), 1.0)
+        self.assertIsNone(bank.best_rate_limited("A", "D", 2))
+        self.close(bank.best_rate_limited("A", "D", 3), 1.0)
+        bank = CurrencyConverter("A:B:1,B:C:1,C:D:1", phase=2)
+        self.close(bank.getRate("A", "C"), 1.0)
+        self.assertIsNone(bank.getRate("A", "D"))
 
     def test_long_chain(self):
         n = 5000
@@ -246,16 +295,16 @@ class TestLongChains(Base):
         records.append(("C0", "C1", value[0] / value[1]))
         bank = CurrencyConverter(records)
         self.assertIsNone(bank.find_gain_loop())
-        self.close(bank.best_rate("C0", "C1"), value[0] / value[1])
+        self.close(bank.getRate("C0", "C1"), value[0] / value[1])
         self.close(bank.best_rate_with_repeats("C0", "C1"), value[0] / value[1])
 
     def test_number_range(self):
         up = [("A", "B", 1e200), ("B", "C", 1e200)]
         with self.assertRaises(OverflowError):
-            CurrencyConverter(up).best_rate("A", "C")
-        self.assertEqual(CurrencyConverter(up).best_rate("C", "A"), 0.0)
+            CurrencyConverter(up).getRate("A", "C")
+        self.assertEqual(CurrencyConverter(up).getRate("C", "A"), 0.0)
         middle = up + [("C", "D", 1e-200), ("D", "E", 1e-200)]
-        self.close(CurrencyConverter(middle).best_rate("A", "E"), 1.0)
+        self.close(CurrencyConverter(middle).getRate("A", "E"), 1.0)
 
     def test_break_even_loops_after_a_huge_running_amount(self):
         rng = random.Random(7)
@@ -271,7 +320,7 @@ class TestLongChains(Base):
             ]
             down = [f"U{n}"] + [f"D{i}" for i in range(1, n + 1)]
             records += [(down[i], down[i + 1], 1 / up) for i, up in enumerate(ups)]
-            got = CurrencyConverter(records).best_rate("U0", f"D{n}")
+            got = CurrencyConverter(records).getRate("U0", f"D{n}")
             self.assertTrue(math.isclose(got, 1.0, rel_tol=1e-7), got)
 
 
@@ -295,9 +344,10 @@ class TestGainLoops(Base):
         n = MAX_CURRENCIES_WITH_GAIN + 1
         bank = CurrencyConverter(self.complete(n))
         with self.assertRaises(ValueError):
-            bank.best_rate("C0", "C1")
+            bank.getRate("C0", "C1")
         # The other methods still work.
-        self.close(bank.one_stop_rate("C0", "C2"), 2.25)
+        self.close(bank.best_rate_limited("C0", "C2", 2), 2.25)
+        self.close(CurrencyConverter(self.complete(n), phase=2).getRate("C0", "C2"), 1.0)
         self.assertEqual(bank.best_rate_with_repeats("C0", "C1"), math.inf)
 
     def test_only_currencies_on_the_way_count(self):
@@ -306,14 +356,14 @@ class TestGainLoops(Base):
         bank = CurrencyConverter(records)
         # END has one neighbor, so chains from END still enter the big group.
         with self.assertRaises(ValueError):
-            bank.best_rate("END", "C1")
-        self.close(bank.best_rate("END", "C0"), 2.0)
-        self.close(bank.best_rate("C0", "END"), 0.5)
+            bank.getRate("END", "C1")
+        self.close(bank.getRate("END", "C0"), 2.0)
+        self.close(bank.getRate("C0", "END"), 0.5)
 
     def test_loop_through_the_ends_does_not_count(self):
         n = MAX_CURRENCIES_WITH_GAIN + 5
         records = [(f"N{i}", f"N{i + 1}", 1.0) for i in range(n)] + [(f"N{n}", "N0", 2.0)]
-        self.close(CurrencyConverter(records).best_rate("N0", f"N{n}"), 1.0)
+        self.close(CurrencyConverter(records).getRate("N0", f"N{n}"), 1.0)
 
     def check_loop(self, quotes, loop):
         self.assertGreaterEqual(len(loop), 3)
@@ -328,7 +378,7 @@ class TestGainLoops(Base):
         self.assertIsNone(CurrencyConverter([("A", "B", 5)]).find_gain_loop())
         records = [("A", "B", 2), ("B", "C", 2), ("C", "A", 2), ("Z", "A", 1)]
         for inverse in (True, False):
-            loop = CurrencyConverter(records, inverse).find_gain_loop()
+            loop = CurrencyConverter(records, allow_inverse=inverse).find_gain_loop()
             self.check_loop(exact_quotes(records, inverse), loop)
         # Read backward, this ring multiplies to 1 / 0.125, so it gains only with inverses.
         ring = [("A", "B", 0.5), ("B", "C", 0.5), ("C", "A", 0.5)]
@@ -351,16 +401,13 @@ class TestRandom(Base):
             source, target = rng.choice(codes), rng.choice(codes)
             inverse = trial % 2 == 0
             quotes = exact_quotes(records, inverse)
-            both = exact_quotes(records, True)
-            one_way = exact_quotes(records, False)
             bank = CurrencyConverter(records, allow_inverse=inverse)
             note = (records, source, target, inverse)
-            same = Fraction(1) if source == target else None
-            self.close(bank.direct_rate(source, target), one_way.get((source, target), same), note)
-            self.close(bank.two_way_rate(source, target), both.get((source, target), same), note)
-            self.close(
-                bank.one_stop_rate(source, target), brute_simple(quotes, source, target, 1), note
-            )
+            direct = Fraction(1) if source == target else quotes.get((source, target))
+            middle = direct if direct is not None else brute_simple(quotes, source, target, 1)
+            for phase, want in ((1, direct), (2, middle), (3, brute_simple(quotes, source, target))):
+                small = CurrencyConverter(records, phase=phase, allow_inverse=inverse)
+                self.close(small.getRate(source, target), want, (phase, note))
             want = brute_simple(quotes, source, target)
             rate, route = bank.best_route(source, target)
             self.close(rate, want, note)
@@ -401,7 +448,8 @@ class TestRandom(Base):
             want = brute_walks(quotes, source, target, limit)
             self.close(bank.best_rate_limited(source, target, limit), want)
             if source != target:
-                self.close(bank.best_rate_limited(source, target, 2), bank.one_stop_rate(source, target))
+                want = brute_simple(quotes, source, target, 1)
+                self.close(bank.best_rate_limited(source, target, 2), want)
 
 
 class TestLimited(Base):
@@ -434,12 +482,12 @@ class TestValidation(Base):
         bank = CurrencyConverter([("A", "B", 0.5)])
         with self.assertRaises(ValueError):
             bank.set_rate("A", "B", -1)
-        self.assertEqual(bank.direct_rate("A", "B"), 0.5)
+        self.close(bank.getRate("A", "B"), 0.5)
 
     def test_bad_query_codes(self):
         bank = CurrencyConverter([("A", "B", 1.0)])
         for method in (
-            bank.direct_rate, bank.two_way_rate, bank.one_stop_rate, bank.best_rate,
+            bank.getRate, CurrencyConverter("A:B:1", phase=1).getRate,
             bank.best_route, bank.best_rate_with_repeats,
         ):
             for pair in (("", "B"), ("A", None), ("", "")):
@@ -472,6 +520,8 @@ class TestText(Base):
         for text in bad:
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse_rates(text)
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                CurrencyConverter(text)
 
 
 class TestMinorUnits(Base):
@@ -531,13 +581,30 @@ class TestAdversarial(Base):
         records = [("S", "T", 0.5), ("S", "G0", 1.0)]
         records += [(f"G{i}", f"G{(i + 1) % n}", 2.0) for i in range(n)]
         bank = CurrencyConverter(records, allow_inverse=False)
-        self.close(bank.best_rate("S", "T"), 0.5)
+        self.close(bank.getRate("S", "T"), 0.5)
         self.close(bank.best_rate_with_repeats("S", "T"), 0.5)
         self.assertEqual(len(bank.find_gain_loop()), n + 1)
 
+    def test_both_exchanges_read_backward(self):
+        for phase in (1, 2, 3, 4):
+            bank = CurrencyConverter("M:A:2,B:M:4", phase=phase)
+            self.close(bank.getRate("A", "B"), 0.125 if phase > 1 else None)
+            self.close(bank.getRate("B", "A"), 8.0 if phase > 1 else None)
+            one_way = CurrencyConverter("M:A:2,B:M:4", phase=phase, allow_inverse=False)
+            self.assertIsNone(one_way.getRate("A", "B"))
+
+    def test_opposite_entry_that_arrives_later_replaces_the_inverse(self):
+        for phase in (2, 3, 4):
+            bank = CurrencyConverter("A:B:0.5,B:C:1", phase=phase)
+            self.close(bank.getRate("C", "A"), 2.0)
+            bank.set_rate("B", "A", 1.5)
+            self.close(bank.getRate("B", "A"), 1.5)
+            self.close(bank.getRate("C", "A"), 1.5)
+            self.close(bank.getRate("A", "C"), 0.5)
+
     def test_composed_and_decomposed_codes_differ(self):
         bank = CurrencyConverter([("\u00e9", "B", 2.0)])
-        self.assertIsNone(bank.best_rate("e\u0301", "B"))
+        self.assertIsNone(bank.getRate("e\u0301", "B"))
 
 
 if __name__ == "__main__":

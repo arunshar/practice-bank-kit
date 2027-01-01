@@ -19,7 +19,7 @@ Your design must cover six points:
 5. It survives a category that receives far more clicks than the others.
 6. It supports boards over a past period or over a window that moves with time.
 
-Interviewers expect you to open with one Redis sorted set per category. They then spend the round on the number of categories, the write rate and consistency.
+Interviewers expect you to start with a simple design. They then spend the round on the number of categories, the write rate and consistency.
 
 ## Examples
 

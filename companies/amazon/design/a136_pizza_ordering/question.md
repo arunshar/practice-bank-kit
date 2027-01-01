@@ -49,10 +49,10 @@ Order B: [ {size: M, toppings: {basil, mushroom}} ]
 
 1. Extend the design to many stores. Send each order to the nearest store that still has capacity. Each store must then publish a live `freeCapacity` value.
 2. List every state transition from memory, with its trigger. The suggested path is Placed, Confirmed, Prepping, Baking, Ready, OutForDelivery and Delivered. Cancelled can be reached only from the first three states.
-3. Show how a customer builds a pizza from size, crust, sauce and toppings. The source expects a Builder here, and suggests a Decorator for the price of each topping.
-4. Add promotion codes, dynamic pricing and loyalty discounts without changing the menu classes. The source suggests a `PricingStrategy`.
-5. Support stock, allergen flags and price overrides for each topping. This requires `Topping` to be an entity and not a string.
-6. Show what happens when a station is full. The source suggests a worker pool with a bounded queue.
+3. Show how a customer builds a pizza from size, crust, sauce and toppings.
+4. Add promotion codes, dynamic pricing and loyalty discounts without changing the menu classes.
+5. Support stock, allergen flags and price overrides for each topping.
+6. Show what happens when a station is full.
 
 ## Assumptions
 

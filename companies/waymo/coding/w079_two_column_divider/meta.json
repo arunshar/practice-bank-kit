@@ -1,0 +1,11 @@
+{
+  "id": "w079",
+  "slug": "two_column_divider",
+  "kind": "coding",
+  "title": "Place the divider of a two-column table to make it shortest",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Greedy wrap is monotone in width, so binary search the first position where the left column is no taller than the right, compare it with the position before it, and slide left on ties: O(K log W) time for K words, O(K) space. The sum goal checks only the positions where the left column loses a line, in O(D K log W)."
+}

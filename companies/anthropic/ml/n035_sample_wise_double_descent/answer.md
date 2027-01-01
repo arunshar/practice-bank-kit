@@ -1,6 +1,8 @@
 # n035 answer bank: sample-wise double descent
 
-Every measured number below comes from `experiment.py`, which writes `metrics.json`. The setup has $d = 100$, $\|\beta\|^2 = 1$, $\sigma^2 = 0.25$, 300 trials and seed 0. The ReLU runs in Concept 10 use 100 trials and 1,000 test points per trial. The paper names are recalled from general knowledge, so check each citation before you put it on a slide.
+Every measured number below comes from `experiment.py`, which writes `metrics.json`. The setup has $d = 100$, $\|\beta\|^2 = 1$, $\sigma^2 = 0.25$, 300 trials and seed 0. The ReLU runs in Concept 10 use 100 trials and 1,000 test points per trial. The spectrum runs in Concept 13 use $d = 400$ and 20 trials. The paper names are recalled from general knowledge, so check each citation before you put it on a slide.
+
+**What the source reports:** One candidate succeeded with linear regression, a growing training set and an analysis from random matrix theory. The candidate chose ridge regularization as the fix, and the source calls it the textbook remedy. This answer follows the same path. It adds the ablations, the tuning rule and the limits.
 
 ## The 60-second answer
 
@@ -15,7 +17,7 @@ I fix a linear model with $d$ features and grow the sample count $n$. The test e
 | 1:10 to 1:50 | Split bias from variance, plot the smallest singular value, run the ablations | Figure 2 |
 | 1:50 to 2:30 | Add ridge at fixed, optimal and cross-validated strengths | Figure 3 |
 | 2:30 to 3:10 | Repeat on random ReLU features | Figure 4 |
-| 3:10 to 4:00 | Write the slides, list the limits, rerun everything from a clean start | Notebook and deck |
+| 3:10 to 4:00 | Write the slides, list the limits, rerun everything from a clean start | Slide deck, with the notebook behind it |
 
 **Priority:** If time runs short, cut the ReLU section first. The three required parts must be finished.
 
@@ -86,7 +88,7 @@ $$
 \end{cases}
 $$
 
-The mean is infinite when $|n - d| \le 1$.
+The mean is infinite when $|n - d| \le 1$. Concept 13 derives the same shape from random matrix theory, without the Gaussian assumption.
 
 **Check:** At $n = 50$ the formula gives 0.755, and the run gives a mean of 0.750. At $n = 95$ both are about 5.99. At $n = 120$ the formula gives 1.316, and the run gives 1.363.
 
@@ -176,7 +178,17 @@ $$
 
 **Intuition:** The denominator corrects for how much each point pulls the fit toward itself.
 
-**Limit to state:** The median curve is smooth and close to optimal. The mean curve is not perfectly monotone. It is 0.522 at $n = 80$ and 0.564 at $n = 100$, while optimal ridge has a mean of 0.391 there. A likely cause is that some trials select a very small $\lambda$, which I would check by plotting the selected values.
+**Limit to state:** The median curve is smooth and close to optimal. The mean curve is not perfectly monotone. It is 0.522 at $n = 80$ and 0.564 at $n = 100$, while optimal ridge has a mean of 0.391 there.
+
+**Cause:** A few trials select a very small $\lambda$, so they behave like the unregularized fit. I counted the trials with $\lambda \le 1$ and took the mean of the others.
+
+| $n$ | 20 | 50 | 80 | 90 | 95 | 100 | 105 | 110 | 120 |
+|---|---|---|---|---|---|---|---|---|---|
+| Share of trials with $\lambda \le 1$ | 0.480 | 0.257 | 0.050 | 0.073 | 0.047 | 0.047 | 0.023 | 0.003 | 0.000 |
+| Mean risk, all trials | 0.884 | 0.682 | 0.522 | 0.525 | 0.495 | 0.564 | 0.499 | 0.384 | 0.339 |
+| Mean risk, other trials | 0.902 | 0.673 | 0.506 | 0.463 | 0.438 | 0.416 | 0.400 | 0.382 | 0.339 |
+
+Without those trials the mean falls at every step. Below the peak a small $\lambda$ is less harmful, because the smallest singular value is still large there.
 
 **Next follow-up:** How would you make the selection safer? I would restrict the grid to a sensible lower bound, choose the largest $\lambda$ within one standard error of the best, or average over repeated folds.
 
@@ -224,14 +236,82 @@ $$
 
 ## Concept 12: Experimental design choices
 
-**One breath:** I fix the model, nest the datasets, share the draws between methods, and compare with exact theory.
+**One breath:** The task leaves the model class, the scaling axis and the metric to me. I fix the model, nest the datasets, share the draws between methods, and compare with exact theory.
 
-- **Metric:** For $x \sim \mathcal{N}(0, I)$ the excess risk is $\|\hat\beta - \beta\|^2$, so no test set is needed and there is no test sampling error.
+- **Model class:** I want the smallest model that shows the effect and has a theory. Linear regression has a closed-form solution, so there is no optimizer, learning rate or stopping time to blame for the peak. The cost is that it says little about learned features, and the ReLU run covers part of that gap.
+- **Scaling axis:** I grow the sample count $n$ and hold $d$ fixed, because the task names that axis. Growing $d$ at a fixed $n$ moves the same ratio $d/n$, but it also changes the model and the target.
+- **Metric:** I use squared error on fresh inputs, because the theory predicts it directly. Training error is 0 for every $n \le d$, so it cannot show the peak. For $x \sim \mathcal{N}(0, I)$ the excess risk is $\|\hat\beta - \beta\|^2$, so no test set is needed and there is no test sampling error.
 - **Median and mean:** The mean at $n = 100$ came out near 419,000 in this run. That number is meaningless, because the true mean is infinite. I plot the median with quantile bands on a log axis.
 - **Grid:** I place more points close to $n = d$, because a coarse grid can miss the peak.
 - **Pairing:** Every method sees the same data in a trial, so differences between methods are less noisy.
 
 **Next follow-up:** Why is the mean infinite at $n = d$? The smallest singular value of a square Gaussian matrix has positive density at zero, and $\int_0 s^{-2}\,ds$ diverges.
+
+## Concept 13: The random matrix theory view
+
+**One breath:** Random matrix theory predicts all the eigenvalues of $X^\top X / n$ from the single ratio $\gamma = d/n$. At $\gamma = 1$ the lower edge of that range reaches zero, and the variance of least squares goes to infinity.
+
+**Math:** Let the entries of $X$ be independent with mean 0, variance 1 and a finite fourth moment. Let $n$ and $d$ grow with $d/n \to \gamma$. The Marchenko-Pastur law says that the nonzero eigenvalues of $X^\top X / n$ fill the interval
+
+$$
+\big[(1 - \sqrt\gamma)^2,\ (1 + \sqrt\gamma)^2\big].
+$$
+
+The variance of the minimum-norm fit is $\frac{\sigma^2}{n}\sum_i 1/\mu_i$, where $\mu_i$ are those eigenvalues. Averaging $1/\mu$ over the law gives the limits
+
+$$
+\text{variance} \to
+\begin{cases}
+\sigma^2 \dfrac{\gamma}{1 - \gamma}, & \gamma < 1, \\[2ex]
+\sigma^2 \dfrac{1}{\gamma - 1}, & \gamma > 1,
+\end{cases}
+\qquad
+\text{bias} \to
+\begin{cases}
+0, & \gamma < 1, \\[1ex]
+\|\beta\|^2 \left(1 - \dfrac{1}{\gamma}\right), & \gamma > 1.
+\end{cases}
+$$
+
+**Ridge:** Write the penalty as $n\lambda\|\beta\|^2$. The tool is the average $m(\lambda) = \frac{1}{d}\mathbb{E}\,\mathrm{tr}(X^\top X/n + \lambda I)^{-1}$. In the limit it solves the quadratic equation
+
+$$
+\gamma\lambda\, m^2 + (1 - \gamma + \lambda)\, m - 1 = 0 .
+$$
+
+At the best strength $\lambda^\star = \gamma\sigma^2/\|\beta\|^2$, the risk of ridge is $\sigma^2\gamma\, m(\lambda^\star)$. This value is finite at $\gamma = 1$. There, $m$ grows only like $1/\sqrt\lambda$ as $\lambda$ goes to 0, so any fixed positive $\lambda$ removes the infinity.
+
+**Check of the spectrum:** The run uses $d = 400$.
+
+| $n$ | $\gamma$ | Smallest eigenvalue, run and edge | Largest eigenvalue, run and edge | $\frac1n\sum_i 1/\mu_i$, run and limit |
+|---|---|---|---|---|
+| 800 | 0.5 | 0.090 and 0.086 | 2.878 and 2.914 | 1.001 and 1.000 |
+| 500 | 0.8 | 0.012 and 0.011 | 3.536 and 3.589 | 4.051 and 4.000 |
+| 320 | 1.25 | 0.015 and 0.014 | 4.393 and 4.486 | 4.063 and 4.000 |
+| 200 | 2 | 0.185 and 0.172 | 5.705 and 5.828 | 1.002 and 1.000 |
+
+**Check of the ridge risk:** The main setup has $d = 100$, so it is a finite test of the limit formula. The formula gives 0.640 at $n = 50$, 0.390 at $n = 100$ and 0.175 at $n = 200$. The mean over 300 trials is 0.644, 0.391 and 0.174.
+
+**Intuition:** The data has the same variance in every direction, but a finite sample does not show that. When $n$ is close to $d$, the sample covariance has directions with almost no spread. Least squares reads those directions as certain and divides by almost zero.
+
+**Next follow-up:** What does this add to the exact Gaussian formula? The limit does not depend on the exact distribution of the entries, so it also covers features such as random signs. The exact formula holds at finite $n$, but only for Gaussian data. For features with a general covariance matrix, the same method gives an equation that has to be solved numerically.
+
+**Primers to read:** I recall three papers on this exact topic. Hastie, Montanari, Rosset and Tibshirani wrote "Surprises in High-Dimensional Ridgeless Least Squares Interpolation". Nakkiran wrote "More Data Can Hurt for Linear Regression: Sample-wise Double Descent". Nakkiran, Venkat, Kakade and Ma wrote "Optimal Regularization Can Mitigate Double Descent". Check the titles and the formulas before you cite them.
+
+## If the phenomenon changes
+
+The source expects the topic to change, so practice the format as well as this example.
+
+| Step | Question to answer | Double descent example |
+|---|---|---|
+| Define | What plot would convince a skeptic that the effect exists? | Test error against $n$, with a clear peak |
+| Shrink | What is the smallest model that shows it? | Linear regression with $d = 100$ |
+| Predict | What does the theory say before the run? | A peak at $n = d$, and its height on both sides |
+| Cause | Which ingredient can I remove so that the effect goes away? | The label noise, or the small singular values |
+| Fix | What change follows from the cause? | A penalty that limits the small directions |
+| Bound | Where does the claim stop? | Trained networks and other feature distributions |
+
+**Practice before the interview:** Read one primer on random matrix theory for linear regression with more features than samples. Then run the experiment once from a blank notebook, plot the peak on synthetic data, and add the ridge curve that smooths it.
 
 ## Slide outline
 
@@ -242,12 +322,16 @@ $$
 5. Show the ReLU feature result and the point where the linear theory stops.
 6. List the limits and the next experiments.
 
+The live review is built around the deck, so each slide needs one claim in its title and one figure or formula that supports it. Keep the notebook open for questions about the code.
+
 ## Answers to the remaining follow-ups
 
 - **Why is the peak at $n = d$?** The number of constraints equals the number of free weights there. The smallest singular value of a Gaussian matrix is about $|\sqrt{n} - \sqrt{d}|$, and it drops to the order of $1/\sqrt{d}$ at equality.
 - **Why does more data hurt?** The data is not the problem. The estimator treats every noisy label as exact, and near the threshold this rule is most expensive.
 - **What about language models?** I would not claim a sample-wise peak without a measurement. Large models usually train with early stopping, weight decay and far from exact fitting, and all of these soften a peak.
-- **What would four more hours add?** I would train a small network end to end with label noise, run the toy autoencoder, test non-isotropic features, and plot the $\lambda$ values that leave-one-out selects.
+- **How did I choose the model, the axis and the metric?** The task fixes only the effect. I took the smallest model with an exact theory, the axis that the task names, and a metric that the theory predicts. Concept 12 gives the cost of each choice.
+- **What if the features are not Gaussian?** The limit in Concept 13 needs independent entries with variance 1 and a finite fourth moment, and it does not need a bell curve. Correlated features change the curve, but the smallest singular value still falls toward zero near $n = d$, so I expect the peak to stay there. I have not run that case.
+- **What would four more hours add?** I would train a small network end to end with label noise, run the toy autoencoder, test non-isotropic features, and repeat the sweep with a lower bound on the $\lambda$ grid.
 
 ## Common mistakes
 
@@ -278,4 +362,7 @@ $$
 17. **How is early stopping related to ridge?** Both shrink weak directions, with $\lambda \approx 1/(\eta t)$.
 18. **What is benign overfitting?** It is interpolation of noisy labels with little harm to test error. It needs many weak directions that absorb the noise.
 19. **Would dropout help?** It can. In linear regression, dropout on the inputs acts on average like a scaled ridge penalty.
-20. **What is the one-line lesson?** More data is safe when the regularization is tuned to the noise.
+20. **What is the one-line lesson?** In this setup, more data is safe when the regularization is tuned to the noise.
+21. **What does the Marchenko-Pastur law give you?** It gives the spread of the eigenvalues of $X^\top X/n$ from the ratio $d/n$ alone.
+22. **What happens to its lower edge at $d = n$?** The edge $(1 - \sqrt{\gamma})^2$ is 0 there.
+23. **What did the source report as the fix?** It reported ridge regularization.

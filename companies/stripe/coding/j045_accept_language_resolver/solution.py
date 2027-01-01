@@ -2,13 +2,11 @@
 
 Public entry points:
 
-parse_header     reads a header into a list of Preference values
-match_exact      Part 1
-match_prefix     Part 2
-match_wildcard   Part 3
-match_quality    Part 4, with a switch for the refused-last variant
-best_language    picks one language to serve (variant)
-lookup_language  picks one language and may shorten the client's tag (variant)
+parse_header           reads a header into a list of Preference values
+parse_accept_language  Parts 1 to 4, with a switch for Variant 1
+match_quality          Variant 2, which follows the HTTP rules more closely
+best_language          Variant 3, which picks one language to serve
+lookup_language        Variant 4, which may shorten the client's tag
 """
 
 from __future__ import annotations
@@ -60,44 +58,59 @@ def parse_header(header: str) -> list[Preference]:
     return preferences
 
 
-def match_exact(header: str, supported: Sequence[str]) -> list[str]:
-    """Part 1: return the supported languages that the header names in full, in header order.
+def parse_accept_language(
+    accept_header: str,
+    supported_languages: Sequence[str],
+    part: int = 4,
+    drop_refused: bool = False,
+) -> list[str]:
+    """Return the supported languages that the header accepts, most wanted first.
 
-    Raise ValueError when the header has a parameter or any tag is malformed.
+    The part (1 to 4) says which rules are in force, and the default has all of them.
+    A language of score 0 is last in Part 4. With drop_refused=True it is left out.
+    Raise ValueError for a malformed header or server tag, for a score before Part 4,
+    and for a part outside 1 to 4.
     """
-    spelling = {tag.lower(): tag for tag in _clean_supported(supported)}
-    wanted = dict.fromkeys(p.tag for p in _parse_plain(header))  # drops repeats, keeps order
-    return [spelling[tag] for tag in wanted if tag in spelling]
-
-
-def match_prefix(header: str, supported: Sequence[str]) -> list[str]:
-    """Part 2: like Part 1, but an entry also matches every longer tag that extends it at a hyphen.
-
-    Return the matches in header order, then in server order. Each language appears once.
-    Raise ValueError when the header has a parameter or any tag is malformed.
-    """
-    return _rank([p for p in _parse_plain(header) if p.tag != "*"], supported)
-
-
-def match_wildcard(header: str, supported: Sequence[str]) -> list[str]:
-    """Part 3: like Part 2, but the entry "*" matches every supported language.
-
-    Raise ValueError when the header has a parameter or any tag is malformed.
-    """
-    return _rank(_parse_plain(header), supported)
+    if part not in (1, 2, 3, 4):
+        raise ValueError(f"part must be 1 to 4, got {part!r}")
+    if part < 4 and isinstance(accept_header, str) and ";" in accept_header:
+        raise ValueError("scores are only allowed in Part 4")
+    entries = _first_entries(parse_header(accept_header))
+    ranked: list[tuple[int, int, int, int, str]] = []
+    for order, language in enumerate(_clean_supported(supported_languages)):
+        # Only these header entries can match, from the most specific to the least specific.
+        tag = language.lower()
+        names = [tag]
+        if part >= 2 and "-" in tag:
+            names.append(tag.partition("-")[0])
+        if part >= 3:
+            names.append("*")
+        hits = [(name, *entries[name]) for name in names if name in entries]
+        if not hits:
+            continue
+        if part == 4:
+            _, quality, position = hits[0]
+            if quality > 0 or not drop_refused:
+                ranked.append((-quality, position, 0, order, language))
+        else:
+            # The first matching entry places the language, and an exact match leads there.
+            name, _, position = min(hits, key=lambda hit: hit[2])
+            ranked.append((0, position, int(name != tag), order, language))
+    return [language for *_, language in sorted(ranked)]
 
 
 def match_quality(header: str, supported: Sequence[str], keep_refused: bool = False) -> list[str]:
-    """Part 4: return the acceptable languages from the highest quality to the lowest.
+    """Variant 2: return the acceptable languages from the highest quality to the lowest.
 
-    A language whose quality is 0 is left out. When keep_refused is True, it goes to the end.
+    An entry matches a server tag that equals it or extends it at a hyphen. A language whose
+    quality is 0 is left out. When keep_refused is True, it goes to the end.
     Raise ValueError when the header or a supported tag is malformed.
     """
     return _rank(parse_header(header), supported, keep_refused)
 
 
 def best_language(header: Optional[str], supported: Sequence[str], default: str) -> str:
-    """Return the first language of Part 4, or the default when there is none.
+    """Return the first language of Variant 2, or the default when there is none.
 
     A header that is None, empty or malformed also gives the default.
     Raise ValueError when a supported tag is malformed or the default is not supported.
@@ -116,7 +129,7 @@ def lookup_language(header: Optional[str], supported: Sequence[str], default: st
     Header entries are tried from the highest quality down, and ties keep header order.
     Only the first of repeated entries counts.
     Each tag loses one trailing subtag at a time, and a one-character subtag at the new end
-    goes with it. "*" and entries of quality 0 are skipped. A language that Part 4 refuses is
+    goes with it. "*" and entries of quality 0 are skipped. A language that Variant 2 refuses is
     never chosen by a tag. The default covers every other case, as in best_language.
     Raise ValueError when a supported tag is malformed or the default is not supported.
     """
@@ -148,13 +161,6 @@ def lookup_language(header: Optional[str], supported: Sequence[str], default: st
 # ---------------------------------------------------------------------------
 # Shared core
 # ---------------------------------------------------------------------------
-
-
-def _parse_plain(header: str) -> list[Preference]:
-    """Parse a header of Parts 1 to 3, where parameters do not exist yet."""
-    if isinstance(header, str) and ";" in header:
-        raise ValueError("parameters are only allowed from Part 4 on")
-    return parse_header(header)
 
 
 def _clean_supported(supported: Iterable[str]) -> list[str]:
@@ -208,7 +214,10 @@ def _score(tag: str, entries: dict[str, tuple[int, int]]) -> Optional[tuple[int,
 def _rank(
     preferences: Iterable[Preference], supported: Sequence[str], keep_refused: bool = False
 ) -> list[str]:
-    """Order the matched server tags by quality, then header position, then server order."""
+    """Order the matched server tags by quality, then header position, then server order.
+
+    The position is the earliest matching entry that has the same quality as the language.
+    """
     entries = _first_entries(preferences)
     scored: list[tuple[int, int, str]] = []
     for tag in _clean_supported(supported):

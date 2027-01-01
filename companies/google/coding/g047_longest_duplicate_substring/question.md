@@ -23,11 +23,11 @@ The source is a reported Google interview (Oct 2026). The prompt was short, but 
 
 ## Follow-ups
 
-1. Why is binary search on the length valid here?
+1. Which property of the problem does your method rely on, and why does it hold?
 2. What target complexity should you state before coding, and what plan reaches it?
-3. How do you handle hash collisions, and what are the chances of a false match?
-4. How would you test the rolling-hash check on its own before you combine it with the binary search?
-5. Can you solve it without hashing, with a deterministic method?
+3. Can your method ever report a false match? If it can, how likely is that, and how do you prevent it?
+4. How would you test the main helper step on its own before you combine the parts?
+5. Can you give a deterministic method with a worst-case time guarantee?
 6. What is the cost of the quadratic baseline, and why is it too slow for large inputs?
 
 ## Assumptions

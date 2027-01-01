@@ -88,7 +88,7 @@ Tue 09:01  C requested        allowed, only Mon 21:00 is inside the window
 - **Scale:** We assume 40 million daily and 100 million monthly ad viewers. A live event sets the peak at about 333,000 decisions per second.
 - **Latency:** The 50 ms P99 covers the whole ad decision. Capping gets at most 15 ms of it.
 - **Window:** All windows roll. "1 day" and "24 hours" mean the same thing.
-- **What counts:** An ad counts when playback of it starts. An ad that was chosen but not yet shown holds a reservation, which counts until it is confirmed, released or expired.
+- **What counts:** An ad counts when playback of it starts.
 - **Accuracy:** Normal caps may be exceeded by fewer than 1 in 1,000 impressions. Strict caps prefer not to show the ad when the system is unsure.
 - **"Exactly one":** We read this as at most one. No system can force a member to stay and watch, so it cannot promise exactly one.
 - **Ambiguity without ad tech experience:** One commenter asked about this and no answer is shown. Our choice is to define the four levels and the word impression aloud, state defaults, and confirm them before drawing.

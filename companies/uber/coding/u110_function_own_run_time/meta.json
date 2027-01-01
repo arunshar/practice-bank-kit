@@ -1,0 +1,11 @@
+{
+  "id": "u110",
+  "slug": "function_own_run_time",
+  "kind": "coding",
+  "title": "Time each function spends running, from start and end logs",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a stack of open function ids and charge the time between neighboring log lines to the top of the stack, where an end at t counts as instant t + 1: O(n + L) time for L lines and O(n + d) space for call depth d."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w075",
+  "slug": "quadratic_transform_sorted",
+  "kind": "coding",
+  "title": "Sort a sorted array after a quadratic transform",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers from both ends, filling from the back when a >= 0 and from the front when a < 0: O(n) time and O(n) space; the k smallest values take O(log n + k)."
+}

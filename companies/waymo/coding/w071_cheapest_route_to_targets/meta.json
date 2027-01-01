@@ -1,0 +1,11 @@
+{
+  "id": "w071",
+  "slug": "cheapest_route_to_targets",
+  "kind": "coding",
+  "title": "Shortest distance from one source to a set of target nodes",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Dijkstra with a min-heap that skips old entries and stops after the last missing target: O(q + V + E log(E + 1)) expected time and O(q + V + E) space for q targets."
+}

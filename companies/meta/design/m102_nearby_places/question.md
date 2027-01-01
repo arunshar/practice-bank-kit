@@ -90,5 +90,5 @@ The source leaves the points below open. Each choice is ours.
 9. **Visits:** A visit label exists only for users who opted in to location history. We assume 20 percent of users did.
 10. **Location privacy:** The service uses precise location to answer the request and does not keep it in long-term logs.
 11. **Freshness:** Opening status is checked on every response. A closure or removal reaches results within 1 minute, and ordinary edits arrive within 5 minutes.
-12. **A/B unit:** The source notes suggest mobile session length as the randomization unit. Session length is an outcome that the treatment can change, so it cannot be a unit. This bank randomizes by user and reports session length as a secondary metric.
+12. **A/B unit:** The source notes suggest mobile session length as the randomization unit. Decide whether to accept that choice, and defend your answer.
 13. **Out of scope:** Paid placement, reservations, turn-by-turn navigation and notifications are left out.

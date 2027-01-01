@@ -54,7 +54,7 @@ The time is also the best possible in the worst case. Take $Q = 1$ and let every
 
 1. "I will confirm three rules first: the list is oldest first, a short stock ships partially, and unused batches are not printed."
 2. "The policy forces the answer. Each batch gives the smaller of what it has and what the order still needs."
-3. "So I make one pass with a single counter. It takes $O(N)$ time and constant extra memory, and I cannot skip batches in the worst case."
+3. "So I make one pass with a single counter. It takes $O(N)$ time. The loop needs constant memory beyond the output, and the check for repeated ids adds a set of size $O(N)$. I cannot skip batches in the worst case."
 4. Write the function on plain data first, and add the parsing and printing as a thin layer around it.
 5. Run the example by hand: 12 takes 5 from A and 7 from B. Then test an exact fit, a zero batch, a zero order and a shortage.
 6. "If orders keep arriving, I would hold the batches in a queue, and with several servers I would do the update in one transaction."

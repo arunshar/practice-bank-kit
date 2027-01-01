@@ -1,6 +1,6 @@
 # m030 AI review card
 
-**Task:** You get a tree and must find the longest walk between two of its nodes that never visits a node twice. The module has four functions. One takes the root of a binary tree and returns the length in links. One takes a list of undirected edges and returns the length. One takes the same list and returns the labels along such a path. The last one takes weighted edges and returns the largest sum of weights. The full statement, with the constraints and assumptions, is in [question.md](question.md).
+**Task:** You get a tree and must find the longest walk between two of its nodes that never visits a node twice. The module has six functions. One takes the root of a binary tree and returns the length in links. One does the same for a tree with child lists. One takes a binary search tree and returns the longest path whose values are sorted. One takes a list of undirected edges and returns the length. One takes the same list and returns the labels along such a path. The last one takes weighted edges and returns the largest sum of weights. The full statement, with the constraints and assumptions, is in [question.md](question.md).
 
 **Situation:** An AI assistant wrote [ai_candidate.py](ai_candidate.py). Nobody has reviewed it yet. You decide whether it can ship.
 
@@ -10,7 +10,7 @@
 2. Find the problems.
 3. Prove each problem with a failing input, the output that the code gives, and the output that is expected.
 4. Fix each problem in `ai_candidate.py` with the smallest change that you can defend.
-5. Say which tests were missing, and write them if time allows.
+5. For each problem, name the test that fails, and write one more test that would catch it from a different input.
 
 Speak your reasoning out loud, as you would with an interviewer. A passing test suite does not prove that the code is correct, so keep reading after the tests turn green.
 

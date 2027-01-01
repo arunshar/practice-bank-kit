@@ -32,7 +32,7 @@ Two neighboring splitters are at most $m/p + 1$ samples apart, and $sm \le N$. A
 
 **Why it is optimal:** I claim this for the model in which values are opaque, so a value reaches another node only when it is sent.
 
-- **Traffic:** Take an input in which no node starts with a value that belongs on it, such as sorted shards rotated by one node. All $N$ values must then cross the network. The exchange sends each value at most once, so it matches this bound. For randomly placed values in equal shards, an average of $(1 - 1/p)N$ values must move.
+- **Traffic:** Take an input in which no node can keep any of its starting values within the size limit. One example is equal sorted shards moved by $p/2$ nodes, for an even $p \ge 6$ and $N$ much larger than $p$. All $N$ values must then cross the network. The exchange sends each value at most once, so it matches this bound. For randomly placed values in equal shards, an average of $(1 - 1/p)N$ values must move.
 - **Extra traffic:** There are fewer than $8p^2$ samples, because $s = 1$ implies $N < 8p^2$ and otherwise $s > N/(8p^2)$. The overhead is $O(p^2)$ numbers, which is small when $N$ is much larger than $p^2$.
 - **Computing:** Comparison sorting needs $\Omega(N \log N)$ comparisons in total, so some node does at least $\Omega((N/p) \log N)$. With equal starting shards, each node spends $O((N/p)\log(N/p))$ on sorting and $O((N/p) \log p)$ on merging. Their sum is $O((N/p) \log N)$.
 
@@ -45,7 +45,7 @@ I ran both versions on 10 nodes with 4,000 random values each, with five random 
 | `gather_sort` | $O(N \log N)$ on node 0 | about $2N$ |
 | `distributed_sort`, `sort_records` | $O(n \log n + p \log n + (N/p) \log p)$, plus $O(p^2 \log p)$ on node 0 | at most $n + 1.375N/p + 1$, plus the samples and splitters |
 | `exact_sort` | the same, plus $O(N/p + p)$ | the same, plus at most $O(N/p)$ |
-| `is_globally_sorted` | $O(N/p)$, plus $O(p)$ on node 0 | $O(1)$, and $O(p)$ on node 0 |
+| `is_globally_sorted` | $O(n)$ for the shards that it is given, plus $O(p)$ on node 0 | $O(1)$, and $O(p)$ on node 0 |
 | `external_sort` | $O(N \log N)$ | none |
 
 The samples and splitters add $O(p^2)$ numbers on node 0. A node that starts with a share $n/N$ of the data sends about that share of the samples, so this part is $O(p)$ for equal shards and $O(p^2)$ for a node that starts with nearly everything.
@@ -62,7 +62,7 @@ Memory is $O(n + N/p)$ values on each node, plus $O(p^2)$ samples on node 0.
 **Follow-ups:**
 
 1. **How much data must cross:** For opaque values, up to $N$ values in the worst case and $(1 - 1/p)N$ on average for random placement. Sample sort adds only the samples and the splitters. Compression helps in practice, because each part is sorted and neighboring integers have small gaps.
-2. **Half of the values are equal:** If I cut by value alone, one node gets all of them, which is $N/2$ values. With triples, the run is split over several nodes and the bound of $1.375N/p$ still holds. If the caller needs all equal keys on one node, as in a group-by, then this limit cannot hold. I would combine counts locally before the exchange.
+2. **Half of the values are equal:** If I cut by value alone, one node gets all of them, which is $N/2$ values. With triples, the run is split over several nodes and the bound of $1.375N/p + 1$ still holds. If the caller needs all equal keys on one node, as in a group-by, then this limit cannot hold. I would combine counts locally before the exchange.
 3. **1,000 or 10,000 nodes:** Up to $8p^2$ samples at node 0 become the problem, which is 8 million at 1,000 nodes. I would use random samples of about $O(p \log N)$ in total, which gives balance with high probability, or refine the splitters in rounds with histograms. The broadcast should use a tree. The exchange sends $p^2$ messages, so I would sort in two levels: first between groups of about $\sqrt{p}$ nodes, then inside each group. Each value then travels twice, but each node sends far fewer messages.
 4. **Slow or failed nodes:** I would save the splitters and each sorted part to replicated storage. The parts are then a fixed function of the input and the splitters, so another node can redo one part without a full restart. For a slow node, I would start a second copy of its task and keep the first result. The cost is more disk writing.
 5. **`send` blocks:** The exchange can then deadlock, because every node sends before it receives. I would use a combined send and receive call, or receive on a background thread. A schedule of pairs also works, where the lower id sends first in each pair. The gather and the broadcast are safe, because node 0 only receives in one and only sends in the other.

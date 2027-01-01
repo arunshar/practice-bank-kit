@@ -191,7 +191,7 @@ This is the question that separates strong answers, so I raise it before the int
 
 - Each label key has at most 10,000 values per metric, and each metric has at most 100,000 active series.
 - Each tenant has a total quota for active series and for new series per minute.
-- The storage shard enforces the limit, because it knows which series already exist. Each shard gets an equal part of the global limit.
+- The storage shard enforces the series limits, because it knows which series already exist. Each shard that serves the tenant gets an equal part of each series limit, which works because the hash spreads series almost evenly. The label value limit cannot be split this way, because one value can appear on many shards. For that limit, the control plane merges the gateway sketches described below and tells the shards to refuse new series that use a label over the cap. This check is approximate and acts after a short delay.
 - Existing series continue to work after a breach. Only new series are rejected. The gateway has already acknowledged the batch by then, so the write response cannot show this. The shard counts the rejected samples and reports the metric and the label at fault to the owner.
 
 **How to detect it early:** The gateways keep a HyperLogLog sketch for each metric and label key. With 4,096 registers, the standard error is about 1.6 percent. A report shows the owner the labels that grow fastest.

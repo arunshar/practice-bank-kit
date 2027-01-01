@@ -53,7 +53,7 @@ The growing classes use raw memory with placement `new`. An empty cell therefore
 
 **Follow-ups:**
 
-1. *How would you improve the design?* I would improve it in steps and name the cost that each step removes. The ring removes shifting. Doubling removes the fixed limit. Shrinking at a quarter gives memory back after a burst. Linked blocks remove copying and the short time when two large arrays exist together. The spare block removes repeated allocation. A power-of-two capacity also lets a bit mask replace the modulo, and the C++ ring does this.
+1. *How would you improve the design?* I would improve it in steps and name the cost that each step removes. The ring removes shifting. Doubling removes the fixed limit. Shrinking at a quarter gives memory back after a burst. Linked blocks remove copying and the short time when two large arrays exist together. The spare block removes repeated allocation. A power-of-two capacity also lets a bit mask replace the modulo, and the growing C++ ring `RingQueue` does this.
 
 2. *How do you avoid moving storage often without wasting space overall?* Linked fixed-size blocks answer both parts. No element ever moves, and the idle space is limited by the block size and not by the queue length. Take 1,000 elements as an example. The ring with a minimum of 4 has either 1,024 or 2,048 cells, so 24 or 1,048 are empty. With $B = 64$, the block queue holds at most 17 blocks in the chain and one spare. That is 1,152 cells, so at most 152 are idle. The ring still has two advantages, which are simpler code and one contiguous array. I would keep the ring when copying is cheap and the size is stable. I would choose blocks when the elements are large, the size changes a lot, or peak memory matters.
 

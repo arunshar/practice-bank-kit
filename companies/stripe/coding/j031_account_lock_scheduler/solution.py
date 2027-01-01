@@ -3,229 +3,376 @@
 from __future__ import annotations
 
 import heapq
+import math
 from collections import OrderedDict
-from typing import Iterable
+from typing import Hashable, Iterable, Mapping, Union
+
+AccountId = Union[int, str]
 
 
-def _check_time(value: int, name: str, smallest: int = 0) -> None:
+def _check_int(value: object, name: str, smallest: int = 0) -> None:
     # bool is a subclass of int, so compare the exact type.
     if type(value) is not int or value < smallest:
-        raise ValueError(f"{name} must be an integer of {smallest} or more")
+        raise ValueError(f"{name} must be an integer of {smallest} or more: {value!r}")
 
 
-def _check_new_id(account_id: str, known: Iterable[str]) -> None:
-    if not isinstance(account_id, str) or not account_id.strip():
-        raise ValueError("an account id must be a string with a visible character")
-    if account_id in known:
-        raise ValueError(f"account {account_id!r} was already added")
+def _starting_locks(
+    accounts: Iterable[AccountId], locked_until: Mapping[AccountId, int] | None
+) -> OrderedDict[AccountId, int]:
+    """Return the end of each account's lock, in the order of the account list."""
+    given = {} if locked_until is None else dict(locked_until)
+    result: OrderedDict[AccountId, int] = OrderedDict()
+    for account_id in accounts:
+        # The exact types keep out bool, and a float that is equal to an int.
+        blank = type(account_id) is str and not account_id.strip()
+        if type(account_id) not in (int, str) or blank:
+            raise ValueError(f"bad account id: {account_id!r}")
+        if account_id in result:
+            raise ValueError(f"repeated account id: {account_id!r}")
+        until = given.pop(account_id, 0)
+        _check_int(until, "the end of a lock")
+        result[account_id] = until
+    if given:
+        raise ValueError(f"locks for unknown accounts: {list(given)!r}")
+    return result
 
 
 class AccountScheduler:
-    """Tracks which accounts are locked, until when, and which to use next.
+    """Tracks which accounts are locked, until when, and which one to use next.
 
-    A lock ends at its end time, so the account is free at that time.
-    Bad input, an unknown account, or a `now` that goes back raises ValueError.
+    An account is available at t when its lock ends at t or earlier.
+    Bad input or an unknown account raises ValueError and changes nothing.
     """
 
-    def __init__(self, accounts: Iterable[str] = ()) -> None:
-        """Start with the given accounts, all unlocked and unused."""
-        self._until: dict[str, int] = {}  # end of the latest lock, 0 if none
-        # Sort key for the pick: (0, n) for unused and (1, n) for used accounts.
-        self._rank: dict[str, tuple[int, int]] = {}
-        self._counter = 0
-        self._clock = 0  # largest `now` seen so far
+    def __init__(
+        self,
+        accounts: Iterable[AccountId],
+        locked_until: Mapping[AccountId, int] | None = None,
+    ) -> None:
+        """Start with the given accounts. One that is not in locked_until is unlocked."""
+        # Invariant: the keys are in use order. Accounts that were never used come
+        # first, in list order, and the most recently used account is the last key.
+        self._until = _starting_locks(accounts, locked_until)
+        self._time = 0  # the t of the latest query
 
-        # Both heaps may hold outdated entries. The two dictionaries above are
-        # the truth, and an entry is checked against them when it reaches the top.
-        self._ready: list[tuple[tuple[int, int], str]] = []
-        self._waiting: list[tuple[int, str]] = []
-        for account_id in accounts:
-            self.add_account(account_id)
+    # Base problem.
 
-    def add_account(self, account_id: str) -> None:
-        """Add one unlocked, unused account."""
-        _check_new_id(account_id, self._until)
-        self._until[account_id] = 0
-        self._rank[account_id] = (0, self._next_number())
-        heapq.heappush(self._ready, (self._rank[account_id], account_id))
-
-    # Step 1: track the locks.
-
-    def lock(self, account_id: str, until: int) -> None:
-        """Set the end of the account's lock to `until`, replacing any earlier end."""
+    def is_available(self, account_id: AccountId, t: int) -> bool:
+        """Return True when the account has no lock at t. This also sets the current time."""
         self._check_known(account_id)
-        _check_time(until, "until")
-        self._set_until(account_id, until)
+        _check_int(t, "t")
+        self._set_time(t)
+        return self._until[account_id] <= t
 
-    def is_locked(self, account_id: str, now: int) -> bool:
-        """Return True when the account is locked at `now`."""
-        self._check_known(account_id)
-        self._advance(now)
-        return now < self._until[account_id]
+    # Follow-ups 1 and 2.
 
-    def locked_accounts(self, now: int) -> dict[str, int]:
-        """Return the end time of every account that is locked at `now`."""
-        self._advance(now)
-        return {a: until for a, until in self._until.items() if now < until}
+    def acquire(
+        self, account_id: AccountId | None = None, duration: int | None = None
+    ) -> AccountId | None:
+        """Lock an account from the current time for duration, and return its id.
 
-    # Step 2: acquire a named account.
-
-    def acquire(self, account_id: str, now: int, duration: int) -> bool:
-        """Lock a free account until `now + duration` and return True.
-
-        Return False and change no lock when the account is locked at `now`.
+        Without an account_id, take the available account with the oldest last use.
+        Return None and change nothing when no suitable account is available.
         """
-        self._check_known(account_id)
-        _check_time(duration, "duration", smallest=1)
-        self._advance(now)
-        if now < self._until[account_id]:
-            return False
-        self._use(account_id, now + duration)
-        return True
-
-    # Step 3: pick the account automatically.
-
-    def acquire_any(self, now: int, duration: int) -> str | None:
-        """Lock the free account with the oldest last use and return its id.
-
-        Unused accounts come first, in the order they were added.
-        Return None when no account is free at `now`.
-        """
-        _check_time(duration, "duration", smallest=1)
-        self._advance(now)
-        account_id = self._oldest_free()
-        if account_id is not None:
-            self._use(account_id, now + duration)
+        _check_int(duration, "duration", smallest=1)
+        if account_id is None:
+            account_id = self._oldest_available()
+            if account_id is None:
+                return None
+        else:
+            self._check_known(account_id)
+            if self._until[account_id] > self._time:
+                return None
+        self._record_use(account_id, self._time + duration)
         return account_id
 
-    # Variants 1 and 2.
+    # Variant 3.
 
-    def release(self, account_id: str, now: int) -> bool:
-        """Free a locked account at `now`. Return False when it is already free."""
-        if not self.is_locked(account_id, now):
+    def release(self, account_id: AccountId) -> bool:
+        """End the account's lock at the current time. Return False if it is available."""
+        self._check_known(account_id)
+        if self._until[account_id] <= self._time:
             return False
-        self._set_until(account_id, now)
+        self._change_end(account_id, self._time)
         return True
 
-    def next_free_time(self, now: int) -> int | None:
-        """Return the earliest time from `now` on at which some account is free.
+    def locked_accounts(self) -> dict[AccountId, int]:
+        """Return the end of the lock of every account that is locked at the current time."""
+        return {a: until for a, until in self._until.items() if until > self._time}
+
+    def next_free_time(self) -> int | None:
+        """Return the earliest time, now or later, at which some account is available.
 
         Return None when there are no accounts.
         """
-        self._advance(now)
         if not self._until:
             return None
-        if self._oldest_free() is not None:
-            return now
-        # Every account is locked, so each one has a current entry in _waiting.
-        while self._waiting[0][0] != self._until[self._waiting[0][1]]:
-            heapq.heappop(self._waiting)
-        return self._waiting[0][0]
+        return max(self._time, min(self._until.values()))
 
-    # Helpers.
+    # Helpers. The subclasses below replace some of them.
 
-    def _next_number(self) -> int:
-        self._counter += 1
-        return self._counter
+    def _check_known(self, account_id: object) -> None:
+        # The type check comes first, because True == 1 and 1.0 == 1 in a dict.
+        if type(account_id) not in (int, str) or account_id not in self._until:
+            raise ValueError(f"unknown account: {account_id!r}")
 
-    def _check_known(self, account_id: str) -> None:
-        if not isinstance(account_id, str) or account_id not in self._until:
-            raise ValueError(f"unknown account {account_id!r}")
+    def _set_time(self, t: int) -> None:
+        self._time = t
 
-    def _advance(self, now: int) -> None:
-        _check_time(now, "now")
-        if now < self._clock:
-            raise ValueError("now must not go back")
-        self._clock = now
-
-    def _use(self, account_id: str, until: int) -> None:
-        self._rank[account_id] = (1, self._next_number())
-        self._set_until(account_id, until)
-
-    def _set_until(self, account_id: str, until: int) -> None:
-        self._until[account_id] = until
-        heapq.heappush(self._waiting, (until, account_id))
-        if len(self._ready) + len(self._waiting) > 4 * len(self._until) + 16:
-            self._rebuild()
-
-    def _oldest_free(self) -> str | None:
-        """Return the free account with the smallest rank, without using it."""
-        # Move every lock that has ended. An entry with another end is outdated.
-        while self._waiting and self._waiting[0][0] <= self._clock:
-            until, account_id = heapq.heappop(self._waiting)
-            if until == self._until[account_id]:
-                heapq.heappush(self._ready, (self._rank[account_id], account_id))
-        # Drop entries that are outdated or locked. A locked account comes back
-        # through _waiting when its lock ends.
-        while self._ready:
-            rank, account_id = self._ready[0]
-            if rank == self._rank[account_id] and self._until[account_id] <= self._clock:
+    def _oldest_available(self) -> AccountId | None:
+        for account_id, until in self._until.items():
+            if until <= self._time:
                 return account_id
-            heapq.heappop(self._ready)
         return None
 
+    def _record_use(self, account_id: AccountId, until: int) -> None:
+        self._until[account_id] = until
+        self._until.move_to_end(account_id)
+
+    def _change_end(self, account_id: AccountId, until: int) -> None:
+        self._until[account_id] = until
+
+
+class LargePoolScheduler(AccountScheduler):
+    """Variant 1: the same results as AccountScheduler, for a large pool."""
+
+    def __init__(
+        self,
+        accounts: Iterable[AccountId],
+        locked_until: Mapping[AccountId, int] | None = None,
+    ) -> None:
+        super().__init__(accounts, locked_until)
+        self._rebuild()
+
+    # Slots 0, 1, 2, ... follow the use order. An account owns one slot, and a use
+    # moves it to the next empty slot. _low is a binary tree in an array. Its leaves
+    # hold the end of the lock in each slot, and every parent holds the smaller child.
+
     def _rebuild(self) -> None:
-        """Drop all outdated entries, so the heaps stay in proportion to the pool."""
-        self._ready = []
-        self._waiting = []
-        for account_id, until in self._until.items():
-            if until <= self._clock:
-                self._ready.append((self._rank[account_id], account_id))
-            else:
-                self._waiting.append((until, account_id))
-        heapq.heapify(self._ready)
-        heapq.heapify(self._waiting)
+        """Give the accounts the first slots, oldest use first."""
+        self._size = 1
+        while self._size < 2 * len(self._until) + 2:
+            self._size *= 2
+        self._slot: dict[AccountId, int] = {}
+        self._owner: list[AccountId | None] = [None] * self._size
+        self._low: list[float] = [math.inf] * (2 * self._size)
+        for slot, (account_id, until) in enumerate(self._until.items()):
+            self._slot[account_id] = slot
+            self._owner[slot] = account_id
+            self._low[self._size + slot] = until
+        for node in range(self._size - 1, 0, -1):
+            self._low[node] = min(self._low[2 * node], self._low[2 * node + 1])
+        self._next_slot = len(self._until)
+
+    def _write(self, slot: int, until: float) -> None:
+        node = self._size + slot
+        self._low[node] = until
+        while node > 1:
+            node //= 2
+            self._low[node] = min(self._low[2 * node], self._low[2 * node + 1])
+
+    def _oldest_available(self) -> AccountId | None:
+        if self._low[1] > self._time:
+            return None
+        node = 1
+        while node < self._size:
+            node *= 2
+            if self._low[node] > self._time:
+                node += 1  # Nothing on the left is available, so the right side has one.
+        return self._owner[node - self._size]
+
+    def _record_use(self, account_id: AccountId, until: int) -> None:
+        super()._record_use(account_id, until)
+        if self._next_slot == self._size:
+            self._rebuild()  # This already reads the new use order.
+            return
+        self._write(self._slot[account_id], math.inf)
+        self._slot[account_id] = self._next_slot
+        self._owner[self._next_slot] = account_id
+        self._write(self._next_slot, until)
+        self._next_slot += 1
+
+    def _change_end(self, account_id: AccountId, until: int) -> None:
+        super()._change_end(account_id, until)
+        self._write(self._slot[account_id], until)
+
+    def next_free_time(self) -> int | None:
+        """Return the earliest time, now or later, at which some account is available.
+
+        Return None when there are no accounts.
+        """
+        if not self._until:
+            return None
+        return max(self._time, int(self._low[1]))
+
+
+class ForwardTimeScheduler:
+    """Variant 2: the same results as AccountScheduler when t never goes back.
+
+    Bad input, an unknown account or a t that goes back raises ValueError.
+    """
+
+    def __init__(
+        self,
+        accounts: Iterable[AccountId],
+        locked_until: Mapping[AccountId, int] | None = None,
+    ) -> None:
+        """Start with the given accounts. One that is not in locked_until is unlocked."""
+        self._until: dict[AccountId, int] = _starting_locks(accounts, locked_until)
+        # A lower rank means an older use. Unused accounts are ranked by list order.
+        self._rank = {account_id: i for i, account_id in enumerate(self._until)}
+        self._next_rank = len(self._rank)
+        self._time = 0
+        # Every account has one entry (end, rank, id) in _locked or one current entry
+        # (rank, id) in _free. _free may also hold entries with an outdated rank.
+        self._locked = [(u, self._rank[a], a) for a, u in self._until.items()]
+        heapq.heapify(self._locked)
+        self._free: list[tuple[int, AccountId]] = []
+
+    def is_available(self, account_id: AccountId, t: int) -> bool:
+        """Return True when the account has no lock at t. This also sets the current time."""
+        self._check_known(account_id)
+        _check_int(t, "t", smallest=self._time)
+        self._time = t
+        return self._until[account_id] <= t
+
+    def acquire(
+        self, account_id: AccountId | None = None, duration: int | None = None
+    ) -> AccountId | None:
+        """Lock an account from the current time for duration, and return its id.
+
+        Without an account_id, take the available account with the oldest last use.
+        Return None and change nothing when no suitable account is available.
+        """
+        _check_int(duration, "duration", smallest=1)
+        if account_id is not None:
+            self._check_known(account_id)
+            if self._until[account_id] > self._time:
+                return None
+        while self._locked and self._locked[0][0] <= self._time:
+            _, rank, unlocked = heapq.heappop(self._locked)
+            heapq.heappush(self._free, (rank, unlocked))
+        if account_id is None:
+            while self._free and account_id is None:
+                rank, candidate = heapq.heappop(self._free)
+                if rank == self._rank[candidate]:
+                    account_id = candidate
+            if account_id is None:
+                return None
+        self._rank[account_id] = self._next_rank
+        self._next_rank += 1
+        self._until[account_id] = self._time + duration
+        heapq.heappush(
+            self._locked, (self._until[account_id], self._rank[account_id], account_id)
+        )
+        if len(self._free) > 2 * len(self._until):
+            self._free = [(r, a) for r, a in self._free if r == self._rank[a]]
+            heapq.heapify(self._free)
+        return account_id
+
+    def _check_known(self, account_id: object) -> None:
+        if type(account_id) not in (int, str) or account_id not in self._until:
+            raise ValueError(f"unknown account: {account_id!r}")
 
 
 class FixedLengthScheduler:
-    """Variant 3: a scheduler in which every lock lasts exactly `duration`.
+    """Variant 4: every lock lasts exactly `duration`, and t never goes back.
 
-    The results match AccountScheduler. Bad input, an unknown account, or a
-    `now` that goes back raises ValueError.
+    All accounts start unlocked. Bad input, an unknown account or a t that goes
+    back raises ValueError.
     """
 
-    def __init__(self, accounts: Iterable[str], duration: int) -> None:
+    def __init__(self, accounts: Iterable[AccountId], duration: int) -> None:
         """Start with the given accounts, all unlocked and unused."""
-        _check_time(duration, "duration", smallest=1)
+        _check_int(duration, "duration", smallest=1)
         self._duration = duration
-        self._clock = 0
-        # Oldest use first. The value is the end of the account's lock.
-        self._until: OrderedDict[str, int] = OrderedDict()
-        for account_id in accounts:
-            _check_new_id(account_id, self._until)
-            self._until[account_id] = 0
+        self._time = 0
+        self._until = _starting_locks(accounts, None)  # Oldest use first.
 
-    def acquire(self, account_id: str, now: int) -> bool:
-        """Lock a free account and return True, or return False if it is locked."""
-        if not isinstance(account_id, str) or account_id not in self._until:
-            raise ValueError(f"unknown account {account_id!r}")
-        self._advance(now)
-        if now < self._until[account_id]:
-            return False
-        self._use(account_id, now)
-        return True
+    def is_available(self, account_id: AccountId, t: int) -> bool:
+        """Return True when the account has no lock at t. This also sets the current time."""
+        self._check_known(account_id)
+        _check_int(t, "t", smallest=self._time)
+        self._time = t
+        return self._until[account_id] <= t
 
-    def acquire_any(self, now: int) -> str | None:
-        """Lock the free account with the oldest last use and return its id.
+    def acquire(self, account_id: AccountId | None = None) -> AccountId | None:
+        """Lock an account from the current time, and return its id.
 
-        Return None when no account is free at `now`.
+        Without an account_id, take the available account with the oldest last use.
+        Return None and change nothing when no suitable account is available.
         """
-        self._advance(now)
-        if not self._until:
+        if account_id is not None:
+            self._check_known(account_id)
+        elif self._until:
+            # The oldest use also has the earliest end, so one check is enough.
+            account_id = next(iter(self._until))
+        if account_id is None or self._until[account_id] > self._time:
             return None
-        account_id = next(iter(self._until))
-        # The oldest use also has the earliest end, so one check is enough.
-        if now < self._until[account_id]:
-            return None
-        self._use(account_id, now)
+        self._until[account_id] = self._time + self._duration
+        self._until.move_to_end(account_id)
         return account_id
 
-    def _advance(self, now: int) -> None:
-        _check_time(now, "now")
-        if now < self._clock:
-            raise ValueError("now must not go back")
-        self._clock = now
+    def _check_known(self, account_id: object) -> None:
+        if type(account_id) not in (int, str) or account_id not in self._until:
+            raise ValueError(f"unknown account: {account_id!r}")
 
-    def _use(self, account_id: str, now: int) -> None:
-        self._until[account_id] = now + self._duration
-        self._until.move_to_end(account_id)
+
+class _Node:
+    __slots__ = ("key", "value", "left", "right")
+
+    def __init__(self, key: Hashable = None, value: object = None) -> None:
+        self.key = key
+        self.value = value
+        self.left = self
+        self.right = self
+
+
+class LRUCache:
+    """Variant 5: a store of fixed size that drops the least recently used key."""
+
+    def __init__(self, capacity: int) -> None:
+        """Start empty. Raise ValueError for a capacity below 1."""
+        _check_int(capacity, "capacity", smallest=1)
+        self._capacity = capacity
+        self._nodes: dict[Hashable, _Node] = {}
+        # The nodes form a line from the oldest to the newest use between two
+        # dummy nodes, so an insert or a removal never meets a missing neighbor.
+        self._first = _Node()
+        self._last = _Node()
+        self._first.right = self._last
+        self._last.left = self._first
+
+    def get(self, key: Hashable) -> object:
+        """Return the value of the key, or -1 when it is absent. A hit is a use."""
+        node = self._nodes.get(key)
+        if node is None:
+            return -1
+        self._unlink(node)
+        self._append(node)
+        return node.value
+
+    def put(self, key: Hashable, value: object) -> None:
+        """Store the value. This is a use, and a new key may push out the oldest one."""
+        node = self._nodes.get(key)
+        if node is None:
+            if len(self._nodes) == self._capacity:
+                oldest = self._first.right
+                self._unlink(oldest)
+                del self._nodes[oldest.key]  # This is why a node stores its key.
+            node = self._nodes[key] = _Node(key, value)
+        else:
+            node.value = value
+            self._unlink(node)
+        self._append(node)
+
+    def _unlink(self, node: _Node) -> None:
+        node.left.right = node.right
+        node.right.left = node.left
+
+    def _append(self, node: _Node) -> None:
+        before = self._last.left
+        before.right = node
+        node.left = before
+        node.right = self._last
+        self._last.left = node

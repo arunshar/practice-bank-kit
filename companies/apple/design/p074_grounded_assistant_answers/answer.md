@@ -217,7 +217,7 @@ I work through one operating point. The generator makes an unsupported claim in 
 
 - True alarms are 3% x 0.90 = 2.7% of replies.
 - False alarms are 97% x 0.02 = 1.94% of replies.
-- The fallback rate is about 4.6%, and 58% of the alarms are correct.
+- The verifier rejects about 4.6% of first drafts, and 58% of those alarms are correct. Each rejected draft gets one retry, so the template fallback rate from this check is at most 4.6%.
 - Missed errors are 3% x 0.10 = 0.3% of replies. With 300M generated replies per day, that is still 900,000 false replies.
 
 This arithmetic drives the design. Slots remove most errors in values before verification. Template-only handling covers intents where even 0.3% is too high. I tune the threshold per intent, because the cost of an error differs by intent.

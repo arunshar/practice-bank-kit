@@ -91,7 +91,7 @@ The prompt leaves the points below open. Each choice is ours unless it is marked
 4. **Peak load:** Peak traffic is 10 times the average, because one outage triggers many alerts together.
 5. **Latency:** A proposal should arrive within 2 minutes at p95. An engineer needs about that long to open a laptop and the dashboards.
 6. **Authority:** The agent may read systems freely within its permissions. Every write to production needs human approval in the first version.
-7. **Shape:** The default is one ReAct loop inside a deterministic workflow. The pipeline is the prepared alternative.
+7. **Shape:** The source does not fix the shape of the agent. You choose it and defend it.
 8. **Prices:** The arithmetic uses illustrative prices of $3 per million input tokens and $15 per million output tokens. Cached input costs one tenth of the input price. A small model costs $0.25 and $1.25. Replace these with real prices.
 9. **Cost formula:** The source multiplies input tokens, output tokens and a rate, which is wrong. The cost is input tokens times the input rate plus output tokens times the output rate.
 10. **Model source:** The platform calls a hosted LLM through an internal gateway. Training a model from scratch is out of scope.

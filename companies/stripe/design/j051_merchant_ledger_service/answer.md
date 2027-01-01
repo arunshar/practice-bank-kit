@@ -253,7 +253,7 @@ COMMIT;   -- returns after a quorum has the log record. Only then answer 201.
 
 6. **Pending to available:** The release is a real transaction, so a balance is always explained by entries.
    - A payment with an `available_on` date adds to that date's bucket. If the bucket is already released, the money goes directly to `available`.
-   - The release job locks the balance row, marks the bucket as released, and posts one transaction with the ID `release:USD:2026-08-31`. A repeat of the job does nothing. The API refuses caller IDs that start with `release:` or `reversal:`. An empty bucket, for example after a full refund, is only marked, because the table does not allow a zero amount.
+   - The release job locks the balance row, marks the bucket as released, and posts one transaction with the ID `release:USD:2026-08-31`. A repeat of the job does nothing. The API refuses caller IDs that start with `release:` or `reversal:`. An empty bucket, for example after a full refund, is only marked, because `ledger_txn` does not allow a zero amount.
    - One release covers all payments of a merchant for that day, so it adds few writes. If the job is late, the merchant sees less available money for a while and never too much.
    - A refund looks at the bucket of its original payment. It takes money from `pending` before the release and from `available` after it.
 

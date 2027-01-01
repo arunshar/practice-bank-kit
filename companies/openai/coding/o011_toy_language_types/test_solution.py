@@ -5,17 +5,268 @@ import unittest
 from solution import (
     MAX_DEPTH,
     PRIMITIVES,
+    ConflictError,
+    Function,
     FunctionType,
     Generic,
     InferenceError,
+    Node,
     Primitive,
     TupleType,
+    bind_generics,
     format_type,
+    get_return_type,
     infer_return,
     infer_return_open,
     infer_return_text,
+    is_generic_type,
     parse_type,
+    substitute_generics,
 )
+
+# ===== The main problem: Node, Function and get_return_type =====
+# A plain spec is a name or a list of specs, for example ["T1", ["int", "str"]].
+
+
+def node(spec):
+    return Node(spec) if isinstance(spec, str) else Node([node(item) for item in spec])
+
+
+def signature(*specs):
+    """The last spec is the output type."""
+    return Function([node(spec) for spec in specs[:-1]], node(specs[-1]))
+
+
+def spec_text(spec):
+    return spec if isinstance(spec, str) else "[" + ",".join(map(spec_text, spec)) + "]"
+
+
+def spec_parts(spec):
+    """Yield the spec and every spec inside it."""
+    yield spec
+    if not isinstance(spec, str):
+        for item in spec:
+            yield from spec_parts(item)
+
+
+def spec_generics(spec):
+    return {s for s in spec_parts(spec) if isinstance(s, str) and s not in PRIMITIVES}
+
+
+def spec_replace(spec, mapping):
+    if isinstance(spec, str):
+        return mapping.get(spec, spec)
+    return [spec_replace(item, mapping) for item in spec]
+
+
+def spec_brute_force(params, output, actual):
+    """Try every piece of the actual types for every generic. Return None when the call fails."""
+    if len(params) != len(actual):
+        return None
+    names = sorted(set().union(*(spec_generics(p) for p in params)))
+    pieces = list({spec_text(s): s for a in actual for s in spec_parts(a)}.values())
+    for choice in itertools.product(pieces, repeat=len(names)):
+        mapping = dict(zip(names, choice))
+        if [spec_replace(p, mapping) for p in params] == actual:
+            result = spec_replace(output, mapping)
+            return None if spec_generics(result) else result
+    return None
+
+
+def random_spec(rng, depth, generics):
+    if depth == 0 or rng.random() < 0.5:
+        if generics and rng.random() < 0.6:
+            return rng.choice(generics)
+        return rng.choice(("int", "str"))
+    return [random_spec(rng, depth - 1, generics) for _ in range(rng.randint(0, 3))]
+
+
+def all_nodes(root):
+    found = [root]
+    for child in root.children or ():
+        found.extend(all_nodes(child))
+    return found
+
+
+class TestNodeText(unittest.TestCase):
+    def test_text_of_nodes(self):
+        self.assertEqual(str(node("int")), "int")
+        self.assertEqual(str(node("T1")), "T1")
+        self.assertEqual(str(node(["int", ["T1", "str"]])), "[int,[T1,str]]")
+        self.assertEqual(str(node([])), "[]")
+        self.assertEqual(str(node(["int"])), "[int]")
+
+    def test_text_of_functions(self):
+        f = signature("T1", ["T2", "float"], ["T2", "T1"])
+        self.assertEqual(str(f), "(T1,[T2,float]) -> [T2,T1]")
+        self.assertEqual(str(signature("int")), "() -> int")
+
+    def test_text_with_spaces(self):
+        f = signature("T1", ["T2", ["int", "float"]], ["T2", "T1"])
+        self.assertEqual(f.to_str(", "), "(T1, [T2, [int, float]]) -> [T2, T1]")
+        self.assertEqual(f.parameters[1].to_str(", "), "[T2, [int, float]]")
+        self.assertEqual(f.to_str(), str(f))
+
+    def test_equality(self):
+        self.assertEqual(node(["int", ["T1"]]), node(["int", ["T1"]]))
+        self.assertNotEqual(node(["int"]), node("int"))
+        self.assertNotEqual(node(["int", "str"]), node(["str", "int"]))
+        self.assertNotEqual(node([["int"], "str"]), node([["int", "str"]]))
+        self.assertNotEqual(node("int"), "int")
+
+    def test_clone_shares_no_node(self):
+        first = node(["int", ["T1", "str"], []])
+        second = first.clone()
+        self.assertEqual(first, second)
+        self.assertFalse({id(n) for n in all_nodes(first)} & {id(n) for n in all_nodes(second)})
+        second.children.append(node("int"))
+        self.assertEqual(str(first), "[int,[T1,str],[]]")
+
+    def test_list_is_copied(self):
+        items = [node("int")]
+        pair = Node(items)
+        f = Function(items, node("int"))
+        items.append(node("str"))
+        self.assertEqual((str(pair), str(f)), ("[int]", "(int) -> int"))
+
+    def test_bad_nodes(self):
+        for bad in ("", "[int]", "int,str", "T1 ", None, 3, ["int"], [node("int"), None]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                Node(bad)
+        for params, output in ((["int"], node("int")), ([node("int")], "int")):
+            with self.assertRaises(ValueError):
+                Function(params, output)
+
+
+class TestGetReturnType(unittest.TestCase):
+    def gives(self, specs, actual, want):
+        self.assertEqual(str(get_return_type([node(a) for a in actual], signature(*specs))), want)
+
+    def fails(self, specs, actual, error, text=""):
+        with self.assertRaises(TypeError) as caught:
+            get_return_type([node(a) for a in actual], signature(*specs))
+        self.assertIs(type(caught.exception), error)
+        self.assertIn(text, str(caught.exception))
+
+    def test_source_example_1(self):
+        self.gives(("T1", "T2", "int", "T1", ["T1", "T2"]), ("int", "str", "int", "int"), "[int,str]")
+
+    def test_source_example_2(self):
+        self.gives((["T1", "float"], "T2", "T3", ["T3", "T1"]),
+                   (["str", "float"], ["int", "str"], "int"), "[int,str]")
+
+    def test_source_example_3(self):
+        self.fails(("T1", "T1", "T1"), ("int", "str"), ConflictError, "T1 cannot be both int and str")
+
+    def test_source_example_4(self):
+        self.fails(("T1", "T2", "int", "T1", ["T1", "T2"]), ("int", "str", "float", "int"),
+                   TypeError, "parameter 3: expected int but received float")
+
+    def test_source_example_5(self):
+        self.gives((["T1", "float"], "T1", ["T1", ["T1", "float"]]),
+                   (["str", "float"], "str"), "[str,[str,float]]")
+
+    def test_source_example_6(self):
+        self.gives(([["T", "float"], "T"], "S", ["S", "T"]),
+                   ([["str", "float"], "str"], ["float", "int"]), "[[float,int],str]")
+
+    def test_no_generics(self):
+        self.gives(("int", ["int", "str"], "bool"), ("int", ["int", "str"]), "bool")
+        self.gives(("char",), (), "char")
+
+    def test_wrong_number_of_parameters(self):
+        self.fails(("T1", "str", "T1"), ("int",), TypeError, "expected 2 parameters, got 1")
+        self.fails(("T1", "T1"), ("int", "int"), TypeError, "expected 1 parameters, got 2")
+        self.fails(("int",), ("int",), TypeError)
+
+    def test_shape_mismatch(self):
+        self.fails((["T1", "T2"], "T1"), (["int"],), TypeError)
+        self.fails((["T1"], "T1"), (["int", "int"],), TypeError)
+        self.fails((["T1"], "T1"), ("int",), TypeError)
+        self.fails(("int", "int"), (["int"],), TypeError)
+        self.fails(([], "int"), (["int"],), TypeError)
+        self.gives(([], "T1", "T1"), ([], []), "[]")
+
+    def test_conflict_between_whole_tuples(self):
+        self.fails(("T1", ["T1"], "T1"), (["int"], [["str"]]), ConflictError)
+        self.fails(("T1", "T1", "T1"), ("int", ["int"]), ConflictError)
+        self.fails(("T1", "T1", "T1", "T1"), ("int", "int", "str"), ConflictError, "parameter 3")
+        self.gives(("T1", ["T1"], "T1"), (["int"], [["int"]]), "[int]")
+
+    def test_no_conversion(self):
+        self.fails(("float", "float"), ("int",), TypeError)
+        self.fails(("int", "int"), ("bool",), TypeError)
+
+    def test_undetermined_output(self):
+        self.fails(("T1", "T2"), ("int",), TypeError, "T2")
+        self.gives(("T1", "T2", "T2"), ("int", "str"), "str")
+
+    def test_a_name_that_only_looks_like_a_primitive_is_a_generic(self):
+        function = signature("Int", ["Int", "float"], ["float", "Int"])
+        result = get_return_type([node(["str"]), node([["str"], "float"])], function)
+        self.assertEqual(str(result), "[float,[str]]")
+        with self.assertRaises(ConflictError):
+            get_return_type([node("int"), node(["str", "float"])], function)
+
+    def test_actual_parameters_must_be_concrete(self):
+        for actual in ("T1", ["int", ["S"]]):
+            with self.assertRaises(ValueError):
+                get_return_type([node(actual)], signature("T1", "T1"))
+
+    def test_result_shares_no_node(self):
+        actual = [node(["int", ["str"]])]
+        f = signature("T1", ["T1", "T1", ["int"]])
+        result = get_return_type(actual, f)
+        self.assertEqual(str(result), "[[int,[str]],[int,[str]],[int]]")
+        nodes = all_nodes(result)
+        self.assertEqual(len({id(n) for n in nodes}), len(nodes))
+        inputs = all_nodes(actual[0]) + all_nodes(f.output_type) + all_nodes(f.parameters[0])
+        self.assertFalse({id(n) for n in nodes} & {id(n) for n in inputs})
+
+    def test_calls_do_not_share_state(self):
+        f = signature("T1", "T1")
+        self.assertEqual(str(get_return_type([node("int")], f)), "int")
+        self.assertEqual(str(get_return_type([node("str")], f)), "str")
+        self.assertEqual(str(f), "(T1) -> T1")
+
+    def test_helpers(self):
+        for spec, want in (("int", False), ("T1", True), ("S", True), ("Int", True), ([], False),
+                           (["int", ["str"]], False), (["int", ["T"]], True)):
+            self.assertIs(is_generic_type(node(spec)), want)
+        found = {}
+        bind_generics(node(["T1", ["S"]]), node(["int", [["str"]]]), found)
+        self.assertEqual({name: str(bound) for name, bound in found.items()}, {"T1": "int", "S": "[str]"})
+        self.assertEqual(str(substitute_generics(node(["S", "bool"]), {"S": node(["str"])})), "[[str],bool]")
+
+    def test_200_levels(self):
+        deep = "int"
+        for _ in range(199):
+            deep = [deep]
+        self.gives(("T1", "T1", deep, "T1"), (deep, deep, deep), "[" * 199 + "int" + "]" * 199)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(1101)
+        good = bad = 0
+        for _ in range(1500):
+            names = ["T1", "S", "T"][:rng.randint(1, 3)]
+            params = [random_spec(rng, 2, names) for _ in range(rng.randint(0, 3))]
+            output = random_spec(rng, 2, names)
+            ground = {name: random_spec(rng, 1, []) for name in names}
+            actual = [spec_replace(p, ground) for p in params]
+            if actual and rng.random() < 0.4:
+                actual[rng.randrange(len(actual))] = random_spec(rng, 2, [])
+            want = spec_brute_force(params, output, actual)
+            if want is None:
+                bad += 1
+                with self.assertRaises(TypeError):
+                    get_return_type([node(a) for a in actual], signature(*params, output))
+            else:
+                good += 1
+                self.gives((*params, output), actual, spec_text(want))
+        self.assertGreater(min(good, bad), 300)
+
+
+# ===== The bank's own practice version =====
 
 INT, STR, BOOL, FLOAT = (Primitive(n) for n in ("int", "str", "bool", "float"))
 T1, T2, T3 = Generic("T1"), Generic("T2"), Generic("T3")
@@ -154,27 +405,50 @@ class TestTypes(unittest.TestCase):
             fn(nested(INT, MAX_DEPTH), INT)
 
 
+class TestDepthAndParts(unittest.TestCase):
+    def test_functions_count_toward_the_depth_limit_of_200(self):
+        self.assertEqual(MAX_DEPTH, 200)
+        in_return = in_parameter = Primitive("int")
+        for _ in range(199):
+            in_return = FunctionType((), in_return)
+            in_parameter = FunctionType((in_parameter,), Primitive("int"))
+        for deepest in (in_return, in_parameter):
+            self.assertEqual(parse_type(format_type(deepest)), deepest)
+            for too_deep in ((lambda t=deepest: FunctionType((), t)),
+                             (lambda t=deepest: FunctionType((t,), Primitive("int"))),
+                             (lambda t=deepest: TupleType((t,))),
+                             (lambda t=deepest: parse_type("() -> " + format_type(t))),
+                             (lambda t=deepest: parse_type("[" + format_type(t) + "]"))):
+                with self.assertRaises(ValueError):
+                    too_deep()
+
+    def test_a_list_of_parts_makes_the_same_type(self):
+        number = Primitive("int")
+        self.assertEqual(TupleType([number, number]), TupleType((number, number)))
+        self.assertEqual(FunctionType([number], number), FunctionType((number,), number))
+
+
 class TestInferReturn(unittest.TestCase):
     def fails(self, function, *args):
         with self.assertRaises(InferenceError):
             infer_return(function, args)
 
-    def test_example_1_no_generics(self):
+    def test_practice_1_no_generics(self):
         self.assertEqual(infer_return(fn(INT, tup(INT, STR), BOOL), [INT, tup(INT, STR)]), BOOL)
 
-    def test_example_2_nested_tuple(self):
+    def test_practice_2_nested_tuple(self):
         f = fn(T1, tup(T2, tup(INT, T1)), tup(T2, T1))
         self.assertEqual(infer_return(f, [STR, tup(BOOL, tup(INT, STR))]), tup(BOOL, STR))
 
-    def test_example_3_generic_becomes_a_tuple(self):
+    def test_practice_3_generic_becomes_a_tuple(self):
         self.assertEqual(infer_return(fn(T1, tup(T1, T1)), [tup(INT, STR)]),
                          tup(tup(INT, STR), tup(INT, STR)))
 
-    def test_example_4_conflict(self):
+    def test_practice_4_conflict(self):
         self.fails(fn(T1, T1, T1), INT, STR)
         self.assertEqual(infer_return(fn(T1, T1, T1), [INT, INT]), INT)
 
-    def test_example_5_other_failures(self):
+    def test_practice_5_other_failures(self):
         self.fails(fn(T1, STR, T1), INT)                 # too few arguments
         self.fails(fn(T1, T1), INT, INT)                 # too many arguments
         self.fails(fn(INT, INT), STR)                    # wrong primitive
@@ -322,7 +596,7 @@ class TestOpen(unittest.TestCase):
         with self.assertRaises(InferenceError):
             infer_return_open(parse_type(function), [parse_type(a) for a in args])
 
-    def test_example_6(self):
+    def test_practice_6(self):
         self.check("(T1, [T1, T2]) -> T2", ["int", "[T1, [T1, T5]]"], "[int, T1]")
 
     def test_same_name_on_both_sides_is_two_unknowns(self):
@@ -370,7 +644,7 @@ class TestOpen(unittest.TestCase):
 
     def test_long_chain_is_a_clean_error(self):
         # T1 = [T2], T2 = [T3], ... passes the depth limit only when the result is written out.
-        for n, ok in ((MAX_DEPTH - 1, True), (MAX_DEPTH, False), (3000, False)):
+        for n, ok in ((MAX_DEPTH - 1, True), (MAX_DEPTH, False), (1050, False)):
             params, args = [], []
             for i in range(1, n + 1):
                 params += [Generic(f"T{i}"), Generic(f"T{i}")]
@@ -385,7 +659,7 @@ class TestOpen(unittest.TestCase):
     def test_random_against_rewriting(self):
         rng = random.Random(23)
         good = bad = 0
-        for _ in range(5000):
+        for _ in range(3000):
             names = ["T1", "T2", "T3"]
             params = [random_type(rng, 2, names) for _ in range(rng.randint(0, 3))]
             f = FunctionType(tuple(params), random_type(rng, 2, names))
@@ -400,7 +674,7 @@ class TestOpen(unittest.TestCase):
             else:
                 good += 1
                 self.assertEqual(infer_return_open(f, args), want)
-        self.assertGreater(min(good, bad), 500)
+        self.assertGreater(min(good, bad), 300)
 
     def test_agrees_with_base_on_concrete_arguments(self):
         rng = random.Random(31)

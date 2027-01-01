@@ -58,7 +58,7 @@ These costs treat one arithmetic operation as a constant step. None of them depe
 **Variants:**
 
 1. **The empty block counts:** The answer is the larger of 0 and the nonempty answer. This is safe because the empty block is the only new choice.
-2. **Large answers:** Find the true largest sum first, and reduce it at the end. A reduced value no longer tells which sum is larger, so no comparison may use one. The only comparisons are inside the two-copy scan and in the test $S > 0$, and both use small exact numbers. In Java or C++ I would compute $M_2$ and $S$ in 64 bits. Then I would return $(M_2 \bmod p + ((K-2) \bmod p)(S \bmod p)) \bmod p$ when $S > 0$, and $\max(0, M_2) \bmod p$ otherwise.
+2. **Large answers:** Find the true largest sum first, and reduce it at the end. A reduced value no longer tells which sum is larger, so no comparison may use one. The only comparisons are inside the two-copy scan and in the test $S > 0$, and both use small exact numbers. In Java or C++, when $K = 1$, I would return the larger of 0 and the Part 1 answer, modulo $p$. When $K \ge 2$, I would compute $M_2$ and $S$ in 64 bits. Then I would return $(M_2 \bmod p + ((K-2) \bmod p)(S \bmod p)) \bmod p$ when $S > 0$, and $\max(0, M_2) \bmod p$ otherwise.
 3. **Input that can be read only once:** One pass collects four numbers, which are the best block inside one copy, the best prefix, the best suffix and the total $S$.
    - The best nonempty suffix equals $S$ minus the smallest sum of a proper prefix, where the empty prefix counts as proper. The pass can therefore track it without reading backward.
    - For $K \ge 2$, the answer is the larger of the best block inside one copy and `best_suffix + max(0, (K - 2) * S) + best_prefix`.

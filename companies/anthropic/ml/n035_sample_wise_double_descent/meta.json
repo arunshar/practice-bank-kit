@@ -4,8 +4,8 @@
   "kind": "ml",
   "title": "Show, explain and fix sample-wise double descent",
   "topic": "Classical ML and the bias-variance trade-off",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Sweep n at fixed d in minimum-norm linear regression, show that the variance sigma^2 * sum(1/s_i^2) peaks at n = d, and remove the peak with ridge at lambda = d*sigma^2/||beta||^2 or tuned by leave-one-out (one SVD per dataset, O(nd*min(n,d)))."
+  "one_line": "Sweep n at fixed d in minimum-norm linear regression, explain the peak at n = d with the exact variance sigma^2 * sum(1/s_i^2) and the Marchenko-Pastur limit in d/n, and remove it with ridge at lambda = d*sigma^2/||beta||^2 or tuned by leave-one-out (one SVD per dataset, O(nd*min(n,d)))."
 }

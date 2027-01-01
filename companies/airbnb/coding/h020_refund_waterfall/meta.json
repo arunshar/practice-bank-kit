@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Refund waterfall across payment methods",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Subtract prior refunds, sort payments by method priority then newest first, and take min(left, remaining) from each: O(n log n + r) time, O(n) space for n payments and r prior refunds."
+  "one_line": "Subtract prior refunds, sort payments by (method rank, newest date), and drain min(left, remaining) from each with labels in allocation order: O(n log n + r) time and O(n) space for n payments and r prior refunds."
 }

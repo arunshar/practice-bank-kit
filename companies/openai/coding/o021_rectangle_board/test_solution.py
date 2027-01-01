@@ -2,7 +2,7 @@ import random
 import time
 import unittest
 
-from solution import GridBoard, PlaneBoard, run_commands
+from solution import GridBoard, PlaneBoard, SeparateReplaceBoard, run_commands
 
 
 class PlaneBoardTest(unittest.TestCase):
@@ -61,6 +61,8 @@ class PlaneBoardTest(unittest.TestCase):
                 board.add(0, 0, bad, 1)
             with self.assertRaises(ValueError):
                 board.count(bad, 0)
+            with self.assertRaises(ValueError):
+                board.count(0, bad)
         self.assertIs(board.undo(), False)
 
     def test_malformed_text(self):
@@ -68,6 +70,7 @@ class PlaneBoardTest(unittest.TestCase):
             "", "0", "x\nUNDO", "2\nUNDO", "1\nUNDO\nUNDO", "1 1\nUNDO", "1\nundo", "1\nUNDO 1",
             "1\nADD 1 2 3", "1\nADD 1 2 3 4 5", "1\nCOUNT 1", "1\nCOUNT 1 \u0662",
             "1\nCOUNT 1 1_0", "1\nCOUNT 1 -", "1\nCOUNT 1 --1", "1\nCOUNT 1 +1", "1\nMOVE 1 2",
+            "1\nMOVE 1 2 3 4", "1\nUNDO 1 2 3 4", "1\nADD 1 2", "1\nCOUNT 1 2 3 4",
         ]
         for text in bad_texts:
             with self.subTest(text=text), self.assertRaises(ValueError):
@@ -99,18 +102,21 @@ class PlaneBoardTest(unittest.TestCase):
                 self.assertEqual(board.count(x, y), sum((x, y) in p for p in live))
 
 
-class GridBoardTest(unittest.TestCase):
+class CountsMixin:
     def counts(self, board, rows, cols):
         return [[board.count_at(r, c) for c in range(cols)] for r in range(rows)]
 
+
+class GridBoardTest(CountsMixin, unittest.TestCase):
+
     def test_bank_example(self):
         board = GridBoard(4, 5)
-        self.assertIs(board.add("A", 0, 0, 1, 2), True)
-        self.assertIs(board.add("B", 1, 1, 3, 3), True)
+        board.add("A", 0, 0, 1, 2)
+        board.add("B", 1, 1, 3, 3)
         self.assertEqual(board.count_at(1, 2), 2)
-        self.assertIs(board.add("A", 0, 0, 0, 0), False)
-        self.assertIs(board.replace("A", 3, 3, 3, 4), True)
+        board.add("A", 3, 3, 3, 4)
         self.assertEqual((board.count_at(1, 2), board.count_at(3, 3)), (1, 2))
+        self.assertIs(board.remove("C"), False)
         self.assertIs(board.undo(), True)
         self.assertEqual((board.count_at(1, 2), board.count_at(3, 3)), (2, 1))
         self.assertEqual(board.remove_at(1, 1), {"A", "B"})
@@ -141,8 +147,6 @@ class GridBoardTest(unittest.TestCase):
         board = GridBoard(3, 3)
         self.assertIs(board.undo(), False)
         board.add("a", 0, 0, 1, 1)
-        self.assertIs(board.add("a", 2, 2, 2, 2), False)
-        self.assertIs(board.replace("b", 0, 0, 0, 0), False)
         self.assertIs(board.remove("b"), False)
         self.assertEqual(board.remove_at(2, 2), set())
         self.assertEqual(board.get("a"), (0, 0, 1, 1))
@@ -150,12 +154,13 @@ class GridBoardTest(unittest.TestCase):
         self.assertIsNone(board.get("a"))
         self.assertIs(board.undo(), False)
 
-    def test_replace_with_overlap_and_same_rectangle(self):
+    def test_adding_a_known_id_replaces_the_old_rectangle(self):
         board = GridBoard(3, 3)
         board.add("a", 0, 0, 1, 1)
-        board.replace("a", 1, 1, 2, 2)
+        board.add("a", 1, 1, 2, 2)
         self.assertEqual(self.counts(board, 3, 3), [[0, 0, 0], [0, 1, 1], [0, 1, 1]])
-        self.assertIs(board.replace("a", 1, 1, 2, 2), True)
+        self.assertEqual(board.remove_at(0, 0), set())
+        board.add("a", 1, 1, 2, 2)  # the same rectangle again is still one change
         self.assertEqual(board.count_at(1, 1), 1)
         board.undo()
         self.assertEqual(board.get("a"), (1, 1, 2, 2))
@@ -165,7 +170,7 @@ class GridBoardTest(unittest.TestCase):
     def test_undo_restores_the_version_before_each_change(self):
         board = GridBoard(1, 6)
         board.add("a", 0, 0, 0, 0)
-        board.replace("a", 0, 1, 0, 2)
+        board.add("a", 0, 1, 0, 2)
         board.remove("a")
         board.add("a", 0, 5, 0, 5)
         seen = [board.get("a")]
@@ -191,10 +196,10 @@ class GridBoardTest(unittest.TestCase):
         board.add("", 0, 0, 2, 3)  # the empty id is legal
         board.add("x", 2, 3, 2, 3)
         states = [self.counts(board, 3, 4)]
-        board.replace("x", 0, 3, 2, 3)
+        board.add("x", 0, 3, 2, 3)
         states.append(self.counts(board, 3, 4))
         self.assertEqual(board.remove_at(0, 3), {"", "x"})
-        self.assertIs(board.add("x", 0, 0, 0, 0), True)  # the id is free again
+        board.add("x", 0, 0, 0, 0)  # the id is free again
         states.append([[0] * 4 for _ in range(3)])
         board.undo()
         while states:
@@ -202,6 +207,23 @@ class GridBoardTest(unittest.TestCase):
             board.undo()
         self.assertEqual(board.get(""), (0, 0, 2, 3))
         self.assertIsNone(board.get("x"))
+
+    def test_a_replaced_rectangle_leaves_the_batch_of_its_old_cell(self):
+        # "a" moves away from the cell, so the batch there must not touch it. Undo brings
+        # the changes back one at a time, and the failed calls in between do not count.
+        board = GridBoard(2, 4)
+        board.add("a", 0, 0, 1, 1)
+        board.add("b", 0, 1, 0, 2)
+        board.add("a", 1, 3, 1, 3)
+        self.assertEqual(board.remove_at(0, 1), {"b"})
+        self.assertEqual(board.remove_at(0, 1), set())
+        self.assertIs(board.remove("b"), False)
+        self.assertEqual(self.counts(board, 2, 4), [[0, 0, 0, 0], [0, 0, 0, 1]])
+        self.assertIs(board.undo(), True)
+        self.assertEqual(self.counts(board, 2, 4), [[0, 1, 1, 0], [0, 0, 0, 1]])
+        self.assertIs(board.undo(), True)
+        self.assertEqual(self.counts(board, 2, 4), [[1, 2, 1, 0], [1, 1, 0, 0]])
+        self.assertEqual(board.remove_at(0, 1), {"a", "b"})
 
     def test_undone_batch_can_be_removed_again(self):
         board = GridBoard(2, 2)
@@ -230,14 +252,12 @@ class GridBoardTest(unittest.TestCase):
                     lambda: board.remove_at(*bad),
                     lambda: board.add("b", 0, 0, *bad),
                     lambda: board.add("a", *bad, 0, 0),
-                    lambda: board.replace("a", *bad, 0, 0),
-                    lambda: board.replace("missing", 0, 0, *bad),
                 ):
                     with self.assertRaises(ValueError):
                         call()
         for call in (
             lambda: board.add(1, 0, 0, 0, 0),
-            lambda: board.replace(None, 0, 0, 0, 0),
+            lambda: board.add(None, 0, 0, 0, 0),
             lambda: board.remove(1),
             lambda: board.get(1),
         ):
@@ -247,7 +267,7 @@ class GridBoardTest(unittest.TestCase):
         self.assertEqual([board.undo(), board.undo()], [True, False])
 
     def test_invalid_sizes(self):
-        for size in [(0, 1), (1, 0), (-1, 2), (1.0, 1), (True, 1)]:
+        for size in [(0, 1), (1, 0), (-1, 2), (1.0, 1), (True, 1), (1, 1.0), (1, True), (2, -1)]:
             with self.subTest(size=size), self.assertRaises(ValueError):
                 GridBoard(*size)
 
@@ -277,17 +297,10 @@ class GridBoardTest(unittest.TestCase):
                     for r in range(min(r1, r2), max(r1, r2) + 1)
                     for c in range(min(c1, c2), max(c1, c2) + 1)
                 }
-                action = rng.choice(["add", "add", "replace", "remove", "remove_at", "undo"])
+                action = rng.choice(["add", "add", "add", "remove", "remove_at", "undo"])
                 if action == "add":
-                    ok = rect_id not in now
-                    self.assertIs(board.add(rect_id, r1, c1, r2, c2), ok)
-                    if ok:
-                        states.append({**now, rect_id: cells})
-                elif action == "replace":
-                    ok = rect_id in now
-                    self.assertIs(board.replace(rect_id, r1, c1, r2, c2), ok)
-                    if ok:
-                        states.append({**now, rect_id: cells})
+                    board.add(rect_id, r1, c1, r2, c2)
+                    states.append({**now, rect_id: cells})
                 elif action == "remove":
                     ok = rect_id in now
                     self.assertIs(board.remove(rect_id), ok)
@@ -307,6 +320,42 @@ class GridBoardTest(unittest.TestCase):
                     for r in range(rows)
                 ]
                 self.assertEqual(self.counts(board, rows, cols), expected)
+
+
+class SeparateReplaceBoardTest(CountsMixin, unittest.TestCase):
+    """The bank's own variant: add refuses a known id, and replace refuses an unknown one."""
+
+    def test_refused_calls_change_nothing_and_use_no_undo(self):
+        board = SeparateReplaceBoard(3, 3)
+        self.assertIs(board.replace("a", 0, 0, 0, 0), False)
+        self.assertIs(board.add("a", 0, 0, 1, 1), True)
+        self.assertIs(board.add("a", 2, 2, 2, 2), False)
+        self.assertEqual(self.counts(board, 3, 3), [[1, 1, 0], [1, 1, 0], [0, 0, 0]])
+        self.assertIs(board.replace("a", 1, 1, 2, 2), True)
+        self.assertEqual(self.counts(board, 3, 3), [[0, 0, 0], [0, 1, 1], [0, 1, 1]])
+        self.assertIs(board.undo(), True)
+        self.assertEqual(board.get("a"), (0, 0, 1, 1))
+        self.assertEqual([board.undo(), board.undo()], [True, False])
+
+    def test_remove_at_frees_the_id(self):
+        board = SeparateReplaceBoard(2, 2)
+        board.add("a", 0, 0, 1, 1)
+        self.assertEqual(board.remove_at(1, 1), {"a"})
+        self.assertIs(board.replace("a", 0, 0, 0, 0), False)
+        self.assertIs(board.add("a", 0, 1, 0, 1), True)
+        self.assertEqual(self.counts(board, 2, 2), [[0, 1], [0, 0]])
+
+    def test_bad_arguments_raise_before_the_id_is_looked_up(self):
+        board = SeparateReplaceBoard(2, 2)
+        board.add("a", 0, 0, 0, 0)
+        for call in (
+            lambda: board.add("a", 0, 0, 2, 0),
+            lambda: board.replace("missing", 0, 0, 0, -1),
+            lambda: board.replace(None, 0, 0, 0, 0),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual([board.undo(), board.undo()], [True, False])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # h007 AI review card
 
-**Task:** A guest wants to stay from day `start` to day `end`, and both days are included. Each listing comes with its free days. The code must find every ordered pair of different listings in which the first one hosts an unbroken block from the first day and the second one hosts all the remaining days. The same file also holds a counting version, a version for listings that share no free day, a function that lists the possible moving days, and a function that finds the fewest stays when any number of moves is allowed. Read [question.md](question.md) for the full statement, the constraints and the assumptions.
+**Task:** A guest wants to stay from day `start` to day `end`, and both days are included. Each listing comes with its free days. The code must find every unordered pair of different listings in which one hosts an unbroken block from the first day and the other hosts all the remaining days. By default it leaves out the listings that are free for the whole range. The same file also holds the variants and the coded follow-ups: ordered pairs, the split day, a count, pairs that share no free day, the possible moving days, a version with one bit for each day, three listings, the most different listings, and the fewest stays. Read [question.md](question.md) for the full statement, the constraints and the assumptions.
 
 **What you have:** An AI assistant was given that statement, and it produced [ai_candidate.py](ai_candidate.py). Nobody has reviewed the file yet.
 

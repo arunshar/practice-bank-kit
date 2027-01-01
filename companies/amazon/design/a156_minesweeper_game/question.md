@@ -38,7 +38,8 @@ reveal(0,0) opens 12 cells:
 
 reveal(3,1) next  ->  the cell is a mine, status = LOST
 
-flag(3,1) next, then chord(2,1)  ->  opens (3,0)=1 and (3,2)=1, status = ACTIVE
+Now go back to the board after reveal(0,0).
+flag(3,1) and then chord(2,1)  ->  the chord opens (3,0)=1 and (3,2)=1, and the status is ACTIVE.
 ```
 
 A chord is a click on an open number whose flag count matches the number. It opens the remaining covered neighbors.

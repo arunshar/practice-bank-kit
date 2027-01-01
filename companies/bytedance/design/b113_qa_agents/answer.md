@@ -56,6 +56,7 @@ The case counts are 30 requirements x 2 = 60 proposed cases, 60 x 0.7 = 42 appro
 | Test traces | 655 x 2 MB x 60 runs | 79 GB per day, 2.4 TB for 30 days |
 
 - The test count leaves out the planted-fault runs, which add at least one more run per script.
+- The nightly figure covers only today's 5,000 tests. If all 34 scripts from each of the 60 daily versions were new and were kept, the suite would grow by 2,040 tests a day, and each day would add about 12 minutes to the nightly run. I expect many versions to be revisions that reuse or replace old scripts, so real growth should be lower. I would measure the net growth, remove duplicate tests, and add runners if the nightly run no longer fits its time window.
 - The prices of $3 and $15 per million tokens are placeholders. I would replace them with the real internal price.
 - **First lesson:** The model load is small. About 18 calls in flight fit a small shared inference pool, and I would benchmark before I size it.
 - **Second lesson:** Test runners need far more machines than the models do, and they need only CPUs.

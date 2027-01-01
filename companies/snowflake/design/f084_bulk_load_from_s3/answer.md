@@ -332,7 +332,7 @@ The coordinator reads the ledgers on the shards for check 1. It does not trust t
 
 ### 7. Upsert mode
 
-The staging step stays the same. A merge replaces the publish step.
+The staging step stays the same. A merge replaces the publish step. In this mode the target must be one table on each shard with a unique index on `order_id`, so it does not use the load partitions from deep dive 5.
 
 ```sql
 INSERT INTO orders (order_id, customer_id, amount, created_at, source_version)

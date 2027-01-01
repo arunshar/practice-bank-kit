@@ -175,7 +175,7 @@ The normal path has these steps:
 2. The service writes the donation and the outbox row in one transaction. It then returns 202, with a target of 300 ms at the 99th percentile.
 3. The app shows "We received your donation and are processing it." This text is true at that moment.
 4. A worker charges the card. The app polls each second or receives a push update, and most donors should see "Payment complete" within a few seconds.
-5. The email receipt goes out only after the charge succeeds.
+5. The email receipt goes out only after the charge succeeds. A decline or an expiry also writes an outbox row, so the email service can tell the donor that no charge was made.
 
 **Deep dives:**
 
@@ -225,7 +225,7 @@ WHERE id = :id
 
 - One updated row means that this worker owns the job. Zero rows mean that another worker has it or that it is finished.
 - The same transaction saves the attempt row and its `provider_key`. The worker commits before it calls the provider, and it holds no database lock during the call.
-- If the worker crashes, the lease ends and another worker repeats the call with the same key.
+- If the worker crashes, Kafka may redeliver the message while the lease is still active. That claim updates zero rows, and the message is dropped. The sweeper therefore finds the row after the lease ends and asks the provider about the payment. If the provider has no record, the sweeper publishes the message again, and a worker repeats the call with the same key.
 - One provider payment object belongs to one donation. A new card adds an attempt to that object, so two cards cannot both be charged. The service accepts a new card only while the donation is `FAILED`, and it refuses one while the result is `UNKNOWN`. The new attempt sets the donation back to `CREATED`, and a worker claims it again.
 
 The worker reacts to each result as follows:
@@ -242,15 +242,15 @@ The backoff starts at 1 second, doubles each time and never exceeds 60 seconds. 
 
 A charge that arrives long after the tap would surprise the donor. If the provider has not accepted any call for the current attempt after 30 minutes, a `CREATED` donation becomes `EXPIRED`. The donor is told that no charge was made. If the donor abandons the bank's verification step, the sweeper cancels the payment at the provider after 30 minutes and then marks the donation `FAILED`.
 
-*4. One function applies every result*
+*4. One function applies every charge result*
 
-The worker, the webhook processor and the sweeper all call `apply_result`. It runs one transaction:
+The worker, the webhook processor and the sweeper all call `apply_result` for a charge result. Refund results take a separate path, which follow-up 3 describes. The function runs one transaction:
 
 1. It locks the donation row.
 2. It returns at once if the status is `SUCCEEDED`, `REFUND_PENDING` or `REFUNDED`.
 3. It updates the status.
-4. It inserts the ledger transaction under a unique key.
-5. It inserts the `donation.succeeded` outbox row.
+4. After a success, it inserts the ledger transaction under a unique key.
+5. If the status changed, it inserts an outbox row. The event is `donation.succeeded` after a success and `donation.failed` after a decline.
 
 The order of arrival therefore does not matter. A webhook may come before the worker's own reply. A late "failed" event cannot undo a success. A failure also applies only if it names the current attempt, so an old decline cannot fail a new card that is still in progress. A real success may replace `FAILED`, because the provider's record of the money is the truth.
 

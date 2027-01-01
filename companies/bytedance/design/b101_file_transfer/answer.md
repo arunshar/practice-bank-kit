@@ -149,11 +149,11 @@ outbox         (tenant_id, event_id) PK
 
 **Upload flow:**
 
-1. The client calls `POST /v1/uploads`. The service checks write access and file size, reserves quota, creates the version row in `UPLOADING`, and opens a multipart upload in the object store.
+1. The client calls `POST /v1/uploads`. The service checks write access and file size, reserves quota, and creates the version row in `UPLOADING`. For a file over 16 MiB, it also opens a multipart upload in the object store.
 2. For a larger file, the client hashes each part, asks for signed URLs in batches, and sends 4 to 8 parts at once. It retries a failed part under the same part number with backoff and jitter.
 3. After an interruption, the client reads the session and sends only the missing parts.
 4. The client calls `:complete`. The service reads the stored part list from the object store and does not trust the client's list alone. It checks that the two lists match, that the parts are numbered without gaps, that every size is right, and that the sizes add up to the declared size. It then moves the session to `FINALIZING` and writes an outbox event in the same transaction.
-5. A worker asks the object store to join the parts, compares the size and checksum, and runs the malware scan.
+5. For a multipart upload, a worker first asks the object store to join the parts. For every file, the worker then compares the size and checksum and runs the malware scan.
 6. One transaction sets the version to `COMMITTED`, assigns the next `version_no`, moves `current_version_id`, turns the reserved quota into used quota, and writes a `version_committed` event. The new version becomes visible at this moment.
 
 ```text

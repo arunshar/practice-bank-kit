@@ -16,7 +16,7 @@ $$\cos(q, c) = \frac{q \cdot c}{\lVert q \rVert \, \lVert c \rVert} = \hat q \cd
 
 For a query, embed it, take one matrix product with the stored $(N, D)$ matrix and keep the $k$ best scores. There is no need to sort the other $N - k$ scores.
 
-**Why it is optimal:** For a single query with no stored index, an exact method must run the extractor on every corpus image. An image that was never embedded could be the best match. So $N$ extractor evaluations are needed, and this method uses no more than that. I do not claim a lower bound for a query against an index that was prepared in advance. Approximate indexes give up exactness to look at fewer vectors.
+**Why it is optimal:** For a single query with no stored index, an exact method must run the extractor on every corpus image. An image that was never embedded could be the best match. So at least $N$ extractor evaluations on the corpus are needed. This method runs the extractor once on each corpus image and once on the query. I do not claim a lower bound for a query against an index that was prepared in advance. Approximate indexes give up exactness to look at fewer vectors.
 
 **Complexity:** Let $T$ be the extractor cost for one image.
 

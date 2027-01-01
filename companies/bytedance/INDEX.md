@@ -83,12 +83,12 @@ This bank holds 124 questions.
 | [b073](coding/b073_above_one_third/question.md) | Values above one third in a sorted array | Binary search on index and on answer | medium | unknown | 1 |  |
 | [b074](coding/b074_zigzag_path/question.md) | Longest zigzag path in a grid | Dynamic programming on 1-D arrays and grids | unknown | unknown | 1 |  |
 | [b075](coding/b075_nary_path_sums/question.md) | Count target-sum paths in an N-ary tree | Trees, tries and linked lists | medium | unknown | 1 |  |
-| [b076](coding/b076_board_words/question.md) | Find dictionary words on a letter board with a trie | Backtracking and recursion | unknown | unknown | 1 |  |
-| [b077](coding/b077_grid_fuel/question.md) | Cheapest grid path with fuel and recharge cells | Shortest paths and grid search | unknown | unknown | 1 |  |
+| [b076](coding/b076_board_words/question.md) | Find dictionary words on a letter board | Backtracking and recursion | hard | unknown | 1 |  |
+| [b077](coding/b077_grid_fuel/question.md) | Cheapest grid path with fuel and recharge cells | Shortest paths and grid search | hard | unknown | 1 |  |
 | [b078](coding/b078_reverse_words/question.md) | Reverse word order and keep the spacing | Two pointers and sliding window | medium | unknown | 1 |  |
 | [b079](coding/b079_photo_groups/question.md) | Count photo groups by similarity | Graph traversal, topological order and union-find | unknown | unknown | 1 |  |
-| [b080](coding/b080_right_side_view/question.md) | Right side view of a binary tree | Trees, tries and linked lists | unknown | unknown | 1 |  |
-| [b081](coding/b081_wildcard_brackets/question.md) | Valid parentheses with a wildcard | Stacks, queues and monotonic structures | unknown | unknown | 1 |  |
+| [b080](coding/b080_right_side_view/question.md) | Right side view of a binary tree | Trees, tries and linked lists | medium | unknown | 1 |  |
+| [b081](coding/b081_wildcard_brackets/question.md) | Valid parentheses with a wildcard | Stacks, queues and monotonic structures | medium | unknown | 1 |  |
 | [b082](coding/b082_histogram_rectangle/question.md) | Largest rectangle in a histogram | Stacks, queues and monotonic structures | hard | unknown | 1 |  |
 | [b083](coding/b083_min_plus_max/question.md) | Subarray with the largest min plus max | Two pointers and sliding window | medium | unknown | 1 |  |
 | [b084](coding/b084_subarray_sum_k/question.md) | Count subarrays that sum to k | Arrays, hashing and prefix sums | medium | unknown | 1 |  |
@@ -122,8 +122,8 @@ This bank holds 124 questions.
 | [b104](design/b104_ecommerce_platform/question.md) | E-commerce platform | system design | unknown | unknown | 2 |  |
 | [b105](design/b105_ticket_sale/question.md) | Ticket sale for a sudden rush of buyers | system design | medium | unknown | 1 |  |
 | [b106](design/b106_top_songs/question.md) | Top ten songs for each country in near real time | system design | hard | unknown | 1 |  |
-| [b107](design/b107_recent_likes/question.md) | Like counts and top posts in the last minute | system design | unknown | unknown | 1 |  |
-| [b108](design/b108_live_auction/question.md) | Real-time auction bidding | system design | unknown | unknown | 1 |  |
+| [b107](design/b107_recent_likes/question.md) | Like counts and top posts in the last minute | ML system design | medium | unknown | 1 |  |
+| [b108](design/b108_live_auction/question.md) | Real-time auction bidding | ML system design | medium | unknown | 1 |  |
 | [b109](design/b109_currency_rates/question.md) | Currency exchange rate and conversion service | system design | unknown | unknown | 1 |  |
 | [b110](design/b110_content_moderation/question.md) | Content moderation for short video, live and shopping | ML system design | unknown | unknown | 5 |  |
 | [b111](design/b111_short_video_recs/question.md) | Short-video recommendation system | ML system design | hard | unknown | 2 |  |
@@ -169,7 +169,7 @@ This bank holds 124 questions.
 | b019 | Sort by end and keep each interval that starts at or after the last kept end; the answer is n minus the number kept, in O(n log n) time and O(n) space. |
 | b020 | Keep an append-only sorted list of times per key and binary search for the last time at or before the query: O(1) amortized set, O(log m) get, O(N) space. |
 | b021 | Sort by start, then compare neighbors (part one), keep a min-heap of room end times (part two), or use a free-room heap plus a busy-room heap (part three), in O(n log n) time and O(n) space. |
-| b022 | A sliding window with a character count map shrinks from the left while it holds more than K characters, in O(n) expected time and O(min(n, K)) space. |
+| b022 | A sliding window with a character count map shrinks from the left while it holds more than K characters, in O(n) expected time and O(min(n, K + 1)) space. The limit-of-two variant needs no map and runs in O(n) worst-case time and O(1) space. |
 | b023 | Monotonic stack with last-occurrence indices: remove a larger top only when it appears again later, and skip characters already kept. It takes O(n) time and O(d) space for d different characters. |
 | b024 | Store only maximal free runs, keep each run's aligned usable length in a sparse max segment tree and find neighbors by start/end dictionaries: O(n + R log n) setup (R initial runs) and O(log n) per alloc or erase. |
 | b025 | Pack each paragraph's words greedily by letter count, pad left or right by the flag and add the border, in O(R*W + W + P) time (R text rows, W width, P paragraphs), which matches the page size. |
@@ -215,19 +215,19 @@ This bank holds 124 questions.
 | b065 | Keep the smallest last value for each subsequence length and place each value by binary search, in O(n log n) time and O(n) memory, with the O(n^2) end-at-index dynamic program as the second solution. |
 | b066 | Scan right to left with a stack of running multipliers and add each element once to a shared map: O(n) expected time, O(d) stack space plus the map, and O(k log k) comparisons to sort k names for the string form. |
 | b067 | Write the word at every T window, fill free cells with 'a', then break each accidental F match at its last free cell with 'b': O(n*m), or O(n + m) with the KMP prefix function. |
-| b068 | Scan N once from the left, remember the last position where a smaller allowed digit fits, then fill with the largest digit (or use one digit fewer): O(L) time for L digits, O(1) state plus the O(L) output. |
+| b068 | Scan N once from the left, remember the last position where a smaller allowed digit fits, then fill with the largest digit (or use one digit fewer): O(L*D) time for L digits and D &lt;= 10 allowed digits, with O(1) state plus the O(L) output. A digit DP gives the same answer in O(L*D) time and O(L) space. |
 | b069 | A sliding window that never shrinks, with letter counts and a highest count that is never lowered, runs in O(n) expected time and O(min(n, alphabet)) space. |
 | b070 | Hook the rest of each level behind the child list's tail, detach every node and append only non-empty ones: O(n) time, O(1) extra space, no recursion. |
-| b071 | Work from the leaves up, raise each child to its largest sibling's downward sum, and add the gaps: O(n) time and O(n) space with an explicit stack. |
+| b071 | If any node may be raised, work from the leaves up, raise each child to its largest sibling's downward sum and add the gaps; if only leaves may be raised, add each leaf's gap to the largest path sum. Both take O(n) time and O(n) space with an explicit stack. |
 | b072 | BFS over (row, col, removals left), keeping a later visit to a cell only if it has strictly more removals left, plus a Manhattan shortcut for large k: O(mn * min(k+1, m+n)) time. |
 | b073 | A value above n/3 must cover index m-1 or 2m-1 (m = n//3 + 1), so confirm those two candidates by binary search in O(log n) time and O(1) extra space. |
 | b074 | Split unequal neighbor pairs by chessboard color into two graphs (tree diameter plus bounded backtracking): exact, exponential worst case, O(mn) only for the right/down variant. |
 | b075 | DFS with a counter of root-to-node prefix sums, restored on leaving each subtree: expected O(n) time and O(h) space. |
 | b076 | One backtracking DFS walks the board and a trie of the words together and prunes finished branches, in O(S + R*C*3^L) time and O(S + R*C) space for S total letters and longest word L. |
-| b077 | Dijkstra over (cell, fuel left) that keeps one best-fuel value per cell to drop dominated states: O(RCK log(RCK)) time and O(RCK) space, with K = min(F, RC-1) + 1. |
+| b077 | Dijkstra over (cell, fuel left) that keeps one best-fuel value per cell to drop dominated states: O(RCL log(RCL)) time and O(RCL) space, with L = min(K, RC-1) + 1. |
 | b078 | Scan backward for words and forward for gaps in O(n) time with O(1) space beyond the output; in place, two reversals give mirrored gaps in O(n)/O(1), and fixed gaps need O(k) saved lengths (O(n)) or outer-pair swaps (O(1) space, O(nk) time). |
-| b079 | Count connected components with one iterative BFS per unreached photo, in O(n^2) time (which matches the worst-case lower bound) and O(n) extra space. |
-| b080 | Level-by-level BFS records the last node on each level in O(n) time and O(w) space, where w is the widest level; a right-first DFS uses O(h) space. |
+| b079 | Count connected components with one iterative graph search per unreached photo, in O(n^2) time on the matrix and O(n) extra space; union-find takes O(n^2 + m alpha(n)) on the matrix and O(n + m alpha(n)) on a list of m pairs. |
+| b080 | Level-by-level BFS records the last node on each level in O(n) time and O(w) space, where w is the widest level; a right-first DFS, which some interviewers also ask for, uses O(h) space. |
 | b081 | Track the range [low, high] of possible balances in one pass, raise low to zero, and fail when high &lt; 0: O(n) time and O(1) space. The list-all follow-up uses DFS over output prefixes, pruned by suffix feasibility, at O(n^2) per string. |
 | b082 | Keep a stack of bar indices with increasing heights, and measure each bar's widest rectangle when a bar that is not taller pops it. Time is O(n) and space is O(n). |
 | b083 | The maximum of any subarray has a neighbor at least as large as the minimum, so the answer is the largest sum of two neighboring elements, in O(n) time and O(1) space. |
@@ -257,8 +257,8 @@ This bank holds 124 questions.
 | b104 | The design caches the browse path and runs orders as an idempotent saga over sharded SQL, with an atomic conditional stock hold per SKU (O(1) row updates per order line), expiry that voids payment before releasing stock, and token admission plus batched holds for hot SKUs. |
 | b105 | An edge waiting room admits about 250 buyers/s, and PostgreSQL alone decides stock through conditional updates on 10 buckets plus a hold state machine with a sweeper, so load stays flat with crowd size and each hold or release is O(1) row updates in the usual case. |
 | b106 | Log keyed by user, stream dedup and two-stage counts per (country, song, 10-minute bucket), exact merge of per-shard top 50 lists, and in-memory charts: O(1) amortized per event, O(P log 50) rescan of P active pairs per refresh, O(1) per read. |
-| b107 | Two-stage stream counter over the like store's change log: 60 one-second buckets per post and region, closed-time marks for exact snapshots at time T, and exact top lists merged from single-owner partitions, at O(log n) per change and about 2 s of delay. |
-| b108 | Append each bid to a log partitioned by auction, let one processor per partition decide in O(1) per bid and commit bids, price and log offset in one SQL transaction, then push merged state over SSE through Redis and gateways. |
+| b107 | One change log feeds two paths: Redis hashes with one counter per post and second, summed over 60 buckets for an exact count at time T, and a Flink job with 60 one-second buckets that publishes merged top lists to Redis sorted sets each second, at O(log n) per change and about 2 s of delay. |
+| b108 | Append each bid to a Kafka log partitioned by auction, let one processor per partition drive the auction state machine in O(1) per bid and commit bids, state and log offset in one MySQL transaction, then push merged price and recent bids over SSE, with WebSocket for busy final windows. |
 | b109 | A single builder publishes one immutable versioned snapshot per second with all 39,800 ordered pairs precomputed (direct rate, else one of 5 pivots, about 239k path checks); each server holds the 2.5 MB table in memory for O(1) current lookups, and a store with effective and learned times answers past queries in at most 11 index lookups. |
 | b110 | Three planes (ingestion, decision, review): a sub-second cheap-model cascade with a view cap until the full scan, an LLM on the unclear 2%, then people; idempotent results feed one order-independent reducer; about 1,571 GPUs at an assumed 5,000 uploads/s peak. |
 | b111 | A four-stage funnel (2,800 retrieved, 2,000 filtered, 300 finely ranked, 8 shown) with a calibrated multi-task ranker, logged point-in-time features, inline plus streamed fresh actions and a staged 5% exploration budget, inside a 185 ms budget at 60,000 requests/s. |

@@ -158,7 +158,7 @@ Simply deleting the cache entry has a race. A reader can load the old row, pause
 
 A hash of the code spreads links evenly, but it cannot split one popular link. The local cache handles that case. With 50 redirect servers and a 5-second local lifetime, a hot link sends at most about 50 / 5 = 10 reads per second to the shared cache, provided that each server merges equal requests in flight.
 
-Unknown codes are cached as "missing" for 5 seconds. That entry has version 0, so creation always overwrites it, and a new link works at once in the shared cache. A local "missing" entry could hide a new link for up to 5 seconds, so I keep "missing" entries only in the shared cache.
+Unknown codes are cached as "missing" for 5 seconds. That entry has version 0. After the insert, the link service writes the new link to the shared cache with a higher version, so it replaces the "missing" entry and the link works at once. If that cache write fails, the "missing" entry still ends within 5 seconds. A local "missing" entry could hide a new link for up to 5 seconds, so I keep "missing" entries only in the shared cache.
 
 ### 6. Abuse
 

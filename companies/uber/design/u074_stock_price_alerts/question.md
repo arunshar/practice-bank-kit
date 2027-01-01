@@ -103,11 +103,11 @@ The form B report also asks for a discussion of these topics: load and total del
 
 The reports leave these points open. Each choice below is ours, and you should confirm it with the interviewer.
 
-1. **Which form:** The answer builds form A first and then adds form B on the same pipeline. If the interviewer gives form B only, skip the crossing index and go to deep dive 2.
+1. **Which form:** This bank covers form A first and then form B. If the interviewer gives form B only, concentrate on the rolling window.
 2. **Boundary:** "Above $220" fires when the price goes from below 220 to 220 or more. "Below" is the mirror image.
 3. **Condition already true at creation:** Form A does not fire. It waits for a new crossing. Form B is a level test, so it fires at the first evaluation after creation if the move is already large enough.
 4. **Reference price in form B:** It is the last price at or before the event time minus the window. The minimum and maximum rule is a follow-up.
-5. **Reference precision:** Windows up to one day use prices stored per second. Longer windows use prices stored per minute.
+5. **Reference precision:** For windows of up to one day, the reference may be up to one second older than the exact window start. For longer windows, it may be up to one minute older.
 6. **Window lengths:** The menu is 1 to 59 minutes, 1 to 23 hours, 1 to 6 days, 1 to 4 weeks, 1 to 11 months, or 1 year. That makes 104 choices. A month is 30 days and a year is 365 days.
 7. **Expiry:** A form B subscription lives for 30 days from creation. Form A alerts do not expire.
 8. **Price used:** We use the last trade price from a normalized feed that already exists. We do not build the exchange connection.

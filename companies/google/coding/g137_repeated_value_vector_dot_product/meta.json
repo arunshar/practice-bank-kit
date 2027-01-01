@@ -1,0 +1,11 @@
+{
+  "id": "g137",
+  "slug": "repeated_value_vector_dot_product",
+  "kind": "coding",
+  "title": "Compact storage for a repetitive vector, and its dot product",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store (value, run length) pairs and walk both lists by overlap, adding value times value times overlap, in O(m + n) time and O(1) extra space."
+}

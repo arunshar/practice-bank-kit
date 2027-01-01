@@ -29,6 +29,7 @@ All inputs here are my assumptions. They match the reported ranges of tens of mi
 - 5B x 1 MB = 5 PB of current content. This treats folders as files, so it is slightly high.
 - Old versions add about 40%, so logical content is 5 PB x 1.4 = 7 PB.
 - Erasure coding with 10 data and 4 parity fragments costs 1.4x, so one region stores 9.8 PB. A second region brings the total to 19.6 PB.
+- This code survives the loss of any 4 fragments. With 14 fragments in three zones, at least one zone holds 5 or more, so a full zone outage can make some objects unreadable in that region. Reads of those objects go to the second region. An object that has not been copied there yet waits for the zone to return.
 
 **Metadata:**
 
@@ -70,7 +71,8 @@ POST   /upload-sessions                  {parent_id, name} or {node_id, base_ver
                                          size -> {session_id, part_size}
 POST   /upload-sessions/{id}/part-urls   [{part_no, sha256}] -> signed URLs
 GET    /upload-sessions/{id}             -> stored parts, used for resume
-POST   /upload-sessions/{id}/complete    -> {version_id}
+POST   /upload-sessions/{id}/complete    {} -> {version_id}, or after a 409
+                                         {base_version_id} or {name}
 
 GET    /files/{id}/content?version=      302 to a short-lived signed URL
 GET    /files/{id}/versions?cursor=
@@ -182,7 +184,7 @@ SharedWithMe(principal_id, namespace_id, node_id)     separate store, by princip
 
 A crash between steps 2 and 3 leaves a complete object and no version. A sweeper finds old COMPLETING sessions and repeats the steps. The object key is fixed, so the repeat finds the same object. A client retry after step 3 reads the stored `version_id` and creates nothing new. The metadata therefore never points to missing bytes.
 
-**Concurrent uploads:** Suppose two editors start from version 7. The first commit creates version 8. The second fails the base check and gets a 409. Its bytes stay attached to the session, so the user can commit on top of version 8 or save a copy without another upload.
+**Concurrent uploads:** Suppose two editors start from version 7. The first commit creates version 8. The second fails the base check and gets a 409. Its bytes stay attached to the session, so the user can commit on top of version 8 or save a copy without another upload. To allow this, the service returns the session to OPEN after the failed check. The client then calls `complete` again with version 8 as the new base version, or with a new name for a copy. The service skips the assembly because the object already exists.
 
 ### 2. Permissions with inheritance and override
 

@@ -1,0 +1,11 @@
+{
+  "id": "p114",
+  "slug": "water_between_two_bars",
+  "kind": "coding",
+  "title": "Most water that two bars can hold",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers from the ends, always dropping the shorter bar after recording its area: O(n) time and O(1) extra space, with a proof that n-1 reads are needed."
+}

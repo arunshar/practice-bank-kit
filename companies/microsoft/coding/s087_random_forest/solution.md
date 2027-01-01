@@ -66,7 +66,7 @@ This short version uses floats, so rounding can break an exact tie. The file `so
 | Train the forest | $O(T k n \log n \cdot (D + 1))$ |
 | Predict $q$ test rows | $O(q T (D + 1))$ |
 
-Label counts live in a hash map, so these are expected times. A drawing of $k$ features costs $O(k)$ expected time or $O(d)$ in the worst case, and this is small next to the rows for typical inputs. A tree has at most $n$ leaves, so the forest takes $O(Tn)$ memory.
+Label counts live in a hash map, so these are expected times. The code also checks and copies the input once, which adds $O((n + q) d)$ time and memory. A drawing of $k$ features costs $O(k)$ expected time or $O(d)$ in the worst case, and this is small next to the rows for typical inputs. A tree has at most $n$ leaves, so the forest takes $O(Tn)$ memory.
 
 **Variants:**
 

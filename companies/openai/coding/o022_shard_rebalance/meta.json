@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 4,
-  "one_line": "Sort by start, keep `limit` lanes in a min-heap of ends and trim each shard's start to the earliest free lane, then extend the furthest-reaching shard across each hole: O(n log n) time, O(n) space, with proven least movement."
+  "one_line": "Sort by start then end, keep `limit` lanes in a min-heap of ends and trim each shard's start to the earliest free lane, then extend one shard across each hole: O(n log n) time, O(n) space, with proven least movement in the class form."
 }

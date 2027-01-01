@@ -1,0 +1,11 @@
+{
+  "id": "g118",
+  "slug": "three_cell_coin_tokens",
+  "kind": "coding",
+  "title": "Most coins collected by tokens that move three cells right on a line",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 5,
+  "one_line": "A move keeps index mod 3, so scan once with one flag per lane and count each coin that has an earlier token in its lane. Time is O(n) and extra space is O(1). With a move limit, a grouped knapsack takes O(n + Bc) time for c coins and B moves."
+}

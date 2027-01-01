@@ -258,7 +258,7 @@ A payment may start with 5 seconds left on the hold. If seats could expire at th
 2. The worker **authorizes** the card with `payment_key` as the idempotency key. This reserves money and does not take it.
 3. One transaction sets the seats to `SOLD`, creates the tickets and confirms the order.
 4. The worker **captures** the money, and it retries with the same key until the provider confirms.
-5. If the card is declined, one transaction fails the order and frees the seats. If step 3 fails, the worker voids the authorization.
+5. If the card is declined, one transaction fails the order, marks the hold `RELEASED`, lowers `buyer_limit` and frees the seats. If step 3 fails, the worker voids the authorization and then runs the same release transaction. The reconciler also uses that transaction when it frees seats.
 
 **Unknown result:** A timeout does not tell us whether the authorization happened. The reconciler looks up the payment by its key. It confirms the order if the authorization exists. Otherwise it cancels the payment, waits for proof of the cancellation, and then frees the seats. A few seats may stay blocked for some minutes, which is better than selling a seat twice.
 

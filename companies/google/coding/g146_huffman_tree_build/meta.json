@@ -1,0 +1,11 @@
+{
+  "id": "g146",
+  "slug": "huffman_tree_build",
+  "kind": "coding",
+  "title": "Build a Huffman tree from symbol counts, then discuss the code table and decoding",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Merge the two lightest nodes again and again with a min-heap, using a counter to break ties. The build takes O(n log n) time and O(n) space, and the code table is a walk from the root in O(n + E) time, where E is the sum of all code lengths."
+}

@@ -32,10 +32,17 @@ Example 2 shows the rule. Before the last step there are 3 islands. The cell `(1
 **Variants:**
 
 1. **Largest island:** Union by size already stores the size of each group at its root. After the unions, read the size of the group that holds the new cell and update a running maximum. Only that group grew, and no group ever shrinks, so the maximum stays correct. The complexity does not change.
-2. **Text input:** `solve_text` reads all the numbers and ignores the line breaks, so it accepts both layouts. It checks that exactly $k$ pairs follow.
+2. **Text input:** `solve_text` reads all the numbers and ignores the line breaks, so it accepts both layouts. It checks that exactly $k$ pairs follow. Reading the text adds time and space linear in its length.
 3. **One call at a time:** `IslandMap` holds the state, and `num_islands2` is a loop over `add_land`. The algorithm never looks at later positions, so it works for a live stream.
 4. **Finished grid:** `num_islands` adds each land cell of the grid in turn and reads the final count. This takes $O(mn\,\alpha(mn))$ time. A depth-first or breadth-first search takes $O(mn)$ and is simpler, so use the search unless the interviewer asks for union-find.
-5. **Virus spread:** This variant asks for time and not for components, so it needs breadth-first search. Start from all infected cells together. Each layer of the search is one round. The answer is the number of layers that infect at least one cell, or `-1` when healthy cells remain. The time and space are $O(mn)$.
+5. **Rotting oranges:** This variant asks for time and not for components, so it needs breadth-first search. `minutes_until_all_rotten` is a full answer on its own, so here are its parts.
+   - **Direct method:** Rescan the whole grid once per minute, and write the changes into a copy. At least one orange rots in each counted minute, and at least one is rotten at the start, so at most $mn - 1$ minutes count. The worst case is $O((mn)^2)$ time. With the source limit of $10 \times 10$ that is at most 100 scans of 100 cells, so it would pass. I would still write the faster method.
+   - **Better method:** Put every rotten orange into the first layer together, and keep the fresh cells in a set. In each minute, every orange of the current layer looks at its four neighbors. Each fresh neighbor leaves the set and joins the next layer. Stop when no fresh orange is left or when the layer is empty. The source notes describe the same search with a queue and a count of the fresh oranges. That form must mark each new rotten orange in the grid or in a copy, and the set makes this unnecessary.
+   - **Result:** Return `-1` when fresh oranges remain, and the number of minutes otherwise.
+   - **Why it is correct:** An orange that rots in minute $t + 1$ was still fresh after minute $t$, so none of its neighbors was rotten before minute $t$. Some neighbor therefore rotted exactly in minute $t$, or was rotten at the start when $t = 0$. That neighbor is in the current layer, so the older layers can be ignored.
+   - **First source example:** `(0,1)` and `(1,0)` rot in minute 1, `(0,2)` and `(1,1)` in minute 2, `(2,1)` in minute 3 and `(2,2)` in minute 4. The answer is 4.
+   - **Second source example:** Four minutes change something, but the orange at `(2,0)` has only empty cells next to it. It stays fresh, so the answer is `-1`.
+   - **Complexity:** Each cell enters a layer at most once and checks four neighbors. The time is $O(mn)$, counting each set operation as $O(1)$ expected, and the space is $O(mn)$. Every cell can matter: when all oranges are rotten the answer is 0, and changing any one of them to fresh changes the answer. A correct deterministic algorithm must therefore read all $mn$ cells of that grid, so the time is optimal up to a constant factor.
 
 **Follow-ups:**
 
@@ -64,6 +71,9 @@ Example 2 shows the rule. Before the last step there are 3 islands. The cell `(1
 5. Building an $m \times n$ array. At $10^{10}$ cells this fails before the first position.
 6. Writing `find` with recursion and without union by size or rank. A long chain can then pass Python's default limit of 1000 frames.
 7. Reading the size at the new cell and not at its root. Only the root holds the correct size.
+8. In the oranges variant, running one more layer after the last orange rots. The answer is then 1 too high, and a grid with nothing fresh returns 1 when it holds a rotten orange. The check for fresh oranges in the loop condition prevents this.
+9. In the oranges variant, returning 0 when no orange is rotten. Look at the fresh oranges first: `[[0,0]]` gives 0, but `[[1,1]]` gives `-1`.
+10. In the oranges variant, writing new rot into the same grid that the scan reads. The rot then moves several cells in one minute. On the first source example, a row-by-row scan of this kind returns 1, and the right answer is 4.
 
 **How to say it in the interview:**
 
@@ -73,3 +83,4 @@ Example 2 shows the rule. Before the last step there are 3 islands. The cell `(1
 4. "I keep the parents in a dictionary keyed by `r * n + c`, so the memory depends on the additions and not on the map."
 5. "I trace the example and get 1, 1, 2, 3. Then I add the center cell and get 1. I also test a repeat, a ring and the row-end case."
 6. "The time is $O(k\,\alpha(k))$ and the space is $O(k)$. For the largest island, I read the size at the root after the unions and keep a running maximum."
+7. For the oranges variant: "The minute in which an orange rots equals the length of its shortest walk to a rotten orange, where every step stays on cells that hold oranges. So I start one breadth-first search from all rotten oranges together, and one layer is one minute. I keep the set of fresh oranges, so I know when to stop and when to return `-1`. I then trace both examples, and I test a grid with nothing fresh and a grid with nothing rotten."

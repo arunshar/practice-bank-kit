@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Count the nodes in a chain from any node",
   "topic": "Trees, tries and linked lists",
-  "difficulty": "easy",
+  "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Count the start node, walk left to null, then walk right from the start to null: O(n) time and O(1) extra space."
+  "mentions": 3,
+  "one_line": "Messaging form: both ends send growing counts inward, so every node stores L + 1 + R after 2(n-1) messages and answers in O(1). Link-walking form: walk left and right to null in O(n) time and O(1) space."
 }

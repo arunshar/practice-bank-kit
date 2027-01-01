@@ -61,7 +61,7 @@ The main conclusion is that storage is large but easy to split by user. The hard
 
 - **PUT with a target state:** Two identical requests ask for the same final state, so the second one has a delta of 0. A toggle endpoint would undo the like on a retry.
 - **Idempotency key:** The client makes one key per tap and reuses it on every retry of that tap. The server returns the saved response for a known key. It returns 422 if the same key arrives with a different body.
-- **Version in the response:** I would add `version` to the write and state responses. The client can send it back as `If-Match`, and the server answers 409 if the row has moved on.
+- **Version in the response:** I would add `version` to the write and state responses. The client can send it back as `If-Match`, and the server answers 412 if the row has moved on.
 - **Optimistic display:** The write returns `client_like_delta`. The client adds it to the count on screen until a fresher count arrives.
 - **Cursor:** The cursor holds the last `(liked_at, item_id)` pair and a signature. An offset would skip or repeat rows when the list changes between pages.
 
@@ -162,7 +162,7 @@ BEGIN
   insert (user_id, idem_key, request_hash) into idempotency
     if the key exists: roll back, compare request_hash, return the saved response
   read the reaction row FOR UPDATE (create it as NONE, version 0, if it is missing)
-  if If-Match was sent and does not equal version: roll back, return 409
+  if If-Match was sent and does not equal version: roll back, return 412
   delta = transition(old_state, new_state)
   if old_state != new_state:
     update state, version = version + 1, updated_at, liked_at
@@ -195,13 +195,13 @@ The user gets a response after this commit. The count pipeline adds no delay to 
 
 A key kept only in Redis is not enough. The server could commit the like and die before it writes the key. The key must commit with the state.
 
-One case remains. A user likes, the request stalls, the user then unlikes, and the first request finally arrives. Its key is new to the server, so it would set LIKE again. `If-Match` alone does not catch this. The unlike found NONE and changed nothing, so the version is still the one that the stalled like expects. The client must therefore finish one request for an item before it sends the next. It retries the like with the same key until it gets an answer, and only then sends the unlike. A late copy of the like then finds a known key and changes nothing. `If-Match` covers a second device: if that device really changed the state in between, the version has moved on and the stale request gets a 409.
+One case remains. A user likes, the request stalls, the user then unlikes, and the first request finally arrives. Its key is new to the server, so it would set LIKE again. `If-Match` alone does not catch this. The unlike found NONE and changed nothing, so the version is still the one that the stalled like expects. The client must therefore finish one request for an item before it sends the next. It retries the like with the same key until it gets an answer, and only then sends the unlike. A late copy of the like then finds a known key and changes nothing. `If-Match` covers a second device: if that device really changed the state in between, the version has moved on and the stale request gets a 412.
 
 **2. How do counter updates apply exactly once?**
 
 A plain Redis `INCRBY` is not safe to replay. A worker can add the delta, die before it commits its Kafka offset, and add the delta again after a restart. The Kafka offset alone does not solve the problem either. The relay can publish one source event twice, and the two copies have different offsets.
 
-I use the position in the source database log. Three facts make this work:
+I use the position in the source database log. This must be the commit position of the transaction, because in Postgres the row changes of overlapping transactions can carry log positions that are out of commit order. Three facts make this work:
 
 - One counter row covers one item and one user bucket.
 - One bucket lives on exactly one user shard, so all its events come from one log.
@@ -221,7 +221,7 @@ COMMIT
 
 After these transactions, the worker publishes the ids of all items in the batch, and it includes items whose events were dropped as duplicates. Without that rule, a crash between the count update and the publish step could leave an old total on display. The worker commits its Kafka offset last. Two workers may briefly hold the same partition during a rebalance. The row lock and the position check keep the result correct.
 
-The position must survive a database failover, so each commit waits for a quorum of replicas. A bucket move to another shard needs a pause. I stop writes for that bucket, let the outbox drain, and raise an epoch number that forms the high bits of the position.
+The position must survive a database failover, so each commit waits for a quorum of replicas. A Postgres physical replica keeps the same log positions. A new MySQL primary has its own binlog file names and offsets, so stored positions cannot be compared after a failover. On MySQL, I would therefore replace the position check with a recorded `event_id`, as in the DynamoDB version below. A bucket move to another shard needs a pause. I stop writes for that bucket, let the outbox drain, and raise an epoch number that forms the high bits of the position.
 
 **3. How does the design handle a hot item?**
 

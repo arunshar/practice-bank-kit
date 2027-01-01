@@ -1,0 +1,11 @@
+{
+  "id": "p156",
+  "slug": "ai_chat_service",
+  "kind": "design",
+  "title": "Conversational AI service with streamed answers and saved history",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Split the chat service from GPU inference, stream through a numbered 10-minute log that survives reconnects, route by held KV state, and cut history in blocks between turns (595 against 5,309 tokens read per turn in the simulation); about 520 four-GPU groups at peak, 783 with zone loss, under assumed traffic."
+}

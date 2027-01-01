@@ -1,6 +1,6 @@
 # h010 AI review card
 
-**Task:** A restaurant sells bundles, and each bundle has one price and a list of foods. `cheapest_order(menu, wanted)` returns the lowest total that supplies every wanted food, together with the positions of the bundles bought. `cheapest_order_with_counts(menu, wanted_counts)` does the same when the customer wants a number of portions of each food. Read `question.md` for the full statement, including the examples, the constraints and the assumptions.
+**Task:** A restaurant sells bundles, and each bundle has one price and a list of foods. `cheapest_order(menu, wanted)` returns the lowest total that supplies every wanted food, together with the positions of the bundles bought. `cheapest_order_any_tie(menu, wanted)` may return any order with that total. `cheapest_order_with_counts(menu, wanted_counts, each_once=False)` solves the version in which the customer wants a number of portions of each food. Read `question.md` for the full statement, including the examples, the constraints and the assumptions.
 
 **Situation:** An AI assistant produced `ai_candidate.py` from that statement. The code has not been reviewed. You decide whether it can be merged.
 

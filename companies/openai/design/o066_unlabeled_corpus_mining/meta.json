@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Embed 3B deduplicated images once (about 9,300 GPU-hours), then mine novelty by distance to owned data plus support, quality and varied selection, and find objects with a region-vector, classifier and detector funnel, a 5-round label loop and separate random audits."
+  "one_line": "Define novel and useful first, embed 3B deduplicated images once (about 9,300 GPU-hours), then mine novelty by distance to owned data plus support, quality and varied selection, and find objects with a region-vector, classifier and detector funnel, a 5-round label loop and separate random audits."
 }

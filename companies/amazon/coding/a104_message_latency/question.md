@@ -126,7 +126,7 @@ The first and the last come from the source. The other five are mine.
 
 - **Id scope:** A message is identified by its type and its id together. This is correct whether ids are unique within a type or across all types.
 - **Header:** The source does not say whether the files have one. A first non-blank row that reads `message_type, id, synchronized_timestamp` is skipped. Any other first row is data.
-- **Spaces:** Spaces and tabs around a field are removed. A space may come before an opening quote. A field that contains a comma is wrapped in double quotes.
+- **Spaces:** Spaces and tabs at the start and end of a field's text are removed. A field that contains a comma is wrapped in double quotes. Spaces may come before the opening quote, but a tab may not. The closing quote must be followed at once by a comma or the end of the line.
 - **Output order:** The source example is in ascending id order, and it has one type. Across types, I sort by id and break ties by type, in Python string order.
 - **Empty log:** A log with no lines, only blank lines, or only the header has no records.
 - **Blank lines:** Lines with nothing but whitespace are skipped anywhere in the file.

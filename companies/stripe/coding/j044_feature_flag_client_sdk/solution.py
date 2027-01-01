@@ -7,7 +7,7 @@ import json
 import math
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Mapping, Optional, Union
 
 FlagValue = Union[bool, int, float, str]
@@ -185,27 +185,43 @@ def _rule_value(rule: _Rule, flag_key: str, unit_id: Any,
     return None                             # not reached, because the weights add up to 10000
 
 
+def _read_context(json_context: Any) -> tuple[Mapping[str, Any], bool]:
+    """Return the context as a mapping, and whether the text was readable."""
+    if json_context is None:
+        return {}, True
+    try:
+        context = json.loads(json_context) if isinstance(json_context, str) else None
+    except (ValueError, RecursionError):    # broken text, or text that is nested too deeply
+        context = None
+    return (context, True) if isinstance(context, dict) else ({}, False)
+
+
 class FlagView:
     """Lookups against one fixed version of the flag data. A client creates these."""
 
     def __init__(self, snapshot: Any,       # a _Snapshot, or None before any data
-                 on_evaluation: Optional[Callable[[Evaluation], None]] = None) -> None:
+                 on_evaluation: Optional[Callable[[Evaluation], None]] = None,
+                 defaults: Optional[Mapping[str, bool]] = None) -> None:
         self._snapshot = snapshot
         self._on_evaluation = on_evaluation
+        self._defaults = defaults or {}
+
+    def get(self, feature_key: str, json_context: Optional[str] = None) -> bool:
+        """Return whether the feature is on for the context, or the declared default."""
+        context, readable = _read_context(json_context)
+        default = self._defaults.get(feature_key, False) if isinstance(feature_key, str) else False
+        result = self._safely_decide(feature_key, context.get("userId"), default, context)
+        if not readable and result.reason in ("RULE", "FALLTHROUGH"):
+            # The value is the one for a caller without a context. The reason shows the problem.
+            result = replace(result, reason="BAD_CONTEXT")
+        self._report(result)
+        return result.value
 
     def evaluate(self, flag_key: str, unit_id: Optional[str], default: Any,
                  attributes: Optional[Mapping[str, Any]] = None) -> Evaluation:
         """Return the value of the flag for this unit, with the reason for it."""
-        try:
-            result = self._decide(flag_key, unit_id, default, attributes or {})
-        except Exception:                   # a flag lookup must not break its caller
-            version = self._snapshot.version if self._snapshot else None
-            result = Evaluation(flag_key, default, "ERROR", version)
-        if self._on_evaluation is not None:
-            try:
-                self._on_evaluation(result)
-            except Exception:
-                pass                        # a broken metrics hook must not break it either
+        result = self._safely_decide(flag_key, unit_id, default, attributes or {})
+        self._report(result)
         return result
 
     def get_value(self, flag_key: str, unit_id: Optional[str], default: Any,
@@ -217,6 +233,21 @@ class FlagView:
                    attributes: Optional[Mapping[str, Any]] = None, default: bool = False) -> bool:
         """Return the value of a boolean flag for this unit, or the default."""
         return self.evaluate(flag_key, unit_id, bool(default), attributes).value
+
+    def _safely_decide(self, flag_key: str, unit_id: Any, default: Any,
+                       attributes: Mapping[str, Any]) -> Evaluation:
+        try:
+            return self._decide(flag_key, unit_id, default, attributes)
+        except Exception:                   # a flag lookup must not break its caller
+            version = self._snapshot.version if self._snapshot else None
+            return Evaluation(flag_key, default, "ERROR", version)
+
+    def _report(self, result: Evaluation) -> None:
+        if self._on_evaluation is not None:
+            try:
+                self._on_evaluation(result)
+            except Exception:
+                pass                        # a broken metrics hook must not break it either
 
     def _decide(self, flag_key: str, unit_id: Any, default: Any,
                 attributes: Mapping[str, Any]) -> Evaluation:
@@ -243,10 +274,13 @@ class FlagClient:
     def __init__(self, fetch: Callable[[], Mapping[str, Any]], *,
                  refresh_seconds: float = 30.0, max_backoff_seconds: float = 300.0,
                  bootstrap: Optional[Mapping[str, Any]] = None,
+                 defaults: Optional[Mapping[str, bool]] = None,
                  on_evaluation: Optional[Callable[[Evaluation], None]] = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         _need(refresh_seconds > 0, "refresh_seconds must be positive")
         _need(max_backoff_seconds >= refresh_seconds, "max_backoff_seconds is below refresh_seconds")
+        self._defaults = dict(defaults or {})
+        _need(all(isinstance(v, bool) for v in self._defaults.values()), "a default must be a bool")
         self._fetch = fetch
         self._refresh_seconds = refresh_seconds
         self._max_backoff_seconds = max_backoff_seconds
@@ -265,7 +299,11 @@ class FlagClient:
     # ----- Lookups: no network call, no lock, no exception -----
     def view(self) -> Any:                  # a FlagView
         """Return lookups that stay on the current flag data, for use during one request."""
-        return FlagView(self._snapshot, self._on_evaluation)
+        return FlagView(self._snapshot, self._on_evaluation, self._defaults)
+
+    def get(self, feature_key: str, json_context: Optional[str] = None) -> bool:
+        """Return whether the feature is on for the context, or the declared default."""
+        return self.view().get(feature_key, json_context)
 
     def evaluate(self, flag_key: str, unit_id: Optional[str], default: Any,
                  attributes: Optional[Mapping[str, Any]] = None) -> Evaluation:

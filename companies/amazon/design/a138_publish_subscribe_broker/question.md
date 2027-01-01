@@ -72,11 +72,11 @@ The report lists no variants.
 The report leaves these points open. The answer uses the choices below.
 
 - **Delivery style:** The broker pushes messages by calling a handler function that the subscriber supplies.
-- **Publish call:** Publishing is asynchronous. It returns once the message has been offered to every subscriber queue, before the handlers finish.
+- **Publish call:** Publishing is asynchronous. It returns without waiting for the handlers to finish.
 - **Topics:** A topic must be created before use. An unknown topic is an error, so a misspelled name fails at once.
 - **History:** A new subscriber receives only messages published after its subscribe call returns. No replay exists in the base version.
 - **Ordering:** All subscribers of one topic see messages in the same order. No order is promised across topics.
-- **Slow subscribers:** Each subscription has its own bounded queue. The default action on a full queue is to refuse the new message and report the refusal.
+- **Slow subscribers:** A slow subscriber must not use unlimited memory. By default, a publisher must learn when a subscriber could not take a new message.
 - **Guarantee:** An accepted message is attempted at least once while the process lives, unless the subscriber leaves, shutdown times out, or its policy evicts old messages. A crash loses queued messages.
 - **Failures:** A handler gets three attempts in total. The message then goes to a dead-letter hook.
 - **Payloads:** Subscribers share one payload object and must treat it as read-only.

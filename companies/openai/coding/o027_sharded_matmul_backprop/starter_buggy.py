@@ -1,9 +1,9 @@
-"""o027 drill: sharded matrix multiplication with six planted bugs in Parts 2 to 4.
-
-The docstrings are correct. Copy this file over exercise.py and repair the copy.
+"""o027 drill: sharded matrix multiplication with five planted bugs in Parts 2 to 4.
 
 A device is an index 0 .. world - 1. A value that lives on every device is a list
 with one NumPy array per device. Devices exchange numbers only through Comm.
+
+The docstrings are correct. Copy this file over exercise.py and repair the copy.
 
 Shapes: N rows in the batch, D input features, M output features, H hidden features.
 """
@@ -254,10 +254,9 @@ class RowShardedLinear:
         grads = _per_device(dy_copies, [self.out_features] * self.world, "dy")
         if grads[0].shape[0] != self._saved_x[0].shape[0]:
             raise ValueError("dy and x have different numbers of rows")
-        grads = self.comm.all_reduce_sum(grads)
         local = []
         for r in range(self.world):
-            self.weight_grads[r] = self._saved_x[r].T @ grads[r]
+            self.weight_grads[r] += grads[r].T @ self._saved_x[r]
             if self.bias_grads is not None:
                 self.bias_grads[r] += grads[r].sum(axis=0)
             local.append(grads[r] @ self.weights[r].T)
@@ -286,7 +285,7 @@ def _bias(bias: ArrayLike, size: int) -> FloatArray:
 
 
 # ======================================================================
-# Part 4: two layers together, and a gradient check
+# Part 4: two layers together, a shape table, and a gradient check
 # ======================================================================
 class ShardedMLP:
     """y = max(x @ w1 + b1, 0) @ w2 + b2, with w1 split by columns and w2 by rows.
@@ -327,6 +326,29 @@ class ShardedMLP:
         d_hidden = [g * (g > 0) for g in d_hidden]
         self._active = None
         return self.first.backward(d_hidden)
+
+
+def mlp_shapes(n: int, d: int, h: int, m: int, world: int) -> dict[str, list[tuple[int, ...]]]:
+    """Return the shapes that one forward and backward pass of ShardedMLP has per device.
+
+    Each entry maps a name to one shape per device. The sizes are N = n, D = d, H = h and
+    M = m. Names that start with d_ are gradients. Raise ValueError unless n, d and m are
+    positive integers and 1 <= world <= h.
+    """
+    for size in (n, d, m):
+        if isinstance(size, bool) or not isinstance(size, int) or size < 1:
+            raise ValueError("n, d and m must be positive integers")
+    widths = [stop - start for start, stop in shard_bounds(h, world)]
+    weights = {
+        "w1": [(d, k) for k in widths],
+        "b1": [(k,) for k in widths],
+        "w2": [(k, m) for k in widths],
+        "b2": [(m,)] * world,
+    }
+    values = {"x": [(n, d)] * world, "hidden": [(n, k) for k in widths], "y": [(n, m)] * world}
+    table = {**values, **weights}
+    table.update({f"d_{name}": list(shapes) for name, shapes in table.items()})
+    return table
 
 
 def numerical_gradient(

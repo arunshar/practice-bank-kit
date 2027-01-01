@@ -63,6 +63,7 @@ POST  /internal/v1/status-events:batch    {events: [{event_id, system_id, ...}]}
 
 - The caller's identity comes from the token. The server never trusts a user ID in the request body.
 - The status endpoint uses the ticket's own window when the caller gives no start or end. It limits each response to seven days. If the ticket window is longer, the first response covers the latest seven days, and the caller asks for earlier ranges.
+- When the ticket has no end time, the service uses the current time as the end and marks the result as provisional.
 - The status response reports a result for each system. One system can return data while another returns `unavailable`.
 - Lists use a cursor that holds the last sort key and ticket ID. An offset gets slower on each later page.
 

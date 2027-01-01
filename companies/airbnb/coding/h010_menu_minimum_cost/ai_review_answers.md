@@ -2,13 +2,13 @@
 
 The candidate has three planted bugs. The existing tests catch two of them, and one is silent. Line numbers refer to the original `ai_candidate.py`.
 
-**Bug 1:** The tie-break in `cheapest_order` ignores the number of bundles (lines 60 to 72, with the comparison built on line 66).
+**Bug 1:** The tie-break in `cheapest_order` ignores the number of bundles (lines 63 to 75, with the comparison built on line 69).
 
 - **What is wrong:** The table stores `(total, positions)`. When two totals are equal, Python compares the positions next, so an order with more bundles can win. Assumption 2 says that the order with the fewest bundles wins, and that the list of positions decides only after that.
-- **Minimal input:** `cheapest_order([(100, ["a"]), (100, ["b"]), (200, ["a", "b"])], ["a", "b"])`
+- **Minimal input:** `cheapest_order([(["a"], 100), (["b"], 100), (["a", "b"], 200)], ["a", "b"])`
 - **Wrong output:** `(200, [0, 1])`
 - **Right output:** `(200, [2])`
-- **Caught by:** `BaseTests.test_tie_prefers_fewer_bundles` is the clearest one. These tests also fail: `BaseTests.test_all_free_menu_uses_no_useless_bundle`, `BaseTests.test_free_and_empty_bundles`, `BaseTests.test_random_against_brute_force` and `CountTests.test_one_portion_each_matches_base`.
+- **Caught by:** `BaseTests.test_tie_prefers_fewer_bundles` is the clearest one. These tests also fail: `BaseTests.test_all_free_menu_uses_no_useless_bundle`, `BaseTests.test_free_and_empty_bundles`, `BaseTests.test_random_against_brute_force`, `CountTests.test_one_portion_each_matches_base` and `EachOnceTests.test_one_portion_each_is_the_base_problem`.
 - **Fix:**
 
 ```diff
@@ -25,15 +25,15 @@ The candidate has three planted bugs. The existing tests catch two of them, and 
 +    total, _, picks = best[full_mask]
 ```
 
-- **Why an LLM makes this mistake:** The usual form of this problem returns only the total, or any one best order. Comparing tuples looks like it handles ties by itself, so the missing middle key is easy to overlook. The second function does keep the count, and that difference is a useful clue.
+- **Why an LLM makes this mistake:** The usual form of this problem returns only the total, or any one best order. Comparing tuples looks like it handles ties by itself, so the missing middle key is easy to overlook. `cheapest_order_with_counts` does keep the count, and that difference is a useful clue. `cheapest_order_any_tie` promises no tie-break, so it does not need one.
 
-**Bug 2:** `cheapest_order_with_counts` counts a repeated food in a bundle as one portion (line 101).
+**Bug 2:** `cheapest_order_with_counts` counts a repeated food in a bundle as one portion (line 144).
 
 - **What is wrong:** `1 if food in foods else 0` only asks whether the food is present. Variant 2 says that a food listed twice in a bundle supplies two portions. The code therefore buys too many bundles.
-- **Minimal input:** `cheapest_order_with_counts([(150, ["egg", "egg"])], {"egg": 2})`
+- **Minimal input:** `cheapest_order_with_counts([(["egg", "egg"], 150)], {"egg": 2})`
 - **Wrong output:** `(300, [0, 0])`
 - **Right output:** `(150, [0])`
-- **Caught by:** `CountTests.test_repeated_name_is_another_portion`, `CountTests.test_extra_portions_are_allowed` and `CountTests.test_random_against_brute_force`.
+- **Caught by:** `CountTests.test_repeated_name_is_another_portion`, `CountTests.test_extra_portions_are_allowed`, `CountTests.test_random_against_brute_force` and `EachOnceTests.test_random_against_brute_force`.
 - **Fix:**
 
 ```diff
@@ -41,15 +41,15 @@ The candidate has three planted bugs. The existing tests catch two of them, and 
 +        supply = tuple(list(foods).count(food) for food in needed)
 ```
 
-- **Why an LLM makes this mistake:** In the base problem a repeated name counts once, so a membership check is right there. The model carries that idea into the variant and misses the one rule that changed. Both examples in the variant use bundles without repeats, so they still pass.
+- **Why an LLM makes this mistake:** In the base problem a repeated name counts once, so a membership check is right there. The model carries that idea into the variant and misses the one rule that changed. The examples in variants 2 and 3 use bundles without repeats, so they still pass.
 
-**Bug 3:** `cheapest_order_with_counts` skips the menu check when no portions are needed (lines 90 to 92).
+**Bug 3:** `cheapest_order_with_counts` skips the menu check when no portions are needed (lines 133 to 135).
 
-- **What is wrong:** The early return for an empty goal runs before `_validate_menu(menu)`. Assumption 6 says that bad bundles raise `ValueError` even when the wish list is empty. `cheapest_order` follows this rule, and this function does not.
-- **Minimal input:** `cheapest_order_with_counts([(-1, ["a"])], {})`
+- **What is wrong:** The early return for an empty goal runs before `_validate_menu(menu)`. Assumption 6 says that bad bundles raise `ValueError` even when the wish list is empty. The other two functions follow this rule, and this function does not.
+- **Minimal input:** `cheapest_order_with_counts([(["a"], -1)], {})`
 - **Wrong output:** `(0, [])`
 - **Right output:** The call raises `ValueError`.
-- **Caught by:** silent: no existing test catches it. `BaseTests.test_bad_input` checks a bad menu with an empty wish list only for `cheapest_order`. `CountTests.test_bad_input` uses a bad menu only with a food that is needed.
+- **Caught by:** silent: no existing test catches it. `BaseTests.test_bad_input` checks a bad menu with an empty wish list only for `cheapest_order`, and `AnyTieTests.test_bad_input` does so only for `cheapest_order_any_tie`. `CountTests.test_bad_input` uses a bad menu only with a food that is needed.
 - **Fix:**
 
 ```diff
@@ -65,7 +65,7 @@ The candidate has three planted bugs. The existing tests catch two of them, and 
 
 ```python
     def test_bad_menu_raises_even_when_nothing_is_needed(self):
-        bad_menus = ([(-1, ["a"])], [(1.5, ["a"])], [(1, "tea")], [(1, [""])])
+        bad_menus = ([(["a"], -1)], [(["a"], 1.5)], [("tea", 1)], [([""], 1)])
         for menu in bad_menus:
             for counts in ({}, {"a": 0}):
                 with self.subTest(menu=menu, counts=counts):

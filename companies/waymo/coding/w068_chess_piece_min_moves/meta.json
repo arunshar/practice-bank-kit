@@ -1,0 +1,11 @@
+{
+  "id": "w068",
+  "slug": "chess_piece_min_moves",
+  "kind": "coding",
+  "title": "Fewest moves for a chess piece on a fixed board",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Breadth-first search over squares with a move table per piece, where a slide stops at a square that already has an equal or smaller count: O(rows * cols) time and space, and O(1) formulas on an endless board."
+}

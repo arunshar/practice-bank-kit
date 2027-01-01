@@ -29,7 +29,7 @@ The second claim is about one exact step. It does not say that full-data gradien
 **Complexity:** Let $T$ be the number of steps.
 
 - **Time:** Training costs $O(Tnd)$. Each step does one product with $X$ and one with $X^\top$. The loss reuses the scores of the forward pass, so it adds only $O(n + d)$.
-- **Memory:** The code needs $O(n + d)$ beyond the input, plus $O(T)$ for the loss history.
+- **Memory:** The training steps need $O(n + d)$ working memory beyond the input, plus $O(T)$ for the loss history. The input check also builds a temporary boolean array with the same shape as `X`, so the peak extra memory is $O(nd + T)$.
 - **Steps needed:** Let $L$ be the largest curvature and use $\eta = 1/L$. If a minimum $\theta^*$ exists, a standard result for convex functions bounds the loss gap after $T$ steps by $L \lVert \theta^* \rVert^2 / (2T)$ from a zero start. A positive $\lambda$ usually makes the convergence much faster near the minimum.
 
 **Variants:**

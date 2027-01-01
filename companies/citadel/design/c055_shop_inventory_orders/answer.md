@@ -106,7 +106,8 @@ CREATE INDEX unpaid_orders ON orders (expires_at) WHERE status = 'CREATED';
 
 CREATE TABLE outbox (
   event_id BIGSERIAL PRIMARY KEY,
-  order_id UUID, sku_id TEXT, kind TEXT, created_at TIMESTAMPTZ
+  order_id UUID, sku_id TEXT, kind TEXT, created_at TIMESTAMPTZ,
+  sent_at  TIMESTAMPTZ   -- NULL until the relay has published the row
 );
 
 CREATE TABLE stock_receipts (

@@ -34,15 +34,15 @@ def _team_sizes(start_times: Sequence[int], end_times: Sequence[int]) -> List[in
     return sizes
 
 
-def largest_team_size(start_times: Sequence[int], end_times: Sequence[int]) -> int:
+def getMaximumTeamSize(startTime: Sequence[int], endTime: Sequence[int]) -> int:
     """Return the size of the largest team with a core member.
 
     The core member's closed window overlaps every other member's closed
     window. Return 0 when there is no employee. Raise ValueError for lists of
     different lengths, a time that is not an integer, or a start after its end.
     """
-    _check_windows(start_times, end_times)
-    return max(_team_sizes(start_times, end_times), default=0)
+    _check_windows(startTime, endTime)
+    return max(_team_sizes(startTime, endTime), default=0)
 
 
 def largest_team(
@@ -52,7 +52,7 @@ def largest_team(
 
     The member list includes the core. The smallest core index wins a tie.
     Return None when there is no employee. Raise ValueError for the same bad
-    input as largest_team_size.
+    input as getMaximumTeamSize.
     """
     _check_windows(start_times, end_times)
     sizes = _team_sizes(start_times, end_times)
@@ -75,7 +75,7 @@ def largest_team_size_min_shared(
     The core must share at least min_shared units of time with every other
     member. One person is a valid team whatever the window length. Return 0
     when there is no employee. Raise ValueError for the same bad input as
-    largest_team_size, or when min_shared is negative or not an integer.
+    getMaximumTeamSize, or when min_shared is negative or not an integer.
     """
     _check_windows(start_times, end_times)
     if not _is_int(min_shared) or min_shared < 0:
@@ -100,7 +100,7 @@ def largest_common_moment_team_size(
     """Return the largest number of employees present at one single moment.
 
     A window includes both of its endpoints. Return 0 when there is no
-    employee. Raise ValueError for the same bad input as largest_team_size.
+    employee. Raise ValueError for the same bad input as getMaximumTeamSize.
     """
     _check_windows(start_times, end_times)
     ends = sorted(end_times)

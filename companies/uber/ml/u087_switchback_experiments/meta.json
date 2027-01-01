@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Randomize region-by-time blocks in pairs matched on hour and weekday, drop a washout after each switch, analyze one row per block with clustered errors plus a randomization test, and size the test with N = 4(1.96+0.84)^2 sigma^2/delta^2 blocks."
+  "one_line": "Name a ratio metric first, use a switchback when the change touches shared drivers and a user-level A/B test otherwise, randomize region-by-time blocks with a washout, and read a 95% block-level bootstrap or delta-method interval. Size the test with N = 4(1.96+0.84)^2 sigma^2/delta^2 blocks."
 }

@@ -218,7 +218,7 @@ redis.call('PEXPIRE', KEYS[1], window + 1000)
 return {1, 0}
 ```
 
-**Cost:** At about 10 bytes per entry, a key that uses its full quota needs about 10 KB. All entries together cannot exceed one minute of traffic, which is 500,000 x 60 = 30 million. That is about 300 MB plus overhead per key, so the log is affordable at this quota. It is a poor fit for a quota of millions.
+**Cost:** At about 10 bytes per entry, a key that uses its full quota needs about 10 KB. The script trims the list by count and not by age, so a steady key below its quota can also hold 1000 entries, most of them older than one minute. With 1 million active keys, the worst case is 1 billion entries. That is about 10 GB plus overhead per key, or about 625 MB on each of 16 shards, so the log is still affordable at this quota. It is a poor fit for a quota of millions.
 
 ### 4. Clock skew
 

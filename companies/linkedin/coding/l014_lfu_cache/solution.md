@@ -1,6 +1,6 @@
 # l014: LFU cache, solution
 
-The source gives only a two-line summary. It suggests two hash maps, one from key to node and one from use count to a doubly linked list, plus a cursor for the lowest count. This solution follows that plan.
+The source expects two hash maps, one from key to node and one from use count to a doubly linked list, plus a cursor for the lowest count. This solution follows that plan.
 
 **Clarifying questions:**
 
@@ -23,6 +23,19 @@ A use of a key unlinks its node from bucket $c$ and appends it to the end of buc
 - **Order inside a bucket:** A node enters a bucket at the moment of its latest use. Appending at the end therefore keeps each bucket sorted by last use, and the front node wins the tie.
 - **The cursor moves by one or resets to one:** Suppose a use empties the lowest bucket $m$. The moved key now has count $m + 1$, and every other key already had a count of at least $m + 1$. The new minimum is exactly $m + 1$. An insertion creates a key with count 1, which no key can go below, so the minimum becomes 1. An eviction may leave the cursor pointing at an empty bucket, but the insertion that follows sets it to 1 at once.
 
+Example 1 shows both moves of the cursor. I say each line of this trace aloud while I code, because interviewers grade how clearly I explain the cursor.
+
+| Call | Buckets afterwards, oldest use first | `min_count` | Reason |
+|---|---|---|---|
+| `put(1, 1)` | 1: [1] | 1 | An insertion sets it to 1. |
+| `put(2, 2)` | 1: [1, 2] | 1 | An insertion sets it to 1. |
+| `get(1)` | 1: [2], 2: [1] | 1 | Bucket 1 still holds key 2. |
+| `put(3, 3)` | 1: [3], 2: [1] | 1 | Key 2 leaves, and the insertion sets it to 1. |
+| `get(2)` | unchanged | 1 | A miss changes nothing. |
+| `get(3)` | 2: [1, 3] | 2 | The use empties bucket 1, so the cursor rises by one. |
+| `get(4)` | unchanged | 2 | A miss changes nothing. |
+| `put(4, 4)` | 1: [4], 2: [3] | 1 | Key 1 is the oldest in bucket 2 and leaves. The insertion sets the cursor to 1. |
+
 **Why it is optimal:** Every call must do at least constant work, so $O(1)$ average time cannot be improved beyond constant factors. For space, a later `get` may ask for any of the $n$ stored keys, so the cache has to keep all $n$ pairs. The solution uses $O(n)$ space, because empty buckets are deleted and there are never more buckets than keys.
 
 **Complexity:**
@@ -34,7 +47,7 @@ A use of a key unlinks its node from bucket $c$ and appends it to the end of buc
 | `resize` | $O(D \log D + e)$ | $D$ is the number of distinct counts and $e$ is the number of evicted keys. |
 | Space | $O(n)$ | $n$ is the number of stored keys, and it is at most the capacity. |
 
-**Variants:** The source reports none. A shorter version is useful when this is the second problem and time is tight. `OrderedDict` is a hash map with a doubly linked list inside, so it can serve as a bucket. Ask the interviewer whether library structures are allowed.
+**Variants:** The source reports none. A shorter version is useful when this is the second problem and time is tight, and the target is less than 20 minutes for the whole class. `OrderedDict` is a hash map with a doubly linked list inside, so it can serve as a bucket. In Java, `LinkedHashSet<Integer>` plays the same part. Ask the interviewer whether library structures are allowed.
 
 ```python
 from collections import OrderedDict, defaultdict
@@ -89,6 +102,8 @@ A plain `dict` also keeps insertion order, but it is a poor bucket. Reading its 
 
 **Pitfalls:**
 
+- The most common error is to update `min_count` only on eviction. It must go back to 1 on every new insertion, and it must rise by one when a use empties the lowest bucket.
+- A plain unordered set per use count loses the order of last use, so ties are broken wrongly and no error appears.
 - Evicting after the insertion lets the new key, which has count 1, become its own victim.
 - Forgetting that `put` on an existing key counts as a use gives wrong evictions later.
 - Advancing `min_count` on every use is wrong. It moves only when the lowest bucket becomes empty.
@@ -103,4 +118,6 @@ A plain `dict` also keeps insertion order, but it is a poor bucket. Reading its 
 3. "I group the keys by use count. Each group is a linked list in order of last use, so the front of the lowest group is the victim."
 4. "I do not need to search for the lowest group. A use can only move the minimum up by one, and an insertion resets it to one."
 5. "I will write a helper that moves a node up one group, because `get` and `put` both need it. In `put`, I evict before I insert."
-6. "I will trace a tie, an update on a full cache and capacity one by hand. Then I can discuss locking and the aging of old counts."
+6. "I will trace the example aloud and say at each call why the minimum count stays, rises by one or goes back to one. After that I will check an update on a full cache and capacity one. Then I can discuss locking and the aging of old counts."
+
+**Related practice:** l005 (max_stack) belongs to the same family. It also combines a doubly linked list with an index that leads straight to a node, so practicing one helps with the other.

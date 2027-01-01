@@ -104,7 +104,7 @@ The `user_day_hash` changes its secret key every day. It supports counting diffe
 
 *Trending index and denylist*
 
-Both are small maps in memory. The trending index holds perhaps 100,000 queries, and each entry carries its full score.
+Both are small and stay in memory. The trending index is a small prefix tree that stores the top entries on each node, so a lookup does not scan every trending query. It holds perhaps 100,000 queries, and each entry carries its full score.
 
 *Normalization*
 

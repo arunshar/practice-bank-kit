@@ -1,0 +1,11 @@
+{
+  "id": "g152",
+  "slug": "nested_function_expression",
+  "kind": "coding",
+  "title": "Evaluate nested function-style arithmetic, then allow any number of arguments",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One left-to-right scan keeps a stack of open calls, each with its operator, argument count and combined value. A comma or closing bracket belongs to the innermost open call, and the variadic follow-up changes only the table of allowed argument counts. O(n) time and O(d) space for nesting depth d, with values checked against signed 64 bits."
+}

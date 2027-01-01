@@ -1,6 +1,6 @@
 # m030 AI review answers
 
-The candidate has three planted bugs. Existing tests catch two of them, and one is silent. Line numbers refer to the original `ai_candidate.py`.
+The candidate has three planted bugs, and the tests catch all three. Line numbers refer to the original `ai_candidate.py`.
 
 **Bug 1:** `longest_path_binary`, lines 42, 43 and 45. The height table uses the node value as its key.
 
@@ -47,11 +47,11 @@ The candidate has three planted bugs. Existing tests catch two of them, and one 
 
 **Bug 3:** `longest_weighted_path`, inner function `best_chain`, lines 160 to 173. The function recurses once per level of the tree.
 
-- **What is wrong:** The constraints allow a chain of $10^5$ nodes. Python's default recursion limit is 1000, so a long chain stops the function with an error. The other three functions use loops and handle the same chain.
+- **What is wrong:** The constraints allow a chain of $10^5$ nodes. Python's default recursion limit is 1000, so a long chain stops the function with an error. The other five functions use loops and handle a long chain.
 - **Failing input:** `longest_weighted_path([(i, i + 1, 1) for i in range(999)])`, which is a chain of 1,000 nodes. This is close to the smallest chain that fails, and the exact size depends on how deep the caller already is.
 - **Wrong output:** `RecursionError: maximum recursion depth exceeded`
 - **Right output:** 999
-- **Caught by:** silent: no existing test catches it. `test_large_chain_and_star` calls only the two functions without weights, and the weighted tests use at most 14 nodes.
+- **Caught by:** only `WeightedTests.test_deep_weighted_chain`. `test_large_chain_and_star` calls only the two edge functions without weights, and the other weighted tests use at most 14 nodes.
 - **Fix:** The breadth-first order lists parents before children, so read it backward. Raising the recursion limit is a weaker fix, because a deep call can still exhaust the stack in some Python versions.
 
 ```diff
@@ -79,7 +79,7 @@ The candidate has three planted bugs. Existing tests catch two of them, and one 
 ```
 
 - **Why an LLM makes this mistake:** The recursive form is the best-known answer to this problem, and it is short and clear. The model used loops where the deep chain was in view, and it fell back to the familiar form in the last variant.
-- **Missing test:** Add this method to `WeightedTests` in `test_solution.py`.
+- **The test that catches it:** This is the method in `WeightedTests`. Without it, the suite stays green on this bug.
 
 ```python
     def test_deep_weighted_chain(self):
@@ -88,7 +88,7 @@ The candidate has three planted bugs. Existing tests catch two of them, and one 
         self.assertEqual(longest_weighted_path(edges), n - 1)
 ```
 
-**Not a bug:** `longest_path_nodes` uses two breadth-first searches. That method fails when weights are negative, but here every edge counts as 1, so it is correct. Dropping a chain with a negative sum in `longest_weighted_path` is also correct, because a path may stop at any node.
+**Not a bug:** `longest_path_nary` and `longest_sorted_path_bst` are correct. `longest_path_nodes` uses two breadth-first searches. That method fails when weights are negative, but here every edge counts as 1, so it is correct. Dropping a chain with a negative sum in `longest_weighted_path` is also correct, because a path may stop at any node.
 
 **Scoring:** Give up to 3 points for each bug, for a total of 9.
 
@@ -98,7 +98,7 @@ The candidate has three planted bugs. Existing tests catch two of them, and one 
 
 | Points | Meaning |
 |---|---|
-| 8 to 9 | You found all three bugs, including the silent one, and proved them. This is a strong result. |
+| 8 to 9 | You found all three bugs by reading, including the recursion, and proved them. This is a strong result. |
 | 5 to 7 | You handled the bugs that the tests show. Practice checking every variant against the size limits. |
 | 0 to 4 | Work through the failing tests one at a time, and trace the smallest failing input by hand. |
 

@@ -42,7 +42,7 @@ On Example 1, the second `/a/...` path finds the existing node `a`. The traversa
    - Children go onto the stack in reverse name order, because the last one pushed comes out first.
    - Sorting the full path strings would be wrong here. The string `/a-b` sorts between `/a` and `/a/x`, so it would separate a parent from its child.
    - The traversal costs $O(S)$ time plus the sorting of the names inside each directory.
-   - The output holds full paths, so its size can be much larger than the input when many nested paths are listed.
+   - The output holds full paths, but it stays linear in the input. Only listed paths are printed, once each, and an indent is never longer than its path. The output therefore has at most twice as many characters as the input.
 2. **Many lookups:** `NameLookup` adds a dictionary from a name to the nodes with that name. A node enters its list once, when it is created. A lookup costs $O(|target| + L)$ expected time plus the sort of its matches. The extra space is $O(C)$.
 
 **Follow-ups:**

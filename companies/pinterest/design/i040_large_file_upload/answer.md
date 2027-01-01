@@ -189,7 +189,7 @@ I separate two kinds of failure. A bad checksum or malware is final, so there is
 
 **5. A notice that is reliable:** No system can promise exactly one push. A provider can accept a message and then lose its answer, and the sender cannot tell this from a failure. I therefore make one part exact and the rest repeatable.
 
-- **Inbox:** The entry is saved in the same transaction as the final state, and a unique key allows only one. This is the reliable record.
+- **Inbox:** The entry is saved in the same transaction as the final state, and a unique key allows only one entry for each upload and outcome. An upload reaches only one final state, so it gets only one final entry. This is the reliable record.
 - **Push:** It is a hint that points to the inbox. Every retry uses the same collapse key, so a phone that supports it shows one message. The payload says only that an upload finished, because a file name on a lock screen can be private.
 - **Email:** The worker passes the notice ID as the provider's idempotency key when the provider supports one. Without that support, a rare duplicate is possible.
 - **Webhook:** Each call has a stable event ID and a signature, so the partner can drop repeats and check the sender. The partner registers the address in advance, and internal addresses are blocked.

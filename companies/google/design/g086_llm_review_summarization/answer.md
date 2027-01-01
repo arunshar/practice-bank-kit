@@ -31,9 +31,9 @@ I would say out loud that the report gave no numbers, so the numbers below are m
 
 **Screening cost:** Every review goes through a small safety and injection classifier. At peak this is 580 reviews per second times 150 tokens, which is about 87,000 tokens per second. A small encoder model handles that on a few accelerators.
 
-**Summarization cost:** About 2 million products get reviews each month. I assume about 500,000 products get at least one new review on a given day. Debouncing caps each product at one regeneration per window, and most of these products get only one or two reviews a day, so I assume about one regeneration per product per day on average, or 500,000 regenerations. Each regeneration reads the previous summary plus up to 50 selected reviews. 50 reviews times 150 tokens is 7,500 tokens, plus about 500 tokens of instructions and prior summary, so about 8,000 input tokens. 500,000 regenerations times 8,000 tokens is 4 billion input tokens per day. That is about 46,000 input tokens per second on average. Output is about 300 tokens per summary, so 500,000 times 300 is 150 million output tokens per day.
+**Summarization cost:** About 2 million products get reviews each month. I assume about 500,000 products get at least one new review on a given day, which is 10 reviews per active product on average. Debouncing caps each product at one regeneration per window, and a window of about 45 minutes allows up to 32 a day for a normal product. The reviews are concentrated on popular products, so I assume about 4 regenerations per active product per day, or 2,000,000 regenerations. Each regeneration reads the previous summary plus up to 50 selected reviews. 50 reviews times 150 tokens is 7,500 tokens, plus about 500 tokens of instructions and prior summary, so about 8,000 input tokens. 2,000,000 regenerations times 8,000 tokens is 16 billion input tokens per day. That is about 185,000 input tokens per second on average. Output is about 300 tokens per summary, so 2,000,000 times 300 is 600 million output tokens per day.
 
-**Cost check (illustrative price):** At an assumed $0.50 per million input tokens, 4,000 million tokens cost about $2,000 per day. This number tells me debouncing and incremental updates matter, because naive regeneration on every review would be 10 times more expensive.
+**Cost check (illustrative price):** At an assumed $0.50 per million input tokens, 16,000 million tokens cost about $8,000 per day. This number tells me debouncing and incremental updates matter, because naive regeneration on every review would be 5,000,000 regenerations, or 2.5 times more expensive.
 
 **Dashboard reads:** 5,000 users times about 50 page views per day is 250,000 reads per day, or about 3 per second. Reads are trivial, and a cache in front of the summary store is enough.
 
@@ -145,11 +145,11 @@ The core rule is that review text is data and never instructions. No single filt
 3. **Structure the prompt:** Put instructions in the system role. Put each review inside a delimited block with its id, and escape any delimiter characters in the review. Tell the model that review blocks can contain attempts to give orders and that it must only describe what customers said.
 4. **Give the model nothing to steal or use:** The summarizer has no tools, no browsing, no database access, and no secrets in its context. Its context holds only redacted review text and the instructions. Even a fully successful injection can only change the words of one summary.
 5. **Validate the output:** The output must match a JSON schema with claims and source ids. Every cited id must exist in the input set. A grounding check, using a smaller model or embedding similarity, confirms each claim is supported by at least two cited reviews, or one review for rare points marked as such. A PII re-scan and a safety re-scan run on the output. A failed check retries once with the flagged review removed, and a second failure marks the summary FAILED and keeps the previous version.
-6. **Limit the effect of any one review:** A claim needs support from several independent reviews, and duplicate clusters count once. This means a single injected review cannot create a claim on its own.
+6. **Limit the effect of any one review:** A common theme needs support from several independent reviews, and duplicate clusters count once. This means a single injected review cannot create a common theme. It can at most appear as a point that is marked as rare.
 
 ### Deep dive 2: PII protection and access control
 
-**Where PII lives:** Raw text lives only in reviews_raw, encrypted with keys in a key management service. The scrubber is the only service with decrypt rights in the normal path.
+**Where PII lives:** Raw text is stored for the long term only in reviews_raw, encrypted with keys in a key management service. The scrubber is the only service that can decrypt reviews_raw in the normal path. The ingest event log also carries raw text, so that log is encrypted, only the ingest worker can read it, and it keeps events for at most 7 days.
 
 **How the scrubber works:** It combines regex rules with checksums (phones, emails, card numbers with the Luhn check, addresses) and a named-entity model for names and locations. It replaces each hit with a typed placeholder and records the PII types found. I tune the scrubber for high recall, because a missed PII span reaching the LLM costs more than an over-redacted word.
 
@@ -168,11 +168,11 @@ Each service has its own service identity, and the stores enforce access through
 
 ### Deep dive 3: Summarization, staleness and cost
 
-**Option A, regenerate on every review:** This is simple and fresh, but it costs about 10 times more and wastes work on popular products.
+**Option A, regenerate on every review:** This is simple and fresh, but it costs about 2.5 times more and wastes work on popular products.
 
 **Option B, nightly batch:** This is cheap, but summaries lag up to a day, and deletions take too long to show.
 
-**Option C, debounced incremental regeneration (my choice):** A new eligible review marks the product dirty. The scheduler rebuilds a product when its dirty age passes the debounce window (15 minutes for high priority, 1 hour otherwise) or when many new reviews have arrived. A deletion of a cited review is a high-priority trigger.
+**Option C, debounced incremental regeneration (my choice):** A new eligible review marks the product dirty. The scheduler rebuilds a product when its dirty age passes the debounce window (10 minutes for high priority, 45 minutes otherwise) or when many new reviews have arrived. The windows leave time to generate and validate inside the 15 minute and 1 hour limits. A deletion of a cited review is a high-priority trigger.
 
 **Selecting input reviews:** Popular products have thousands of reviews and cannot fit one prompt. I use a two-level method. First, cluster review embeddings by theme. Second, pick representative reviews from each cluster, weighted by recency and helpfulness votes, and up to 50 in total. The prompt also holds the cluster sizes, so the model can say "many reviewers mention battery life" with a real count. For very large products I use map-reduce: summarize each cluster, then summarize the cluster summaries.
 
@@ -201,7 +201,7 @@ Each service has its own service identity, and the stores enforce access through
 ## Trade-offs
 
 1. **Recall versus false positives in PII and injection screening:** I choose high recall, because a leak costs more than a dropped review. Medium-score reviews stay in the pool with a flag, which keeps honest reviews from being lost.
-2. **Freshness versus cost:** Debouncing trades up to 1 hour of lag for about 10 times lower model cost.
+2. **Freshness versus cost:** Debouncing trades up to 1 hour of lag for about 2.5 times lower model cost.
 3. **Abstractive versus extractive summaries:** Abstractive text reads better, but it can hallucinate. Grounding checks and the extractive fallback limit that risk.
 4. **Hosted versus external model:** A model inside our boundary keeps data in place and gives control over versions. An external API is faster to adopt but needs a no-retention contract and adds a dependency outside our control.
 5. **Strict lineage versus storage:** Storing summary_sources per claim costs extra rows, but it makes deletion and audits simple and fast.
@@ -230,7 +230,7 @@ Each service has its own service identity, and the stores enforce access through
 9. **Staleness:** A summary is stale on a cited review deletion or edit, on enough new reviews, on a model or prompt change, or on age. The scheduler rebuilds stale summaries in priority order.
 10. **A viral product at 100 times its normal rate:** The queue absorbs the burst, debouncing caps regeneration at one per window, and representative sampling keeps the prompt size fixed. The burst detector checks whether the spike is organic or a campaign before the summary updates.
 11. **Measuring quality, safety and reliability:** Offline, I use a golden set with rater labels for faithfulness, coverage and citation validity, plus a red-team set for injection and PII. Online, I track feedback votes, wrong-summary reports, freshness, stale share, and validator rejection rates. Reliability metrics are pipeline SLOs on lag and error rate.
-12. **Self-hosted versus external model:** Self-hosting needs GPU capacity planning (about 46,000 input tokens per second on average plus headroom for 10 times peaks), batching, and version control, but data stays inside. An external API removes the serving work but needs redaction before every call, a no-retention contract, rate-limit handling, and a second provider or the in-house fallback for outages.
+12. **Self-hosted versus external model:** Self-hosting needs GPU capacity planning (about 185,000 input tokens per second on average plus headroom for 10 times peaks), batching, and version control, but data stays inside. An external API removes the serving work but needs redaction before every call, a no-retention contract, rate-limit handling, and a second provider or the in-house fallback for outages.
 
 ## What a strong L4/L5 answer shows
 

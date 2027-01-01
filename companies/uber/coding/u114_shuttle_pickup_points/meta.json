@@ -1,0 +1,11 @@
+{
+  "id": "u114",
+  "slug": "shuttle_pickup_points",
+  "kind": "coding",
+  "title": "Choose K shuttle pickup points for N riders",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Iterative K-medians under L1: assign each rider to the nearest pickup, move each pickup to the median x and median y, and repeat, in O(NK + N log N) per round, exact for K = 1 and a local optimum for K > 1."
+}

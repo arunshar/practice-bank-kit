@@ -1,6 +1,6 @@
 # h011 AI review card
 
-**Task:** You get the ground height of every column of a terrain. The code must draw the terrain as text, and it must simulate units of water that fall on one column, one unit at a time. Each unit tries the left side, then the right side, and otherwise it stays where it fell. Two variants go with it. One terrain has no end walls, so water can be lost. The other variant must give the same answer as the simulation for very large amounts of water. The full statement, with the exact flow rule and the assumptions, is in `question.md`.
+**Task:** You get the ground height of every column of a terrain. The code must draw the terrain as text, and it must simulate units of water that fall on one column, one unit at a time. Each unit tries the left side, then the right side, and otherwise it stays where it fell. Three variants go with it. In the first one, a unit takes the side with the lower place. In the second one, the terrain has no end walls, so water can be lost. The third one must give the same answer as the simulation for very large amounts of water. The full statement, with the exact flow rule and the assumptions, is in `question.md`.
 
 **The code:** An AI assistant produced `ai_candidate.py` from that statement. It has the same public functions as the reference solution. Nobody has reviewed it yet.
 

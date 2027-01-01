@@ -40,7 +40,7 @@ The argument does not cover methods that store computed answers. They can check 
 | `assign_role`, `unassign_role`, `create_role`, `add_resource` | $O(1)$ |
 | `is_allowed` | $O(h + \sum_p \min(R, B_p))$ |
 | `allowed_operations` | one check for each operation |
-| `users_with_access` | the size of the user sets of the matching roles, plus one check per candidate |
+| `users_with_access` | $O(h + \sum_p B_p)$ to scan the rules, plus the size of the role's user set for each matching grant, plus one check per candidate |
 | `delete_role` | $O(\text{rules of the role} + \text{users of the role})$ |
 | `remove_resource` | $O(\text{resources removed} + \text{rules on them})$ |
 | `move_resource` | $O(h)$ of the new parent, for the cycle test |

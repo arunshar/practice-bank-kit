@@ -3,9 +3,9 @@
   "slug": "typeahead_suggestions",
   "kind": "design",
   "title": "Type-ahead suggestions",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Range-sharded sorted phrase array with stored top-100 lists only for prefixes with over 100 matches, a streaming delta overlay and a light personal ranker; lookup is O(L log N) for a rare prefix or O(L) for a stored one, then at most about 150 candidates are ranked."
+  "one_line": "Start from a prefix-sharded trie with a stored top list per node, compact it into a range-sharded sorted phrase array with top-100 lists only for prefixes with over 100 matches, and add a streaming delta overlay and a light personal re-ranker; lookup is O(L log N) for a rare prefix or O(L) for a stored one, then at most about 150 candidates are ranked."
 }

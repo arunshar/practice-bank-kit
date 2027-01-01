@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Nested dictionary for O(1) direct and inverse lookups, a neighbor scan for one stop, then Bellman-Ford on -log(rate) in O(VE), with an O(2^V V^2) visited-set DP (up to 15 currencies) when a loop gains."
+  "one_line": "Nested dictionary for O(1) direct and inverse lookups, a neighbor scan for one middle currency only when no direct rate exists, then Bellman-Ford on -log(rate) in O(VE), with an O(2^V V^2) visited-set DP (up to 15 currencies) when a loop gains."
 }

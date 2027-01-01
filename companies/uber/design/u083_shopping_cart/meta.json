@@ -6,6 +6,6 @@
   "topic": "Arrays, hashing and prefix sums",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Each cart is one versioned document in a durable key-value store with a Redis read cache, a 10-minute price quote, a stock hold at order placement, and an idempotent checkout workflow. The planned peak is 25,000 edits/s, 100,000 views/s and about 1,700 checkouts/s."
+  "mentions": 2,
+  "one_line": "One versioned cart per customer and merchant in a durable store (key-value document, or sharded relational tables with a partial unique index) with a Redis read cache, a stored product copy, a 10-minute price quote, a stock hold at order placement and an idempotent checkout workflow. The bank's plan peaks at 25,000 edits/s, and the Feb 2026 page peaks at about 7,000."
 }

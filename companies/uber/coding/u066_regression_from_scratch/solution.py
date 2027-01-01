@@ -1,13 +1,264 @@
-"""Regression from scratch, in plain Python with the standard library only.
+"""u066: linear and logistic regression from scratch.
 
-Shapes used in the comments: n rows, d features. X is a list of n rows, and each row is a list
-of d numbers. A fitted model is a list of d weights and one intercept.
+The first part is the reported NumPy form. The second part is the practice form in plain Python.
+Shapes used in the comments: n rows, d features, X is (n, d), y is (n,), w is (d,), b is one number.
 """
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from numbers import Real
-from typing import Callable, Iterable, Sequence
+from typing import Callable, Iterable, Optional, Sequence
+
+import numpy as np
+
+# ================================================================ reported form, with NumPy
+
+
+def _features(X: np.ndarray) -> np.ndarray:
+    """Return X as a float array of shape (n, d), or raise ValueError."""
+    try:
+        array = np.asarray(X, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("X must be a numeric array") from exc
+    if array.ndim != 2 or array.size == 0:
+        raise ValueError(f"X must have shape (n, d) with n, d >= 1, got {array.shape}")
+    if not np.isfinite(array).all():
+        raise ValueError("X must not hold NaN or infinity")
+    return array
+
+
+def _pairs(X: np.ndarray, y: np.ndarray, binary: bool) -> tuple[np.ndarray, np.ndarray]:
+    """Return X and y as float arrays of shapes (n, d) and (n,), or raise ValueError."""
+    rows = _features(X)
+    try:
+        targets = np.asarray(y, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("y must be a numeric array") from exc
+    # A y of shape (n, 1) would turn the error X @ w + b - y into an (n, n) matrix.
+    if targets.shape != (len(rows),):
+        raise ValueError(f"y must have shape ({len(rows)},), got {targets.shape}")
+    if not np.isfinite(targets).all():
+        raise ValueError("y must not hold NaN or infinity")
+    if binary and not np.isin(targets, (0.0, 1.0)).all():
+        raise ValueError("every label must be 0 or 1")
+    return rows, targets
+
+
+@dataclass(frozen=True)
+class _Settings:
+    lr: float
+    epochs: int
+    batch_size: Optional[int]
+    l2: float
+    tol: Optional[float]
+    seed: int
+
+    def __post_init__(self) -> None:
+        if not (math.isfinite(self.lr) and self.lr > 0):
+            raise ValueError("lr must be positive and finite")
+        if not _is_int(self.epochs, 0):
+            raise ValueError("epochs must be an integer that is at least 0")
+        if self.batch_size is not None and not _is_int(self.batch_size, 1):
+            raise ValueError("batch_size must be None or an integer that is at least 1")
+        if not (math.isfinite(self.l2) and self.l2 >= 0):
+            raise ValueError("l2 must be finite and at least 0")
+        if self.tol is not None and not (math.isfinite(self.tol) and self.tol >= 0):
+            raise ValueError("tol must be None, or finite and at least 0")
+
+
+def _is_int(value: object, least: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= least
+
+
+def _train(
+    X: np.ndarray,
+    y: np.ndarray,
+    cfg: _Settings,
+    row_loss: Callable[[np.ndarray, np.ndarray], np.ndarray],
+    row_slope: Callable[[np.ndarray, np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, float, list[float]]:
+    """Run gradient descent from zero. Return w, b and the objective after each epoch.
+
+    row_slope is the derivative of row_loss with respect to the score X @ w + b. These two
+    functions are the only difference between linear and logistic regression.
+    """
+    n, d = X.shape
+    size = n if cfg.batch_size is None else min(cfg.batch_size, n)
+    rng = np.random.default_rng(cfg.seed)
+    w, b = np.zeros(d), 0.0
+
+    def objective() -> float:
+        value = float(np.mean(row_loss(X @ w + b, y))) + 0.5 * cfg.l2 * float(w @ w)
+        if not (math.isfinite(value) and math.isfinite(b) and np.isfinite(w).all()):
+            raise FloatingPointError("training diverged, so use a smaller lr")
+        return value
+
+    with np.errstate(over="ignore", invalid="ignore"):  # objective() reports divergence
+        history = [objective()]
+        for _ in range(cfg.epochs):
+            # A fresh order each epoch makes every batch a random sample of the rows.
+            order = np.arange(n) if size == n else rng.permutation(n)
+            for start in range(0, n, size):
+                batch = order[start:start + size]  # the last batch can be smaller
+                error = row_slope(X[batch] @ w + b, y[batch])
+                # Both gradients come from the old w and b.
+                grad_w = X[batch].T @ error / len(batch) + cfg.l2 * w
+                grad_b = float(error.sum()) / len(batch)
+                w = w - cfg.lr * grad_w
+                b -= cfg.lr * grad_b
+            history.append(objective())
+            if cfg.tol is not None and abs(history[-2] - history[-1]) <= cfg.tol:
+                break
+    return w, b, history
+
+
+def _apply(X: np.ndarray, w: Optional[np.ndarray], b: float) -> np.ndarray:
+    """Return X @ w + b for checked features, or raise when the model does not fit them."""
+    if w is None:
+        raise RuntimeError("call fit first")
+    rows = _features(X)
+    if rows.shape[1] != len(w):
+        raise ValueError(f"the model has {len(w)} features, but X has {rows.shape[1]}")
+    return rows @ w + b
+
+
+class LinearRegressionGD:
+    """Predicts a number as X @ w + b, trained on the mean squared error.
+
+    After fit, w has shape (d,), b is a number, and history holds the objective before training
+    and after each epoch. The objective is loss plus (l2 / 2) times the sum of squared weights.
+    """
+
+    def __init__(
+        self,
+        lr: float = 0.01,
+        epochs: int = 1000,
+        batch_size: Optional[int] = None,
+        l2: float = 0.0,
+        tol: Optional[float] = None,
+        seed: int = 0,
+    ) -> None:
+        self._settings = _Settings(lr, epochs, batch_size, l2, tol, seed)
+        self.w: Optional[np.ndarray] = None
+        self.b = 0.0
+        self.history: list[float] = []
+
+    @staticmethod
+    def _row_loss(score: np.ndarray, target: np.ndarray) -> np.ndarray:
+        return (score - target) ** 2
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
+        """Learn w and b from rows X and targets y, starting from zero.
+
+        One epoch uses every row once. Each update uses batch_size rows, or all rows when it is
+        None. Training stops after epochs, or earlier when tol is set and one epoch changed the
+        objective by at most tol. Raise ValueError for bad input, and FloatingPointError when
+        training diverges.
+        """
+        X, y = _pairs(X, y, binary=False)
+        self.w, self.b, self.history = _train(
+            X, y, self._settings, self._row_loss,
+            row_slope=lambda score, target: 2.0 * (score - target),
+        )
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Return X @ w + b, one number per row."""
+        return _apply(X, self.w, self.b)
+
+    def loss(self, X: np.ndarray, y: np.ndarray) -> float:
+        """Return the mean of (prediction - target) squared, without any penalty."""
+        X, y = _pairs(X, y, binary=False)
+        return float(np.mean(self._row_loss(_apply(X, self.w, self.b), y)))
+
+
+class LogisticRegressionGD:
+    """Predicts the probability of label 1, trained on the mean log loss.
+
+    The settings, w, b and history mean the same as in LinearRegressionGD.
+    """
+
+    def __init__(
+        self,
+        lr: float = 0.01,
+        epochs: int = 1000,
+        batch_size: Optional[int] = None,
+        l2: float = 0.0,
+        tol: Optional[float] = None,
+        seed: int = 0,
+    ) -> None:
+        self._settings = _Settings(lr, epochs, batch_size, l2, tol, seed)
+        self.w: Optional[np.ndarray] = None
+        self.b = 0.0
+        self.history: list[float] = []
+
+    @staticmethod
+    def sigmoid(z: np.ndarray) -> np.ndarray:
+        """Return 1 / (1 + exp(-z)) for each entry. The result is finite for every finite z."""
+        # exp(-z) overflows below about z = -709, so z is limited first.
+        return 1.0 / (1.0 + np.exp(-np.clip(z, -500, 500)))
+
+    @staticmethod
+    def _row_loss(score: np.ndarray, label: np.ndarray) -> np.ndarray:
+        # A probability of exactly 0 or 1 would put log(0) into the loss.
+        p = np.clip(LogisticRegressionGD.sigmoid(score), 1e-12, 1 - 1e-12)
+        return -(label * np.log(p) + (1 - label) * np.log(1 - p))
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
+        """Learn w and b from rows X and labels y, which must be 0 or 1.
+
+        The training rules and the errors are the same as in LinearRegressionGD.fit.
+        """
+        X, y = _pairs(X, y, binary=True)
+        self.w, self.b, self.history = _train(
+            X, y, self._settings, self._row_loss,
+            row_slope=lambda score, label: self.sigmoid(score) - label,
+        )
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Return the modeled probability of label 1, one number per row."""
+        return self.sigmoid(_apply(X, self.w, self.b))
+
+    def loss(self, X: np.ndarray, y: np.ndarray) -> float:
+        """Return the mean log loss, without any penalty.
+
+        Each probability is limited to [1e-12, 1 - 1e-12] before the logarithm.
+        """
+        X, y = _pairs(X, y, binary=True)
+        return float(np.mean(self._row_loss(_apply(X, self.w, self.b), y)))
+
+    def predict(self, X: np.ndarray, threshold: float = 0.5) -> np.ndarray:
+        """Return 1 for each row whose probability is at least threshold, else 0."""
+        if not 0 <= threshold <= 1:
+            raise ValueError("threshold must lie in [0, 1]")
+        return (self.predict_proba(X) >= threshold).astype(int)
+
+
+def fit_normal_equations(
+    X: np.ndarray, y: np.ndarray, l2: float = 0.0
+) -> tuple[np.ndarray, float]:
+    """Return the (w, b) with the smallest mean squared error plus (l2 / 2) * sum(w ** 2).
+
+    The answer comes from one direct solve. b is not penalized. Raise ValueError for bad input,
+    or when l2 is 0 and more than one (w, b) is best.
+    """
+    X, y = _pairs(X, y, binary=False)
+    if not (math.isfinite(l2) and l2 >= 0):
+        raise ValueError("l2 must be finite and at least 0")
+    n, d = X.shape
+    # Subtract the first row before the mean, so that a constant column becomes exactly zero.
+    centered = X - X[0]
+    centered = centered - centered.mean(axis=0)
+    if l2 == 0:
+        spread = np.sqrt((centered ** 2).sum(axis=0))
+        if (spread == 0).any() or np.linalg.matrix_rank(centered / spread, tol=1e-5) < d:
+            raise ValueError("the best weights are not unique for this data")
+    gram = centered.T @ centered + 0.5 * n * l2 * np.eye(d)
+    w = np.linalg.solve(gram, centered.T @ (y - y.mean()))
+    return w, float(y.mean() - X.mean(axis=0) @ w)
+
+
+# ================================================================ practice form, plain Python
 
 Vector = list[float]
 Matrix = list[list[float]]
@@ -169,7 +420,7 @@ def _descend(
     return w, b, losses
 
 
-# ---------------------------------------------------------------- base problem
+# ---------------------------------------------------------------- the two linear fits
 
 
 def fit_linear(X: Sequence[Sequence[float]], y: Sequence[float]) -> tuple[Vector, float]:
@@ -209,7 +460,7 @@ def predict(X: Sequence[Sequence[float]], weights: Sequence[float], intercept: f
     return [_dot(row, w) + b for row in rows]
 
 
-# ---------------------------------------------------------------- variant 1: logistic regression
+# ---------------------------------------------------------------- logistic regression
 
 
 def sigmoid(z: float) -> float:
@@ -285,7 +536,7 @@ def predict_label(
     return [int(p >= threshold) for p in predict_proba(X, weights, intercept)]
 
 
-# ---------------------------------------------------------------- variant 2: a penalty
+# ---------------------------------------------------------------- a penalty
 
 
 def fit_ridge(
@@ -317,7 +568,7 @@ def fit_ridge(
     return weights, first_y + mean_y - _dot(row_mean, weights)
 
 
-# ---------------------------------------------------------------- variant 3: streaming rows
+# ---------------------------------------------------------------- streaming rows
 
 
 def fit_linear_stream(pairs: Iterable[tuple[Sequence[float], float]]) -> tuple[Vector, float]:
@@ -356,7 +607,7 @@ def fit_linear_stream(pairs: Iterable[tuple[Sequence[float], float]]) -> tuple[V
     return weights, mean_y - _dot(mean_x, weights)
 
 
-# ---------------------------------------------------------------- follow-up 1
+# ---------------------------------------------------------------- a safe learning rate
 
 
 def safe_learning_rate(X: Sequence[Sequence[float]]) -> float:
@@ -369,6 +620,7 @@ def safe_learning_rate(X: Sequence[Sequence[float]]) -> float:
 
 
 if __name__ == "__main__":
+    model = LinearRegressionGD(epochs=5000)
+    model.fit(np.array([[1.0], [2.0], [3.0]]), np.array([2.0, 4.0, 6.0]))
+    print(model.w, model.b)
     print(fit_linear([[0], [1], [2]], [1, 3, 5]))
-    print(fit_linear_gd([[0], [1], [2]], [1, 3, 5], n_iter=1))
-    print(fit_logistic([[0], [2]], [0, 1], lr=1.0, n_iter=1))

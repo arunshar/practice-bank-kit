@@ -243,7 +243,7 @@ I choose active learning items in three steps. First, I take items near a thresh
 
 **Audit size:** For precision near 95% with a margin of 1 point, the sample is 1.96^2 x 0.95 x 0.05 / 0.01^2 = about 1,825 items. The 5,000 daily audits cover the total well, but small languages need several days of data.
 
-**Recall is hard to measure:** At a prevalence of 0.01%, a plain random sample needs about 3.8 million labels for a 10% relative margin. I sample more heavily from high score bands and weight each item by the inverse of its selection probability. Every band keeps a nonzero chance, so unknown violations can still appear.
+**Recall is hard to measure:** Recall depends on how many violations the system misses. At a prevalence of 0.01%, a plain random sample needs about 3.8 million labels just to estimate the violation rate within a 10% relative margin. I sample more heavily from high score bands and weight each item by the inverse of its selection probability. Every band keeps a nonzero chance, so unknown violations can still appear.
 
 **Online metrics:**
 

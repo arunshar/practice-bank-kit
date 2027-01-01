@@ -1,6 +1,6 @@
 # l012 AI review card
 
-**Task:** A city is a rectangular grid of stations, homes and lakes. A truck moves in four directions and cannot cross a lake. The code must compute the distance from each home to its nearest station, the first minute when every home is covered, and the price of serving each cell and the whole city. It must also update an existing distance grid when a new station opens. Read `question.md` for the full statement, the assumptions and the practice limits.
+**Task:** A city is a rectangular grid of stations, homes and lakes. A truck moves in four directions and cannot cross a lake. The code must compute the distance and the response time from the nearest station to each home, the first minute when every home is covered, and the price of serving each cell and the whole city. Prices are percentages of a base price, with a cap. It must also update an existing distance grid when a new station opens. Read `question.md` for the full statement, the assumptions and the practice limits.
 
 **What you have:** An AI assistant produced `ai_candidate.py` from that prompt. It has the same public functions as the reference solution. Nobody has reviewed it yet.
 

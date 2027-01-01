@@ -1,0 +1,11 @@
+{
+  "id": "u105",
+  "slug": "longest_consecutive_tree_path",
+  "kind": "coding",
+  "title": "Longest path of consecutive values in a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Bottom-up pass that stores the longest rising and falling downward run per node and joins them as up + down - 1: O(n) time and O(n) space without recursion."
+}

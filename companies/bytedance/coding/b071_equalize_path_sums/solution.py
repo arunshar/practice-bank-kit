@@ -2,6 +2,7 @@
 
 Work from the leaves up. The children of one node must all end with the same downward sum, and
 the cheapest common value is the largest one. Each smaller child is raised by what it lacks.
+When only the leaves may be raised, each leaf pays for its own path.
 
 The main functions walk the tree with an explicit stack, so a deep tree does not hit Python's
 recursion limit (1000 frames by default). min_increments_recursive is the whiteboard form, and
@@ -93,6 +94,24 @@ def min_increments(root: Optional[Node]) -> int:
     An empty tree needs 0. Raises ValueError when the input is not a tree.
     """
     return sum(increment_plan(root))
+
+
+def min_increments_leaves_only(root: Optional[Node]) -> int:
+    """Return the fewest +1 operations on leaves that make all root-to-leaf sums equal.
+
+    An empty tree needs 0. Raises ValueError when the input is not a tree.
+    """
+    nodes, child_positions = _preorder(root)
+    path_sum = [node.val for node in nodes]  # becomes the sum from the root down to each node
+    leaf_sums: list[int] = []
+    for i, children in enumerate(child_positions):  # a parent always comes before its children
+        for c in children:
+            path_sum[c] += path_sum[i]
+        if not children:
+            leaf_sums.append(path_sum[i])
+    if not leaf_sums:
+        return 0
+    return max(leaf_sums) * len(leaf_sums) - sum(leaf_sums)
 
 
 def min_increments_recursive(root: Optional[Node]) -> int:

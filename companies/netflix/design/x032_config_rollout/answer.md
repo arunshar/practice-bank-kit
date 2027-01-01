@@ -302,7 +302,7 @@ I would watch these signals:
 
 *Variant: flags only.* I would replace the host agent with a library that keeps the rules in memory. The percentage of users then becomes part of the flag rule, and the staged rollout still controls how many servers hold that rule. A separate fast path turns a flag off in seconds.
 
-*Variant: no message bus.* Relays poll the outbox table in the control database with their last sequence number. A few relays per region polling every second is a small load. The design loses the regional buffer, so a new relay loads the current desired state from the database or from a regional snapshot in object storage.
+*Variant: no message bus.* Relays poll the outbox table in the control database with their last sequence number. A few relays per region polling every second is a small load. A sequence number is taken before its transaction commits, so a lower number can appear after a higher one and be skipped. Each relay therefore also rereads the current `desired_state` rows for its region every 10 seconds, and the generation rule makes repeats harmless. The design loses the regional buffer, so a new relay loads the current desired state from the database or from a regional snapshot in object storage.
 
 **What a strong answer shows at each level:**
 

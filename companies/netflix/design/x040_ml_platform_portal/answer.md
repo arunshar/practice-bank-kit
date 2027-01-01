@@ -93,6 +93,7 @@ POST  /runs/{id}/artifacts        {path, size, sha256}             -> {upload_ur
 
 Registry
 POST  /models                     {name, owner_team, risk_tier}
+GET   /models?q=&cursor=          -> {items, next_cursor}
 POST  /models/{m}/versions        {run_id, artifact_id, input_schema, model_card}
                                   -> 201 {version, state: REGISTERED}
 GET   /models/{m}/versions?state=&cursor=
@@ -309,7 +310,7 @@ The page still shows one familiar word, and a rule derives it:
 
 *Rollout:* The workflow starts new replicas, waits for health and moves traffic through 1%, 10% and 100%. Each step has an ID such as (deployment_id, step), so a retry does not repeat its effect. A reconciler compares the recorded state with the serving platform every minute and repairs differences.
 
-*How long a canary step needs:* Suppose errors rise from 0.1% to 0.5%. A two-sided test at 5% significance and 80% power needs about 2,900 requests in each arm. A model with 100 requests per second sends 1 per second to a 1% canary, so this takes about 49 minutes. A step should therefore wait for enough samples as well as enough time. The controller looks many times, so it should use a sequential test.
+*How long a canary step needs:* Suppose errors rise from 0.1% to 0.5%. A two-sided test at 5% significance and 80% power needs about 2,900 requests in each arm. I compare the canary with an equal-sized random sample of the old version's requests from the same period. A model with 100 requests per second sends 1 per second to a 1% canary, so this takes about 49 minutes. Using all of the old version's traffic as the comparison would need fewer canary requests, so the equal-sized plan is the cautious one. A step should therefore wait for enough samples as well as enough time. The controller looks many times, so it should use a sequential test.
 
 *Rollback:*
 

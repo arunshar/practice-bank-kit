@@ -158,6 +158,13 @@ class PickReviewerTests(unittest.TestCase):
     def test_base_problem_has_no_folder_rules(self):
         self.assertIsNone(pick_reviewer({}, {"api/a.py": "1"}, to_csv({"api/": "x", "/": "y"})))
 
+    def test_quoted_path_and_three_way_tie(self):
+        text = 'path,owner\n"a,1",bob\n"say ""hi""",Zed\nc,amy\nunchanged,amy\n'
+        base = {"a,1": "", "unchanged": "x"}
+        head = {'say "hi"': "", "c": "", "unchanged": "x"}
+        self.assertEqual(pick_reviewer(base, head, text), "Zed")  # upper case sorts first
+        self.assertEqual(pick_reviewer(base, {"unchanged": "y"}, text), "amy")
+
     def test_bad_csv_is_reported_even_without_changes(self):
         with self.assertRaises(ValueError):
             pick_reviewer({}, {}, "nonsense")
@@ -268,6 +275,11 @@ class RenameTests(unittest.TestCase):
         # "a" still exists in the head branch, so its old content did not move to "b".
         self.assertEqual(changed_files_with_renames({"a": "1"}, {"a": "2", "b": "1"}),
                          [("a", "a"), (None, "b")])
+
+    def test_chain_of_moves_is_not_guessed(self):
+        # "a" moved onto "b", and the old "b" moved to "c". Path "b" exists on both sides.
+        self.assertEqual(changed_files_with_renames({"a": "1", "b": "2"}, {"b": "1", "c": "2"}),
+                         [("a", None), ("b", "b"), (None, "c")])
 
     def test_copy_is_not_a_move(self):
         self.assertEqual(changed_files_with_renames({"a": "1"}, {"a": "1", "b": "1"}), [(None, "b")])

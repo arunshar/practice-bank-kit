@@ -74,7 +74,7 @@ GET  /v1/queries/q9
 DELETE /v1/queries/q9            cancels the query
 ```
 
-- **SDK batching:** The SDK sends a batch at 50 events, after 10 seconds, or when the app goes to the background. A web page uses a beacon request when it closes.
+- **SDK batching:** The SDK sends a batch at 50 events, after 10 seconds, or when the app goes to the background. A web page uses a `fetch` request with `keepalive` when it closes, because a beacon request cannot set the `Authorization` header.
 - **SDK storage:** Events wait on the device for up to 7 days and 10,000 events. The SDK counts what it drops and reports that number.
 - **SDK retries:** The SDK creates `event_id` inside `track`. Every retry carries the same id and a fresh `sent_at`, because the clock correction in deep dive 4 needs the time of the attempt that arrived. Retries back off with random delay.
 - **Trust:** The write key ships inside the app, so anyone can read it. It can only write, it has rate limits, and it is never proof that an event is real.
@@ -275,7 +275,7 @@ GROUP BY region;
 
 **9. Top K active users in 24 hours:** The `user_hour` table holds one count per user and hour. If a user is active in 5 hours of the day, 10 million users give 50 million rows for 24 hours. A job runs every 5 minutes, sums by user and stores the top 1,000. If the data is split by `user_id`, each part can find its own top K, and the merged list is exact for the hours it covers. The oldest hour is partial, so I state that the window moves in steps of one hour.
 
-**10. Privacy and deletion:** User ids become keyed tokens at the collector. The table that maps a person to a token has strict access. For a deletion request, I delete that mapping and remove the user's rows from the raw and enriched tables in a weekly rewrite. The same rewrite removes IP addresses and exact coordinates after 30 days. Raw data therefore needs a table format that supports row deletes. These privacy rewrites are the only changes that raw data ever gets. The counts by minute hold no user data and do not change.
+**10. Privacy and deletion:** User ids become keyed tokens at the collector. The table that maps a person to a token has strict access. For a deletion request, I delete that mapping and remove the user's rows from the raw and enriched tables in a weekly rewrite. I then expire the older snapshots, because Iceberg keeps the replaced files until no snapshot refers to them. A separate daily rewrite removes IP addresses and exact coordinates from the day of data that reaches the 30 day limit, and it also expires the older snapshots. A weekly job could keep those values for almost 37 days. Raw data therefore needs a table format that supports row deletes. These privacy rewrites are the only changes that raw data ever gets. The counts by minute hold no user data and do not change.
 
 **11. A smaller first version:** The company is young, and 11,600 events per second is a moderate load. With three engineers, I would build in this order.
 

@@ -89,6 +89,130 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(client.consecutive_failures, 1)
 
 
+TEN_PERCENT_US = flag([{"conditions": [cond("country", "in", ["US"])], "rollout_bps": 1000,
+                        "value": True}])
+
+
+def context(**fields):
+    return json.dumps(fields)
+
+
+class GetTests(unittest.TestCase):
+    """The reported interface: get(key) and get(key, json_context)."""
+
+    def test_basic_lookup(self):
+        client = client_with(on=flag(fallthrough=True), off=flag(enabled=False, fallthrough=True),
+                             rules=CHECKOUT)
+        self.assertIs(client.get("on"), True)
+        self.assertIs(client.get("off"), False)
+        self.assertIs(client.get("rules"), False)       # no context, so no condition holds
+        self.assertIs(client.get("missing"), False)
+
+    def test_context_lookup(self):
+        client = client_with(new_checkout=CHECKOUT, paid=flag([
+            {"conditions": [cond("plan", "in", ["enterprise"])], "value": True}]))
+        source = '{"userId": "abc123", "country": "US", "plan": "enterprise"}'
+        self.assertIs(client.get("new_checkout", source), True)
+        self.assertIs(client.get("paid", source), True)
+        self.assertIs(client.get("new_checkout", context(userId="abc123", country="FR")), False)
+        self.assertIs(client.get("new_checkout", context(userId="merchant_7", country="FR")), True)
+        self.assertIs(client.get("new_checkout", "{}"), False)
+
+    def test_ten_percent_of_users_in_the_us(self):
+        client = client_with(ramp=TEN_PERCENT_US)
+        users = [f"user_{i}" for i in range(20_000)]
+        inside = sum(client.get("ramp", context(userId=u, country="US")) for u in users)
+        self.assertAlmostEqual(inside / len(users), 0.1, delta=0.02)
+        self.assertFalse(any(client.get("ramp", context(userId=u, country="FR")) for u in users[:2000]))
+        self.assertFalse(client.get("ramp", context(country="US")))     # no user id
+
+    def test_a_user_at_10_percent_stays_at_20_percent(self):
+        wider = flag([dict(TEN_PERCENT_US["rules"][0], rollout_bps=2000)])
+        low, high = client_with(ramp=TEN_PERCENT_US), client_with(ramp=wider)
+        texts = [context(userId=f"user_{i}", country="US") for i in range(3000)]
+        chosen = [t for t in texts if low.get("ramp", t)]
+        self.assertGreater(len(chosen), 100)
+        self.assertTrue(all(high.get("ramp", t) for t in chosen))
+
+    def test_get_uses_the_same_user_as_the_other_lookups(self):
+        client = rollout_client(5000)
+        for i in range(300):
+            self.assertIs(client.get("ramp", context(userId=f"user_{i}")),
+                          client.is_enabled("ramp", f"user_{i}"))
+
+    def test_declared_defaults(self):
+        defaults = {"fraud_checks": True, "new_checkout": False}
+        client = FlagClient(no_fetch, defaults=defaults)
+        defaults["fraud_checks"] = False                # a later edit does not leak in
+        for _ in range(2):
+            self.assertIs(client.get("fraud_checks"), True)
+            self.assertIs(client.get("fraud_checks", context(userId="u")), True)
+            self.assertIs(client.view().get("fraud_checks"), True)
+            self.assertIs(client.get("new_checkout"), False)
+            self.assertIs(client.get("other"), False)
+            self.assertFalse(client.refresh())
+        # Once the data arrives, the flag decides and the default no longer matters.
+        self.assertTrue(client.apply_snapshot(snap(1, fraud_checks=flag(enabled=False))))
+        self.assertIs(client.get("fraud_checks"), False)
+        for bad in (1, "yes", None):
+            with self.assertRaises(ValueError):
+                FlagClient(no_fetch, defaults={"a": bad})
+
+    def test_refresh_that_fails_leaves_the_old_rules_in_place(self):
+        service = FakeService(snap(1, ramp=CHECKOUT))
+        client = FlagClient(service)
+        self.assertTrue(client.refresh())
+        for response in (TimeoutError("down"), {"version": 2, "flags": {"ramp": {}}}):
+            service.response = response
+            self.assertFalse(client.refresh())
+            self.assertTrue(client.get("ramp", context(country="US")))
+
+    def test_bad_context_acts_like_no_context_and_is_reported(self):
+        seen = []
+        client = FlagClient(no_fetch, on_evaluation=lambda r: seen.append((r.value, r.reason)), bootstrap=snap(
+            1, on=flag(fallthrough=True), killed=flag(enabled=False, fallthrough=True), us=CHECKOUT))
+        for bad in ("", "{", "[1]", '"US"', "null", "17", {"country": "US"}, 5, "[" * 200_000,
+                    b'{"country": "US"}'):
+            with self.subTest(bad=str(bad)[:20]):
+                seen.clear()
+                self.assertIs(client.get("on", bad), True)
+                self.assertIs(client.get("us", bad), False)
+                self.assertIs(client.get("killed", bad), False)
+                self.assertIs(client.get("missing", bad), False)
+                self.assertEqual(seen, [(True, "BAD_CONTEXT"), (False, "BAD_CONTEXT"),
+                                        (False, "OFF"), (False, "NOT_FOUND")])
+
+    def test_get_always_returns_a_bool_and_never_raises(self):
+        client = client_with(limit=flag(off=5, fallthrough=10), us=CHECKOUT)
+        self.assertIs(client.get("limit"), False)       # the flag holds numbers
+        for key in (None, 7, ["us"], ""):
+            self.assertIs(client.get(key), False)
+        self.assertIs(client.get("us", '{"country": ["US"], "userId": {"a": 1}}'), False)
+        self.assertIs(client.get("us", '{"country": NaN}'), False)
+        self.assertIs(client.get("us", '{"country": "FR", "country": "US"}'), True)
+
+    def test_user_id_that_is_not_text_cannot_enter_a_partial_rollout(self):
+        half, full = rollout_client(5000), rollout_client(FULL_ROLLOUT)
+        for user in range(100):
+            self.assertIs(half.get("ramp", context(userId=user)), False)
+            self.assertIs(full.get("ramp", context(userId=user)), True)
+
+    def test_a_context_field_named_unit_id_is_not_the_user(self):
+        # Only userId names the unit, so a caller cannot reach the allow list this way.
+        client = client_with(new_checkout=CHECKOUT)
+        self.assertIs(client.get("new_checkout", context(unit_id="merchant_7")), False)
+        self.assertIs(
+            client.get("new_checkout", context(userId="u", unit_id="merchant_7")), False)
+        self.assertIs(
+            client.get("new_checkout", context(userId="merchant_7", unit_id="u")), True)
+
+    def test_get_reports_each_lookup_once(self):
+        seen = []
+        client = FlagClient(no_fetch, bootstrap=snap(3, us=CHECKOUT), on_evaluation=seen.append)
+        client.get("us", context(country="US"))
+        self.assertEqual(seen, [Evaluation("us", True, "RULE", 3, 0)])
+
+
 class EvaluationTests(unittest.TestCase):
     def test_first_matching_rule_wins(self):
         client = client_with(plan=flag([

@@ -1,6 +1,7 @@
 """Reference solution for h021: board score from connected areas and crowns."""
 from __future__ import annotations
 
+import string
 from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 Region = Tuple[str, int, int, int]  # (area type, cells, crowns, score)
@@ -9,6 +10,8 @@ Placement = Tuple[int, int, str]  # (row, column, tile)
 _SIDES = ((-1, 0), (1, 0), (0, -1), (0, 1))
 _SIDES_AND_CORNERS = _SIDES + ((-1, -1), (-1, 1), (1, -1), (1, 1))
 _DIGITS = "0123456789"  # str.isdigit would also accept other Unicode digits
+# Characters that end a row of a written board, and characters that only separate tiles.
+_LAYOUT = {ord(char): "\n" for char in "\r;]"} | {ord(char): " " for char in "\t,[\"'"}
 
 
 def _parse_tile(tile: str) -> Tuple[str, int]:
@@ -85,6 +88,40 @@ def board_score_eight_way(board: Sequence[Sequence[str]]) -> int:
     The input rules are the same as for board_score.
     """
     return sum(score for _, _, _, score in _regions(board, _SIDES_AND_CORNERS))
+
+
+def parse_board(text: str) -> List[List[str]]:
+    """Return the rows of tiles that are written in text.
+
+    A line break, a semicolon and a closing bracket end a row, and an empty row
+    is skipped. Spaces, tabs, commas, quotes and opening brackets separate
+    tiles, and tiles may also be written with nothing between them. A tile is
+    one letter A to Z or a to z and one digit 0 to 9. Raise ValueError when text
+    is not a string, holds anything else, or has rows of different lengths.
+    """
+    if not isinstance(text, str):
+        raise ValueError("the board must be given as text")
+    board: List[List[str]] = []
+    for line in text.translate(_LAYOUT).split("\n"):
+        row: List[str] = []
+        for token in line.split(" "):
+            for start in range(0, len(token), 2):
+                tile = token[start : start + 2]
+                if (
+                    len(tile) != 2
+                    or tile[0] not in string.ascii_letters
+                    or tile[1] not in _DIGITS
+                ):
+                    raise ValueError(f"row {len(board) + 1}: cannot read {token!r}")
+                row.append(tile)
+        if not row:
+            continue
+        if board and len(row) != len(board[0]):
+            raise ValueError(
+                f"row {len(board) + 1} has {len(row)} tiles, expected {len(board[0])}"
+            )
+        board.append(row)
+    return board
 
 
 class _Groups:

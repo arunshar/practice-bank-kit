@@ -42,6 +42,31 @@ def is_palindrome(s: str) -> bool:
     return True
 
 
+def _is_ascii_alnum(ch: str) -> bool:
+    """str.isalnum alone also accepts letters and digits of other scripts."""
+    return ch.isascii() and ch.isalnum()
+
+
+def is_clean_palindrome(s: str) -> bool:
+    """Return True if the letters and digits of s read the same in both directions.
+
+    Only A-Z, a-z and 0-9 count, and every other character is skipped. Upper
+    and lower case are equal. Return True if nothing is left to compare.
+    """
+    left, right = 0, len(s) - 1
+    while left < right:
+        if not _is_ascii_alnum(s[left]):
+            left += 1
+        elif not _is_ascii_alnum(s[right]):
+            right -= 1
+        elif s[left].lower() != s[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+
 def answer_for_line(line: str) -> str:
     """Return "true" or "false" for one input line.
 

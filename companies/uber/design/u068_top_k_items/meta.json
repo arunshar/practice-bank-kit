@@ -4,8 +4,8 @@
   "kind": "design",
   "title": "Top-K popular items",
   "topic": "Heaps, top-k, intervals and sweep line",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Dedup by event_id, pre-sum, shuffle to one owner per item with exact minute buckets, then merge each owner's local top 100 into Redis every minute: O(N log K) scan per owner per window step and O(K) per read, with a batch recount for correct totals."
+  "one_line": "Count per restaurant, item and minute in a stream, recount closed hours and days in batch, and merge both at a batch boundary. A query adds at most 140 minute, hour and day rows of one restaurant and ranks one exact menu, and wide slices use two keyed stages with an optional sketch."
 }

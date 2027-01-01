@@ -92,7 +92,7 @@ The source has no variants. These were added:
 The source has no follow-ups. These were added:
 
 1. Why is it wrong to run softmax inside each key block and average the results?
-2. Why does subtracting the row maximum not change softmax, and what does it prevent?
+2. What makes your softmax safe for large scores, and why does that step leave the result unchanged?
 3. Does the block size change the result?
 4. How much memory and traffic does each device need?
 5. When can communication hide behind computation?

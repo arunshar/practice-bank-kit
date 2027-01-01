@@ -91,7 +91,7 @@ DELETE /{bucket}/{key}?upload_id=U              -> 204 (abort)
 
 **Bucket row:** It holds the owner, access policy, quota and default retention. Frontends cache it for a few seconds.
 
-**Upload session row:** It holds upload_id, the target key, the wrapped data key, the expiry and the finished parts with their segments.
+**Upload session row:** It holds upload_id, the target key, the wrapped data key, the expiry and the finished parts with their segments. The complete call copies the wrapped key into the object row and then erases it from this row, so a finished object keeps its key only in the index row.
 
 **Extent row (placement service):** An extent is an append-only file of about 1 GB that holds many objects. The row stores its state (OPEN, SEALED or CODED), its length and the disks that hold its copies or fragments. One year of data gives about 182.5M extents. At 500 bytes each, that is about 91 GB, so a small replicated database can hold it.
 

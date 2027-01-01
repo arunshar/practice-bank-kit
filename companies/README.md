@@ -1,6 +1,6 @@
 # Company banks
 
-This folder holds 25 banks with 1,712 questions: 1,296 coding, 352 system design and 64 machine learning questions. Each bank is a folder with a `bank.json` file, and every `practicebank` command works inside it.
+This folder holds 25 banks with 1,865 questions: 1,428 coding, 372 system design and 65 machine learning questions. Each bank is a folder with a `bank.json` file, and every `practicebank` command works inside it.
 
 ```bash
 practicebank --bank companies/google blank g001   # write the starter file
@@ -29,26 +29,26 @@ Some questions refer to an entry of another bank by its id, such as `a011` for t
 | [Airbnb](airbnb/INDEX.md) | 48 | 17 | 0 | 65 | 12 |
 | [Amazon](amazon/INDEX.md) | 137 | 33 | 9 | 179 | 30 |
 | [Anthropic](anthropic/INDEX.md) | 26 | 9 | 1 | 36 | 6 |
-| [Apple](apple/INDEX.md) | 70 | 22 | 7 | 99 | 24 |
+| [Apple](apple/INDEX.md) | 111 | 29 | 7 | 147 | 29 |
 | [ByteDance](bytedance/INDEX.md) | 101 | 16 | 7 | 124 | 26 |
 | [Citadel](citadel/INDEX.md) | 50 | 7 | 9 | 66 | 14 |
 | [Coinbase](coinbase/INDEX.md) | 25 | 6 | 2 | 33 | 8 |
 | [CrowdStrike](crowdstrike/INDEX.md) | 4 | 0 | 0 | 4 | 0 |
 | [Databricks](databricks/INDEX.md) | 23 | 12 | 0 | 35 | 6 |
 | [DoorDash](doordash/INDEX.md) | 35 | 14 | 1 | 50 | 14 |
-| [Google](google/INDEX.md) | 90 | 15 | 1 | 106 | 14 |
+| [Google](google/INDEX.md) | 127 | 16 | 1 | 144 | 16 |
 | [LinkedIn](linkedin/INDEX.md) | 61 | 18 | 6 | 85 | 20 |
-| [Meta](meta/INDEX.md) | 91 | 28 | 4 | 123 | 32 |
+| [Meta](meta/INDEX.md) | 92 | 28 | 4 | 124 | 32 |
 | [Microsoft](microsoft/INDEX.md) | 104 | 29 | 4 | 137 | 29 |
 | [Netflix](netflix/INDEX.md) | 27 | 14 | 2 | 43 | 7 |
-| [OpenAI](openai/INDEX.md) | 44 | 24 | 1 | 69 | 10 |
+| [OpenAI](openai/INDEX.md) | 45 | 24 | 1 | 70 | 10 |
 | [Perplexity](perplexity/INDEX.md) | 17 | 1 | 1 | 19 | 6 |
 | [Pinterest](pinterest/INDEX.md) | 39 | 13 | 3 | 55 | 8 |
 | [Rippling](rippling/INDEX.md) | 20 | 8 | 0 | 28 | 6 |
 | [Roblox](roblox/INDEX.md) | 30 | 18 | 1 | 49 | 7 |
 | [Snowflake](snowflake/INDEX.md) | 76 | 15 | 0 | 91 | 20 |
 | [Stripe](stripe/INDEX.md) | 55 | 6 | 1 | 62 | 13 |
-| [Uber](uber/INDEX.md) | 73 | 19 | 1 | 93 | 18 |
+| [Uber](uber/INDEX.md) | 110 | 24 | 1 | 135 | 26 |
 | [Verkada](verkada/INDEX.md) | 3 | 1 | 0 | 4 | 0 |
-| [Waymo](waymo/INDEX.md) | 47 | 7 | 3 | 57 | 14 |
-| **Total** | 1296 | 352 | 64 | 1712 | 344 |
+| [Waymo](waymo/INDEX.md) | 62 | 14 | 4 | 80 | 16 |
+| **Total** | 1428 | 372 | 65 | 1865 | 361 |

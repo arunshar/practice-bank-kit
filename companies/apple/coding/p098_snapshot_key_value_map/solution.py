@@ -102,7 +102,8 @@ class ReleasingSnapshotMap(SnapshotMap):
 
         snap_id may be any integer from 0 to the number of snapshots taken,
         and a larger or negative one raises ValueError. A value smaller than
-        an earlier call changes nothing. Return how many stored versions were
+        an earlier call, or equal to it, changes nothing.
+        Return how many stored versions were
         dropped. A version is a value that the live state or some snapshot
         could read, and writes to one key between two snapshots are one version.
         """

@@ -2,7 +2,7 @@
 
 import random
 import unittest
-from itertools import combinations, islice
+from itertools import combinations, islice, permutations
 
 from solution import (
     buildSubsequences,
@@ -68,6 +68,26 @@ class SortedSubsetsTest(unittest.TestCase):
 
 
 class BuildSubsequencesTest(unittest.TestCase):
+    def test_source_example(self):
+        self.assertEqual(
+            buildSubsequences("xyz"), ["x", "xy", "xyz", "xz", "y", "yz", "z"]
+        )
+
+    def test_unsorted_input(self):
+        # Trying the positions in input order gives "z" first, and a loop over
+        # bit masks gives "z", "x", "zx". Neither order is sorted.
+        self.assertEqual(
+            buildSubsequences("zxy"), ["x", "xy", "y", "z", "zx", "zxy", "zy"]
+        )
+
+    def test_every_ordering_of_five_letters(self):
+        for letters in permutations("amnyz"):
+            s = "".join(letters)
+            with self.subTest(s=s):
+                result = buildSubsequences(s)
+                self.assertEqual(result, brute_force(s)[1:])
+                self.assertEqual(len(result), 31)
+
     def test_examples(self):
         self.assertEqual(buildSubsequences("abc"), ABC[1:])
         self.assertEqual(buildSubsequences("cab"), CAB[1:])
@@ -76,7 +96,8 @@ class BuildSubsequencesTest(unittest.TestCase):
 
     def test_length_limits(self):
         result = buildSubsequences("ponmlkjihgfedcba")
-        self.assertEqual(len(result), 2**16 - 1)
+        self.assertEqual(len(result), 65_535)
+        self.assertEqual(sum(map(len, result)), 524_288)
         self.assertEqual(result[:3], ["a", "b", "ba"])
         self.assertEqual(result[-1], "ponmlkjihgfedcba")
         for bad in ("", "abcdefghijklmnopq"):
@@ -128,6 +149,13 @@ class IterSortedSubsetsTest(unittest.TestCase):
         self.assertEqual(first[1501], s[:1498] + s[1499])
         self.assertEqual(first[1502], s[:1497] + s[1498])
 
+    def test_two_generators_do_not_share_state(self):
+        # Interleaved calls fail when the path or the stack is shared.
+        first, second = iter_sorted_subsets("cab"), iter_sorted_subsets("cab")
+        mixed = [next(first), next(first), next(first)]
+        self.assertEqual(list(second), CAB)
+        self.assertEqual(mixed + list(first), CAB)
+
     def test_bad_input_raises_at_the_call(self):
         for bad in ("aa", None, 7):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -148,6 +176,10 @@ class SortedUniqueSubsetsTest(unittest.TestCase):
         )
         self.assertEqual(sorted_unique_subsets("aaa"), ["", "a", "aa", "aaa"])
         self.assertEqual(sorted_unique_subsets("cab"), CAB)
+        # The onsite follow-up: repeated characters, without the empty string.
+        self.assertEqual(
+            sorted_unique_subsets("zxz")[1:], ["x", "xz", "z", "zx", "zxz", "zz"]
+        )
         self.assertEqual(sorted_unique_subsets(""), [""])
 
     def test_limits(self):
@@ -156,6 +188,17 @@ class SortedUniqueSubsetsTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 sorted_unique_subsets(bad)
 
+    def test_few_repeats_at_the_length_limit(self):
+        # Count the different results with the usual recurrence, and check the order.
+        for s in ("ab" * 10, "zyxwv" * 4, "aabbccddeeffgghhiijj"):
+            with self.subTest(s=s):
+                count, last = 1, {}
+                for character in s:
+                    count, last[character] = 2 * count - last.get(character, 0), count
+                result = sorted_unique_subsets(s)
+                self.assertEqual(len(result), count)
+                self.assertTrue(all(a < b for a, b in zip(result, result[1:])))
+
     def test_random_against_brute_force(self):
         rng = random.Random(183)
         for _ in range(300):
@@ -163,6 +206,18 @@ class SortedUniqueSubsetsTest(unittest.TestCase):
             s = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 10)))
             with self.subTest(s=s):
                 self.assertEqual(sorted_unique_subsets(s), brute_force(s))
+
+
+def index_of(s, item):
+    """Index of item among the sorted subsequences of s, by counting blocks."""
+    index, start = 0, 0
+    for character in item:
+        position = s.index(character)
+        index += 1 + sum(
+            2 ** (len(s) - j - 1) for j in range(start, len(s)) if s[j] < character
+        )
+        start = position + 1
+    return index
 
 
 class KthSubsetTest(unittest.TestCase):
@@ -184,6 +239,16 @@ class KthSubsetTest(unittest.TestCase):
         self.assertEqual(kth_subset(s, 2**19 - 1), "srqponmlkjihgfedcba")
         self.assertEqual(kth_subset(s, 2**19), "t")
         self.assertEqual(kth_subset(s, 2**20 - 1), s)
+
+    def test_index_round_trip_on_50_letters(self):
+        # 2**50 results cannot be listed, so count the index of a known item.
+        rng = random.Random(185)
+        letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX"
+        for _ in range(200):
+            s = "".join(rng.sample(letters, 50))
+            chosen = sorted(rng.sample(range(50), rng.randint(0, 50)))
+            item = "".join(s[i] for i in chosen)
+            self.assertEqual(kth_subset(s, index_of(s, item)), item, s)
 
     def test_bad_k(self):
         for bad in (-1, 8, 1.0, "1", None, True, False):

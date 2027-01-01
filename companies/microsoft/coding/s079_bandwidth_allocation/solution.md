@@ -65,7 +65,7 @@ The table counts one arithmetic operation as one step. The largest stated bandwi
 
 **Pitfalls:**
 
-- An upward inner loop uses an endpoint twice. With need 2, requests 7 and limit 4, it returns 14 where 7 is correct.
+- An upward inner loop uses an endpoint twice. With needs 2 and 3, requests 7 and 1, and limit 4, it returns 14 where 7 is correct.
 - The inner loop must include $c = w_i$, because an exact fit is allowed.
 - An endpoint can need more than the whole server has. A table that assumes $w_i \le B$ reads a wrong cell or fails.
 - The total can reach $100 \cdot 10^9 = 10^{11}$, which overflows a 32-bit integer. In Java or C++, the table needs a 64-bit type.

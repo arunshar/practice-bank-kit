@@ -4,6 +4,8 @@
 
 **Plan for 60 minutes:** I would spend 6 minutes on questions, 5 on scale, 14 on the architecture and request path, 15 on the model and labels, 12 on deep dives, and 8 on failures and follow-ups. The report stresses architecture and scaling, so I draw the full diagram before I discuss model types.
 
+**How to run the whiteboard part:** The reported interviewer guides this part, so I treat the diagram as shared work. I say one assumption, draw one box and name the store behind it. After each path I stop and ask which part the interviewer wants to open. I follow that choice, even when it changes my plan. Silence for ten minutes followed by a finished drawing would waste the help.
+
 All traffic, cost and rate numbers below are interview assumptions. I would say so aloud and ask for the real ones.
 
 **Clarify:**
@@ -159,6 +161,14 @@ Merchants get a smaller public surface.
       +-----------+   +-------------+   +--------+   +--------+   +------+
 ```
 
+**Two stores that the drawing leaves out:** The rules and policies store and the model registry would crowd the picture. The risk service loads both at startup and after each change, and it keeps them in memory. I name them aloud when I draw the risk service.
+
+**The three paths to draw from memory:** Practice these in 10 minutes, and label every store.
+
+1. **Request path:** payment service, then risk service, then [online features], then model, rules and action, then [decisions store], then back to the payment service. A copy goes to the [decision log].
+2. **Streaming path:** payment events, then [event stream], then the stream job that updates the counters in [online features]. The same stream also fills the [object store], so training and serving start from one record of events.
+3. **Training path:** the label joiner combines the [decision log] with outcomes and late disputes in the [object store]. The result is a point-in-time training set, then training, the offline gate, the [model registry], shadow, canary and live.
+
 **The path of one payment:**
 
 1. The payment service creates the attempt and calls the risk service with the attempt id.
@@ -183,9 +193,33 @@ Merchants get a smaller public surface.
 
 Adding p99 values is a cautious estimate, because the slow cases rarely all happen in one request.
 
+**Walk one payment through two timeouts:**
+
+- **The feature store does not answer:** The risk service stops waiting at 20 ms. It keeps the fields of the request and marks the stored features as missing. The model was trained with missing features, so it still gives a usable score. The urgent counters live in the same store, so velocity checks are blind for this payment. The policy therefore applies tighter amount limits and challenges more often. The answer says `degraded: true`, and the log records which features were missing. After the outage, the stream job catches up from its last saved position and repairs the counters that it owns. The urgent counters have missed the attempts of the outage, and they are right again when their time window has passed.
+- **The model does not answer:** The risk service gives the model 10 ms. A late score is useless, and there is no time to try a second model, so the decision uses rules only. The rules hold the block lists, the velocity limits, the amount limits and the merchant's own rules. The decision is stored with the policy version and the degraded flag, so a retry returns the same answer. If the degraded rate stays high after a release, the servers go back to the previous bundle.
+- **The whole risk service does not answer:** The payment service stops waiting after its own limit and applies local amount and velocity limits. It saves that action with the attempt.
+
+**The three infrastructure questions, in short:**
+
+| Question | Answer |
+|---|---|
+| Scalability | The risk service holds no state, so more servers behind the load balancer add capacity. Features are sharded by entity key. The stream and the log grow by partitions. |
+| Reliability | Every tier runs in three zones and survives the loss of one. Each feature shard has a replica. Each dependency has a timeout and a simpler fallback, and a bad model rolls back by configuration. |
+| Throughput | The peak is 30,000 attempts per second, which needs 840,000 feature operations per second on 16 shards and about 270 cores. All slow work, such as logging, aggregates and training, leaves the request path through the stream. |
+
 **Deep dives:**
 
 **Framing:** This is a binary classification problem with a cost-based decision on top. The model estimates the chance of fraud for one attempt at the moment of decision. The policy layer turns that chance into an action. I keep the two apart, so a merchant can change its risk tolerance without a new model.
+
+**Gathering and cleaning the data:**
+
+- **Sources:** I join payment attempts, authorization results, refunds, early fraud warnings, disputes, merchant records and device signals. Each record keeps the time when it happened and the time when it arrived.
+- **One row per attempt:** A retry has the same attempt id, and the stream can repeat an event. I remove duplicates by event id and then check that the attempt id is unique.
+- **Same meaning everywhere:** Times are in UTC, amounts are in minor units with a currency, and emails are lowercase before hashing. Test payments and the platform's own checks are removed.
+- **Missing values:** A missing device id or postal code can itself be a signal. I keep a flag for it and do not drop the row.
+- **Extreme values:** A huge amount is often the fraud, so I keep it. I fix only values that are impossible, such as an amount below zero on a payment.
+- **Checks before training:** Each run compares the row count, the missing rate per feature, the value ranges and the share of positives with earlier runs. Training stops when a check fails.
+- **Split by time:** The training rows come first, then a gap, then the validation and test rows. Sampling of the negatives happens in the training rows only.
 
 **Labels:**
 
@@ -221,6 +255,8 @@ A platform with many merchants sees the same card in many places. A single merch
 
 **Imbalance and calibration:** I keep 1% of the negatives, so raw scores are far too high. If `s` is the score on sampled data and `b` is the keep rate, the corrected chance is `p = b*s / (b*s + 1 - s)`. With `s = 0.5` and `b = 0.01`, the result is 0.0099. I then fit a calibration curve on an unsampled, later time window and check it for each large segment.
 
+**A two-minute answer on class imbalance and accuracy:** "About one attempt in a thousand is fraud here. A model that allows everything is 99.9% accurate and stops nothing, so accuracy tells us nothing. The errors also have different prices. A missed fraud costs the goods and a fee, and a false block costs a sale and a customer. I therefore report precision and recall at the threshold that we would use, and I report the whole precision-recall curve when I compare models. I weigh both by amount, because one missed payment of $5,000 hurts more than a hundred payments of $10. For training, I keep every fraud and sample the good payments, because most good rows teach the model little. I do this in the training data only. Validation and test keep the real rate, or the precision would look far too high. Sampling inflates the scores, so I correct them with the keep rate and check the calibration. After that, I do not need a balanced dataset to get a good decision, because the threshold comes from the two costs."
+
 **Choosing the action:** Take a $100 payment. The merchant's margin is $20, the goods cost $80, the dispute fee is $15, and I value the lost goodwill of a blocked good customer at $10.
 
 - Allowing a fraud costs 80 + 15 = $95. Allowing a good payment costs nothing.
@@ -238,6 +274,7 @@ The final policy allows below 0.034, challenges up to 0.74 and blocks above that
 
 - I split by time. I train on older data, leave a gap so that labels mature, and test on a later window.
 - The main metrics are the area under the precision-recall curve, recall at a fixed false positive rate, and dollars of fraud caught at a fixed block rate.
+- I also weigh precision and recall by amount. Suppose the window has two frauds, one of $10 and one of $990, and we catch only the small one. Recall is 50% by count and 1% by amount, and the second number is the one that the merchant feels.
 - I check calibration by country, merchant size, currency and new or known card.
 - I replay the full policy and report net cost, since the model score is only a part of the decision.
 - Past data only shows outcomes for payments we allowed. I therefore weight the control group and state how uncertain the estimate is.
@@ -274,6 +311,17 @@ The final policy allows below 0.034, challenges up to 0.74 and blocks above that
 5. Servers keep the previous bundle in memory, so rollback is a configuration change.
 
 **Retraining:** I train a new candidate each week and release only if it passes the gate. New attack patterns move faster than that, so rules and counters cover the first hours.
+
+**Problems after launch and their fixes:**
+
+| Problem | How it shows | Fix |
+|---|---|---|
+| Thieves change their method | Early fraud warnings rise in one segment while the scores stay low | A temporary rule on the same day, then new features and a retrained model |
+| The model ages slowly | Recall on mature weeks falls, and feature distributions move | The weekly candidate, with the same gate as every release |
+| A source field changes its meaning | One feature jumps in value or in missing rate | A schema check at the event stream, and the old feature value until the field is fixed |
+| Scores no longer match real rates | The reliability curve bends, although the order of the scores is still good | A new calibration curve on a recent window, without a new model |
+| One merchant group is blocked too often | The false block estimate differs between segments | A check of that segment in the gate, and a threshold for the group |
+| The system trains on its own decisions | Offline results improve, and online results do not | The random control group and its training weights |
 
 **Growth:** The risk service has no local state, so it grows with more servers. Features shard by entity key. The stream and the log add partitions. At ten times the traffic, I would first batch the feature reads, cache merchant features in each server and drop features that add little.
 
@@ -333,5 +381,5 @@ The guide reports the first three topics for Stripe design rounds in general. Th
 The report gives no level, so these bars are coaching judgments.
 
 - **Mid level:** The candidate draws a working path from payment to decision. The candidate picks a sensible model, avoids accuracy as a metric and knows that labels are late.
-- **Senior:** The candidate also does the capacity arithmetic, prevents training and serving skew, sets thresholds from cost and handles retries. The candidate names the bias from blocked payments without a hint.
+- **Senior:** The candidate also names every data store, explains what happens on a timeout, does the capacity arithmetic, prevents training and serving skew, sets thresholds from cost and handles retries. The candidate names the bias from blocked payments without a hint.
 - **Staff:** The candidate also sets the order of delivery, the cost of the control group, the failure policy and the ownership lines between risk, payments and ledger. The candidate says which numbers would change the design.

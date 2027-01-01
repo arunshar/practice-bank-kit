@@ -1,8 +1,8 @@
 # o055 answer: Android usage limit and a Compose rating dialog
 
-**Short version:** The server owns the limit and returns a typed 429 with a reset time. The app maps that response to state. A lasting banner comes from the limit state, and a SnackBar comes from a small message queue in the ViewModel. The app builds all text from local string resources. The rating dialog is a stateless composable whose Submit button depends on one computed property.
+**Short version:** The server owns the limit and returns a typed 429 with a reset time. The app maps that response to state. A lasting banner comes from the limit state, and a SnackBar comes from a small message queue in the ViewModel. The app builds all text from local string resources. The rating dialog is a stateless composable. One computed property enables Submit, and a successful submission replaces the form with a confirmation view.
 
-**Plan for the time:** The report does not give the round length. For a 60-minute design round, spend 5 minutes on questions, 10 on the API, 10 on the client architecture, 20 on the SnackBar and time details, 10 on the server counter, and 5 on failures. Reach the SnackBar early, because the report names it as the place where interviewers ask more.
+**Plan for the time:** The report does not give the round length. For a 60-minute design round, spend 5 minutes on questions, 15 on the API contract, 10 on the client architecture, 15 on the SnackBar and time details, 10 on concurrency, lifecycle and the server counter, and 5 on failures. Start with the contract, because the report says that the round is mostly about it. Reach the SnackBar by the middle, because the report calls it a trap for people who have not practiced it.
 
 ## **Clarify:**
 
@@ -14,7 +14,8 @@
 | Does the app block at the limit or fall back to a smaller model? | It blocks. The contract leaves room for a fallback. |
 | Who sees the upgrade link? | Users who can buy a higher plan in this app. |
 | Do we warn before the limit? | Yes, when few messages remain, but this is optional. |
-| What enables Submit in round 2? | A star rating. The review is optional. |
+| Must the upgrade link be a link inside the text, or is a SnackBar action enough? | An action button. Deep dive 2 shows the link version. |
+| What enables Submit in round 2? | A star rating and review text. I ask whether spaces alone count, and my default is no. |
 
 **Not in scope:** Pricing rules, the paywall design and general overload protection are separate.
 
@@ -53,25 +54,36 @@ Content-Type: application/json
     "code": "usage_limit_reached",
     "message": "Usage limit reached.",
     "request_id": "req_123",
+    "message_key": "limit.model_reached",
     "details": {
       "limit_id": "advanced_messages",
+      "model_name": "Advanced",
       "limit": 40,
       "used": 40,
       "window_seconds": 10800,
       "resets_at": "2026-12-10T15:30:00Z",
       "retry_after_seconds": 5400,
-      "upgrade": { "eligible": true, "target_plan": "plus" }
+      "upgrade": { "eligible": true, "target_plan": "plus", "link": "app://plans/plus" }
     }
   }
 }
 ```
 
-**Why these fields:**
+**How the app learns about the limit:** The status 429 says that the request was refused. The `code` says why. The app needs both, because a short burst limit also uses 429. The answer to the sent message carries everything that the SnackBar needs, so the app makes no second request.
 
-- **`code`** is the value that the app reads. The app never parses `message`, which exists for logs and as a last fallback.
-- **`retry_after_seconds`** drives the timer, because a duration does not depend on the phone clock.
-- **`resets_at`** is an absolute UTC time. The app can show it in the user's time zone.
-- **`upgrade`** is decided by the server, because it knows the plan, the country and whether a company manages the account. The response holds a plan name and no link. The app maps it to its own screen, so a bad payload cannot open an unknown page.
+**Who renders what:**
+
+| Field | Use in the app |
+|---|---|
+| `code` | The app reads it to choose the behavior. The user never sees it. |
+| `message_key` | The app looks up its own translated sentence. It uses a general limit sentence for an unknown key. |
+| `message` | It exists for logs and as a last fallback. The app never parses it. |
+| `model_name` | The app shows it as it is, inside the translated sentence. |
+| `retry_after_seconds` | The app formats it as "retry after 2 hours" and starts its timer from it. A duration does not depend on the phone clock. |
+| `resets_at` | The app formats this absolute UTC time in the user's time zone for the banner. |
+| `limit`, `used` | The app formats the numbers for the locale if the design shows them. |
+| `upgrade.eligible`, `target_plan` | The server decides them, because it knows the plan, the country and whether a company manages the account. Without them the link is hidden. |
+| `upgrade.link` | The app opens it only when it matches the app's own list of screens. A bad payload therefore cannot open an unknown page. |
 
 **Other denials need other codes:**
 
@@ -125,6 +137,7 @@ sealed interface LimitState {
         val limitId: String,
         val resetsAt: Instant,            // for display
         val deadlineElapsedMs: Long,      // for the timer
+        val modelName: String,
         val upgradePlan: Plan?,           // null hides the action
     ) : LimitState
 }
@@ -133,6 +146,7 @@ data class UserMessage(val id: String, val key: String, val content: MessageCont
 
 data class ChatUiState(
     val draft: String = "",
+    val isSending: Boolean = false,
     val limit: LimitState = LimitState.Unknown,
     val messages: List<UserMessage> = emptyList(),
 )
@@ -140,7 +154,7 @@ data class ChatUiState(
 
 `UsageRepository` keeps one `LimitState` for each `limit_id`. The screen state holds the one for the selected model, so a limit on one model does not disable Send for another.
 
-`MessageContent` holds typed data, such as "limit reached, resets at this instant". It also exposes `upgradePlan`, which is null when no upgrade applies. It holds no finished text, because the UI chooses the language.
+`MessageContent` holds typed data, such as "the limit of this model was reached, wait 5,400 seconds". It also exposes `upgradePlan`, which is null when no upgrade applies. It holds no finished text, because the UI chooses the language.
 
 ## **Architecture:**
 
@@ -175,6 +189,16 @@ data class ChatUiState(
 ### 1. SnackBar queuing
 
 `SnackbarHostState.showSnackbar()` is a suspend function. It holds a mutex, so only one SnackBar is visible at a time. Other callers wait in order. The call returns `ActionPerformed` or `Dismissed`. If the calling coroutine is cancelled, its SnackBar is removed.
+
+**Two messages in quick succession:** The result depends on how the code triggers them, so say which version you mean.
+
+| Trigger | What the user sees |
+|---|---|
+| Two coroutines call `showSnackbar` | The second SnackBar waits until the first one ends. `Short` lasts about 4 seconds and `Long` about 10 seconds, so the second one appears late. |
+| One `LaunchedEffect` keyed by the error, and the second error is different | The key changes, so the first effect is cancelled. The first SnackBar disappears at once and the second one appears. The first may never be read. |
+| One `LaunchedEffect` keyed by the error, and the second error is equal | The key does not change, so nothing happens. A real second event stays silent. |
+| The code calls `host.currentSnackbarData?.dismiss()` and then shows the new one | The latest message wins on purpose. |
+| A message list with one id per event, as below | Each message appears once and in order, and duplicates are dropped by rule. |
 
 This built-in queue has three gaps:
 
@@ -229,6 +253,24 @@ fun ChatRoute(viewModel: ChatViewModel, onUpgrade: (Plan) -> Unit) {
 - **Rotation:** The effect is cancelled before `onMessageHandled` runs. The message is still first in the list, so the new screen shows it again.
 - **Next message:** Removing the first item changes the key, and the effect starts for the next item.
 - **Duration:** With an action label, the default duration is `Indefinite`. I pass `Long`, because the banner keeps the same information and the same upgrade link.
+- **A real link:** The report asks for a hyperlink. Material's own pattern is the action button, so I ask whether that is enough. If it is not, I draw the SnackBar content myself and put the link in the text. I have not compiled this code.
+
+```kotlin
+SnackbarHost(host) { data ->
+    Snackbar {
+        Text(buildAnnotatedString {
+            append(data.visuals.message)
+            data.visuals.actionLabel?.let { label ->
+                append(" ")
+                withLink(LinkAnnotation.Clickable("upgrade") { data.performAction() }) {
+                    append(label)
+                }
+            }
+        })
+    }
+}
+```
+
 - **Button taps:** For a SnackBar that starts from a pure UI click, `rememberCoroutineScope().launch { host.showSnackbar(...) }` is enough.
 
 **State or event stream:** A `Channel` or `SharedFlow` also works for one-time events, but it needs care. A `SharedFlow` without replay drops an event when nobody collects. A `Channel` can lose an event that was received just before cancellation. State with an explicit "handled" call may repeat a message in a rare case, and a repeat is less harmful than a lost message.
@@ -236,8 +278,8 @@ fun ChatRoute(viewModel: ChatViewModel, onUpgrade: (Plan) -> Unit) {
 ### 3. Time
 
 - **Timer:** The app sets `deadline = SystemClock.elapsedRealtime() + retry_after_seconds * 1000`. This clock counts sleep time, and the user cannot change it.
-- **Display:** The app shows `resets_at` in the phone's time zone. When the phone clock differs from the server clock by more than two minutes, the app shows a duration such as "in 1 hour 30 minutes". This avoids a confusing clock time.
-- **Updates:** The banner updates once a minute and rounds up. The SnackBar shows a fixed time, because a changing text would be read out again and again by a screen reader.
+- **SnackBar:** It says "retry after X hours", as the report asks. I round up, so 5,400 seconds becomes 2 hours, and a user who waits that long does not meet the same denial. Below one hour I show minutes. The text does not change while it is visible, because a screen reader would read every change aloud.
+- **Banner:** It shows the exact `resets_at` in the phone's time zone. When the phone clock differs from the server clock by more than two minutes, the banner shows a duration such as "in 1 hour 30 minutes". This avoids a confusing clock time. A banner with a duration updates once a minute and rounds up.
 - **Sleep:** A coroutine `delay` can finish late when the phone sleeps. The app therefore compares with the deadline again when the screen resumes.
 - **Reboot:** `elapsedRealtime` restarts from zero, so the deadline is never saved to disk. The app calls `GET /v1/usage` on a cold start.
 - **At the deadline:** The app enables Send again. The server still makes the decision. If it denies once more, the app takes the new time.
@@ -245,14 +287,78 @@ fun ChatRoute(viewModel: ChatViewModel, onUpgrade: (Plan) -> Unit) {
 ### 4. Languages and regions
 
 - **Codes over text:** The server sends codes and numbers. The app owns the translated strings, so the text follows the app language and works with its plural rules.
-- **Whole sentences:** Each sentence is one resource with a placeholder, such as `You have reached your limit. Try again at %1$s.` Joining pieces breaks languages with a different word order.
-- **Plurals:** Durations use plural resources. Some languages have more than two plural forms.
+- **Whole sentences:** Each sentence is one resource with placeholders. Joining pieces breaks languages with a different word order.
+- **Plurals:** The sentence with the wait is a plural resource, and minutes get a second one. English has two forms, and some languages have more.
+
+```xml
+<plurals name="limit_model_reached_hours">
+    <item quantity="one">%1$s has reached its usage limit. Retry after %2$d hour.</item>
+    <item quantity="other">%1$s has reached its usage limit. Retry after %2$d hours.</item>
+</plurals>
+```
+
 - **Time format:** `DateFormat.getTimeFormat(context)` follows the locale and the user's 12-hour or 24-hour setting. A reset on another day also shows the date.
 - **Layout:** Long translations need a short action label and a message that can wrap. The app is tested with pseudo-locales and with right-to-left layout.
 - **Unknown codes:** An old app cannot translate a new code. The server can add a `localized_message` based on `Accept-Language`, and the app uses it only for codes that it does not know.
 - **Upgrade text:** Prices come from Play Billing in the local currency. The SnackBar shows no price.
 
-### 5. Correct counting on the server
+### 5. MVVM, concurrency, navigation and lifecycle
+
+The report says that the round can widen to these topics. This ViewModel covers most of them. I have not compiled it.
+
+```kotlin
+class ChatViewModel(
+    private val chat: ChatRepository,
+    private val saved: SavedStateHandle,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(ChatUiState(draft = saved.get<String>("draft") ?: ""))
+    val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+    fun onDraftChange(text: String) {
+        saved["draft"] = text
+        _uiState.update { it.copy(draft = text) }
+    }
+
+    fun onSend() {
+        val now = _uiState.value
+        if (now.isSending || now.draft.isBlank() || now.limit is LimitState.Reached) return
+        _uiState.update { it.copy(isSending = true) }
+        viewModelScope.launch {
+            val result = chat.send(now.draft)   // suspends, never throws for server errors
+            if (result is SendResult.Accepted) saved["draft"] = ""
+            _uiState.update { old ->
+                when (result) {
+                    is SendResult.Accepted -> old.copy(isSending = false, draft = "")
+                    is SendResult.LimitReached -> old.copy(
+                        isSending = false,
+                        limit = result.limit,
+                        messages = old.messages.enqueue(result.toUserMessage()),
+                    )
+                    is SendResult.Failed -> old.copy(
+                        isSending = false,
+                        messages = old.messages.enqueue(result.toUserMessage()),
+                    )
+                }
+            }
+        }
+    }
+
+    fun onMessageHandled(id: String) {
+        _uiState.update { it.copy(messages = it.messages.filterNot { m -> m.id == id }) }
+    }
+}
+```
+
+- **Helper:** `enqueue` applies the rules of deep dive 1 for duplicates, order and size.
+- **MVVM:** The ViewModel holds state and rules. The composable draws the state and reports events. The repository hides HTTP and maps error codes to `SendResult`. The ViewModel has no `Context` and no finished text, so plain unit tests can cover it.
+- **Concurrency:** `onSend` runs on the main thread, so the check of `isSending` and the write cannot interleave with a second tap. The text field is disabled while `isSending` is true. `MutableStateFlow.update` retries its block when another thread changed the value, so the block must have no side effects. The repository moves network and disk work off the main thread.
+- **Rotation:** The ViewModel survives, so the request continues and the new screen reads the result.
+- **Leaving the screen:** `viewModelScope` is cancelled when the user leaves for good, but the server may have accepted the message. The repository therefore runs the send in an application scope, and `chat.send` only waits for its result. It stores the message with its `client_message_id` first, and a retry reuses that id.
+- **Process death:** `SavedStateHandle` restores the draft. The repository first finishes a stored send with its old id, and the ViewModel clears the restored draft when the server accepts that message. Otherwise the user could send the same text twice under two ids. The limit state is read again from `GET /v1/usage`.
+- **Lifecycle:** `collectAsStateWithLifecycle` stops the collection while the app is in the background. The state still updates in the ViewModel, and the screen reads the latest value on return.
+- **Navigation:** The ViewModel does not hold the navigation controller. The screen receives `onUpgrade` as a callback, and the navigation graph maps it to the plan screen. On return, the back stack still holds the chat screen and its ViewModel, so the draft is there.
+
+### 6. Correct counting on the server
 
 One Lua script does the check and the write in one atomic step:
 
@@ -273,7 +379,7 @@ reserve(user, limit_id, message_id, limit, window):
 - **Denied ids:** A denial is not saved under the idempotency key. The same message id must be able to succeed after the reset.
 - **An `ALLOWED` duplicate:** The quota check does not count it again. The chat service must also look up `message_id` and attach to the existing answer, or the model would run twice.
 
-### 6. Upgrade flow
+### 7. Upgrade flow
 
 1. The action opens the plan screen inside the app.
 2. Google Play completes the purchase, and the app sends the purchase token to the backend.
@@ -283,9 +389,11 @@ reserve(user, limit_id, message_id, limit, window):
 
 A purchase can stay pending. In that case the app says so and keeps the limit in place.
 
-### 7. Round 2: the rating dialog
+### 8. Round 2: the rating dialog
 
 I have not compiled this code. Say your state rules out loud before you type.
+
+**Plan for 25 minutes:** Spend 3 minutes on the state class and its rule, 5 on the ViewModel, 10 on the form, 3 on the confirmation view, and 4 on previews of the disabled, enabled and submitted states. Build the plain version first, because the interviewer may ask for more.
 
 ```kotlin
 const val MAX_STARS = 5
@@ -300,7 +408,8 @@ data class RatingUiState(
 ) {
     val reviewTooLong: Boolean get() = review.length > MAX_REVIEW
     val canSubmit: Boolean
-        get() = stars in 1..MAX_STARS && !reviewTooLong && !isSubmitting && !isSubmitted
+        get() = stars in 1..MAX_STARS && review.isNotBlank() && !reviewTooLong &&
+            !isSubmitting && !isSubmitted
 }
 
 class RatingViewModel(
@@ -312,6 +421,7 @@ class RatingViewModel(
         RatingUiState(
             stars = saved.get<Int>("stars") ?: 0,
             review = saved.get<String>("review") ?: "",
+            isSubmitted = saved.get<Boolean>("submitted") ?: false,
         )
     )
         private set
@@ -332,6 +442,7 @@ class RatingViewModel(
         viewModelScope.launch {
             // rate() returns false for network and server errors.
             val ok = repository.rate(targetId, state.stars, state.review.trim())
+            saved["submitted"] = ok
             state = state.copy(isSubmitting = false, isSubmitted = ok, showError = !ok)
         }
     }
@@ -349,43 +460,63 @@ fun RatingDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (!state.isSubmitting) onDismiss() },
-        title = { Text(stringResource(R.string.rating_title)) },
+        title = {
+            Text(stringResource(if (state.isSubmitted) R.string.rating_thanks else R.string.rating_title))
+        },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                StarRow(state.stars, enabled = !state.isSubmitting, onSelect = onStars)
-                OutlinedTextField(
-                    value = state.review,
-                    onValueChange = onReview,
-                    enabled = !state.isSubmitting,
-                    isError = state.reviewTooLong,
-                    label = { Text(stringResource(R.string.rating_review_label)) },
-                    supportingText = {
-                        Text(stringResource(R.string.rating_count, state.review.length, MAX_REVIEW))
-                    },
-                    minLines = 3,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
+            if (state.isSubmitted) {
+                Text(
+                    stringResource(R.string.rating_submitted),   // "Your review was submitted."
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
-                if (state.showError) {
-                    Text(
-                        stringResource(R.string.rating_error),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
+            } else {
+                RatingForm(state, onStars, onReview)
             }
         },
         confirmButton = {
-            TextButton(onClick = onSubmit, enabled = state.canSubmit) {
-                Text(stringResource(R.string.rating_submit))
+            if (state.isSubmitted) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.rating_done)) }
+            } else {
+                TextButton(onClick = onSubmit, enabled = state.canSubmit) {
+                    Text(stringResource(R.string.rating_submit))
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !state.isSubmitting) {
-                Text(stringResource(R.string.rating_cancel))
+            if (!state.isSubmitted) {
+                TextButton(onClick = onDismiss, enabled = !state.isSubmitting) {
+                    Text(stringResource(R.string.rating_cancel))
+                }
             }
         },
     )
+}
+
+@Composable
+private fun RatingForm(state: RatingUiState, onStars: (Int) -> Unit, onReview: (String) -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        StarRow(state.stars, enabled = !state.isSubmitting, onSelect = onStars)
+        OutlinedTextField(
+            value = state.review,
+            onValueChange = onReview,
+            enabled = !state.isSubmitting,
+            isError = state.reviewTooLong,
+            label = { Text(stringResource(R.string.rating_review_label)) },
+            supportingText = {
+                Text(stringResource(R.string.rating_count, state.review.length, MAX_REVIEW))
+            },
+            minLines = 3,
+            maxLines = 6,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.showError) {
+            Text(
+                stringResource(R.string.rating_error),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
 }
 
 @Composable
@@ -416,21 +547,24 @@ private fun StarRow(stars: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
 }
 ```
 
-The caller shows the dialog and closes it from an effect:
-
-```kotlin
-LaunchedEffect(viewModel.state.isSubmitted) {
-    if (viewModel.state.isSubmitted) onClose()
-}
-```
-
-- **One rule in one place:** `canSubmit` is computed, so it cannot disagree with the fields. If the interviewer wants a required review, add `review.isNotBlank()` there and change nothing else.
+- **One rule in one place:** `canSubmit` is computed, so it cannot disagree with the fields. It needs a rating and a review that is not blank. If the interviewer accepts spaces, change `isNotBlank()` to `isNotEmpty()` and change nothing else.
+- **Confirmation view:** The dialog chooses its content from `isSubmitted`. It stays open after the submission and shows the confirmation until the user taps Done. The form leaves the composition, so nobody can submit twice. A failed request keeps the form and its text.
 - **Stateless UI:** The dialog takes state and callbacks. It is easy to preview and test.
 - **Text state:** The ViewModel uses Compose state for the text field. An asynchronous path between typing and display can make the cursor jump.
-- **Saved input:** The ViewModel survives rotation, and `SavedStateHandle` also covers process death. The dialog needs its own ViewModel scope, so that a later dialog starts empty.
+- **Saved input:** The ViewModel survives rotation, and `SavedStateHandle` also covers process death. The submitted flag is saved too, so a restored dialog shows the confirmation and not a filled form. The dialog needs its own ViewModel scope, so that a later dialog starts empty.
 - **Length:** `length` counts UTF-16 units, so one emoji can count as two or more. The server must use the same rule. The field shows an error for long text and does not cut it silently.
-- **Small version:** If the interviewer wants only UI, keep `stars` and `review` in `rememberSaveable` and pass `onSubmit(stars, review)`.
+- **Small version:** If the interviewer wants only UI, keep `stars`, `review` and `submitted` in `rememberSaveable`, and switch the content on `submitted`.
 - **Store reviews:** Google Play has its own in-app review flow. This dialog should collect private feedback only, and it should not send only happy users to the store.
+
+**When the interviewer makes the UI harder:** The report does not say what changes. These are my practice guesses, and each one starts with the state class.
+
+| Change | Where it goes |
+|---|---|
+| Counter and length limit | `reviewTooLong` and `supportingText`, as above. |
+| Progress and retry | `isSubmitting` and `showError`. Add a small progress indicator in the Submit button. |
+| A reason for 1 or 2 stars | Add `reason: Reason?` and `needsReason`, and add `(!needsReason \|\| reason != null)` to `canSubmit`. Clear the reason when the rating rises. |
+| Edit after submitting | Add an Edit button to the confirmation view. It sets `isSubmitted` to false in the state and in the saved state, and the `PUT` replaces the old rating. |
+| Animated change to the confirmation | Wrap the content in `AnimatedContent` with `isSubmitted` as the target state. |
 
 ## **Trade-offs:**
 
@@ -439,7 +573,7 @@ LaunchedEffect(viewModel.state.isSubmitted) {
 | SnackBar plus banner | The user notices the event, and the information stays. | The screen has two elements to keep in step. One state feeds both. |
 | Message list in state | No message is lost on rotation. | It needs ids and a "handled" call. |
 | 429 with a typed body | Standard tools understand it. | The app must read the code to separate it from burst limits. |
-| Client strings | Plurals and layout are correct. | A new text needs a release. The fallback message covers the gap. |
+| `message_key` and client strings | Plurals and layout are correct. | A new text needs a release. The fallback message covers the gap. |
 | Window from first use | Resets spread over time. | It is harder to explain than "resets at midnight". The UI shows the exact time. |
 | Disabled Send at the limit | It avoids requests that will fail. | A wrong local state could block a paying user. A refresh on resume and a "check again" button fix that. |
 | Reserve, then commit | Failed answers do not cost the user. | It doubles the counter calls. |
@@ -467,31 +601,33 @@ LaunchedEffect(viewModel.state.isSubmitted) {
 **Testing:**
 
 - **Unit tests:** Test the error mapper with each code, an unknown code and missing fields. Test duplicate removal and expiry in the queue with a fake clock.
-- **Compose tests:** Check that one SnackBar appears for two denials, that it returns after recreation, and that its action opens the plan screen. Check each row of the Submit table.
+- **Compose tests:** Check that one SnackBar appears for two denials, that it returns after recreation, and that its action opens the plan screen. Check each row of the Submit table, and check that a successful submission replaces the form with the confirmation view.
 - **Server tests:** Send 100 parallel reserves with 40 places left. Exactly 40 must pass.
 - **Manual checks:** Use a screen reader, large text, a right-to-left language and a wrong phone clock.
 
 ## **Follow-ups:**
 
-1. **Several SnackBars at once:** Compose shows them one after another in call order. My list also removes duplicates, limits the length and drops old messages.
-2. **Triggering from Compose:** State changes, and `LaunchedEffect(message.id)` calls the suspend function. The screen then reports the message as handled.
-3. **Limit, burst or overload:** The `code` field separates them. Only the plan limit offers an upgrade.
-4. **Limit during a stream:** The check runs before the stream, and an allowed answer finishes. The next message is denied.
-5. **Wrong phone clock:** The timer uses the server's duration and the phone's elapsed-time clock, so it stays correct. The text changes to a duration.
-6. **After buying Plus:** The backend verifies the purchase, and the app reads the usage again. The draft is still there for the user to send.
-7. **Second device:** The tablet learns the limit when it resumes or on its next send. A push message could update it sooner, but the server check already prevents extra use.
-8. **Old app, new limit:** The app shows the server's localized message or a general text. It always respects `Retry-After`.
-9. **SnackBar alone:** It is not enough, because it disappears. I keep it for the event and add the banner for the lasting state.
-10. **Screen reader:** The row is a selectable group. Each star is a radio button with a label such as "4 stars", and the touch area is at least 48 dp high.
-11. **Double tap:** `submit()` checks `canSubmit` and sets `isSubmitting` on the main thread before it starts the request. The server's `PUT` makes a repeat harmless.
-12. **Testing:** The section above lists the main tests. Name the queue and recreation tests first, because they match the reported probes.
+1. **Two messages in quick succession:** With two calls to `showSnackbar`, the second one waits for the first. With one effect keyed by state, a different second value cancels the first SnackBar, and an equal value does nothing. My list gives each event an id, removes duplicates, limits the length and drops old messages.
+2. **Triggering from Compose state:** State changes, and `LaunchedEffect(message.id)` calls the suspend function. The screen then reports the message as handled.
+3. **Fields to render or format:** The app shows the model name as it is. It formats the wait, the reset time and the numbers, and it translates the sentence from `message_key`. It only reads `code` and the upgrade fields.
+4. **Limit, burst or overload:** The `code` field separates them. Only the plan limit offers an upgrade.
+5. **Limit during a stream:** The check runs before the stream, and an allowed answer finishes. The next message is denied.
+6. **Wrong phone clock:** The timer and the SnackBar use the server's duration and the phone's elapsed-time clock, so they stay correct. The banner changes from a clock time to a duration.
+7. **After buying Plus:** The backend verifies the purchase, and the app reads the usage again. The draft is still there for the user to send.
+8. **Second device:** The tablet learns the limit when it resumes or on its next send. A push message could update it sooner, but the server check already prevents extra use.
+9. **Old app, new limit:** The app shows the server's localized message or a general text. It always respects `Retry-After`.
+10. **SnackBar alone:** It is not enough, because it disappears. I keep it for the event and add the banner for the lasting state.
+11. **Screen reader:** The row is a selectable group. Each star is a radio button with a label such as "4 stars", and the touch area is at least 48 dp high.
+12. **Double tap:** `submit()` checks `canSubmit` and sets `isSubmitting` on the main thread before it starts the request. The server's `PUT` makes a repeat harmless.
+13. **Send in progress:** Rotation keeps the ViewModel and the request. Leaving the screen does not stop a send that runs in an application scope. After process death, the app sends the stored message again with the same id.
+14. **Testing:** The section above lists the main tests. Name the queue and recreation tests first, because they match the reported probes.
 
 ## **What a strong answer shows at each level:**
 
 | Level | Signals |
 |---|---|
-| Mid-level | Defines a clear error response with a reset time. Keeps the draft. Uses `LaunchedEffect` or a coroutine scope correctly. Builds a working dialog with one Submit rule. Uses string resources. |
-| Senior | Separates plan limits from burst limits. Explains the SnackBar mutex and its gaps. Handles rotation, wrong clocks, plurals and accessibility without a prompt. Says that a SnackBar cannot be the only signal. |
+| Mid-level | Defines a clear error response with a reset time. Keeps the draft. Uses `LaunchedEffect` or a coroutine scope correctly. Builds a working dialog with one Submit rule and a confirmation view. Uses string resources. |
+| Senior | Says for each field whether the client shows it, formats it or only reads it. Separates plan limits from burst limits. Explains the SnackBar mutex and its gaps. Handles rotation, wrong clocks, plurals and accessibility without a prompt. Says that a SnackBar cannot be the only signal. |
 | Staff | Treats the response as a contract for Android, iOS and web, with old versions in mind. Covers purchase to unlock, limit changes without a release, outage policy and product guardrails. States where the count can be wrong and by how much. |
 
 **Common mistakes:**
@@ -502,3 +638,5 @@ LaunchedEffect(viewModel.state.isSubmitted) {
 - The app computes the reset from the phone clock.
 - The denied message disappears from the text box.
 - Submit is tracked in a separate variable that can disagree with the fields.
+- Submit checks only the stars and ignores the review text.
+- The dialog closes after the submission, and the user never sees the confirmation view.

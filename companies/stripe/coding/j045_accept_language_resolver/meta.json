@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "HTTP Accept-Language resolver",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Look up each server tag, its hyphen prefixes and \"*\" in a dictionary of header entries, let the most specific hit set the quality, then sort by quality, header position and server order: expected O(N + S*K*L + S log S) time."
+  "one_line": "For each server tag, look up the tag, its language part and \"*\" in a dictionary of header entries, let the most specific hit set the score and position, then sort by score, header position and server order: expected O(N + S log S) time for N input characters and S server tags."
 }

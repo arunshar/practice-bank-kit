@@ -108,7 +108,7 @@ Trip:    REQUESTED --> MATCHED --> ARRIVED --> IN_PROGRESS --> COMPLETED
 
 Driver:  AVAILABLE --> RESERVED --> ON_TRIP --> AVAILABLE
                           |
-                          +--> AVAILABLE   on decline or expiry
+                          +--> AVAILABLE   on decline, expiry or trip cancel
 ```
 
 | Event | Trip | Driver |
@@ -317,7 +317,7 @@ I choose consistency or availability for each kind of data:
 
 *Inside a region:* The trip database keeps synchronous copies in three zones and commits on a majority. Losing one zone loses no committed trip. A primary that is cut off from the majority cannot commit, so it cannot assign drivers.
 
-*Between regions:* Each market has one home region, and its matching needs no call to another region. If the links between regions fail, every city continues with local data. If one region fails, only its markets are affected.
+*Between regions:* Each market has one home region, and no single match needs a call to another region. The write lease in step 1 below comes from a small consensus store that spans three regions. A region that can still reach a majority of that store keeps matching. A region that is cut off from that majority stops new assignments when its lease ends, and trips that have started continue on the phones. If one region fails, only its markets are affected.
 
 *Moving a market:* The second region receives an asynchronous copy, so a sudden loss may drop the last few seconds of commits. The move follows these steps:
 
@@ -389,8 +389,8 @@ A new matching rule should be tested by switching a whole market between version
 7. **What about sparse areas?** Widen by rings, then use coarse cells, stop at a pickup time limit, and keep the request open.
 8. **What are the exact state changes?** The table under "State changes" lists them. The accept and the completion each change the trip and the driver in one transaction, so the two records never disagree.
 9. **Locks or compare-and-swap?** The conditional update decides the winner. A short row lock protects each transaction, the idempotency key makes retries safe, and a lease only avoids repeated work.
-10. **What if a region is cut off?** If its own majority is healthy, it keeps matching its own markets. If the region is lost, we block it, promote the copy, and confirm each driver with the phone before we assign again.
-11. **What if accept and cancel happen together?** Both transactions need the trip row, so one commits first. If the cancel wins, the driver sees that the offer is gone. If the accept wins, the cancel applies to a matched trip and releases the driver.
+10. **What if a region is cut off?** If its database majority is healthy and it can still renew its write lease, it keeps matching its own markets. If it cannot renew the lease, it stops new assignments when the lease ends. If the region is lost, we block it, promote the copy, and confirm each driver with the phone before we assign again.
+11. **What if accept and cancel happen together?** Both transactions need the trip row, so one commits first. If the cancel wins, the same transaction closes the open reservation and sets that driver back to `AVAILABLE`. The driver then sees that the offer is gone. If the accept wins, the cancel applies to a matched trip and releases the driver.
 12. **What about a stadium or an airport?** Split hot zones, cap the shortlist and use a queue at fixed pickup areas.
 13. **What about a driver near a market border?** I draw borders through quiet areas. An available driver moves to the new market through an explicit handoff. The old market marks the driver as moved, and only then can the new market add the driver. A crash in between leaves the driver offline until a retry, and never active in both.
 

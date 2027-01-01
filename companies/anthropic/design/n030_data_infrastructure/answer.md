@@ -229,7 +229,7 @@ This returns the rows p2 and p3 from the sample data, with no email address.
 
 **C4 content:** A reviewer opens a case, gives a reason and gets access to the records of that case for 24 hours. The review tool shows records one at a time and offers no bulk export. An emergency path exists for incidents. It alerts the data owner at once and needs a review the next day.
 
-**Revocation:** Engines cache a decision for 60 seconds, and data credentials live for 10 minutes. A revoked grant therefore stops within 15 minutes.
+**Revocation:** Engines refresh a cached decision after 60 seconds. When the policy service is down, they may keep using a cached decision for C1 and C2 data for up to 5 minutes. Data credentials live for 10 minutes, so a revoked grant stops within 15 minutes even during an outage.
 
 **Audit:** Every allowed or denied read of C2 or higher writes an audit event to a separate account. Platform administrators cannot change that log. For C3 and C4, the read fails if the audit event cannot be stored.
 

@@ -6,6 +6,6 @@
   "topic": "Graph traversal, topological order and union-find",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 2,
-  "one_line": "Scan the grid and run a BFS flood from each unvisited land cell in O(RC) time and space; the union-find variant counts land cells minus successful unions in O(RC α(RC))."
+  "mentions": 3,
+  "one_line": "Scan the grid and run a BFS flood from each unvisited land cell in O(RC) time and space; when land appears over time, union-find adds 1 per new cell and subtracts 1 per real merge in O(RC + k α(RC)) for k positions."
 }

@@ -12,7 +12,7 @@ People stand in a single line, and an integer array `heights` lists their height
 
 **Part 2:** Return, for every person in the line, how many people that person can see.
 
-The interviewer expects a brute force first and then a single-pass monotonic stack. The candidate writes code without running it, so a careful hand trace is part of the round.
+The interviewer expects a brute force first and then a faster method. The candidate writes code without running it, so a careful hand trace is part of the round.
 
 ## Examples
 
@@ -34,7 +34,7 @@ The interviewer expects a brute force first and then a single-pass monotonic sta
 
 **Follow-up 3:** How should equal heights behave, and how does the code change if equal heights block the view?
 
-**Follow-up 4:** State the complexity before coding and argue why the stack solution is linear.
+**Follow-up 4:** State the complexity before coding and argue why your solution meets that bound.
 
 ## Assumptions:
 

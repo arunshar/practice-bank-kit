@@ -1,0 +1,11 @@
+{
+  "id": "g153",
+  "slug": "cpu_architecture_simulator",
+  "kind": "design",
+  "title": "CPU architecture oral exam and simulator design, including a branch-predictor module",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Follow branch, cache, TLB and coherence events through an out-of-order pipeline, keep time advance (stepped or event-driven) apart from fidelity (accurate or approximate), use a stepped core with events for memory plus sampled regions, and design a predictor module that updates history at fetch, repairs it after a miss and trains counters at resolve or retire."
+}

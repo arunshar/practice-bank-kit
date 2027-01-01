@@ -129,3 +129,78 @@ def is_sorted_by(words: Sequence[str], order: str) -> bool:
             if len(first) > len(second):
                 in_order = False
     return in_order
+
+
+def letter_order_alternative(words: Sequence[str]) -> str:
+    """Return a valid letter order, found with a depth-first search.
+
+    The contract is the one of letter_order. A letter is finished after all
+    its followers, so the reversed finishing order is a valid alphabet.
+    """
+    _check_words(words)
+    graph = _build_graph(words)
+    if graph is None:
+        return ""
+    followers, _ = graph
+    on_path: set[str] = set()
+    done: set[str] = set()
+    finished: list[str] = []
+    for start in followers:
+        if start in done:
+            continue
+        on_path.add(start)
+        stack = [(start, iter(followers[start]))]
+        while stack:
+            letter, remaining = stack[-1]
+            for follower in remaining:
+                if follower in on_path:
+                    return ""
+                if follower not in done:
+                    on_path.add(follower)
+                    stack.append((follower, iter(followers[follower])))
+                    break
+            else:
+                stack.pop()
+                on_path.remove(letter)
+                done.add(letter)
+                finished.append(letter)
+    return "".join(reversed(finished))
+
+
+def all_letter_orders(words: Sequence[str]) -> list[str]:
+    """Return every valid letter order, in ascending string order.
+
+    Return an empty list when no order works. A list without letters has one
+    order, the empty one. Raise ValueError for a bad input type.
+    """
+    _check_words(words)
+    graph = _build_graph(words)
+    if graph is None:
+        return []
+    followers, in_degree = graph
+    if len(letter_order(words)) != len(followers):
+        return []
+    orders: list[str] = []
+    prefix: list[str] = []
+    ready = sorted(ch for ch, degree in in_degree.items() if degree == 0)
+    levels = [(ready, iter(ready))]
+    while levels:
+        if len(prefix) == len(followers):
+            orders.append("".join(prefix))
+        ready, remaining = levels[-1]
+        letter = next(remaining, None)
+        if letter is None:
+            levels.pop()
+            if prefix:
+                for follower in followers[prefix.pop()]:
+                    in_degree[follower] += 1
+            continue
+        prefix.append(letter)
+        next_ready = [ch for ch in ready if ch != letter]
+        for follower in followers[letter]:
+            in_degree[follower] -= 1
+            if in_degree[follower] == 0:
+                next_ready.append(follower)
+        next_ready.sort()
+        levels.append((next_ready, iter(next_ready)))
+    return orders

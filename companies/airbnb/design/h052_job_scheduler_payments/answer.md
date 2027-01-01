@@ -15,6 +15,7 @@ Ask these questions first, and state your default if the interviewer hands the c
 - What is the provider's rate limit? I assume 2,000 requests per second.
 - Is a declined card retried? I assume that this is a business rule, and that each new try is a new job.
 - Do jobs depend on each other? I assume not. A long chain of steps would fit a workflow engine better.
+- How available must the service be? I propose 99.95 percent for accepting jobs, which allows about 22 minutes of downtime in a 30-day month. The three zones and the synchronous replica work toward this target.
 
 **Scale:**
 

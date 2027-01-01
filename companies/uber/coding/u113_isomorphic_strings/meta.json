@@ -1,0 +1,11 @@
+{
+  "id": "u113",
+  "slug": "isomorphic_strings",
+  "kind": "coding",
+  "title": "Check whether two strings match under a one-to-one letter swap",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map in each direction and reject on the first conflict, or compare the last-seen index of each character pair: O(n) average time and space bounded by the alphabet."
+}

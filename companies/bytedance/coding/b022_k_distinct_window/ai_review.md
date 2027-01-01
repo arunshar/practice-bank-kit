@@ -1,9 +1,10 @@
 # b022 AI review card
 
-**Task:** The code receives a string `s` and an integer `K`. It works with substrings that use a limited number of different characters. The base function, `longest_at_most_k`, returns the length of the longest substring with at most `K` of them. The file also covers the four variants:
+**Task:** The code receives a string `s` and an integer `k`. It works with substrings that use a limited number of different characters. The base function, `lengthOfLongestSubstringKDistinct`, returns the length of the longest substring with at most `k` of them. The file also covers the five variants:
 
+- `longest_at_most_two` returns the length when the limit is fixed at two characters.
 - `longest_at_most_k_text` returns the text of the leftmost longest substring.
-- `longest_exactly_k` returns the longest length with exactly `K` different characters, or 0.
+- `longest_exactly_k` returns the longest length with exactly `k` different characters, or 0.
 - `count_at_most_k` and `count_exactly_k` count the non-empty substrings by position.
 - `KDistinctStream` receives one character per `push` call and reports the best length so far.
 

@@ -1,126 +1,106 @@
 # j010: BitFont bitmap renderer
 
-**Metadata:** kind coding | topic arrays, hashing and prefix sums | roles SWE | level not shown | difficulty medium | round onsite coding, 60 minutes | reported month not shown, counted in the Q1 2026 trend report | mentions 6
+**Metadata:** kind coding | topic arrays, hashing and prefix sums | roles SWE | level not shown | difficulty medium | round onsite coding, 60 minutes | reported May 2026 | mentions 6
 
-**Source:** This is a reported Stripe interview (month not shown, counted in Q1 2026). Only a two-sentence summary and a few trend keywords were available. The font format, the signatures, the limits, the error rules and all examples are choices made for this bank.
+**Source:** a reported Stripe interview (May 2026). The source labels the frequency as medium. The three parts, their signatures and Examples 1 to 3 come from it. Assumptions marks the rules that are mine.
 
-**Round context:** The listing shows 6 related discussions, and the Q1 2026 trend report counts about 5. A later guide describes this as a build task, where you add missing logic to a skeleton over several parts. Tests and code quality count as much as finishing there. The trend report says that interviewers do not usually expect every part to be finished.
+**Round context:** This question is rarer than the integration and debugging rounds, but it comes back. Few candidates reach the end of Part 3. The page advises you to prepare at least Parts 1 and 2. The round comes in two forms, and the choice depends on the interviewer. One form is a single file in an editor. In the other form you clone a repository, fix an issue from its issue list and write tests with `pytest`. The setup then leaves about 30 minutes for code.
 
 ## Problem
 
-You receive a bitmap font. It maps each character to a drawing made of text cells, where `#` is a filled cell and `.` is an empty cell. A drawing is a list of rows, with the top row first. All drawings in one font have the same height, but their widths may differ.
+You build a system that draws text with bitmap fonts. In such a font, every character is a small grid of pixels. A grid is a list of strings of equal length. Each string holds only the digits `0` and `1`, where `0` is a pixel that is off and `1` is a pixel that is on. A font is a dictionary with a name and its grids:
 
-**Part 1:** Write `render(font, text, gap=1)`. It draws `text` on one line and returns the bitmap as a list of rows. Neighboring characters have `gap` empty columns between them.
+```python
+font = {
+    "face": "Simple Font",
+    "chars": {
+        "H": ["10001", "10001", "11111", "10001", "10001"],
+        "I": ["111", "010", "010", "010", "111"],
+    },
+}
+```
 
-**Part 2:** Write `render_wrapped(font, text, max_width, gap=1, line_gap=1)`. No line may be wider than `max_width` columns. A character moves to the next line only when it does not fit on the current one. Every row is padded on the right with `.` to `max_width`, and `line_gap` empty rows separate two lines.
+**Part 1:** Write `render_character(grid) -> list[str]`. Turn one grid into a picture, with `.` for an off pixel and `#` for an on pixel. Grids of every size are legal. An empty grid gives `[]`, and an empty row gives `""`. Any other cell is invalid.
 
-Both functions raise `ValueError` for bad input, such as a character with no drawing. Assumptions lists every case.
+**Part 2:** Write `render_word(text, font) -> list[str]`. Draw the characters side by side and return one picture. There is no space between two characters. Every grid in a font has the same height, but the widths may differ. Empty text gives `[]`.
+
+**Part 3:** Some fonts are compressed. Each row of a grid is then a string of run lengths. The runs alternate between off and on, and the first run is always off. Each run length is one character: `0` to `9` mean 0 to 9, and `a` to `z` mean 10 to 35. A run of length 0 draws nothing, but it still counts as a run. Write three functions:
+
+- `char_to_length(c) -> int` returns the run length of one character.
+- `decode_rle(encoded_rows) -> list[str]` returns the rows of `0` and `1`.
+- `render_word_rle(text, font) -> list[str]` does the same as `render_word` for a compressed font.
 
 ## Examples
 
-The source gives no examples. All of these are additions for this bank, and they use this font:
+Examples 1 to 3 come from the source. The others are additions for this bank.
+
+**Example 1:** `render_character(["0001000", "0101000"])` returns `["...#...", ".#.#..."]`.
+
+**Example 2:** `render_word("HI", font)` with the font above returns these rows. The source shows the first two.
 
 ```text
-H      I      space   !
-#.#    ###    ...     #
-#.#    .#.    ...     #
-###    .#.    ...     #
-#.#    .#.    ...     .
-#.#    ###    ...     #
+#...####
+#...#.#.
+#####.#.
+#...#.#.
+#...####
 ```
 
-`render(font, "HI")` returns these rows:
+**Example 3:** `decode_rle(["532", "19"])` returns `["0000011100", "0111111111"]`. The first row has 5 off, 3 on and 2 off. The second row has 1 off and 9 on.
 
-```text
-#.#.###
-#.#..#.
-###..#.
-#.#..#.
-#.#.###
-```
-
-`render(font, "I!")` returns these rows:
-
-```text
-###.#
-.#..#
-.#..#
-.#...
-###.#
-```
-
-`render_wrapped(font, "HIH", 8)` returns these rows. `HI` takes 7 columns, and `HIH` would take 11.
-
-```text
-#.#.###.
-#.#..#..
-###..#..
-#.#..#..
-#.#.###.
-........
-#.#.....
-#.#.....
-###.....
-#.#.....
-#.#.....
-```
+**Example 4:** More calls.
 
 | Call | Result |
 |---|---|
-| `render(font, "")` | five empty strings |
-| `render_wrapped(font, "", 8)` | an empty list |
-| `render(font, "h")` | `ValueError`, because the font has only `H` |
-| `render_wrapped(font, "H", 2)` | `ValueError`, because `H` is 3 columns wide |
+| `decode_rle(["05"])` | `["11111"]`, which is 0 off and then 5 on |
+| `decode_rle(["a0"])` | `["0000000000"]`, which is 10 off and then 0 on |
+| `char_to_length("z")` | `35` |
+| `char_to_length("A")` | `ValueError` |
+| `render_word("h", font)` | `ValueError`, because the font has only `H` and `I` |
 
 ## Constraints
 
-The source shows no limits. This bank uses these choices:
+The source shows no limits. This bank uses these choices, and the code does not enforce them:
 
-- A font has 1 to 100 characters, and a drawing has at most 64 rows and 64 columns.
+- A font has 1 to 100 characters, and a grid has at most 64 rows and 64 columns.
 - A text has 0 to 100,000 characters.
-- `max_width` is at least 1, and `gap` and `line_gap` are at least 0.
-
-The code does not enforce the upper limits on the font and the text.
 
 ## Variants
 
-The summary says that later parts add a decoder or an encoder that sends arbitrary input through the drawings. The trend keywords for this question include compression, decompression and run lengths. The first three variants build those ideas, and their details are choices made for this bank. The last two variants are additions for this bank.
+1. **Phrase printer (reported for a minority of rounds):** Part 2 takes another form in some rounds. Write `render_phrase(text, font, max_width=72)`. No line of the picture may be wider than `max_width` columns. A character moves to the next line only when it does not fit on the current one. With the font above, `render_phrase("HIH", font, 8)` draws `HI` on the first line, which is exactly 8 columns wide, and `H` on the second. Ask which form of Part 2 applies before you code.
 
-1. **Decoder (from the source):** Write `decode(font, rows, gap=1)`, which takes a one-line bitmap and returns its text. All drawings in the font have the same width here.
-2. **Compressed bitmap (from the source):** Each row is written as its runs of equal cells, and each run is its length followed by its cell. Every row ends with `/`. The rows `["###.", "...."]` become `"3#1./4./"`. Write `compress(rows)` and `decompress(data)`.
-3. **Message in, message out (from the source):** Write `encode_message(font, text, gap=1, replacement=None)`, which returns the compressed one-line drawing of `text`. Write `decode_message(font, data, gap=1)`, which returns the text again. It reads the drawing with the decoder from variant 1, so all drawings in the font must have the same width. The sample font above does not meet this rule, because `!` is 1 column wide. When `replacement` is a character of the font, it is drawn for every character that has no drawing. For example, `"I"` becomes `"3#/1.1#1./1.1#1./1.1#1./3#/"`.
-4. **Breaks between words (added):** Write `render_word_wrapped(font, text, max_width, gap=1, line_gap=1)`. A line break falls between two words when that is possible. A word that is wider than a line is split between characters.
-5. **Decoder for mixed widths (added):** Write `decode_mixed(font, rows, gap=1)`, which works for drawings of any widths. It raises `ValueError` when no text matches or when more than one text matches. For example, a font with `i` as `["#"]` and `u` as `["#.#"]` makes the bitmap `["#.#"]` ambiguous, because `"ii"` and `"u"` look the same.
+The page says that later parts add a decoder and an encoder, but it gives no rules for them beyond Part 3. The next four variants are the bank's own practice, and an earlier edition had them for a different font format.
+
+2. **Letter spacing:** Give `render_phrase` one more argument, `gap=0`. Two neighbors on the same line have `gap` empty columns between them.
+3. **Write a compressed font:** Write `encode_rle(rows)`, which returns rows that `decode_rle` turns back into the input. The row `["0" * 36]` becomes `["z01"]`. Then write `compress_font(font)`, which returns the font with compressed grids and the extra key `"encoding": "rle"`.
+4. **Breaks between words:** Write `render_phrase_by_words(text, font, max_width=72)`. A line break falls between two words when that is possible. A word that is wider than a line is split between characters.
+5. **Picture back to text:** Write `read_word(rows, font)`, which returns the text that `render_word` drew. It raises `ValueError` when no text matches or when more than one text matches. For example, a font with `a` as `["1"]` and `b` as `["11"]` makes the picture `["##"]` ambiguous, because `"aa"` and `"b"` look the same.
 
 ## Follow-ups
 
-The source shows no follow-up questions. All of these are additions for this bank.
+The first three come from the source. The others are additions for this bank.
 
-1. How would you load the font from a file, and what would you check?
-2. How would you decode a bitmap that `render_wrapped` produced?
-3. When does the compressed form save space, and how large can it get?
-4. The text is far too long for memory. How would you change the renderer?
-5. How would you store and compare the drawings if speed mattered a lot?
-6. Which tests would you write first in a 60-minute round?
+1. (Source) Write one entry point, `render_text(text, font)`, that accepts both kinds of font and picks the right renderer. It raises `ValueError` for a font that it does not know. The source picks by the `face` name, and it accepts an `encoding` key as an equal choice.
+2. (Source) The grids are supposed to share one height. What does your code do when they do not?
+3. (Source) What happens when the font lacks a letter of the text, or when the text holds a line break?
+4. How would you load the font from a file, and what would you check?
+5. When does the compressed form save space, and how large can it get?
+6. The text is far too long for memory. How would you change the phrase printer?
+7. Your round uses a repository with an issue list. How do you spend the time?
 
 ## Assumptions
 
-Every item is a choice made for this bank, because the source leaves it open.
+Items 1 and 2 follow the source. The rest are choices made for this bank.
 
-1. The font is a Python mapping from a single character to a list of equal-length strings. It has at least one character, and each drawing has at least one row and one column.
-2. The functions check the whole font first. A malformed font raises `ValueError` even when the text does not use the bad drawing.
-3. Characters are compared exactly. Upper and lower case differ, and a character means one Python code point.
-4. A space is an ordinary character that needs its own drawing. A line break has no special meaning.
-5. A character with no drawing raises `ValueError`. Only `encode_message` offers a replacement, and that replacement must have a drawing of its own.
-6. Widths count columns of cells, not characters. A line that is exactly `max_width` columns wide fits.
-7. The gap stands only between two characters of the same line. It is not counted after the last one, and a gap of 0 lets drawings touch.
-8. `render_wrapped` keeps every space, also at the start or the end of a line. A drawing wider than `max_width` raises `ValueError` only when the text uses it.
-9. Empty text gives one empty row per font row in `render`, and no rows at all in the two wrapping functions. No `line_gap` rows come before the first line or after the last one.
-10. A negative `gap` or `line_gap`, or a `max_width` below 1, raises `ValueError`.
-11. The decoders need rows of equal length and the same number of rows as the font. They reject other cells, a filled cell in a gap, an unknown shape, and a bitmap that ends inside a drawing or a gap.
-12. Two characters may share the same drawing. The decoders raise `ValueError` only when they meet that drawing.
-13. `decode` raises `ValueError` for a font with several widths, even when the bitmap uses only one of them.
-14. `compress([])` is `""`, and `compress([""])` is `"/"`. `compress` writes the longest possible runs without leading zeros.
-15. `decompress` also accepts leading zeros and neighboring runs of the same cell, so `"2#1#/"` gives `["###"]`. It rejects a zero or missing count, a count with no cell, a last row with no `/`, rows of different lengths, and any digit outside `0` to `9`.
-16. `decompress` accepts a bitmap of exactly 1,000,000 cells (`MAX_CELLS`) and rejects a larger one. `compress` does not check this limit.
-17. In `render_word_wrapped`, only the space character separates words. Extra spaces disappear, and one space is drawn between two words on a line. The width of the space never raises an error, because a space that does not fit is not drawn. A word that is too wide starts on a new line, and the next word may follow its last piece.
+1. **Spacing:** Characters touch. Only the `gap` argument of variant 2 adds empty columns.
+2. **Height:** The grid of the first character of the text sets the height. A shorter grid gets rows of off pixels at the bottom, as wide as that grid.
+3. **Taller grid:** A grid that is taller than the first one raises `ValueError`, because cutting it would lose pixels without a warning.
+4. **Checks:** A wrong cell, rows of different lengths in one grid, a missing `chars` key or a missing character raises `ValueError`. Only the grids that the text uses are checked. In `read_word` every grid is checked.
+5. **Characters:** They are compared exactly, and upper and lower case differ. A space and a line break are ordinary characters that need their own grids.
+6. **Run lengths:** Only the ASCII digits and the lower-case ASCII letters are valid. `decode_rle` raises `ValueError` when the decoded rows have different widths.
+7. **Lines of a phrase:** Each line is drawn exactly as `render_word` draws it. Rows are not padded on the right, and no empty rows separate two lines. The height of the first character holds for the whole phrase.
+8. **Widths of a phrase:** A line that is exactly `max_width` columns wide fits. A character that is wider than `max_width` raises `ValueError`. So does a `max_width` below 1 or a negative `gap`, even for empty text.
+9. **Letter gap:** The gap is not counted after the last character of a line.
+10. **Words:** Only the space character separates words. Extra spaces disappear, and one space is drawn between two words on a line. The space needs a grid only when the text has two words. A word that is too wide starts on a new line, and the next word may follow its last piece.
+11. **Entry point:** When the font has an `encoding` key, the value must be `"raw"` or `"rle"`, and the face is ignored. Otherwise the face must be in `RAW_FACES`, which holds `"Simple Font"`, or in `RLE_FACES`, which holds `"Compressed Font"`. The second name is mine.
+12. **Reading a picture:** `read_word([], font)` returns `""`. All grids must have the height of the picture and at least one column.

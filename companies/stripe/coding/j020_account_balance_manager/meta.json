@@ -7,5 +7,5 @@
   "difficulty": "easy",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "One pass with a dictionary of balances, checking overdraft and platform cover before any write: O(n) expected time and O(m + r) space for n transactions, m accounts and r rejections."
+  "one_line": "One pass with a dictionary of balances: filter totals above 0 at the end, check before the write to reject an overdraft, or add the shortfall to a running total and reset the user to 0. O(n) expected time and O(m) space for n transactions and m accounts, plus O(r) for r rejected transactions in Step 2."
 }

@@ -30,7 +30,7 @@ For `listen` and `silent`, the slots for e, i, l, n, s and t hold 1 and all othe
 | `find_anagrams` | $O(T + nA)$, which is $O(T)$ for non-empty words and fixed $A$ | $O(A)$ for keys, plus $O(n)$ references for the checked copy |
 | `solve_text` | $O(T + nA)$ | $O(T + n)$ for the lines |
 | `find_anagram_starts` | $O(N + M)$ expected for a text of length $N$ and a target of length $M$ | one count per distinct target character |
-| `find_anagrams_any` | $O(T + n)$ expected | one count per distinct character of a word |
+| `find_anagrams_any` | $O(T + n)$ expected | $O(n)$ references for the checked copy, plus one count per distinct character of a word and of the target |
 | `AnagramIndex` | $O(T + nA)$ expected to build, and $O(M + A)$ expected plus the answer size per query | $O(A)$ per group, plus $n$ references |
 
 **Variants:**

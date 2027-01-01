@@ -90,6 +90,25 @@ def count_palindrome_ancestors(
     return [answer[node] for node in queries]
 
 
+def palindrome_path_counts(
+    tree_nodes: int,
+    s: str,
+    tree_from: Sequence[int],
+    tree_to: Sequence[int],
+    queries: Sequence[int],
+) -> List[int]:
+    """For each query node q, return how many nodes v on the path from q to the
+    root (node 0) give a q-to-v path whose letters can be reordered into a
+    palindrome. s[i] is the letter of node i, and edge i joins tree_from[i] and
+    tree_to[i].
+    """
+    if len(s) != tree_nodes:
+        raise ValueError("s needs one letter per node")
+    if len(tree_from) != len(tree_to):
+        raise ValueError("the two edge arrays differ in length")
+    return count_palindrome_ancestors(s, list(zip(tree_from, tree_to)), queries)
+
+
 def _ascii_int(token: str) -> int:
     # int() alone would also accept "+1", "1_0" and non-ASCII digits.
     if not token or any(ch not in "0123456789" for ch in token):
@@ -139,13 +158,14 @@ def count_palindrome_leaf_paths(labels: str, edges: Sequence[Tuple[int, int]]) -
 
 
 def count_palindrome_pairs(parent: Sequence[int], s: str) -> int:
-    """Return how many node pairs u < v have path letters that can be reordered
-    into a palindrome. parent[0] is -1, and s[i] is the letter on the edge from
-    node i to parent[i]. s[0] is ignored.
+    """Return how many unordered pairs of different nodes have path letters that
+    can be reordered into a palindrome. parent[0] is -1, and s[i] is the letter
+    on the edge from node i to parent[i]. s[0] is ignored.
     """
     n = len(parent)
     if n < 1 or parent[0] != -1 or len(s) != n:
         raise ValueError("need parent[0] == -1 and one letter slot per node")
+    # A parent can have a larger number than its child, so walk from the root.
     children = _children(n, [(parent[i], i) for i in range(1, n)])
     seen: Dict[int, int] = {}
     total = 0

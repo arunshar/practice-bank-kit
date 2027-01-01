@@ -45,7 +45,7 @@ All inputs are assumptions from the question file.
 **Ranking index:**
 
 - One driver needs about 100 bytes in the sorted set and 60 bytes for a version entry. These are planning figures that I would measure.
-- 8,000,000 x 160 bytes = 1.28 GB for one full set of boards. Two sets exist during the daily rebuild, so I plan for 2.56 GB.
+- 8,000,000 x 160 bytes = 1.28 GB for one full set of boards. Up to three sets exist while the next board is built, because the previous board is still kept, so I plan for 3.84 GB.
 - The largest city takes 200,000 x 160 bytes = 32 MB.
 
 **Conclusion:** Exact counting is cheap. No sketch is needed, and one city always fits on one node.
@@ -236,7 +236,7 @@ Step 2 must come before step 3. Otherwise, a review that arrives just after the 
 
 **Who left the bad review:** Suppose driver B in the example gets one 1-star review. The score moves from 4.8778 to 2,196 / 451 = 4.8692, and the display moves from 4.88 to 4.87. If this happens a minute after a trip, the driver can guess which rider it was. That could lead to retaliation.
 
-I would raise this with the interviewer, because it conflicts with the one-minute target. My proposal is to release reviews to the driver's view in groups, for example after five new reviews or after 24 hours. The operations tool keeps the one-minute view. The release step sits before the indexer and does not change the rest of the design.
+I would raise this with the interviewer, because it conflicts with the one-minute target. My proposal is to release reviews to the driver's view in groups, for example after five new reviews or after 24 hours. The operations tool keeps the one-minute view. The drivers' view then needs its own copy of the board, built only from released reviews, while the operations board stays as it is. That copy needs separate daily totals of released reviews for each driver, and it roughly doubles the ranking index.
 
 **Bias in the reviews:** Stars can reflect traffic, price or prejudice. I would not connect this rank to pay or removal without separate checks and an appeal process.
 
@@ -290,7 +290,7 @@ I would raise this with the interviewer, because it conflicts with the one-minut
 7. **Guessing the rider:** Group the release of reviews to the driver's view, and never show single reviews with a time or trip.
 8. **One in-memory class:** Keep a map from driver to count and sum, and an ordered set of (key, driver). An update removes the old entry and inserts the new one in O(log n). The top K walk costs O(K). If a rank is needed, a skip list with span counts or a tree with subtree sizes gives it in O(log n).
 9. **Last 500 reviews:** Keep the review order for each driver, and subtract the oldest when a new one arrives. An edit must first check whether the review is still among the 500.
-10. **Weekly and all-time boards:** The weekly board reads the same daily rows. The all-time board needs one stored total for each driver. Each extra board adds up to 1.28 GB, or 2.56 GB during a daily rebuild.
+10. **Weekly and all-time boards:** The weekly board reads the same daily rows. The all-time board needs one stored total for each driver. Each extra board adds up to 1.28 GB for one set, or 3.84 GB while three sets exist.
 
 ## **What a strong answer shows at each level:**
 

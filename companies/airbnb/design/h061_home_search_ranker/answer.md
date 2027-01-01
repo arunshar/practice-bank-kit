@@ -298,7 +298,7 @@ The main ranker scores each home alone, but guests see a set. I fill the page on
 next = the home with the highest  U_scaled - lambda * (max similarity to homes already placed)
 ```
 
-- One host may hold at most 2 of the first 10 places.
+- One host may hold at most 2 of the first 10 places and at most 3 of the 20 places on the first page.
 - Duplicate listings of one home appear once.
 - On a blank page, at least 3 likely destinations appear in the first 20.
 - One slot goes to exploration, and new homes get priority in it.

@@ -1,0 +1,11 @@
+{
+  "id": "u139",
+  "slug": "llm_pipeline_bad_output",
+  "kind": "design",
+  "title": "Validation and retry for a multi-step LLM extraction pipeline",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Validate at every step boundary, fix harmless deviations in code, send only the bad fragment plus the error and evidence to a small correction call, and let one shared deadline budget pick correct, re-run or fallback; about 0.7% extra tokens against 22.8% for restarting the chain, under stated assumptions."
+}

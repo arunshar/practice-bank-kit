@@ -1,0 +1,11 @@
+{
+  "id": "p126",
+  "slug": "banana_eating_speed",
+  "kind": "coding",
+  "title": "Slowest eating speed that finishes every banana pile in time",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search the speed from 1 to the largest pile W, and sum the rounded-up hours per pile: O(N log W) time and O(1) extra space."
+}

@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Scan once for direct links, then find two-hop links by hashing each record on every field set whose weight meets the threshold: O(n F 2^F) expected, linear in n for fixed F, versus O(k n F) for the plain nested loops."
+  "one_line": "Scan once for direct links, then bucket records by the smallest field sets whose weight meets the threshold and run a BFS that empties each bucket once: O(n F 2^F) expected, linear in n for fixed F, versus O(n^2 F) for a pairwise adjacency list."
 }

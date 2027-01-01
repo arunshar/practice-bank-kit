@@ -31,7 +31,7 @@
 3. **Heatmap tile size:** I use a 64 x 64 grid of count cells per tile, which gives 4,096 cells. At 4 bytes each that is 16 KB raw, and sparse encoding plus gzip brings a typical tile to about 4 KB. Then 70 tiles x 4 KB = 280 KB per full view.
 4. **Pin tile size:** A pin tile holds at most 2,000 points. Each point needs about 16 bytes on the wire (quantized x and y within the tile at 2 bytes each, a 4-byte id, and 8 bytes of attributes). So 2,000 x 16 = 32 KB, and the worst case is 70 x 32 KB = 2.2 MB, which is fine on a 10 Mbps link in under two seconds.
 5. **Pyramid size:** Each point lands in one cell per zoom level. Zoom 12 alone has 4^12, about 16.8 million tiles, but most are empty. If 5 percent are non-empty, that gives 0.84 million tiles x 4 KB = 3.4 GB at zoom 12, and the coarser levels add about a third more. I precompute zoom 0 to 12 and build deeper tiles on demand from the raw index.
-6. **Live traffic:** The whole dataset sees 10,000 changes per second. A viewport covers a small share of the world, so one client might see 1 percent of that, which is 100 changes per second. Batched once per second with 16 bytes per change, the stream costs 1.6 KB per second per client.
+6. **Live traffic:** The whole dataset sees 10,000 changes per second. A viewport covers a small share of the world, so one client might see 1 percent of that, which is 100 changes per second. Batched every 500 ms with 16 bytes per change, the stream costs about 1.6 KB per second per client.
 7. **Server load:** With 100,000 concurrent users and an average of 2 tile requests per second each, the edge sees 200,000 requests per second. Static coarse tiles are cacheable at a CDN. With a 95 percent hit rate the origin serves about 10,000 requests per second.
 8. **Client memory:** A 300 MB overlay budget, with 200 MB for decoded tiles at about 30 KB each, holds about 6,600 tiles. That covers many zoom levels of recent browsing.
 9. **GPU budget:** WebGL instanced drawing handles about one million pins at 60 frames per second on a current laptop GPU. A full view of pins is at most 70 x 2,000 = 140,000 points, so the GPU has a wide margin.
@@ -48,7 +48,9 @@ GET /tiles/{layer}/{z}/{x}/{y}?filter={category_set}&v={version}
 GET /points/{id}
   -> 200 JSON with full attributes for click-to-inspect
 
-GET /stream?tiles={z/x/y,...}&since={checkpoint}    (SSE, text/event-stream)
+GET /stream?session={id}&tiles={z/x/y,...}&since={checkpoint}    (SSE, text/event-stream)
+  The server keeps the latest tile set per session. On a reconnect that set
+  replaces the tile list in the URL, so the stream resumes the current view.
   event: delta   data: {tile, version, changes: [{id, op: UPSERT | DELETE, x, y, attrs}]}
   event: invalidate  data: {tile, version}      (aggregate changed, refetch)
   event: heartbeat   data: {checkpoint}          (every 5 s)
@@ -63,11 +65,11 @@ I send subscription changes on a separate POST because an SSE connection is one-
 
 **Data model:** The store has three parts.
 
-1. The raw point table holds id, lat, lon, category, value and updated_at. Its primary key is a spatial cell id (an S2 cell or a quadkey) followed by the point id, so a range scan returns all points in one tile.
+1. The raw point table holds id, lat, lon, category, value and updated_at. Its primary key is a quadkey followed by the point id, so a range scan returns all points in one tile. An S2 cell id would not line up with web map tiles.
 2. The aggregate tile table holds one row per (layer, z, x, y, filter). The row holds a version number, the kind (heatmap or pins), and the binary body. Heatmap bodies hold counts and sums per cell, so the client can show density or an average value.
 3. The change log is an append-only stream of point changes with a monotonic sequence number. The sequence number is the checkpoint that SSE clients resume from.
 
-A tile stores pins when its point count is below 2,000, and it stores a heatmap otherwise. This rule adapts to density. A dense city block can stay a heatmap at zoom 16, while a rural tile shows pins at zoom 8.
+A tile stores pins when its point count is below 2,000, and it stores a heatmap otherwise. This rule adapts to density. A dense city block can stay a heatmap at zoom 16, while a rural tile shows pins at zoom 8. At zoom 20, the deepest level, a tile always shows pins. If such a tile would pass 2,000 markers, points that nearly overlap are drawn as one stacked marker with a count, and a click lists them.
 
 ## Architecture
 
@@ -144,7 +146,7 @@ Drill-down works by tile identity. Clicking a heatmap cell zooms the camera into
 
 **Trade-offs:**
 
-1. **Freshness against cost:** A 500 ms flush keeps updates visible within about one second, while a per-change push would multiply messages by up to 100 for little visible gain.
+1. **Freshness against cost:** A 500 ms flush keeps updates visible within about one second. A busy tile with 100 changes per second then sends 2 messages per second instead of 100, which is a 50-fold reduction.
 2. **Consistency against availability:** During a partition I keep serving cached or stale tiles with a staleness marker. Under the CAP framing this design chooses availability, and the tile version numbers make the staleness visible.
 3. **Precompute against on-demand:** Precomputing zoom 0 to 12 makes coarse views fast and CDN-cacheable. Deeper zooms are built on demand because most deep tiles are never viewed.
 4. **deck.gl against a custom WebGL engine:** deck.gl is faster to build with, but a custom engine gives tighter memory control. I would switch only if profiling showed the library was the bottleneck.

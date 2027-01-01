@@ -38,7 +38,7 @@ The game length, the 40% average load, and the row sizes are my assumptions.
 
 **Check on the queue size:** The source suggests 16,000 waiting players. Little's law says that waiting players equal the join rate times the average wait. At 250 joins per second, 16,000 waiting players would mean a 64 s wait, which breaks the 5 s target. A healthy queue has fewer than 250 x 5 = 1,250 players. I treat 16,000 as a backlog test, not as the normal state.
 
-**Servers:** I plan for 176,000 sockets, which is the 160,000 players plus 16,000 waiting.
+**Servers:** I plan for 176,000 sockets. The 16,000 waiting players are 10% of the 160,000 online players, so the extra 16,000 is headroom.
 
 - **Gateways:** Fifteen gateways run across three zones, at up to 20,000 sockets each. Losing a zone leaves ten gateways with room for 200,000 sockets.
 - **Game servers:** Twelve servers hold about 6,700 games and 830 moves per second each. Losing a zone leaves eight, with 10,000 games and 1,250 moves per second each.
@@ -114,7 +114,7 @@ clock_adjustment(game_id, version, added_ms, reason, PRIMARY KEY (game_id, versi
 - **Move key:** The primary key `(game_id, move_number)` makes it impossible to store two versions of move 17.
 - **Illegal moves:** They go to a metric and a log. The history table holds only accepted moves.
 - **Repetition:** A board string (FEN) does not record earlier positions. The game server therefore rebuilds the repetition counts from the move list.
-- **Finished games:** A job writes each finished game as one compact row of about 1 KB. Daily partitions of `move_event` are dropped after seven days, which keeps about 480 GB before indexes. The job first checks that every game in the partition is finished and archived.
+- **Finished games:** A job writes each finished game as one compact row of about 1 KB. `game_id` values are ordered by creation time, so `move_event` is split into daily ranges of `game_id` and keeps its primary key. A partition is dropped after seven days, which keeps about 480 GB before indexes. The job first checks that every game in the partition is finished and archived.
 
 ## **Architecture:**
 

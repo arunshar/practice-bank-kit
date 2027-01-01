@@ -1,0 +1,11 @@
+{
+  "id": "p122",
+  "slug": "group_anagrams",
+  "kind": "coding",
+  "title": "Group words that are anagrams of each other",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Use the 26 letter counts of each word as a hash map key: O(L + 26n) expected time for n words with L total characters, against O(nk log k) for sorted keys."
+}

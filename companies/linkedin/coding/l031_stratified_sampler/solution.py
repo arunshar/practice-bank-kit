@@ -13,6 +13,7 @@ from typing import Any
 
 Buckets = Mapping[str, Sequence[Any]]
 Pair = tuple[str, Any]
+ShardSummary = dict[str, tuple[int, Any]]
 
 
 # ---------- shared private helpers ----------
@@ -32,19 +33,22 @@ def _reject_constant(name: str) -> None:
     raise ValueError(f"{name} is not valid JSON")
 
 
-def _copy_buckets(buckets: Buckets) -> dict[str, list[Any]]:
-    """Validate the mapping and copy each bucket, including the empty ones."""
+def _check_buckets(buckets: Buckets) -> None:
+    """Raise ValueError unless buckets maps strings to lists or tuples."""
     if not isinstance(buckets, Mapping):
         raise ValueError("buckets must map each label to a list of examples")
-    copied: dict[str, list[Any]] = {}
     for label, examples in buckets.items():
         if not isinstance(label, str):
             raise ValueError("a label must be a string")
         # A string is also a sequence, so a loose check would sample its characters.
         if not isinstance(examples, (list, tuple)):
             raise ValueError(f"the value of {label!r} must be a list")
-        copied[label] = list(examples)
-    return copied
+
+
+def _copy_buckets(buckets: Buckets) -> dict[str, list[Any]]:
+    """Validate the mapping and copy each bucket, including the empty ones."""
+    _check_buckets(buckets)
+    return {label: list(examples) for label, examples in buckets.items()}
 
 
 def _non_empty(buckets: Buckets) -> dict[str, list[Any]]:
@@ -73,6 +77,42 @@ def _pop_random(items: list[Any], rng: random.Random) -> Any:
 
 
 # ---------- base problem ----------
+
+def stratified_sample(training: Buckets, rng: random.Random | None = None) -> Pair:
+    """Return one (label, example) pair. Every class with examples is equally likely.
+
+    Each example is equally likely within its class. Raise ValueError if no class
+    has an example.
+    """
+    _check_buckets(training)
+    rng = _rng_or_new(rng)
+    # A class without examples is left out, because it could not return anything.
+    labels = [label for label, examples in training.items() if examples]
+    if not labels:
+        raise ValueError("at least one class needs an example")
+    label = rng.choice(labels)
+    return label, rng.choice(training[label])
+
+
+def uniform_sample(training: Buckets, rng: random.Random | None = None) -> Pair:
+    """Return one (label, example) pair. Every example of the dataset is equally likely.
+
+    Raise ValueError if no class has an example.
+    """
+    _check_buckets(training)
+    total = sum(len(examples) for examples in training.values())
+    if total == 0:
+        raise ValueError("at least one class needs an example")
+    # Number the examples class by class, and walk to the class that holds the position.
+    position = _rng_or_new(rng).randrange(total)
+    for label, examples in training.items():
+        if position < len(examples):
+            return label, examples[position]
+        position -= len(examples)
+    raise AssertionError("unreachable: position is below the total")
+
+
+# ---------- variant 7: a reusable sampler ----------
 
 def load_buckets(text: str) -> dict[str, list[Any]]:
     """Parse a JSON object and return a dict from class label to list of examples.
@@ -236,25 +276,53 @@ def pick_from_stream(records: Iterable[Sequence[Any]], rng: random.Random | None
     Raise ValueError for an empty stream or a malformed record.
     """
     rng = _rng_or_new(rng)
-    seen: Counter[str] = Counter()
-    held: dict[str, Any] = {}
+    return pick_from_shards([summarize_shard(records, rng)], rng)
+
+
+# ---------- follow-ups ----------
+
+def summarize_shard(records: Iterable[Sequence[Any]],
+                    rng: random.Random | None = None) -> ShardSummary:
+    """Read the (label, example) records of one shard once.
+
+    Return a dict from label to (count, example), where count is the number of
+    records of that class and example is one of them, each equally likely. An empty
+    shard gives an empty dict. Raise ValueError for a malformed record.
+    """
+    rng = _rng_or_new(rng)
+    summary: ShardSummary = {}
     for record in records:
         if not isinstance(record, (tuple, list)) or len(record) != 2:
             raise ValueError("a record must be a (label, example) pair")
         label, example = record
         if not isinstance(label, str):
             raise ValueError("a label must be a string")
-        seen[label] += 1
+        count, held = summary.get(label, (0, None))
+        count += 1
         # The n-th record of a class replaces the held one with probability 1/n.
-        if rng.randrange(seen[label]) == 0:
-            held[label] = example
-    if not held:
-        raise ValueError("the stream is empty")
-    label = rng.choice(list(held))
-    return label, held[label]
+        summary[label] = (count, example if rng.randrange(count) == 0 else held)
+    return summary
 
 
-# ---------- follow-up ----------
+def pick_from_shards(summaries: Iterable[ShardSummary],
+                     rng: random.Random | None = None) -> Pair:
+    """Return one random pair from the results of summarize_shard.
+
+    Every class that occurs in some shard is equally likely, and so is every record
+    of a class, whatever the shard sizes are. Raise ValueError if there is no record.
+    """
+    rng = _rng_or_new(rng)
+    parts: dict[str, list[tuple[int, Any]]] = {}
+    for summary in summaries:
+        for label, part in summary.items():
+            parts.setdefault(label, []).append(part)
+    if not parts:
+        raise ValueError("there are no records")
+    label = rng.choice(list(parts))
+    # A shard must win in proportion to its records of this class.
+    counts = [count for count, _ in parts[label]]
+    return label, rng.choices([held for _, held in parts[label]], weights=counts)[0]
+
 
 def correction_weights(buckets: Buckets) -> dict[str, float]:
     """Return a loss weight for each class that has examples.

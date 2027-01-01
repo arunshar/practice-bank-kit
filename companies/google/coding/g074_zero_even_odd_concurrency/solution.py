@@ -20,8 +20,9 @@ def expected_sequence(n: int) -> str:
 class ZeroEvenOdd:
     """Base problem, solved with three semaphores that pass a single token.
 
-    Exactly one semaphore holds a permit at any moment, so exactly one
-    thread may print. The zero thread starts with the token.
+    There is exactly one token, held either by a semaphore or by the thread
+    that just acquired it, so only one thread may print at a time. The zero
+    semaphore starts with the token.
     """
 
     def __init__(self, n: int) -> None:

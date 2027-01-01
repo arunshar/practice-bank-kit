@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-GROUND = "#"
+GROUND = "+"
 WATER = "W"
 AIR = " "
 
@@ -28,9 +28,10 @@ def render_terrain(heights: Sequence[int], water: Optional[Sequence[int]] = None
     """Return the terrain as text, with the highest row first.
 
     Each column shows heights[i] GROUND characters from the bottom, then water[i]
-    WATER characters, then AIR up to the top row. Rows are joined with a newline,
-    and every row has len(heights) characters. The top row holds the highest
-    ground or water. When nothing rises above level 0, return "".
+    WATER characters, then AIR up to the top row. A full row of GROUND lies under all
+    columns. Rows are joined with a newline, and every row has len(heights)
+    characters. The top row holds the highest ground or water. An empty terrain
+    gives "".
     With water=None the terrain is dry. Raise ValueError for a negative or
     non-integer entry, or when the two lengths differ.
     """
@@ -47,6 +48,8 @@ def render_terrain(heights: Sequence[int], water: Optional[Sequence[int]] = None
         rows.append("".join(
             GROUND if level <= h else WATER if level <= h + w else AIR
             for h, w in zip(heights, water)))
+    if heights:
+        rows.append(GROUND * len(heights))  # the base row, so a height of 0 shows one character
     return "\n".join(rows)
 
 
@@ -87,9 +90,25 @@ def drop_water(heights: Sequence[int], units: int, column: int) -> List[int]:
     return [level - ground for level, ground in zip(levels, heights)]
 
 
-def terrain_after_drop(heights: Sequence[int], units: int, column: int) -> str:
+def dump_water(terrain: Sequence[int], water_amount: int, column: int) -> str:
     """Return the text picture of the terrain after the water of drop_water settles."""
-    return render_terrain(heights, drop_water(heights, units, column))
+    return render_terrain(terrain, drop_water(terrain, water_amount, column))
+
+
+def drop_water_lower_side(heights: Sequence[int], units: int, column: int) -> List[int]:
+    """Return the water on each column when every unit prefers the side with the lower place.
+
+    The left side wins when the lowest places on both sides are equally low. All other
+    rules and errors match drop_water.
+    """
+    _check_drop(heights, units, column)
+    levels = list(heights)
+    for _ in range(units):
+        left, _past_end = _lowest_reachable(levels, column, -1)
+        right, _past_end = _lowest_reachable(levels, column, 1)
+        # When a side has nothing lower, its place is the drop column itself.
+        levels[right if levels[right] < levels[left] else left] += 1
+    return [level - ground for level, ground in zip(levels, heights)]
 
 
 def drop_water_open_edges(
@@ -219,7 +238,6 @@ def drop_water_bulk(heights: Sequence[int], units: int, column: int) -> List[int
 
 
 if __name__ == "__main__":
-    demo = [4, 2, 1, 3, 2, 0, 2, 5]
-    print(render_terrain(demo))
-    print("-" * len(demo))
-    print(terrain_after_drop(demo, 6, 3))
+    demo = [5, 4, 3, 2, 1, 3, 4, 0, 3, 4]
+    print(render_terrain(demo), end="\n\n")
+    print(dump_water(demo, 8, 1))

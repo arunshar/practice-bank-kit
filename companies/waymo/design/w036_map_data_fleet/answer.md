@@ -218,7 +218,7 @@ Each segment moves through three counts:
 - **Uploaded:** The slices for that pass are durable.
 - **Accepted:** Quality checks confirm pose accuracy, sensor health, visibility and required conditions.
 
-Only accepted passes complete a task. The planner keeps the difference between the goal and the accepted count, and it makes new work from that difference. A failed vehicle, a blocked road and a bad sensor all repair themselves through this one loop.
+Only accepted passes complete a task. The planner subtracts the accepted passes and the pending passes from the goal, and it makes new work from what remains. A pending pass is one that is assigned, driven or uploaded and still waits for a quality result. It counts only until a time limit, so lost data returns to the plan, and data that is still on its way does not cause a second trip. A failed vehicle, a blocked road and a bad sensor all repair themselves through this one loop.
 
 The vehicle runs light checks during the drive. It looks for dropped frames, a dirty lens, saturated images, poor pose and missing LiDAR returns. A failed segment is added to the end of the same shift, which is much cheaper than a second trip.
 

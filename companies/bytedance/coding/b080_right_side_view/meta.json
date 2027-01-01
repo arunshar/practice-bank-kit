@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Right side view of a binary tree",
   "topic": "Trees, tries and linked lists",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Level-by-level BFS records the last node on each level in O(n) time and O(w) space, where w is the widest level; a right-first DFS uses O(h) space."
+  "one_line": "Level-by-level BFS records the last node on each level in O(n) time and O(w) space, where w is the widest level; a right-first DFS, which some interviewers also ask for, uses O(h) space."
 }

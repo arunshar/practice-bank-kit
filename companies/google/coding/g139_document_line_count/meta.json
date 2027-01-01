@@ -1,0 +1,11 @@
+{
+  "id": "g139",
+  "slug": "document_line_count",
+  "kind": "coding",
+  "title": "Count the lines of a document at a fixed width",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Scan the text once and keep the line count, the used width and the length of the open word, in O(T) time for T characters and O(1) extra space."
+}

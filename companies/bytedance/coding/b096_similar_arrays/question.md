@@ -43,7 +43,7 @@ The source shows no variant. These are mine, for extra practice:
 1. **Any step size:** The operation adds and subtracts a given `step` of at least 1. Write `min_operations_with_step(nums, target, step) -> int`. For `[1,7,5]`, `[4,4,5]` and step 3 the result is `1`.
 2. **No promise that a solution exists:** Write `can_be_similar(nums, target, step=2) -> bool` and `min_operations_or_minus_one(nums, target, step=2) -> int`. For `[1,3]` and `[2,2]` the results are `False` and `-1`.
 3. **Return the operations:** Write `operation_plan(nums, target, step=2)`. It returns a short list of `(i, j, times)` entries. Each entry means that index `i` goes up and index `j` goes down, `times` times in a row. For `[1,1,9,20]` and `[20,5,1,5]` one valid plan is `[(1, 2, 2)]`.
-4. **Small value range:** Write `min_operations_counting(nums, target, step=2) -> int`. It avoids sorting and runs in $O(n + R)$ time, where $R$ is the number of integers from the smallest value to the largest value.
+4. **Small value range:** Write `min_operations_counting(nums, target, step=2) -> int`. It runs in $O(n + R)$ time, where $R$ is the number of integers from the smallest value to the largest value.
 5. **Fixed positions:** `nums[p]` must become exactly `target[p]` at every position. Write `min_operations_fixed_positions(nums, target, step=2) -> int`. For `[1,5]` and `[5,1]` the result is `2`, although the base problem returns `0`.
 6. **One index per operation:** An operation adds `step` to one element or subtracts `step` from one element. Write `min_single_moves(nums, target, step=2) -> int`. For `[1,2]` and `[5,2]` the result is `2`.
 
@@ -51,12 +51,12 @@ The source shows no variant. These are mine, for extra practice:
 
 The source shows no follow-up. These are the ones I would expect:
 
-1. Why does the parity of each element matter?
-2. Why is it right to pair the sorted values? Can you prove it?
+1. Can each element of `nums` end at any value in `target`? Explain.
+2. Why does your choice of a goal for each element give the smallest total? Can you prove it?
 3. How do you test whether a solution exists?
 4. Could the rule that `i` and `j` differ ever cost an extra operation?
 5. Could an element become zero or negative on the way, when all values must stay positive?
-6. Can you avoid the sort?
+6. Can you go faster when all values lie in a small range?
 7. What can go wrong with integer size in C++ or Java?
 
 ## Assumptions

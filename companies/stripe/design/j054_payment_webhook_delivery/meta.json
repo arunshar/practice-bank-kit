@@ -3,9 +3,9 @@
   "slug": "payment_webhook_delivery",
   "kind": "design",
   "title": "Design a payment webhook system",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Write the event through an outbox in the payment transaction, then fan out into merchant-sharded delivery rows. One leased dispatcher per shard sends signed POSTs with a 72-hour retry window, per-endpoint limits and a breaker. Sized for an assumed 12,000 events/s peak (21,600 attempts/s, about 10,700 open calls, 32 shards)."
+  "one_line": "Verify the endpoint with an HMAC challenge, write the event through an outbox in the payment transaction, then fan out into merchant-sharded delivery rows that one dispatcher per shard sends as signed POSTs (20 s timeout, slow pool, 72-hour retry window, per-endpoint limit and breaker). Sized for 10 million events per day: 1,200 events/s and 2,160 attempts/s at an assumed peak, about 1,600 open calls, 4 shards, 6 senders."
 }

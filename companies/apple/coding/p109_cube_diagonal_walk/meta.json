@@ -1,0 +1,11 @@
+{
+  "id": "p109",
+  "slug": "cube_diagonal_walk",
+  "kind": "coding",
+  "title": "Chance that a diagonal walker is still inside an 8 by 8 by 8 cube",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A random corner step is three independent coin tosses, so multiply three path counts on a line of 8 cells and divide by 8^N: O(N*m) additions for side m. The rolling table over the 512 cells, O(N*m^3), handles traps."
+}

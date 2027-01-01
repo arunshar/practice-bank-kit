@@ -6,14 +6,17 @@ Every variant reduces to Kahn's algorithm on a directed graph:
 - Part 2: drop damaged nodes and everything downstream, then return a
   processing order or a shortest clean path. The follow-up allows damaged
   nodes on the path and minimizes how many are crossed (0-1 BFS).
-- Part 3: merge ordered sequences that act as precedence rules.
+- Part 3: merge ordered sequences that act as precedence rules, test whether
+  the merge is unique, and find the smallest merge in list order.
 
-All functions run in O(V + E) time and space.
+Every function runs in O(V + E) time and space, apart from the sort inside each
+semester and the heap in the smallest merge.
 """
 
 from __future__ import annotations
 
 from collections import deque
+from heapq import heapify, heappop, heappush
 from typing import Dict, Hashable, Iterable, List, Optional, Sequence, Set, Tuple
 
 Pair = Tuple[int, int]
@@ -61,8 +64,6 @@ def _kahn(adj: List[List[int]], indeg: List[int]) -> List[int]:
 
 def find_order(n: int, prerequisites: Sequence[Pair]) -> List[int]:
     """Return one valid order of courses 0..n-1, or [] when a cycle blocks it."""
-    if n == 0:
-        return []
     adj, indeg = _build(n, _prereq_edges(prerequisites))
     order = _kahn(adj, indeg)
     return order if len(order) == n else []
@@ -70,7 +71,7 @@ def find_order(n: int, prerequisites: Sequence[Pair]) -> List[int]:
 
 def can_finish(n: int, prerequisites: Sequence[Pair]) -> bool:
     """Return True when every course can be taken."""
-    return n == 0 or len(find_order(n, prerequisites)) == n
+    return len(find_order(n, prerequisites)) == n
 
 
 def is_valid_order(n: int, prerequisites: Sequence[Pair], order: Sequence[int]) -> bool:
@@ -88,8 +89,6 @@ def find_order_levels(n: int, prerequisites: Sequence[Pair]) -> List[List[int]]:
     which gives the fewest semesters when there is no per-semester cap. Each inner
     list is sorted. Returns [] when n == 0 or when a cycle exists.
     """
-    if n == 0:
-        return []
     adj, indeg = _build(n, _prereq_edges(prerequisites))
     levels: List[List[int]] = []
     layer = [i for i in range(n) if indeg[i] == 0]
@@ -216,23 +215,33 @@ def min_damaged_path(
 
 # Part 3: merging ordered sequences
 
-def merge_order(*sequences: Sequence[Hashable]) -> Optional[List[Hashable]]:
-    """Return one sequence that keeps the relative order of every input, or None.
+def _merge_graph(
+    sequences: Sequence[Sequence[Hashable]],
+) -> Tuple[List[Hashable], List[List[int]], List[int]]:
+    """Return the distinct values, their adjacency lists and their in-degrees.
 
     Each distinct value is a node and each adjacent pair inside a sequence is an
-    edge. A cycle, including a value repeated inside one sequence, means the
-    rules conflict. Ties are broken by first appearance.
+    edge. A set of edges keeps a repeated pair from counting twice.
     """
     ids: Dict[Hashable, int] = {}
     for seq in sequences:
         for x in seq:
             ids.setdefault(x, len(ids))
-    values = list(ids)
     edges: Set[Pair] = set()
     for seq in sequences:
         for x, y in zip(seq, seq[1:]):
             edges.add((ids[x], ids[y]))
-    adj, indeg = _build(len(values), edges)
+    adj, indeg = _build(len(ids), edges)
+    return list(ids), adj, indeg
+
+
+def merge_order(*sequences: Sequence[Hashable]) -> Optional[List[Hashable]]:
+    """Return one sequence that keeps the relative order of every input, or None.
+
+    A cycle, including a value repeated inside one sequence, means the rules
+    conflict.
+    """
+    values, adj, indeg = _merge_graph(sequences)
     order = _kahn(adj, indeg)
     if len(order) != len(values):
         return None
@@ -242,3 +251,40 @@ def merge_order(*sequences: Sequence[Hashable]) -> Optional[List[Hashable]]:
 def can_merge(a: Sequence[Hashable], b: Sequence[Hashable]) -> bool:
     """Return True when a and b merge into one order that respects both."""
     return merge_order(a, b) is not None
+
+
+def has_unique_merge(*sequences: Sequence[Hashable]) -> bool:
+    """Return True when exactly one merged sequence respects every input.
+
+    The choice is forced at a step only when one single value is ready.
+    """
+    values, adj, indeg = _merge_graph(sequences)
+    queue = deque(i for i, d in enumerate(indeg) if d == 0)
+    placed = 0
+    while len(queue) == 1:
+        u = queue.popleft()
+        placed += 1
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                queue.append(v)
+    return placed == len(values)
+
+
+def smallest_merge(*sequences: Sequence[int]) -> Optional[List[int]]:
+    """Return the valid merge that comes first in list order, or None.
+
+    A min-heap always gives the smallest value that is ready.
+    """
+    values, adj, indeg = _merge_graph(sequences)
+    heap = [(values[i], i) for i, d in enumerate(indeg) if d == 0]
+    heapify(heap)
+    out: List[int] = []
+    while heap:
+        value, u = heappop(heap)
+        out.append(value)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heappush(heap, (values[v], v))
+    return out if len(out) == len(values) else None

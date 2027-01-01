@@ -79,7 +79,9 @@ class TitleLibrary:
         """Return the same list as find_titles, under the "intact" variant.
 
         In that variant no library entry may be stored or rebuilt with its
-        spaces removed.
+        spaces removed. This class also keeps the index of the base problem,
+        which this method never reads. A class written only for the variant
+        would not build that index.
         """
         letters = _letters_only(query)
         matches: list[tuple[int, str]] = []

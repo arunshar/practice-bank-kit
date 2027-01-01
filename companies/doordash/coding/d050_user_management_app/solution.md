@@ -33,7 +33,7 @@ The source's hint and solution panels were closed, so everything here is our own
 4. **Fast typing:** An old response can arrive after a newer one and overwrite the list. I cancel the earlier request with `AbortController`, and I wait about 250 ms after the last key.
 5. **Ten million users:** I would search in the database with a trigram index, such as `pg_trgm` in PostgreSQL, or in a search service. I would page by cursor with `WHERE id > :last_id ORDER BY id LIMIT :size`. Offset paging reads and discards all the skipped rows.
 6. **Production:** I would add authentication and a permission check on every request, reads included. I would also add length limits, rate limits, logging without email addresses, and CSRF protection if cookies carry the session.
-7. **Testing:** I would unit test the store and the validator, and call the route handlers with real `Request` objects. One browser test would create, edit, search and delete a user.
+7. **Testing:** I would unit test the store and the validator, and call the route handlers with real `NextRequest` objects, because the list handler reads `request.nextUrl`. One browser test would create, edit, search and delete a user.
 
 **Pitfalls:**
 

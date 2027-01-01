@@ -1,0 +1,11 @@
+{
+  "id": "g142",
+  "slug": "find_bad_item_pairs",
+  "kind": "coding",
+  "title": "Find every bad pair of items with as few runTest calls as possible",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Solve each half, divide each half into groups with no known bad pair, then test unions of groups and halve only the failing ones to find crossing pairs. This uses at most 1 + 10 K ceil(log2 N) calls. One bad pair alone takes at most 1 + 2 ceil(log2(N-1)) calls with two binary searches on prefixes."
+}

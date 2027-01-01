@@ -365,7 +365,7 @@ If the user taps again while a request is in flight, the reply must not remove t
 - `FeedList` passes only an id to `FeedItem`. The item is memoized and subscribes to its own post and its own pending like. A like then renders one row.
 - The scroll handler reads the position once per frame. It sets React state only when the first or last row index changes.
 - The key of each row is the post id. An index key would attach the wrong state to a row after an insertion.
-- Adding a page runs as a transition, so React can interrupt it to handle a click.
+- The list reads the post ids through `useDeferredValue`, so React can interrupt the render of a new page to handle a click. A transition would not do this, because React renders updates from an external store (`useSyncExternalStore`) without interruption.
 - Handlers come from the store and stay the same between renders, so memoization is not defeated.
 
 **Trade-offs:**
@@ -420,7 +420,7 @@ A release starts with a small share of users behind a flag. It rolls back when i
 | Layout is forced many times per frame | repeated layout events inside one task | read sizes in a `ResizeObserver`, then write once |
 | Images are too large | long decode time and high memory | serve sizes with `srcset`, decode asynchronously, and unmount far rows |
 | Text parsing repeats | the same function in many profiles | cache segments by id and version |
-| A page is added in one long task | a task over 50 ms after each response | use a transition and render only the rows in the window |
+| A page is added in one long task | a task over 50 ms after each response | defer the new ids with `useDeferredValue` and render only the rows in the window |
 | First load waits in a chain | script, then feed, then authors, then images | put authors in the feed response, preload the first image, split the code |
 | Scroll jumps | corrections above 50 px | send media sizes, improve the estimate, and anchor by id |
 | Memory grows without end | detached nodes or a growing cache | disconnect observers, limit the card cache, and drop old bodies to IndexedDB |

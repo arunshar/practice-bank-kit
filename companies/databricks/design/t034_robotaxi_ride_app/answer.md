@@ -97,7 +97,7 @@ Each metro area has one PostgreSQL database with a standby. A trip never crosses
 | `assignments` | `assignment_id` | trip, car, `mission_no`, active flag, end reason |
 | `trip_events` | `trip_id`, `event_no` | type, source, payload, time |
 | `vehicle_event_ids` | `vehicle_id`, `boot_id`, `seq` | Repeated car events are dropped here. |
-| `timers` | `timer_id` | trip, kind, due time, expected trip version |
+| `timers` | `timer_id` | trip, kind, due time, expected state, assignment |
 | `idempotency` | `rider_id`, `key` | request hash, trip |
 | `outbox` | `event_id` | Commands and events that wait to be sent |
 
@@ -258,7 +258,7 @@ A pin on a map is often a bad place to stop. The app offers curb spots that are 
 
 If the spot is blocked, the car tries the next approved spot nearby and reports the change. The app shows the new spot and a new walking route. If the walk grows by more than 100 m, the rider may cancel for free.
 
-The 5-minute wait starts only after the car has stopped and the message has been sent. Circling the block does not count against the rider. The timer is a database row with the expected trip version, and a worker acts on due rows. If the rider boards first, the version has changed and the timer does nothing.
+The 5-minute wait starts only after the car has stopped and the message has been sent. Circling the block does not count against the rider. The timer is a database row that names the trip and the assignment, and a worker acts on due rows only if the trip is still `WAITING` with that assignment. If the rider boards first, the state has changed and the timer does nothing. The timer does not check the trip version, because an unrelated update such as the help flag also raises it.
 
 Before the car leaves, the app warns the rider at 2 minutes and at 30 seconds. If the phone is close and still moving toward the car, the wait is extended once.
 

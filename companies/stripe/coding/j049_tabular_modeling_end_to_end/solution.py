@@ -1,6 +1,7 @@
 """End-to-end tabular modeling: load, check, clean, encode, train and evaluate."""
 from __future__ import annotations
 
+import bisect
 import csv
 import io
 import math
@@ -30,10 +31,13 @@ class Schema(NamedTuple):
 
 
 class DuplicateReport(NamedTuple):
-    """The count of exact repeats of earlier rows, and the sorted keys with different contents."""
+    """The count of exact repeats of earlier rows, and the sorted keys with different contents.
+
+    A key is the value of one column, or a tuple of values when the key has several columns.
+    """
 
     repeated_rows: int
-    conflicting_keys: tuple[str, ...]
+    conflicting_keys: tuple[Any, ...]
 
 
 class NumericSummary(NamedTuple):
@@ -63,6 +67,16 @@ class Split(NamedTuple):
     column: int
     threshold: float
     impurity: float
+
+
+class ReliabilityBin(NamedTuple):
+    """The rows whose score lies from low up to high, their mean score and their share of positives."""
+
+    low: float
+    high: float
+    count: int
+    mean_score: float
+    positive_share: float
 
 
 class Confusion(NamedTuple):
@@ -128,24 +142,48 @@ def load_table(text: str, schema: Schema,
     return rows
 
 
-def remove_duplicates(rows: Sequence[Row], key: str,
+def _key_columns(key: str | Sequence[str]) -> tuple[str, ...]:
+    columns = (key,) if isinstance(key, str) else tuple(key)
+    if not columns or len(set(columns)) != len(columns):
+        raise ValueError("a key needs at least one column, and no column twice")
+    return columns
+
+
+def duplicate_keys(rows: Sequence[Row], key: str | Sequence[str]) -> dict[tuple[Any, ...], int]:
+    """Return the number of rows for each key that stands in more than one row.
+
+    The key is one column name or a sequence of names, and it comes back as a tuple of
+    values. The result keeps the order of the first rows. A missing cell counts as a value.
+    Raise ValueError for no column or a repeated column.
+    """
+    columns = _key_columns(key)
+    counts = Counter(tuple(row[name] for name in columns) for row in rows)
+    return {values: count for values, count in counts.items() if count > 1}
+
+
+def remove_duplicates(rows: Sequence[Row], key: str | Sequence[str],
                       on_conflict: str = "raise") -> tuple[list[Row], DuplicateReport]:
     """Return the rows with one row per key, in input order, and a DuplicateReport.
 
-    An exact repeat keeps its first copy. For a key with different contents, "raise"
-    raises ValueError, "drop" removes every row of that key, and "first" keeps the first.
+    The key is one column name or a sequence of names. An exact repeat keeps its first
+    copy. For a key with different contents, "raise" raises ValueError, "drop" removes
+    every row of that key, and "first" keeps the first.
     """
     if on_conflict not in ("raise", "drop", "first"):
         raise ValueError(f"unknown on_conflict: {on_conflict!r}")
-    versions: dict[str, list[Row]] = {}
+    columns = _key_columns(key)
+    versions: dict[tuple[Any, ...], list[Row]] = {}
     repeated = 0
     for row in rows:
-        seen = versions.setdefault(row[key], [])
+        seen = versions.setdefault(tuple(row[name] for name in columns), [])
         if row in seen:
             repeated += 1
         else:
             seen.append(row)
-    conflicts = tuple(sorted(k for k, seen in versions.items() if len(seen) > 1))
+    # None does not compare with text, so a missing part sorts after every value.
+    clashing = sorted((values for values, seen in versions.items() if len(seen) > 1),
+                      key=lambda values: [(part is None, part) for part in values])
+    conflicts = tuple(values[0] if isinstance(key, str) else values for values in clashing)
     if conflicts and on_conflict == "raise":
         raise ValueError(f"keys with conflicting rows: {conflicts}")
     # A dict keeps insertion order, so the first copies come out in input order.
@@ -589,6 +627,145 @@ def choose_threshold(labels: Sequence[int], scores: Sequence[float],
             best = (threshold, cost)
     return best
 
+
+# ------------------------------------------------------------ calibration
+
+Calibrator = Callable[[Sequence[float]], list[float]]
+
+
+def _check_probabilities(scores: Sequence[float]) -> None:
+    if any(not 0 <= score <= 1 for score in scores):  # nan fails this test as well
+        raise ValueError("calibration needs scores from 0 to 1")
+
+
+def reliability_table(labels: Sequence[int], scores: Sequence[float],
+                      bin_count: int = 10) -> list[ReliabilityBin]:
+    """Return the nonempty bins of equal width from 0 to 1, from low scores to high ones.
+
+    A score on an inner edge belongs to the upper bin, and 1 belongs to the last bin.
+    Raise ValueError for bad labels, a score outside 0 to 1, or a bin_count below 1.
+    """
+    _check_scores(labels, scores)
+    _check_probabilities(scores)
+    if bin_count < 1:
+        raise ValueError("bin_count must be at least 1")
+    edges = [i / bin_count for i in range(bin_count + 1)]
+    members: dict[int, list[tuple[float, int]]] = {}
+    for label, score in zip(labels, scores):
+        place = bisect.bisect_right(edges, score, 1, bin_count) - 1
+        members.setdefault(place, []).append((score, label))
+    return [ReliabilityBin(edges[i], edges[i + 1], len(rows),
+                           sum(score for score, _ in rows) / len(rows),
+                           sum(label for _, label in rows) / len(rows))
+            for i, rows in sorted(members.items())]
+
+
+def calibration_error(labels: Sequence[int], scores: Sequence[float], bin_count: int = 10) -> float:
+    """Return the mean distance between score and positive share over the bins of
+    reliability_table, where each bin counts by its number of rows."""
+    table = reliability_table(labels, scores, bin_count)
+    return sum(b.count * abs(b.mean_score - b.positive_share) for b in table) / len(labels)
+
+
+def brier_score(labels: Sequence[int], scores: Sequence[float]) -> float:
+    """Return the mean squared distance between score and label. Raise ValueError for bad
+    labels or a score outside 0 to 1."""
+    _check_scores(labels, scores)
+    _check_probabilities(scores)
+    return sum((score - label) ** 2 for label, score in zip(labels, scores)) / len(labels)
+
+
+def fit_isotonic(labels: Sequence[int], scores: Sequence[float]) -> Calibrator:
+    """Return a function from scores to probabilities that never falls as the score grows.
+
+    Among all such functions it has the lowest squared error on these rows. A new score
+    takes the value of the nearest fitted score at or below it, and a score below all of
+    them takes the lowest value. Raise ValueError for bad labels or a score outside 0 to 1.
+    """
+    _check_scores(labels, scores)
+    _check_probabilities(scores)
+    positives: dict[float, int] = {}
+    counts = Counter(scores)
+    for label, score in zip(labels, scores):
+        positives[score] = positives.get(score, 0) + label
+    blocks: list[tuple[float, int, int]] = []  # first score, positives, rows
+    for score in sorted(counts):
+        first, pos, count = score, positives[score], counts[score]
+        # Join with the block before while its share is higher. Whole numbers keep ties exact.
+        while blocks and blocks[-1][1] * count > pos * blocks[-1][2]:
+            first, earlier_pos, earlier_count = blocks.pop()
+            pos, count = pos + earlier_pos, count + earlier_count
+        blocks.append((first, pos, count))
+    starts = [first for first, _, _ in blocks]
+    shares = [pos / count for _, pos, count in blocks]
+
+    def apply(new_scores: Sequence[float]) -> list[float]:
+        _check_probabilities(new_scores)
+        return [shares[max(0, bisect.bisect_right(starts, score) - 1)] for score in new_scores]
+
+    return apply
+
+
+def _sigmoid(z: float) -> float:
+    return 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
+
+
+def _softplus(z: float) -> float:
+    return max(z, 0.0) + math.log1p(math.exp(-abs(z)))
+
+
+def fit_platt(labels: Sequence[int], scores: Sequence[float]) -> Calibrator:
+    """Return the function 1 / (1 + exp(-(a * score + b))) with the best a and b.
+
+    The fit minimizes the log loss against the targets (P + 1) / (P + 2) for the P
+    positives and 1 / (N + 2) for the N negatives. Raise ValueError for bad labels, a
+    score outside 0 to 1, or a class that is absent.
+    """
+    _check_scores(labels, scores, both=True)
+    _check_probabilities(scores)
+    positives = sum(labels)
+    negatives = len(labels) - positives
+    targets = [(positives + 1) / (positives + 2) if label else 1 / (negatives + 2)
+               for label in labels]
+
+    def loss(a: float, b: float) -> float:
+        return sum(t * _softplus(-(a * s + b)) + (1 - t) * _softplus(a * s + b)
+                   for s, t in zip(scores, targets))
+
+    a, b = 0.0, math.log((positives + 1) / (negatives + 1))
+    current = loss(a, b)
+    for _ in range(100):  # Newton steps on a convex function of two variables
+        fitted = [_sigmoid(a * s + b) for s in scores]
+        slope_a = sum((p - t) * s for p, t, s in zip(fitted, targets, scores))
+        slope_b = sum(p - t for p, t in zip(fitted, targets))
+        if max(abs(slope_a), abs(slope_b)) < 1e-10 * len(labels):
+            break
+        weights = [p * (1 - p) for p in fitted]
+        # The small ridge keeps the matrix invertible when all scores are equal.
+        aa = sum(w * s * s for w, s in zip(weights, scores)) + 1e-12
+        ab = sum(w * s for w, s in zip(weights, scores))
+        bb = sum(weights) + 1e-12
+        determinant = aa * bb - ab * ab
+        step_a = (bb * slope_a - ab * slope_b) / determinant
+        step_b = (aa * slope_b - ab * slope_a) / determinant
+        size = 1.0
+        while size > 1e-10:
+            candidate = loss(a - size * step_a, b - size * step_b)
+            if candidate < current:
+                break
+            size /= 2
+        else:
+            break  # no step lowers the loss any more
+        a, b, current = a - size * step_a, b - size * step_b, candidate
+
+    def apply(new_scores: Sequence[float]) -> list[float]:
+        _check_probabilities(new_scores)
+        return [_sigmoid(a * score + b) for score in new_scores]
+
+    return apply
+
+
+# ------------------------------------------------------------ uncertainty and importance
 
 def metric_interval(labels: Sequence[int], scores: Sequence[float],
                     metric: Callable[[Sequence[int], Sequence[float]], float],

@@ -57,4 +57,4 @@ Under "exactly one" the row number equals the number of used columns, which remo
 3. "I will place row by row and keep a set of used columns."
 4. "A house row becomes final after the next row is chosen, so I prune there, and I check the last row at the leaf."
 5. "For all answers I keep searching after a success and save a copy at each leaf."
-6. "If $N$ grows, I cache on the row, the used columns and the last two flower columns, which gives about $2^N$ states in place of $N!$ paths."
+6. "If $N$ grows, I cache on the row, the used columns and the last two flower columns, which gives at most about $2^N N^2$ states in place of $N!$ paths under the exactly-one rule."

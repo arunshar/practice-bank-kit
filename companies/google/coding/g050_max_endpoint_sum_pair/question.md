@@ -20,7 +20,7 @@ The input gives `n` on the first token and then the `n` array values.
 
 | Input | Output | Why |
 |---|---|---|
-| `n = 5`, `arr = [3, -2, 7, 1, 5]` | `2 4 12` | The slice from index 2 to index 4 sums to 13, the middle element is 1, and 13 - 1 = 12 = 7 + 5. |
+| `n = 5`, `arr = [3, -2, 7, 1, 5]` | `2 4 12` | The slice from index 2 to index 4 sums to 13, the middle element is 1, and 13 - 1 = 12. |
 
 ## Constraints
 
@@ -33,12 +33,12 @@ The report gave only the base problem. These variants are extensions written for
 
 1. **Value only:** Return just the best score without the indices.
 2. **Minimum gap:** The two endpoints must satisfy `j - i >= d` for a given `d >= 1`.
-3. **Distance penalty:** The score is `arr[i] + arr[j] - (j - i)`, so far-apart endpoints cost more. This is the classic "best sightseeing pair" shape.
+3. **Distance penalty:** The score is `total - middle - (j - i)`, so far-apart endpoints cost more.
 4. **Streaming input:** The values arrive one at a time and the array cannot be stored.
 
 ## Follow-ups
 
-1. Walk from brute force to prefix sums to the algebraic simplification, and give the complexity at each step.
+1. Walk from brute force to your best solution, and give the complexity at each step.
 2. What changes if the tie rule asks for the lexicographically largest pair?
 3. What happens with all-negative input, or with many equal maximum values?
 4. Could the sum overflow in a fixed-width language such as C++ or Java?

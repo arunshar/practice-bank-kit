@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 5,
-  "one_line": "Combine units per product, then price each quantity tier in one step (units inside times cost, or a fixed cost once), in O(L + P T log T) time; a quoter with stored sums and binary search answers each order in O(L + P log T)."
+  "one_line": "Index the country's entries by product, combine units per product, and price each tier in one step with room = its maxQuantity minus the previous maxQuantity (fixed fee once), in O(E + L + P T log T) time; a quoter with stored sums and binary search answers each order in O(L + P log T)."
 }

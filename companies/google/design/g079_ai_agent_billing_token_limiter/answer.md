@@ -126,7 +126,7 @@ The request path has five steps.
 
 1. The gateway resolves the matching rules from its local rule cache. Lookup is a hash map keyed by tenant, key, agent and model, so it costs microseconds.
 2. The client runs one Lua script on the tenant's Redis shard. The script refills each bucket lazily, checks all buckets and daily quotas, and either debits all of them and writes the reservation record or debits nothing.
-3. On allow, the gateway forwards the call to the model fleet. On reject, it returns 429 with the failing dimension and a retry-after time computed from the deficit divided by the refill rate.
+3. On allow, the gateway forwards the call to the model fleet. On reject, it returns 429 with the failing dimension and a retry-after time. For a bucket, that time is the deficit divided by the refill rate. For a daily quota, it is the time to the next quota reset.
 4. When the call finishes, the gateway runs the settle script. The script refunds reserved minus actual to every bucket, adjusts the daily counters, and marks the reservation SETTLED.
 5. The gateway publishes reserve and settle events to the queue. The ledger writer persists them to the database for billing, audit and reconciliation.
 
@@ -149,7 +149,7 @@ for each bucket key:
     tokens = min(capacity, tokens + (now - last_refill) * refill_rate)
     if tokens < cost: return REJECT(dimension, deficit)
 for each quota key:
-    if used + cost > daily_quota: return REJECT(dimension, 0)
+    if used + cost > daily_quota: return REJECT(dimension, retry_after = time to the next quota reset)
 for each bucket key: tokens = tokens - cost, last_refill = now
 for each quota key:  used = used + cost
 write resv:{T}:R with per-key amounts, add R to resv_exp:{T} with expiry
@@ -172,7 +172,7 @@ Failures need explicit handling.
 
 - **Duplicate callbacks:** Settle is a compare-and-set on reservation state. The second callback sees SETTLED and returns the original result without touching buckets. The ledger table also has a unique key on `reservation_id`.
 - **Gateway retry of reserve:** The script first checks a `req:{T}:request_id` key. If it exists, it returns the existing reservation.
-- **Model-call timeout:** The gateway does not know whether the provider produced tokens. I keep the reservation open in a TIMEOUT_PENDING state and ask the provider's usage record (or wait for a late callback) before settling. If nothing arrives by the reservation expiry, the reaper settles at the full reserved amount. This is conservative for the limiter and is flagged for billing to reconcile against the provider's usage report.
+- **Model-call timeout:** The gateway does not know whether the provider produced tokens. I keep the reservation in the RESERVED state, mark it with a timeout_pending flag, and ask the provider's usage record (or wait for a late callback) before settling. If nothing arrives by the reservation expiry, the reaper settles at the full reserved amount. This is conservative for the limiter and is flagged for billing to reconcile against the provider's usage report.
 - **Reservations that never settle:** Every reservation has an `expires_ms` of max model timeout plus a margin, for example 120 seconds. Each shard keeps a set of tenants that have open reservations. A reaper walks that set every few seconds and runs `ZRANGEBYSCORE resv_exp:{T} 0 now` for each tenant. It settles expired entries at the reserved amount by default, or refunds them if the gateway reported an error before forwarding. The same compare-and-set prevents a late real callback from double-settling. The late callback still updates the ledger with the true actual amount for billing.
 
 ### Deep dive 3: Throughput, latency and hot tenants
@@ -203,7 +203,7 @@ Other latency moves are simple. The client pipelines the reserve call over a per
 
 **Failure modes and monitoring:** These are the main failures and what I watch.
 
-- **Redis shard down or failing over:** Each gateway keeps a local token bucket per tenant set to its share of the tenant limit, for example tenant limit divided by gateway count. During an outage, paid traffic is checked against this local bucket, and free traffic is rejected. Reservations made in this mode are written to the queue and replayed into Redis and the ledger after recovery. Total overspend is bounded by the outage length times the tenant's normal rate.
+- **Redis shard down or failing over:** Each gateway keeps a local token bucket per tenant set to its share of the tenant limit, for example tenant limit divided by gateway count. During an outage, paid traffic is checked against this local bucket, and free traffic is rejected. Reservations made in this mode are written to the queue and replayed into Redis and the ledger after recovery. During the outage a tenant can spend at most its capacity plus its refill rate times the outage length, so that amount also bounds how far it can overrun a daily quota.
 - **Redis data loss on failover:** Asynchronous replication can drop the last few hundred milliseconds of debits. The reconciler recomputes daily quota usage from the ledger every minute and corrects the Redis counter if it drifts.
 - **Queue backlog:** If the ledger writer falls behind, Redis decisions still work, but audit and billing lag. I alert on consumer lag above 60 seconds.
 - **Config push failure:** Gateways keep the last good rule set and report their rule version. I alert when any gateway lags the current version by more than 30 seconds.

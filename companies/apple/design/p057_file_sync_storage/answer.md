@@ -53,7 +53,7 @@ POST /v1/blocks/missing
   {"namespace_id": 123, "block_hashes": ["sha256:aaa", "sha256:bbb", "sha256:ccc"]}
   -> {"missing": ["sha256:ccc"]}
 
-PUT /v1/blocks/{hash}            raw bytes -> 201, or 200 if the block exists
+PUT /v1/blocks/{hash}            raw bytes -> 201, even if another user stored it
 
 POST /v1/files/commit_batch
   {"namespace_id": 123, "op_id": "device7-5512",
@@ -82,6 +82,8 @@ POST /v1/sharing/invite
 ```
 
 The endpoints and most fields come from the report. A change entry also carries the manifest when it is short, which saves one round trip per small file. I added that field, `op_id`, `has_more`, the error replies, and `namespace_id` on the missing-block check and the invite. The 9.5 MB file in the example has three blocks of 4 MB, 4 MB and 1.5 MB, and only one needs an upload.
+
+To restore an old revision, the client lists the retained revisions with `GET /v1/files/{file_id}/revisions`, which I also added. It then commits the manifest of the chosen revision as a new revision, with the current one as `parent_revision_id`. Nothing is uploaded, because the service still holds those blocks, and the history stays intact.
 
 Four rules matter here:
 
@@ -246,7 +248,7 @@ The safe default is to report a block as present only when it already belongs to
 | Block store is slow or down | File lists still update, but content arrives late | Queue uploads on the client, show "pending", retry with backoff |
 | Gateway is down | Changes arrive some seconds later | Reconnect elsewhere, and poll with random delay and a server-set interval |
 | Metadata shard loses its leader | Commits to those namespaces pause | Fail over to a synchronous replica in another zone |
-| Home region is lost | Reads may be slightly old | Promote the copy and raise the cursor epoch. Clients compare and commit local changes again. |
+| Home region is lost | Reads may be slightly old | Promote the copy and raise the cursor epoch. Clients compare and commit local changes again. Block bytes need their own background copy in a second region, which about doubles raw disk. Without that copy, blocks held only in the lost region cannot be read. |
 | Client crashes during an upload | Nothing changes for peers | Resume from the missing-block check. Unused blocks are collected later. |
 | Corrupt fragment | Nothing | Detect it by checksum, rebuild from other fragments, repair in the background |
 | Mass delete by ransomware or a bug | Many files change at once | Detect the unusual rate, pause sync, and restore the folder to an earlier sequence |

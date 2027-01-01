@@ -224,7 +224,7 @@ The triple is not a decimal number. Eleven element names give $(0,0,11)$, and th
 
 **Next follow-up: A style is not applied. How do you debug it?** I inspect the element in the browser tools and look at the property. A crossed-out rule lost the cascade, so I compare its specificity and order with the winner. A missing rule means that the selector does not match or the file did not load. I fix the selector, and I avoid adding `!important`, because the next override then needs it too.
 
-**Second follow-up: How do you keep classes from colliding in a large app?** I scope them. CSS Modules generate unique names per file, a naming convention such as BEM makes names long and flat, and utility classes avoid custom names. Cascade layers make the order between a library and my own styles explicit. Shadow DOM isolates an embedded widget most strongly, and an iframe also isolates its scripts.
+**Second follow-up: How do you keep classes from colliding in a large app?** I scope them. CSS Modules generate unique names per file, a naming convention such as BEM makes names long and flat, and utility classes avoid custom names. Cascade layers make the order between a library and my own styles explicit. Shadow DOM keeps the styles of an embedded widget mostly separate, although inherited properties and custom properties still reach it. A cross-origin iframe isolates a widget most strongly, because it separates the scripts as well as the styles.
 
 ## Concept 7: HTTP verbs, safety and idempotency
 

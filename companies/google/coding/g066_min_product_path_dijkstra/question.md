@@ -57,7 +57,7 @@ The empty path is allowed when s equals t, and the product of no numbers is 1.
 1. **Undirected graph:** Every edge can be used in both directions.
 2. **Path output:** Return the vertex sequence of one optimal path as well as its cost.
 3. **Real-valued weights of at least 1:** Weights are floats such as 1.5, and the answer may be approximate.
-4. **Zero weights allowed:** Some edges have weight 0, so a path through one of them costs 0.
+4. **Zero weights allowed:** Some edges have weight 0, so a path through one of them costs 0. In this variant a path may repeat vertices and edges.
 5. **Answer modulo a prime:** The product is huge, so return the minimum product reduced modulo $10^9 + 7$. The minimum must be chosen on the true value, not on the reduced value.
 
 ## Follow-ups

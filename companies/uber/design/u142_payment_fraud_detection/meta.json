@@ -1,0 +1,11 @@
+{
+  "id": "u142",
+  "slug": "payment_fraud_detection",
+  "kind": "design",
+  "title": "Fraud detection for a payments platform",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Score before the bank is asked with calibrated boosted trees plus hard rules, pick approve, extra check, review or block by expected cost, store one decision per transaction, and train on logged features with matured labels and a 2% random no-action group (100 ms p99 budget)."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w087",
+  "slug": "self_driving_experiment_comparison",
+  "kind": "ml",
+  "title": "Data fluency: compare two self-driving simulation experiments and design the next test",
+  "topic": "Deep learning basics",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Set one primary safety metric with guardrails and a non-inferiority margin, match scenarios, split by class, compare latency tails with a scenario-level bootstrap, size the test (about 1.36M matched pairs for a 10% change from 0.065%), then run a small supervised road test."
+}

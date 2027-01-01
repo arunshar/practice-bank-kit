@@ -1,0 +1,11 @@
+{
+  "id": "p146",
+  "slug": "balanced_brackets",
+  "kind": "coding",
+  "title": "Check that brackets are matched and nested correctly",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Push the closing bracket that each opener needs and compare it on every closer, in O(n) time and O(d) space for nesting depth d."
+}

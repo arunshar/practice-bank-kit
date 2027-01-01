@@ -81,12 +81,12 @@ The source shows none.
 
 The source shows none. These practice probes were written for this bank, and `answer.md` answers them.
 
-1. Why is attention memory-bound when the other multiplies are compute-bound?
+1. Do all the matrix multiplies have the same bound, and why?
 2. How does the cast to FP16 change each verdict?
 3. How far is your CUDA kernel from the roofline estimate, and why?
 4. Does the residual connection protect gradients from FP16 underflow?
 5. Why does the loss scale start at 65,536, and why must the loss stay in FP32?
-6. What does it cost to keep the residual stream in FP32?
+6. What does your choice of dtype for the residual stream cost?
 7. Does BF16 make all of these problems disappear?
 8. How do you review CUDA that an AI assistant wrote?
 9. What changes at decode time with batch size 1?
@@ -100,6 +100,6 @@ The source shows none. These practice probes were written for this bank, and `an
 5. **Traffic:** Each input is read from device memory once, and each output is written once.
 6. **Causal mask:** The code computes the full T x T score matrix, so I count all of it.
 7. **Kernel:** The source does not say which kernel. I chose a tiled matrix multiply, because it connects tasks 2 and 4.
-8. **Cast:** The source does not say whether the whole model or only parts are cast. The given code casts everything, and I defend a version that casts only the branches.
+8. **Cast:** The source does not say whether the whole model or only parts are cast. The given code casts everything, and you may defend a different placement.
 9. **Gradient path:** I take this to mean the backward pass through `x + F(x)`, including the casts at the fork and at the add.
 10. **AI help:** I take the wording to mean that an assistant may write code while you direct and check it.

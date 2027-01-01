@@ -12,6 +12,7 @@ Conventions (see question.md, Assumptions):
 from __future__ import annotations
 
 from collections import deque
+from heapq import heapify, heappop, heappush
 from typing import Dict, Hashable, Iterable, List, Optional, Sequence, Set, Tuple
 
 Pair = Tuple[int, int]
@@ -52,11 +53,10 @@ def _prereq_edges(prerequisites: Iterable[Pair]) -> List[Pair]:
 def find_order(n: int, prerequisites: Sequence[Pair]) -> List[int]:
     """Return one valid order of courses 0..n-1, or [] if no order exists.
 
-    The queue is first in, first out, so the order is deterministic for a
-    given input. Isolated courses are included. Time and space are O(V + E).
+    Isolated courses are included.
     """
-    if n == 0:
-        return []
+    # Kahn's algorithm. Time and space are O(V + E). The queue is first in, first
+    # out, so the same input gives the same order.
     adj, indeg = _build(n, _prereq_edges(prerequisites))
     queue = deque(i for i in range(n) if indeg[i] == 0)
     order: List[int] = []
@@ -72,7 +72,7 @@ def find_order(n: int, prerequisites: Sequence[Pair]) -> List[int]:
 
 def can_finish(n: int, prerequisites: Sequence[Pair]) -> bool:
     """Return True when every course can be taken (the graph has no cycle)."""
-    return n == 0 or len(find_order(n, prerequisites)) == n
+    return len(find_order(n, prerequisites)) == n
 
 
 def is_valid_order(n: int, prerequisites: Sequence[Pair], order: Sequence[int]) -> bool:
@@ -94,8 +94,6 @@ def find_order_levels(n: int, prerequisites: Sequence[Pair]) -> List[List[int]]:
     That gives the minimum number of semesters when there is no per-semester cap.
     Each inner list is sorted. Returns [] when a cycle exists or n == 0.
     """
-    if n == 0:
-        return []
     adj, indeg = _build(n, _prereq_edges(prerequisites))
     layer = sorted(i for i in range(n) if indeg[i] == 0)
     levels: List[List[int]] = []
@@ -138,13 +136,12 @@ def unusable_nodes(n: int, edges: Sequence[Pair], damaged: Iterable[int]) -> Set
 
 
 def usable_order(n: int, edges: Sequence[Pair], damaged: Iterable[int]) -> List[int]:
-    """Return a topological order of the nodes that survive the damage.
+    """Return a valid processing order of the nodes that survive the damage.
 
-    Removing a node lowers the in-degree of its out-neighbors through the
-    adjacency table. Since every out-neighbor of a removed node is also removed,
-    the surviving subgraph keeps all of its own in-edges. Returns [] when the
-    surviving subgraph has a cycle and is non-empty.
+    Returns [] when nothing survives or when the survivors form a cycle.
     """
+    # Every out-neighbor of a removed node is also removed. So a surviving node
+    # has only surviving in-neighbors, and its in-degree counts just those.
     bad = unusable_nodes(n, edges, damaged)
     keep = [i for i in range(n) if i not in bad]
     if not keep:
@@ -174,8 +171,9 @@ def path_avoiding_damage(
     """Return a shortest source-to-target path that uses only usable nodes.
 
     A node is usable when it is not damaged and not downstream of a damaged
-    node. Returns None when no such path exists. BFS gives the fewest edges.
+    node. Returns None when no such path exists.
     """
+    # BFS gives the fewest edges.
     _check_nodes(n, (source, target))
     bad = unusable_nodes(n, edges, damaged)
     if source in bad or target in bad:
@@ -202,13 +200,13 @@ def path_avoiding_damage(
 def min_damaged_path(
     n: int, edges: Sequence[Pair], damaged: Iterable[int], source: int, target: int
 ) -> Optional[Tuple[int, List[int]]]:
-    """Follow-up: path from source to target that crosses the fewest damaged nodes.
+    """Follow-up 2: return (damaged nodes crossed, path) with the fewest crossed.
 
-    Damage does not spread in this follow-up, because the path may pass through
-    a broken node at a cost of 1. Entering a damaged node costs 1 and any other
-    node costs 0, so 0-1 BFS solves it in O(V + E). The source counts if damaged.
-    Returns (cost, path) or None when target is unreachable.
+    Damage does not spread in this follow-up. The source and the target count when
+    they are damaged. Returns None when target is unreachable.
     """
+    # Entering a damaged node costs 1 and any other node costs 0, so 0-1 BFS
+    # solves it in O(V + E + d) time for d listed damaged ids.
     _check_nodes(n, (source, target))
     bad = set(damaged)
     _check_nodes(n, bad)
@@ -245,42 +243,79 @@ def min_damaged_path(
 # Variant 3: merge ordered sequences that act as precedence rules
 # ---------------------------------------------------------------------------
 
+def _merge_graph(
+    sequences: Sequence[Sequence[Hashable]],
+) -> Tuple[List[Hashable], List[List[int]], List[int]]:
+    """List the distinct values, then the links and in-degrees between them.
+
+    Each distinct value is one node, and each adjacent pair inside a sequence is
+    one edge. A value next to itself becomes a self-loop, which is a cycle.
+    """
+    ids: Dict[Hashable, int] = {}
+    for seq in sequences:
+        for x in seq:
+            ids.setdefault(x, len(ids))
+    # A dict drops repeated pairs and keeps the order in which they first appear.
+    edges = dict.fromkeys(
+        (ids[x], ids[y]) for seq in sequences for x, y in zip(seq, seq[1:])
+    )
+    adj, indeg = _build(len(ids), edges)
+    return list(ids), adj, indeg
+
+
 def merge_order(*sequences: Sequence[Hashable]) -> Optional[List[Hashable]]:
     """Return one sequence that keeps the relative order of every input, or None.
 
-    Each distinct value is one node, and each adjacent pair inside a sequence is
-    an edge. A cycle (including a value repeated inside one sequence) means the
-    rules conflict. Ties are broken by first appearance, so the result is stable.
-    Time and space are O(total length).
+    A value repeated inside one sequence means that the rules conflict.
     """
-    first_seen: Dict[Hashable, int] = {}
-    for seq in sequences:
-        for x in seq:
-            if x not in first_seen:
-                first_seen[x] = len(first_seen)
-    nodes = list(first_seen)
-    idx = first_seen
-    edges: Set[Pair] = set()
-    for seq in sequences:
-        for x, y in zip(seq, seq[1:]):
-            if x == y:
-                return None  # x before x is a contradiction
-            edges.add((idx[x], idx[y]))
-    adj, indeg = _build(len(nodes), edges)
-    queue = deque(i for i in range(len(nodes)) if indeg[i] == 0)
-    out: List[int] = []
-    while queue:
-        u = queue.popleft()
-        out.append(u)
+    # Time and space are O(total length). The queue makes the result repeatable.
+    values, adj, indeg = _merge_graph(sequences)
+    ready = deque(i for i, d in enumerate(indeg) if d == 0)
+    merged: List[Hashable] = []
+    while ready:
+        u = ready.popleft()
+        merged.append(values[u])
         for v in adj[u]:
             indeg[v] -= 1
             if indeg[v] == 0:
-                queue.append(v)
-    if len(out) != len(nodes):
-        return None
-    return [nodes[i] for i in out]
+                ready.append(v)
+    return merged if len(merged) == len(values) else None
 
 
 def can_merge(a: Sequence[Hashable], b: Sequence[Hashable]) -> bool:
     """Return True when a and b can merge into one order that respects both."""
     return merge_order(a, b) is not None
+
+
+def has_unique_merge(*sequences: Sequence[Hashable]) -> bool:
+    """Return True when exactly one merged sequence keeps the order of every input."""
+    # The loop header is the only line that differs from the loop in merge_order.
+    values, adj, indeg = _merge_graph(sequences)
+    ready = deque(i for i, d in enumerate(indeg) if d == 0)
+    merged: List[Hashable] = []
+    while len(ready) == 1:  # two ready values mean that either one could come next
+        u = ready.popleft()
+        merged.append(values[u])
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                ready.append(v)
+    return len(merged) == len(values)
+
+
+def smallest_merge(*sequences: Sequence[int]) -> Optional[List[int]]:
+    """Return the valid merged sequence that comes first in list order, or None."""
+    # A min-heap replaces the queue. O(L + D log D) time for total length L and
+    # D distinct values.
+    values, adj, indeg = _merge_graph(sequences)
+    ready = [(values[i], i) for i, d in enumerate(indeg) if d == 0]
+    heapify(ready)
+    merged: List[int] = []
+    while ready:
+        value, u = heappop(ready)
+        merged.append(value)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heappush(ready, (values[v], v))
+    return merged if len(merged) == len(values) else None

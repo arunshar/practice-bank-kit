@@ -115,7 +115,7 @@ The source gives no limits. This bank uses these limits:
 - A request id that was never handed out raises `ValueError`. That includes zero, negative numbers and values that are not plain integers.
 - A price is ASCII digits with at most one decimal point, and it is larger than zero. It may have any number of decimals.
 - `seq` is a positive integer. `at_ms` and `now_ms` are integers of 0 or more, on the same clock.
-- The clock does not go backwards. An `at_ms` or `now_ms` earlier than the last shown update raises `ValueError`.
+- The clock does not go backwards. An `at_ms` or `now_ms` earlier than the last shown update raises `ValueError`. There is one exception. When `seq` is not larger than the last shown one, `apply` returns `False` even if `at_ms` is earlier.
 
 ## Variants
 

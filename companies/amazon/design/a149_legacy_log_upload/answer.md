@@ -160,7 +160,7 @@ while running:
             consumer.pause(p)
             busy[p] = pool.submit(upload_batch, p, batch, epoch[p])
         if busy[p] and busy[p].done():
-            busy[p].result()        # an unexpected error stops this partition
+            busy[p].result()        # an unexpected error is raised here and stops this worker
             busy[p] = None
             consumer.resume(p)
 

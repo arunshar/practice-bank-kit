@@ -1,19 +1,23 @@
+import itertools
 import math
 import random
 import unittest
 
 from solution import (
     annotator_scores,
+    attention_cost,
     auroc,
     cohen_kappa,
     compare_pipelines,
     confusion_counts,
+    conv2d_cost,
     f1_score,
     filter_bad_annotators,
     find_bad_annotators,
     group_annotations,
     label_confidences,
     majority_vote,
+    matmul_cost,
     pairwise_agreement,
     predict_scores,
     resample_balanced,
@@ -184,6 +188,13 @@ class Finding(unittest.TestCase):
         self.assertEqual(find_bad_annotators(matrix), ["c"])
         self.assertEqual(find_bad_annotators(SMALL, min_support=5), [])
         self.assertEqual(find_bad_annotators([]), [])
+
+    def test_a_bad_majority_blames_the_good_annotator(self):
+        # b and c copy each other and are always wrong, so the reference itself is wrong.
+        truth = [1, 0, 1, 0]
+        matrix = [{"a": label, "b": 1 - label, "c": 1 - label} for label in truth]
+        self.assertEqual(annotator_scores(matrix), {"a": 0.0, "b": None, "c": None})
+        self.assertEqual(find_bad_annotators(matrix), ["a"])
 
     def test_bad_arguments(self):
         for kwargs in ({"min_score": -0.1}, {"min_score": 1.1}, {"min_score": math.nan},
@@ -418,6 +429,104 @@ class Pipeline(unittest.TestCase):
     def test_length_mismatch(self):
         with self.assertRaises(ValueError):
             compare_pipelines([[1.0]], SMALL, [[1.0]], [1])
+
+
+def count_matmul(a_shape, b_shape):
+    """Run the plain loops of a batched product and count the multiplications."""
+    *batch_a, n, inner = a_shape
+    *batch_b, _, p = b_shape
+    length = max(len(batch_a), len(batch_b))
+    batch_a = [1] * (length - len(batch_a)) + batch_a
+    batch_b = [1] * (length - len(batch_b)) + batch_b
+    batch = [max(x, y) for x, y in zip(batch_a, batch_b)]
+    count, cells = 0, set()
+    for index in itertools.product(*map(range, batch), range(n), range(p)):
+        cells.add(index)
+        for _ in range(inner):
+            count += 1
+    return (*batch, n, p), count, len(cells)
+
+
+def count_conv(batch, cin, cout, height, width, kernel, stride, padding, groups):
+    """Slide the kernel over the padded input and count the multiplications."""
+    tops = [y for y in range(-padding, height + padding, stride) if y + kernel <= height + padding]
+    lefts = [x for x in range(-padding, width + padding, stride) if x + kernel <= width + padding]
+    count = 0
+    for _ in itertools.product(range(batch), range(cout), tops, lefts):
+        for _ in itertools.product(range(cin // groups), range(kernel), range(kernel)):
+            count += 1
+    return (batch, cout, len(tops), len(lefts)), count
+
+
+class TensorCosts(unittest.TestCase):
+    def test_question_examples(self):
+        self.assertEqual(matmul_cost((2, 3), (3, 4)), ((2, 4), 24))
+        self.assertEqual(matmul_cost((8, 2, 3), (3, 4)), ((8, 2, 4), 192))
+        self.assertEqual(attention_cost(1, 10, 8, 2), (4160, 200))
+        self.assertEqual(conv2d_cost(1, 3, 16, 32, 32, 3, padding=1), ((1, 16, 32, 32), 442368))
+
+    def test_matmul_against_counting(self):
+        rng = random.Random(50)
+        for _ in range(150):
+            batch = [rng.randint(1, 3) for _ in range(rng.randint(0, 3))]
+            n, inner, p = (rng.randint(1, 4) for _ in range(3))
+            left = [size if rng.random() < 0.6 else 1 for size in batch]
+            right = [size if rng.random() < 0.6 else 1 for size in batch][rng.randint(0, len(batch)):]
+            shape, count, cells = count_matmul((*left, n, inner), (*right, inner, p))
+            self.assertEqual(matmul_cost((*left, n, inner), (*right, inner, p)), (shape, count))
+            self.assertEqual(math.prod(shape), cells)
+
+    def test_order_of_a_product_chain_changes_the_cost(self):
+        def chain(first, second, third, left_to_right):
+            if left_to_right:
+                shape, cost = matmul_cost(first, second)
+                return cost + matmul_cost(shape, third)[1]
+            shape, cost = matmul_cost(second, third)
+            return cost + matmul_cost(first, shape)[1]
+
+        n, m, p = 50, 40, 30
+        self.assertEqual(chain((n, m), (m, p), (p, 1), True), n * m * p + n * p)
+        self.assertEqual(chain((n, m), (m, p), (p, 1), False), m * p + n * m)
+
+    def test_matmul_shapes_that_do_not_fit(self):
+        for a, b in [((2, 3), (4, 2)), ((3,), (3, 2)), ((2, 3), (3,)), ((2, 2, 3), (3, 3, 2)),
+                     ((0, 3), (3, 2)), ((2, 3.0), (3, 2)), ((2, True), (1, 2))]:
+            with self.subTest(a=a, b=b), self.assertRaises(ValueError):
+                matmul_cost(a, b)
+
+    def test_attention_is_the_sum_of_its_products(self):
+        for batch, tokens, heads, channels in itertools.product((1, 2), (1, 3, 8), (1, 2, 4), (1, 3)):
+            width = heads * channels
+            per_head = (batch, heads, tokens, channels)
+            products = 4 * [((batch, tokens, width), (width, width))]
+            products.append((per_head, (batch, heads, channels, tokens)))  # queries and keys
+            products.append(((batch, heads, tokens, tokens), per_head))  # scores and values
+            total = sum(matmul_cost(a, b)[1] for a, b in products)
+            score_shape = matmul_cost(*products[4])[0]
+            self.assertEqual(attention_cost(batch, tokens, width, heads), (total, math.prod(score_shape)))
+
+    def test_attention_bad_sizes(self):
+        for sizes in [(1, 4, 6, 4), (0, 4, 4, 2), (1, 0, 4, 2), (1, 4, 0, 1), (1, 4, 4, 0), (1, 4.0, 4, 2)]:
+            with self.subTest(sizes=sizes), self.assertRaises(ValueError):
+                attention_cost(*sizes)
+
+    def test_conv_against_counting(self):
+        rng = random.Random(51)
+        for _ in range(150):
+            groups = rng.choice([1, 1, 2, 3])
+            cin, cout = groups * rng.randint(1, 2), groups * rng.randint(1, 2)
+            height, width, padding = rng.randint(1, 7), rng.randint(1, 7), rng.randint(0, 2)
+            kernel = rng.randint(1, min(4, min(height, width) + 2 * padding))
+            args = (rng.randint(1, 2), cin, cout, height, width, kernel, rng.randint(1, 3), padding, groups)
+            self.assertEqual(conv2d_cost(*args), count_conv(*args), args)
+
+    def test_conv_bad_sizes(self):
+        self.assertEqual(conv2d_cost(1, 1, 1, 3, 3, 3)[0], (1, 1, 1, 1))  # the kernel just fits
+        for args in [(1, 1, 1, 3, 3, 4), (1, 1, 1, 3, 5, 4), (1, 3, 4, 5, 5, 3, 1, 0, 2),
+                     (1, 4, 3, 5, 5, 3, 1, 0, 2), (1, 1, 1, 5, 5, 3, 0), (1, 1, 1, 5, 5, 3, 1, -1),
+                     (1, 1, 1, 5, 5, 3, 1, 1.0), (1, 1, 1, 5, 5, 3, 1, 0, 0)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                conv2d_cost(*args)
 
 
 if __name__ == "__main__":

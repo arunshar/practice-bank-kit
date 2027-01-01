@@ -7,5 +7,5 @@
   "difficulty": "easy",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Walk the days, clip each weekly window to the range while the 30-minute grid stays tied to the opening time, and jump to the first valid start by ceiling division. This takes O(D + windows visited + slots) time."
+  "one_line": "Merge the rows of each weekday, walk the days, clip each interval to the range while the 30-minute grid stays tied to its start, and jump to the first valid slot by ceiling division, in O(R log R + D*H + S) time."
 }

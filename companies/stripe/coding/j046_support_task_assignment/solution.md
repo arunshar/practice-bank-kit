@@ -1,80 +1,86 @@
 # j046: Worker task assignment on a support platform, solution
 
-The source gives only a short summary, and its fourth rule is cut off. The rules here follow the Assumptions list of `question.md`, so ask about each of them in a real interview. The visible tags are scheduling, greedy, heap and hashmap, and this answer uses all four ideas.
-
 **Clarifying questions:**
 
-1. Does busy mean the number of open tasks or the amount of work in them?
-2. Who wins when two workers are equally busy?
-3. Does account affinity win over a much smaller load? What happens when several workers know the account?
-4. Which workers does the last rule skip: those who are full, off shift or away?
-5. What do I return when nobody qualifies? Does the task wait?
-6. Do tasks finish during the run, or do loads only grow?
+1. Does a task need one of its listed specialties or all of them? Example 2 shows that one is enough.
+2. Does history win over a much smaller workload? Yes, and the least busy worker wins among several who know the account.
+3. What do I return for a task that nobody can take? The task is left out of the output.
+4. Does an offline event apply when its task was skipped? Yes. The event belongs to the position in the list.
+5. Can an offline worker come back? Not in this version, but the history has to stay.
+6. Do tasks finish during the run, or do workloads only grow? They only grow here.
 
-**Brute force:** For each task, scan all workers. Drop those without the skills or without room, and take the smallest key `(does not know the account, load, input position)`. With $W$ workers, $T$ tasks and at most $s$ needed skills per task, this costs $O(T \cdot W \cdot s)$ time. The single key holds all four rules, so this version is short and easy to trust. I would write it first in an interview, and `_State.best_of` in `solution.py` is exactly this scan.
+**Brute force:** For each task, scan all workers. Drop those who are offline or lack the skill, and take the smallest key `(does not know the account, workload, list position)`. With $W$ workers and $T$ tasks, this costs $O(T \cdot W)$ time when a skill check takes constant time. The single key holds all four rules, so this version is short and easy to trust. I would write it first in an interview, and it is enough for small inputs. `_State.choose` in `solution.py` is this scan, and the variants use it.
 
-**Optimal approach:** Keep one min-heap of `(load, input position)` for each distinct set of needed skills. The heap holds only workers who have those skills, so the top of the heap answers Part 2 directly.
+**Optimal approach:** Each worker has exactly one specialty. So I keep one min-heap of `(workload, list position)` per specialty, and each worker sits in exactly one heap. A task looks at the heaps of its required specialties and takes the smallest top.
 
-One worker can sit in many heaps, and updating all of them after each task would be slow. The key insight is that loads only grow. A stored load can therefore be too small, but it is never too large. When an entry reaches the top, compare it with the real load:
+The key insight is that workloads only grow. A stored workload can therefore be too small, but it is never too large. When an entry reaches the top, compare it with the real state:
 
-- If the worker is full, drop the entry for good, because a full worker stays full.
-- If the stored load is old, replace it with the real load and look at the new top.
-- If the stored load is current, this worker is the right one. Every other entry stores a pair that is at least as large, and its real pair is at least as large as the stored one.
+- If the worker is offline, drop the entry for good, because nobody comes back.
+- If the stored workload is old, replace it with the real one and look at the new top.
+- If it is current, this worker is the least busy one in the heap. Every other entry stores a pair that is at least as large, and its real pair is at least as large as the stored one.
 
-Affinity needs one more map, from an account to the workers who handled it. A scan of the group finds the least busy member with the skills and with room. A full worker stays full, so the scan also removes full workers from the group for good. The Complexity section shows why the group then stays small. If the group has no such member, use the top of the heap.
+History needs one more map, from an account to its last worker for each specialty. One worker per specialty is enough. Suppose alice does billing, knows acme and is online. Then every acme task that bob could take through his billing specialty also fits alice, and her history puts her first. Another billing worker gets an acme task only after she is offline. So the map never has to hold two online workers with one specialty.
 
-**Why it is optimal:** Part 1 has a lower bound that the heap meets. Take $W$ idle workers and $2W$ tasks. The first $W$ tasks have any distinct efforts $e_1, \dots, e_W$, and they go to the workers in input order. The next $W$ tasks all have one effort larger than every $e_i$. Each of them goes to the smallest load that has not been used in this second round, so the answers list the workers in sorted order of $e_i$. A program that learns about efforts only through comparisons and sums needs $\Omega(W \log W)$ comparisons to sort in the worst case. The heap uses $O(W \log W)$ on this input.
+The loop for each task has four steps:
 
-This argument covers Part 1 only. It assumes the comparison model, and small whole-number efforts could allow faster methods. I do not claim that Parts 2 to 4 are optimal, because many different skill sets make the matching itself expensive.
+1. Apply the offline events of the task index before this one.
+2. Look up the workers who know the account in the map, one for each required specialty, and keep those who are online.
+3. If there are none, take the current top of each required heap.
+4. If there are candidates, choose the smallest `(workload, list position)`, and update the workload and the map.
 
-**Complexity:** Let $K$ be the number of distinct needed skill sets and $H$ the largest number of workers with room who know one account.
+Step 1 sits at the top of the loop on purpose. Code at the bottom of the loop body is never reached when a skipped task runs `continue`, and the worker would then stay online forever.
+
+**Why it is optimal:** Step 1 of the problem has a lower bound that the heap meets. Take $W$ idle workers and $2W$ tasks. The first $W$ tasks have any distinct durations $e_1, \dots, e_W$ above 0, and they go to the workers in list order. The next $W$ tasks all have one duration larger than every $e_i$. Each of them goes to the smallest workload that has not been used in this second round, so the answers list the workers in sorted order of $e_i$. A program that learns about durations only through comparisons and sums needs $\Omega(W \log W)$ comparisons to sort in the worst case. The heap uses $O(W \log W)$ on this input.
+
+This argument assumes the comparison model, and small whole-number durations could allow faster methods. For Steps 2 to 4, I only claim that the program must read its whole input, which is the $O(W + T + A + E)$ part of the cost below.
+
+**Complexity:** Let $A$ be the total length of all `requiredSpecialties` lists and $E$ the number of events. A name is treated as a constant amount of text, and dictionary operations take expected constant time.
 
 | Work | Time |
 |---|---|
-| Build all heaps | $O(K \cdot W \cdot s)$ |
-| Part 1 | $O(W + T \log W)$ |
-| Parts 2 to 4, refreshing old entries | $O(K \cdot T \log W)$ in the worst case |
-| Parts 2 to 4, dropping full workers | $O(K \cdot W \log W)$ |
-| Affinity scan | $O(T \cdot H \cdot s)$ |
+| Read the input and build the heaps | $O(W + T + A + E)$ |
+| Look up history and heap tops | $O(A)$, plus one step per specialty for each task without a skill list |
+| Refresh old entries | $O(T \log W)$, because each refresh pays for one change of a workload |
+| Drop offline workers | $O(W \log W)$, because each worker is dropped at most once |
 
-The third row holds because each entry is refreshed at most once per load change of its worker, and there are at most $T$ load changes for each of the $K$ heaps. A single task also refreshes each entry of its heap at most once. When $K$ is close to $T$, the heaps do not help and the plain scan is the better choice.
-
-In Parts 3 and 4, $H$ is at most $K$. A new worker joins an account's group only when no member with room has the needed skills. The group therefore gains at most one member with room for each needed skill set. Each full member is removed once, which adds $O(T)$ in total. In Variant 1 the gap can bring in more workers, so $H$ can reach $W$ there. The space is $O(K \cdot W + T)$.
-
-When every effort is 1 and all workers are equal, Part 1 is a simple rotation through the list. The answer for task $i$, counted from 0, is worker $i \bmod W$. The heap starts to matter when efforts, skills or limits make the loads uneven.
+The total for tasks with skill lists is $O(T + A + E + (T + W) \log W)$ time and $O(W + T + A + E)$ space. In Step 1 there is only one heap, so the time is $O(W + T \log W)$.
 
 **Variants:**
 
-1. **Limited affinity:** The top of the heap already gives the smallest load among the workers who can take the task. Add `max_gap` to it, and ignore account workers above that sum. A gap of 0 turns affinity into a tie rule, and a very large gap gives Part 4.
-2. **Shifts:** An entry cannot be dropped when its worker is off shift, because the worker may come back. The code uses the scan, which costs $O(W \cdot s)$ per task and accepts minutes in any order. When minutes are sorted, two event queues for shift starts and shift ends can add and remove workers from the heaps.
-3. **Live desk:** Loads can now fall, so a stored load can be too large and the argument above breaks. The code uses the scan again. Follow-up 5 gives the faster structure.
+1. **Workers come back:** The entry of an offline worker cannot be dropped for good, and two online workers with one specialty can now know the same account. The code uses the scan, which costs $O(T \cdot W)$ time. For speed, push a fresh entry when a worker returns, and keep a set of workers per account and specialty.
+2. **Limited affinity:** Find the smallest workload among the workers who can take the task and add `max_gap` to it. Ignore the history of workers above that sum. A gap of 0 turns history into a tie rule, and a very large gap gives Step 4 back.
+3. **Every skill and task limits:** One heap per specialty does not answer "has both skills". A heap for each distinct set of required skills does, and the same refresh at the top works, because workloads still only grow. That helps when few distinct sets appear among the tasks. The code uses the scan, with a subset test and a count check.
+4. **Live desk:** Workloads can now fall, so a stored workload can be too large and the argument above breaks. The code uses the scan. Follow-up 6 gives the faster structure.
 
 **Follow-ups:**
 
-1. **Nobody can take the task:** Put it in a waiting queue for its skill set. When a task finishes or a worker comes back, offer that worker the oldest waiting task that fits. Raise an alert when no worker at all has the skills, because waiting cannot solve that case.
-2. **One large account:** The first worker gets all of its tasks until the limit stops it, while others stay idle. Variant 1 limits the difference in load. A named team for the account is another choice, because then several people know the customer.
-3. **Finishing early:** The rule is greedy and does not always give the earliest finish. With two workers and efforts 1, 1, 2 in that order, the loads become 3 and 1, while 2 and 2 is possible. Graham's result says that this greedy rule for $m$ equal workers stays within a factor of $2 - 1/m$ of the best possible largest load. That bound covers Part 1 only. Sorting the tasks by falling effort improves the bound, but live tasks arrive one at a time.
-4. **Several dispatchers:** Reading the count and then writing the assignment is a race. Let the database do both in one step, with an update that adds 1 to the count only while the count is below the limit. If no row changes, choose again. Another way is to give each skill group one owner, but a worker with skills in two groups still needs the shared check. A unique task id makes a retry safe.
-5. **A large live team:** Give each worker a version number that rises with each change of load or state. Push a new `(load, position, version)` entry into every heap of that worker, and skip entries with an old version. A change then costs $O(\log W)$ per heap, plus the later removal of the old entry. A balanced tree per skill set does the same without old entries. If exact balance is not needed, sample a few qualified workers and take the least busy one.
-6. **Restart:** The stored assignments are the truth. Open tasks give the loads and the counts, and all past tasks give the account history. A snapshot with a log of later events makes the start faster.
-7. **Hidden tests:** I would keep the scan as a reference and compare it with the heap version on small random inputs. Few workers, small efforts and few accounts produce many ties, and most mistakes show up there.
+1. **Why one heap no longer fits:** In Step 1, the top of the heap is always the answer, and that same worker is the only one whose workload changes. Each later rule breaks one of these facts. With skills, the top may not qualify, and popping workers until one fits can cost $O(W \log W)$ for a single task. With history, the chosen worker can sit anywhere in the heap, so removing the top would take out the wrong person. With offline events, the top may be a worker who is gone. I would name these three reasons, offer the scan as the simple answer, and then give the heaps per specialty with refresh at the top.
+2. **Nobody can take the task:** The statement says to skip it. In a real system I would put it in a waiting queue for its specialties. When a worker comes online, offer that worker the oldest waiting task that fits. Raise an alert when no worker at all has the specialty, because waiting cannot solve that case.
+3. **One large account:** The first worker gets all of its tasks while others stay idle. Variant 2 limits the difference in workload. A named team for the account is another choice, because then several people know the customer.
+4. **Finishing early:** The rule is greedy and does not always give the earliest finish. With two workers and durations 1, 1, 2 in that order, the workloads become 3 and 1, while 2 and 2 is possible. Graham's result says that this greedy rule for $m$ equal workers stays within a factor of $2 - 1/m$ of the best possible largest workload. That bound covers Step 1 only. Sorting the tasks by falling duration improves the bound, but live tasks arrive one at a time.
+5. **Several dispatchers:** Reading the workload and then writing the assignment is a race. Let the database do both in one step, with an update that succeeds only when the worker's version has not changed. If no row changes, choose again. Another way is to give each specialty one owner, which works well here because each worker has one specialty. A unique task id makes a retry safe.
+6. **A large live team:** Give each worker a version number that rises with each change of workload or state. Push a new `(workload, position, version)` entry into the heap of that worker, and skip entries with an old version. A change then costs $O(\log W)$, plus the later removal of the old entry. A balanced tree per specialty does the same without old entries. If exact balance is not needed, sample a few qualified workers and take the least busy one.
+7. **Restart:** The stored assignments are the truth. Their durations give the workloads, and their accounts give the history. A snapshot with a log of later events makes the start faster.
+8. **Tests:** I replay the example of each step first. Then I test an event after a skipped task, everyone offline midway, empty lists, one worker, a duration of 0, a repeated skill, many ties, and a worker who knows the account but lacks the skill. With time left, I keep the scan as a reference and compare it with the heaps on small random inputs.
 
 **Pitfalls:**
 
-- Updating only the heap that was used leaves old loads in the other heaps. The check at the top must compare with the real load.
-- A worker who gets a task through affinity may not be at the top of the heap. Popping the top at that moment removes the wrong worker.
-- Affinity must be checked after skills and limits. A full worker who knows the account cannot take the task.
-- A task that gets `None` must not create account history.
-- Leaving full workers in the account group makes every later task of a large account scan them again.
+- Requiring every listed specialty gives no worker at all for `task3` in Example 2, because each worker has only one.
+- Applying offline events at the end of the loop body misses the events of skipped tasks. This is the most likely bug in Step 4.
+- Comparing `index` with `afterTaskIndex` in the wrong place removes the worker one task too early. Alice still gets `tasks[2]` in Example 4.
+- History must be checked after the skill and the status. An offline worker who knows the account cannot take the task.
+- Going offline must not delete the history, because the statement asks to keep it.
+- A skipped task must not appear in the output with a worker of `None`, and it must not create history.
+- Collecting qualified workers in a set loses the list order. The key must hold the list position, or ties become random.
+- Comparing `(workload, name)` changes the tie rule from list order to alphabetical order.
+- After a history match, the chosen worker may not be at the top of the heap. Popping the top at that moment removes the wrong worker.
 - An empty account is not an account. Without this rule, all tasks with unknown accounts go to one worker.
-- Comparing `(load, name)` changes the tie rule from input order to alphabetical order.
-- A plain string of skills would silently become a set of letters in Python, so the code rejects it.
 
 **How to say it in the interview:**
 
-1. "I will confirm four rules first: what busy means, how ties break, whether affinity beats load, and what happens when nobody qualifies."
-2. "I will start with one scan and one sort key. Each new part then changes the filter or the key, so I always have a working version."
-3. "I will run a small example by hand after each part, because each part builds on the one before it."
-4. "The scan costs $O(W)$ per task. If that is too slow, I keep one heap per needed skill set."
-5. "Loads only grow here, so an old heap entry is a lower bound, and I refresh it only when it reaches the top."
-6. "If tasks can finish, that argument breaks. I would then use version numbers in the heap entries."
+1. "I will confirm three rules first: one matching specialty is enough, history beats workload, and a task that nobody can take is skipped."
+2. "I will start with one scan and one sort key. Each new step then changes the filter or the key, so I always have a working version."
+3. "I will replay the example of each step before I go on, because each step builds on the one before it."
+4. "I apply the offline events at the top of the loop, so a skipped task cannot hide them."
+5. "The scan costs $O(W)$ per task. One heap is not enough after Step 1, because the best worker may lack the skill, be offline, or come from the history."
+6. "Each worker has one specialty, so I can keep one heap per specialty. Workloads only grow, so an old entry is a lower bound, and I refresh it only when it reaches the top."

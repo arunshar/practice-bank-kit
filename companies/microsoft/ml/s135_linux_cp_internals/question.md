@@ -55,7 +55,7 @@ The report shows no variants. The same question appears once in the trend guide,
 
 3. When do you call `lstat`, and when do you call `stat`?
 4. How do you prove that two different paths name the same file?
-5. Why should the temporary file live in the destination folder and start with tight permissions?
+5. If your tool creates any extra file, where should it live and which permissions should it start with?
 6. What does `fsync` guarantee, and when is it worth the cost?
 7. How do `openat`, `fdopendir` and `readdir` reduce races on paths during a recursive copy?
 8. What should the tool do with devices, pipes and sockets?
@@ -66,7 +66,7 @@ The report shows no variants. The same question appears once in the trend guide,
 1. **Unknown follow-ups:** The report names only the areas. The C++ and OS questions in `answer.md` are practice questions chosen for this bank.
 2. **Status of the seven areas:** They come from the write-up in the source, and the candidate's own summary is shorter. Treat them as the expected coverage and not as confirmed questions.
 3. **Scope of the code:** The sample copies one regular file to a file or into a directory. Recursion is explained with a sketch, because a 45 to 60 minute spoken round leaves no time for all options.
-4. **Overwrite behavior:** The sample writes a temporary file and renames it over the target. GNU `cp` overwrites an existing target in place by default. The answer says so out loud, because the two choices differ for hard links, ownership and symbolic links at the target.
+4. **Overwrite behavior:** GNU `cp` overwrites an existing target in place by default. The sample code may behave differently, and the answer explains any difference.
 5. **Default metadata:** The sample copies the nine permission bits only. It treats the owner, timestamps, ACLs and extended attributes as options, in the way that `cp -p` and `cp -a` do.
 6. **Symbolic links:** A plain copy follows a link at the source. A recursive copy keeps links as links, which matches GNU `cp -R`.
 7. **Durability:** The sample calls `fsync` on the file and on the folder. GNU `cp` does not do this by default, so it should be an option in a general tool.

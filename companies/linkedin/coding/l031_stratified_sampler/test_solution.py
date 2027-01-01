@@ -14,8 +14,12 @@ from solution import (
     correction_weights,
     draw_each_once,
     load_buckets,
+    pick_from_shards,
     pick_from_stream,
     row_weights,
+    stratified_sample,
+    summarize_shard,
+    uniform_sample,
 )
 
 BAD_BUCKETS = [
@@ -60,6 +64,69 @@ class SamplingTestCase(unittest.TestCase):
             p = float(p)
             slack = 6 * math.sqrt(n * p * (1 - p)) + 1e-6
             self.assertLessEqual(abs(counts[item] - n * p), slack, f"{item}: {counts[item]} of {n}")
+
+
+class StratifiedSampleTest(SamplingTestCase):
+    def test_source_shape(self):
+        training = {"cat": ["c1", "c2", "c3", "c4"], "dog": ["d1"], "fox": ["f1", "f2"]}
+        rng = random.Random(30)
+        draws = [stratified_sample(training, rng) for _ in range(30_000)]
+        self.assert_matches(draws, exact_probabilities(training))
+        self.assert_matches([label for label, _ in draws],
+                            {label: Fraction(1, 3) for label in training})
+
+    def test_example_imbalanced(self):
+        training = {"cat": ["c1", "c2", "c3", "c4"], "dog": ["d1"]}
+        rng = random.Random(31)
+        expected = {("cat", f"c{i}"): Fraction(1, 8) for i in range(1, 5)}
+        expected[("dog", "d1")] = Fraction(1, 2)
+        self.assert_matches([stratified_sample(training, rng) for _ in range(20_000)], expected)
+        flat = {("cat", f"c{i}"): Fraction(1, 5) for i in range(1, 5)}
+        flat[("dog", "d1")] = Fraction(1, 5)
+        self.assert_matches([uniform_sample(training, rng) for _ in range(20_000)], flat)
+
+    def test_empty_classes_are_skipped(self):
+        training = {"p": [], "a": [1, 2], "b": [], "c": (3,), "q": []}
+        rng = random.Random(32)
+        for function, c_share in ((stratified_sample, Fraction(1, 2)), (uniform_sample, Fraction(1, 3))):
+            with self.subTest(function=function.__name__):
+                rest = (1 - c_share) / 2
+                self.assert_matches([function(training, rng) for _ in range(15_000)],
+                                    {("a", 1): rest, ("a", 2): rest, ("c", 3): c_share})
+
+    def test_one_example_against_a_huge_class(self):
+        training = {"big": list(range(5_000)), "tiny": ["t"]}
+        rng = random.Random(39)
+        tiny = [sum(function(training, rng)[0] == "tiny" for _ in range(10_000))
+                for function in (stratified_sample, uniform_sample)]
+        self.assertLess(abs(tiny[0] - 5_000), 300)  # six standard deviations
+        self.assertLess(tiny[1], 20)                # the mean is 2
+
+    def test_single_example_works_without_a_seed(self):
+        example = {"id": 7}
+        for function in (stratified_sample, uniform_sample):
+            label, drawn = function({"only": [example]})
+            self.assertEqual(label, "only")
+            self.assertIs(drawn, example)
+
+    def test_same_seed_same_result_and_input_unchanged(self):
+        training = {"a": list(range(50)), "b": list(range(50))}
+        for function in (stratified_sample, uniform_sample):
+            runs = [[function(training, rng) for _ in range(20)]
+                    for rng in (random.Random(33), random.Random(33))]
+            self.assertEqual(runs[0], runs[1])
+        self.assertEqual(training, {"a": list(range(50)), "b": list(range(50))})
+
+    def test_random_buckets_against_brute_force(self):
+        rng = random.Random(34)
+        for case in range(25):
+            training = random_buckets(rng)
+            pairs = [(label, x) for label, rows in training.items() for x in rows]
+            with self.subTest(case=case, training=training):
+                self.assert_matches([stratified_sample(training, rng) for _ in range(3_000)],
+                                    exact_probabilities(training))
+                self.assert_matches([uniform_sample(training, rng) for _ in range(3_000)],
+                                    {pair: Fraction(1, len(pairs)) for pair in pairs})
 
 
 class LoadBucketsTest(unittest.TestCase):
@@ -193,6 +260,8 @@ class ClassBalancedSamplerTest(SamplingTestCase):
 class BadBucketsTest(unittest.TestCase):
     def test_every_function_rejects_bad_buckets(self):
         functions = {
+            "stratified_sample": stratified_sample,
+            "uniform_sample": uniform_sample,
             "ClassBalancedSampler": ClassBalancedSampler,
             "balanced_batch": lambda b: balanced_batch(b, 2),
             "NoRepeatSampler": NoRepeatSampler,
@@ -377,6 +446,58 @@ class StreamTest(SamplingTestCase):
         for records in ([], [("a",)], [("a", 1, 2)], ["ab"], [(1, "x")], [("a", 1), None]):
             with self.subTest(records=records), self.assertRaises(ValueError):
                 pick_from_stream(records)
+
+
+class ShardTest(SamplingTestCase):
+    def test_summary(self):
+        summary = summarize_shard([("a", 1), ("b", 5), ("a", 1)], random.Random(35))
+        self.assertEqual(summary, {"a": (2, 1), "b": (1, 5)})
+        self.assertEqual(summarize_shard([]), {})
+        for records in ([("a",)], ["ab"], [(1, "x")], [("a", 1), None]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                summarize_shard(records)
+
+    def test_held_example_is_uniform(self):
+        rng = random.Random(36)
+        draws = [summarize_shard([("a", i) for i in range(4)], rng)["a"] for _ in range(12_000)]
+        self.assert_matches(draws, {(4, i): Fraction(1, 4) for i in range(4)})
+
+    def test_shard_sizes_do_not_bias_the_result(self):
+        # Example: one cat in the first shard, nine in the second, and a dog in the third.
+        shards = [[("cat", 0)], [("cat", i) for i in range(1, 10)], [("dog", 10)], []]
+        rng = random.Random(37)
+        draws = [pick_from_shards([summarize_shard(s, rng) for s in shards], rng)
+                 for _ in range(20_000)]
+        expected = {("cat", i): Fraction(1, 20) for i in range(10)}
+        expected[("dog", 10)] = Fraction(1, 2)
+        self.assert_matches(draws, expected)
+
+    def test_random_splits_against_brute_force(self):
+        rng = random.Random(38)
+        for case in range(12):
+            buckets = random_buckets(rng, max_classes=3, max_size=5)
+            shards = [[] for _ in range(rng.randint(1, 4))]
+            for label, rows in buckets.items():
+                for x in rows:
+                    rng.choice(shards).append((label, x))
+            with self.subTest(case=case, shards=shards):
+                draws = [pick_from_shards((summarize_shard(s, rng) for s in shards), rng)
+                         for _ in range(4_000)]
+                self.assert_matches(draws, exact_probabilities(buckets))
+
+    def test_lonely_record_does_not_win_half_of_its_class(self):
+        # A uniform choice between the two shards would return -1 in half of the draws.
+        rng = random.Random(40)
+        large, small = [("cat", i) for i in range(200)], [("cat", -1)]
+        hits = sum(pick_from_shards([summarize_shard(s, rng) for s in (small, large)], rng)[1] == -1
+                   for _ in range(4_000))
+        self.assertLess(hits, 50)  # the mean is about 20
+        self.assertGreater(hits, 0)
+
+    def test_nothing_to_draw(self):
+        for summaries in ([], [{}], [{}, {}]):
+            with self.subTest(summaries=summaries), self.assertRaises(ValueError):
+                pick_from_shards(summaries)
 
 
 class CorrectionWeightsTest(unittest.TestCase):

@@ -80,9 +80,9 @@ The source page raises these subjects. The wording and the numbering are ours.
 
 ## Assumptions
 
-- **Exactly once:** Transport is at-least-once. Unique keys remove duplicates, so each message is stored once and shown once.
+- **Exactly once:** The meaning of this phrase is part of the task, so state your own definition and defend it.
 - **Success:** The sender sees "sent" after the message is committed on two machines in different zones. It does not wait for the recipient.
-- **Order:** Each conversation has a server-assigned sequence number without gaps.
+- **Order:** State which order you promise and which part of the system assigns it.
 - **One device:** A user has one live connection. A new connection replaces the old one, and browser tabs share one socket.
 - **Content:** Messages are text of at most 4 KB. Media, search, typing indicators and end-to-end encryption are out of scope.
 - **Receipts:** The server stores the last read position for unread counts. Delivered and read marks for the sender are an extension.

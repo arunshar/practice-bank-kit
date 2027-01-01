@@ -151,8 +151,11 @@ I do not put the transfer in a delay queue at creation. Many queues limit the de
 BEGIN;
 SELECT * FROM scheduled_transfer
  WHERE transfer_id = :t FOR UPDATE;
--- Stop with ROLLBACK unless status = 'SCHEDULED', execute_at <= now(),
--- expires_at > now() and the stored risk decision is fresh and positive.
+-- Stop with ROLLBACK unless status = 'SCHEDULED' and execute_at <= now().
+-- If expires_at <= now(), set status = 'EXPIRED', insert an event, COMMIT.
+-- If the risk service denied it, set status = 'FAILED' with a reason,
+-- insert an event, COMMIT.
+-- Stop with ROLLBACK if there is no fresh approval. A later scan tries again.
 
 SELECT available, status FROM account_balance
  WHERE account_id = :sender FOR UPDATE;

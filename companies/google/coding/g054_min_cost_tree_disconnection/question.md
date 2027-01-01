@@ -24,7 +24,7 @@ The first two rows are illustrative examples written for this entry. The third r
 
 ## Variants
 
-1. **General (n-ary) tree:** Each node may have any number of children. The same idea applies with a sum over all children.
+1. **General (n-ary) tree:** Each node may have any number of children.
 2. **Return the cut set:** Return the list of edges to delete as well as the total cost.
 3. **Negative weights allowed:** This is the main follow-up, described below.
 
@@ -44,4 +44,4 @@ The first two rows are illustrative examples written for this entry. The third r
 - A single node is both root and leaf, so it can never be separated from itself. The code returns `math.inf` in this case and the caller must check for it. Raising an error is an equally fair choice if the interviewer prefers it.
 - In the non-negative version every weight is at least 0. The code does not reject negative weights there, but its answer is only guaranteed for non-negative input.
 - Python integers do not overflow. The stated bound keeps the answer inside a signed 32-bit integer, because the answer never exceeds the total weight. In Java or C++ a 64-bit sum is still the safer choice, and infinity should be a sentinel such as `Long.MAX_VALUE` that is never added to. The large-weight test in the bank goes past the 32-bit bound on purpose to check this.
-- Edge weights live on the child, as `left_w` and `right_w` fields of the parent node. This matches a hand-written node class in a phone screen.
+- Edge weights are stored on the parent node, in its `left_w` and `right_w` fields. This matches a hand-written node class in a phone screen.

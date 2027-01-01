@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Per-workspace isolated hybrid retrieval with permission filters inside the search plus a final registry check, then reranking and a cited LLM answer; fine-tuning is only for style, and generation dominates cost (about 167 replicas at an assumed 500 turns per second)."
+  "one_line": "Per-workspace hybrid retrieval with permission filters inside the search, a pointwise cross-encoder on 50 candidates plus a diversity rule (listwise only for the top 10 of hard questions), then a cited answer with an 800-token history budget; generation dominates cost (about 167 replicas at an assumed 500 turns per second)."
 }

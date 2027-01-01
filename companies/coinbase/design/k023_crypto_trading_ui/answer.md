@@ -358,7 +358,7 @@ We collect these numbers from real browsers, split by version, device, region an
 - **Speed:** We track load time, input delay, layout shift and long tasks.
 - **Data:** We track the age of the displayed price, sequence gaps per hour and reconnects. We estimate the clock offset from heartbeats, because the user's clock may be wrong.
 - **Orders:** We track accepted, rejected and `unknown` orders, plus the time from click to true status.
-- **Alerts:** We page someone when the `unknown` rate passes 0.1% for 5 minutes, when price age at p95 passes 1 second, or when accepted orders fall far below the usual level for that hour.
+- **Alerts:** We page someone when the `unknown` rate passes 0.1% for 5 minutes, when price age at p95 passes 1 second, or when accepted orders fall far below the usual level for that hour. We also measure the delay from `published_at` to the screen, corrected for the clock offset, and we page someone when its p95 stays above the 300 ms target for 5 minutes.
 
 **Follow-ups:**
 

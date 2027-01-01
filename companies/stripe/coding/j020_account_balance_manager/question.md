@@ -1,101 +1,133 @@
 # j020: Account balance manager
 
-**Kind:** coding | **Topic:** arrays, hashing and prefix sums | **Difficulty:** easy | **Roles:** SWE | **Level:** untagged | **Round:** onsite coding, time limit not shown | **Reported:** month not shown, counted in the Q1 2026 trend report | **Mentions:** 3
+**Kind:** coding | **Topic:** arrays, hashing and prefix sums | **Difficulty:** easy | **Roles:** SWE | **Level:** untagged | **Round:** online assessment | **Reported:** May 2026 | **Mentions:** 3
 
-**Source:** a reported Stripe interview (Q1 2026). Only a short listing summary was available. It names the three steps, and its last sentence is cut off in the middle of Step 3. The trend report adds the keywords timestamp, rejection and balance reconciliation. The signatures, exact rules, examples, limits, variants and follow-ups below are mine.
+**Source:** a reported Stripe interview (May 2026). The full statement was available, and the three steps, the function names and Examples 1 to 3 come from it. The page labels the question as a single report. The count of 3 comes from a Q1 2026 trend report, which groups account balance and bank transaction questions and adds the keywords timestamp, rejection and balance reconciliation. The variants and their examples are mine.
 
 ## Problem
 
-A payment platform keeps a balance for each account. You receive a list of transactions and must handle them in the order given. Each one is a `Transaction(account_id, amount)`. A positive amount is a deposit, and a negative amount is a withdrawal. Amounts are whole numbers of cents, and every account starts at 0.
+A payment platform keeps a balance for each account. You receive an ordered list of transactions. Each transaction is a dictionary with two keys:
 
-The problem grows in three steps.
+- `account_id` is the name of the account.
+- `amount` is the money that moves. A positive amount is a deposit, and a negative amount is a withdrawal.
 
-**Step 1:** Write `final_balances(transactions) -> dict[str, int]`. Return the final balance of every account that appears in the list. Nothing is refused in this step, so a balance may be negative.
+Every account starts at 0. Handle the transactions in the order given. The problem grows in three steps.
 
-**Step 2:** Write `balances_without_overdraft(transactions) -> CheckedResult`. Reject a withdrawal when it would take its account below 0. A rejected withdrawal changes nothing, and the run continues with the next transaction. The result has two fields:
+**Step 1:** Write `get_account_balances(transactions)`. Add up the amounts of each account, and return a dictionary from account to total. The dictionary holds only the accounts whose total is greater than 0. Nothing is refused in this step.
 
-- `balances` is the final balance of every account that appears in the list.
-- `rejected` lists the 0-based positions of the rejected transactions, in increasing order.
+**Step 2:** Write `process_transactions(transactions)`. Reject a transaction when it would take its account below 0. A rejected transaction changes nothing, and the run continues with the next one. A deposit is never rejected. Return a pair:
 
-**Step 3:** Write `balances_with_platform(transactions, platform_id) -> CoveredResult`. One account belongs to the platform, and it can help the others.
+- The first item is the dictionary of final balances. An account with a balance of 0 stays in it.
+- The second item is the list of rejected transactions, as the original dictionaries, in input order.
 
-- When a withdrawal is larger than its account's balance, the missing part is the shortfall. The platform account pays exactly the shortfall, and the withdrawing account ends at 0.
-- When the platform account holds less than the shortfall, the whole withdrawal is rejected and nothing changes.
-- The platform account's own transactions are in the same list. Nobody covers the platform, so its own withdrawal is rejected when it would take the platform below 0.
+**Step 3:** Write `process_with_coverage(transactions, platform_account_id)`. One account belongs to the platform, and it now helps the other accounts.
 
-The result has `balances` and `rejected` as in Step 2, plus `covered`. The `covered` field maps each helped account to the total amount that the platform paid for it. In this step a later deposit does not pay the platform back.
+- No transaction is rejected in this step.
+- When a transaction would take a user's account below 0, the platform account pays the missing part. The user's account then holds exactly 0.
+- The platform account may have its own transactions in the same list. They change its balance as in any other account, and nobody covers the platform.
+- Treat the platform's money as unlimited here.
+
+Return one number, the total amount that the platform paid for other accounts.
 
 ## Examples
 
-The source shows no examples. All of these are mine, and they follow the choices in the Assumptions section.
+Examples 1 to 3 come from the source. Example 4 is mine.
 
-**Example 1:** Step 1 and Step 2 on the same list.
+**Example 1:** Step 1.
 
-| Position | Account | Amount | `ana` or `bo` after it in Step 1 | After it in Step 2 |
-|---|---|---|---|---|
-| 0 | ana | 100 | 100 | 100 |
-| 1 | bo | 50 | 50 | 50 |
-| 2 | ana | -130 | -30 | 100, rejected |
-| 3 | bo | -50 | 0 | 0 |
-| 4 | ana | -100 | -130 | 0 |
+```python
+transactions = [
+    {"account_id": "account_A", "amount": 100},
+    {"account_id": "account_B", "amount": 50},
+    {"account_id": "account_A", "amount": -30},
+    {"account_id": "account_C", "amount": 200},
+    {"account_id": "account_B", "amount": -50},
+]
+get_account_balances(transactions) == {"account_A": 70, "account_C": 200}
+```
 
-Step 1 returns `{"ana": -130, "bo": 0}`. Step 2 returns the balances `{"ana": 0, "bo": 0}` and the rejected list `[2]`.
+`account_B` ends at 0, so it is left out.
 
-**Example 2:** Step 3 with `platform_id = "plat"`.
+**Example 2:** Step 2.
 
-| Position | Account | Amount | Result | `plat` | `ana` | `bo` |
-|---|---|---|---|---|---|---|
-| 0 | plat | 100 | accepted | 100 | 0 | 0 |
-| 1 | ana | 30 | accepted | 100 | 30 | 0 |
-| 2 | ana | -80 | the platform pays 50 | 50 | 0 | 0 |
-| 3 | bo | -60 | rejected, because the platform holds only 50 | 50 | 0 | 0 |
-| 4 | bo | -50 | the platform pays 50 | 0 | 0 | 0 |
-| 5 | ana | 20 | accepted, with no payback | 0 | 20 | 0 |
-| 6 | plat | -1 | rejected | 0 | 20 | 0 |
+```python
+transactions = [
+    {"account_id": "account_A", "amount": 100},
+    {"account_id": "account_A", "amount": -150},
+    {"account_id": "account_B", "amount": 50},
+    {"account_id": "account_A", "amount": -80},
+    {"account_id": "account_B", "amount": -100},
+]
+process_transactions(transactions) == (
+    {"account_A": 20, "account_B": 50},
+    [
+        {"account_id": "account_A", "amount": -150},
+        {"account_id": "account_B", "amount": -100},
+    ],
+)
+```
 
-The result is `balances = {"plat": 0, "ana": 20, "bo": 0}`, `rejected = [3, 6]` and `covered = {"ana": 50, "bo": 50}`.
+**Example 3:** Step 3 with `platform_account_id = "platform"`. The result is 130.
 
-**Example 3:** An empty list. Steps 1 and 2 return empty balances. Step 3 returns `{"plat": 0}` with nothing rejected and nothing covered.
+| Account | Amount | The platform pays | User balance after it | Platform balance | Total paid |
+|---|---|---|---|---|---|
+| platform | 1000 | 0 | | 1000 | 0 |
+| account_A | 100 | 0 | 100 | 1000 | 0 |
+| account_A | -150 | 50 | 0 | 950 | 50 |
+| account_B | 50 | 0 | 50 | 950 | 50 |
+| account_B | -100 | 50 | 0 | 900 | 100 |
+| account_A | -30 | 30 | 0 | 870 | 130 |
+
+**Example 4:** An empty list. Step 1 returns `{}`, Step 2 returns `({}, [])`, and Step 3 returns 0.
 
 ## Constraints
 
 The source states no limits. I chose these:
 
 - The list has 0 to $10^5$ transactions.
-- Each amount is an integer from $-10^{12}$ to $10^{12}$.
+- Each amount is an integer number of cents from $-10^{12}$ to $10^{12}$. The code does not check this range.
 - An account id is a string with at least one visible character.
-- A bad id or a bad amount raises `ValueError`.
+
+## Practice cases
+
+The source suggests that you write all three steps from an empty file in 25 minutes. It also suggests three test cases:
+
+1. An account makes a withdrawal before any deposit.
+2. A withdrawal takes an account to exactly 0.
+3. The platform account goes below 0 in Step 3. State what you assume before you code this case.
 
 ## Variants
 
-The source shows no variants. These are mine. The first one follows the cut-off Step 3 rule, and the third one follows the timestamp keyword.
+The source shows no variants. These four are the bank's own practice. An earlier edition of this entry had only a short summary of the task, and variants 2 and 3 keep the Step 3 rule that it guessed.
 
-1. **Later deposits pay the platform back:** Write `balances_with_repayment(transactions, platform_id) -> RepaidResult`. The rules match Step 3 with one addition. A deposit to an account that owes the platform first pays that debt, and only the rest stays in the account. The result has `balances`, `rejected` and `owed`, which maps each account to its unpaid debt at the end. Accounts that owe nothing are left out of `owed`. For the list plat +10, ana -10, ana +10, bo -10, ana -10, the last withdrawal is rejected here and `owed` is `{"bo": 10}`. Step 3 rejects position 3 of the same list, and accepts position 4.
-2. **Smallest platform reserve:** Write `minimum_reserve(transactions, platform_id) -> int`. Return the smallest starting balance of the platform account for which Step 3 rejects nothing. For the list in Example 2 the answer is 61.
-3. **Text rows with timestamps, in any order:** Write `parse_timed_transactions(text)` and `order_by_time(rows)`. The text has the header `timestamp,account_id,amount` and one row per line. The first function returns `TimedTransaction(timestamp, account_id, amount)` rows in text order. The second returns plain `Transaction` rows by increasing timestamp, ready for any step above.
+1. **Smallest platform reserve:** Write `minimum_reserve(transactions, platform_account_id) -> int`. Return the smallest starting balance of the platform account for which it never goes below 0 under the Step 3 rules. For the list in Example 3 the answer is 0. Without its first row the answer is 130.
+2. **The platform can run out:** Write `process_with_limited_platform(transactions, platform_account_id) -> LimitedResult`. When the platform holds less than the shortfall, the whole withdrawal is rejected and nothing changes. The platform's own withdrawal is rejected when it would take the platform below 0. The result has `balances`, `rejected` and `covered`, and `covered` maps each helped account to the total paid for it. Here `balances` lists every account in the list and the platform account. The list plat +100, ana +30, ana -80, bo -60, bo -50, ana +20, plat -1 gives the balances plat 0, ana 20 and bo 0. It rejects bo -60 and plat -1, and it covers 50 for ana and 50 for bo.
+3. **Later deposits pay the platform back:** Write `process_with_repayment(transactions, platform_account_id) -> RepaidResult`. The rules match variant 2 with one addition. A deposit to an account that owes the platform first pays that debt, and only the rest stays in the account. The result has `balances`, `rejected` and `owed`, which maps each account to its unpaid debt at the end. Accounts that owe nothing are left out of `owed`. For the list plat +10, ana -10, ana +10, bo -10, ana -10, the last withdrawal is rejected here and `owed` is `{"bo": 10}`. Variant 2 rejects bo -10 from the same list and accepts the last withdrawal.
+4. **Text rows with timestamps, in any order:** Write `parse_timed_transactions(text)` and `order_by_time(rows)`. The text has the header `timestamp,account_id,amount` and one row per line. The first function returns dictionaries with the keys `timestamp`, `account_id` and `amount`, in text order. The second returns the same dictionaries by increasing timestamp, ready for any step above.
 
 ## Follow-ups
 
-The source shows no follow-ups. These are likely ones, and I wrote them:
+The source asks two of these questions as notes. The rest are likely ones, and I wrote them.
 
-1. How would you test that no money is created or lost?
-2. Transactions now arrive as a live stream, and the sender may send the same one twice. What changes?
-3. Two servers handle withdrawals from the same account at the same time. How do you stop an overdraft?
-4. A transaction arrives late, with a timestamp earlier than ones you already handled. What do you do?
-5. Accounts can hold several currencies. What changes?
-6. Every shortfall now touches the platform account. What happens at high volume?
+1. **(source)** Should your Step 3 code track the balance of the platform account?
+2. **(source)** Why should balances be integers and not floats?
+3. How would you test that no money is created or lost?
+4. Transactions now arrive as a live stream, and the sender may send the same one twice. What changes?
+5. Two servers handle withdrawals from the same account at the same time. How do you stop an overdraft?
+6. A transaction arrives late, with a timestamp earlier than ones you already handled. What do you do?
+7. Accounts can hold several currencies. What changes?
+8. Every shortfall now touches the platform account. What happens at high volume?
 
 ## Assumptions
 
-1. **Input format:** The source does not give one. I use one signed integer per transaction, and the sign tells a deposit from a withdrawal.
-2. **Exact match:** A withdrawal equal to the balance is accepted and leaves 0. A shortfall equal to the platform balance is covered and leaves the platform at 0.
-3. **Zero amount:** It is accepted, changes nothing, and still makes its account appear in the output.
-4. **Accounts in the output:** Every account in the list appears, even with balance 0 or with only rejected withdrawals. In Step 3 and variant 1 the platform account also appears when it has no transactions.
-5. **Partial payments:** They do not happen. A withdrawal is accepted in full or rejected in full.
-6. **Rejected transactions:** The source leaves the report open. I return their positions, and a rejected withdrawal is not tried again later.
-7. **Step 3 rule:** The summary is cut off after it says that shortfalls are covered from a platform account. I chose that the platform pays only the shortfall, that it cannot go below 0, and that the amount covered is reported per account.
-8. **Payback:** The source does not say whether later deposits pay the platform back. The base rule has none, and variant 1 adds it.
-9. **Account ids:** Ids are compared exactly, so `Ana` and `ana` are different accounts. An empty or blank id raises `ValueError`, and so does a blank `platform_id`.
-10. **Amounts:** Only an `int` is accepted. A float, a string or a `bool` raises `ValueError`.
-11. **Timestamps:** They are integers of 0 or more. Rows with the same timestamp keep their input order.
-12. **Text rows:** Numbers use the ASCII digits 0 to 9, and only an amount may start with a minus sign. Spaces around a cell are removed, blank lines are skipped, and quoted cells are not supported. A missing header, a wrong cell count or a bad number raises `ValueError`.
+1. **Exact match:** A withdrawal equal to the balance is accepted, leaves 0 and needs no cover.
+2. **Zero amount:** It is accepted and changes no balance. In Step 2 its account appears in the output.
+3. **Accounts with only rejected transactions:** Step 2 leaves them out of the balances. The source does not state this rule in words, but its reference code behaves this way. Variants 2 and 3 list them with balance 0.
+4. **Platform below 0:** In Step 3 the platform balance may go below 0, and the function still covers every shortfall. This keeps the promise that nothing is rejected.
+5. **Payback:** In Step 3 a later deposit pays nothing back to the platform, so the total never goes down.
+6. **Partial payments:** They do not happen in Step 2 or in variants 2 and 3. A withdrawal is accepted in full or rejected in full.
+7. **Retries:** A rejected withdrawal is not tried again later.
+8. **Account ids:** Ids are compared exactly, so `Ana` and `ana` are different accounts.
+9. **Bad input:** A transaction that is not a dictionary or lacks a key raises `ValueError`. So does an empty or blank account id, a blank platform id, and an amount that is not an `int`. A float, a string and a `bool` are all refused. Extra keys are allowed.
+10. **Timestamps:** They are integers of 0 or more, and any other value raises `ValueError`. Rows with the same timestamp keep their input order.
+11. **Text rows:** Numbers use the ASCII digits 0 to 9, and only an amount may start with a minus sign. Spaces around a cell are removed, blank lines are skipped, and quoted cells are not supported. A missing header, a wrong cell count or a bad number raises `ValueError`.

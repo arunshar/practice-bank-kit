@@ -43,8 +43,8 @@ The source reports no follow-ups. The list below is practice material written fo
 
 ## Assumptions
 
-- **Meaning of GRPO:** GRPO is Group Relative Policy Optimization, the method that replaces the PPO critic with statistics of a sampled group.
-- **Meaning of GSPO:** GSPO is Group Sequence Policy Optimization, the method that moves the importance ratio and the clipping from the token to the whole sequence.
+- **Meaning of GRPO:** GRPO is Group Relative Policy Optimization.
+- **Meaning of GSPO:** GSPO is Group Sequence Policy Optimization.
 - **Setting:** The policy is an autoregressive language model that starts from a supervised fine-tuned checkpoint.
 - **Reward:** One scalar reward arrives at the end of each answer unless a section says otherwise. It comes from a learned reward model or from a programmatic verifier.
 - **Discount:** The discount factor is $\gamma = 1$, because answers are finite and the reward comes at the end.

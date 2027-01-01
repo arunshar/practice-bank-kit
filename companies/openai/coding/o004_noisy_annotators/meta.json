@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 15,
-  "one_line": "Score each annotator against the majority of the others with class-averaged agreement in O(L) for L labels, remove the worst and rescore, then vote again, retrain and compare F1 and AUROC, for O((B+1)L) with B removals plus O(TNd) training."
+  "one_line": "Score each annotator against the majority of the others with class-averaged agreement in O(L) for L labels, remove the worst and rescore, then vote again, retrain and compare F1 and AUROC, for O((B+1)L) with B removals plus O(TNd) training; the code-reading variant adds cost answers for matrix products, attention and convolution."
 }

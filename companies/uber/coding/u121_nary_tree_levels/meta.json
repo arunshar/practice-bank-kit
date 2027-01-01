@@ -1,0 +1,11 @@
+{
+  "id": "u121",
+  "slug": "nary_tree_levels",
+  "kind": "coding",
+  "title": "Levels of an N-ary tree from a list with separators",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The parents of one level are neighbors in the list, so a counter of parents whose group has not started marks where each level ends: O(n) time and O(1) space beyond the output. The queue of (node, depth) also works."
+}

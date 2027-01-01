@@ -3,7 +3,7 @@
 Land cells are stored sparsely by their flattened id, so memory grows with the
 number of additions and never with m * n. Each addition costs near-constant
 amortized time. The module also covers the largest-island, text-input,
-finished-grid and virus-spread variants.
+finished-grid and rotting-orange variants.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from collections.abc import Iterable, Sequence
 
 LAND = "1"
 WATER = "0"
-EMPTY, HEALTHY, INFECTED = 0, 1, 2
+EMPTY, FRESH, ROTTEN = 0, 1, 2
 
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -143,33 +143,33 @@ def num_islands(grid: Sequence[Sequence[str]]) -> int:
     return island_map.count()
 
 
-def rounds_to_infect(grid: Sequence[Sequence[int]]) -> int:
-    """Return the rounds until no healthy cell is left, or -1 if that never happens.
+def minutes_until_all_rotten(grid: Sequence[Sequence[int]]) -> int:
+    """Return the minutes until no orange is fresh, or -1 if that never happens.
 
-    Runs a multi-source breadth-first search in which each layer is one round.
+    Runs a multi-source breadth-first search in which each layer is one minute.
     """
-    healthy: set[tuple[int, int]] = set()
+    fresh: set[tuple[int, int]] = set()
     frontier: list[tuple[int, int]] = []
     for r, row in enumerate(grid):
         if len(row) != len(grid[0]):
             raise ValueError("all rows must have the same length")
         for c, cell in enumerate(row):
-            if not _is_int(cell) or cell not in (EMPTY, HEALTHY, INFECTED):
+            if not _is_int(cell) or cell not in (EMPTY, FRESH, ROTTEN):
                 raise ValueError(f"unknown cell {cell!r}")
-            if cell == HEALTHY:
-                healthy.add((r, c))
-            elif cell == INFECTED:
+            if cell == FRESH:
+                fresh.add((r, c))
+            elif cell == ROTTEN:
                 frontier.append((r, c))
 
-    rounds = -1
+    minutes = -1
     while frontier:
-        rounds += 1
+        minutes += 1
         next_frontier: list[tuple[int, int]] = []
         for r, c in frontier:
             for dr, dc in DIRECTIONS:
                 cell = (r + dr, c + dc)
-                if cell in healthy:
-                    healthy.remove(cell)
+                if cell in fresh:
+                    fresh.remove(cell)
                     next_frontier.append(cell)
         frontier = next_frontier
-    return -1 if healthy else rounds
+    return -1 if fresh else minutes

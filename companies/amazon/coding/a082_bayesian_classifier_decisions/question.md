@@ -97,6 +97,8 @@ Each item is a choice made for this bank, because the source leaves all of these
 - **Exactly at the threshold:** Flagging and ignoring cost the same there, so the action tie rule decides.
 - **Priors:** They must cover exactly the training labels, be at least 0, and sum to 1 within `1e-9`. A prior of 0 is allowed and gives that label the probability 0.
 - **Costs:** Each action needs one finite cost for each label and no others. A negative cost is a gain. An empty cost table raises `ValueError`.
+- **Posterior given to `choose_action`:** Its probabilities must be finite numbers that are at least 0 and sum to 1 within `1e-9`. Any other posterior raises `ValueError`.
+- **Threshold costs:** `flag_threshold` needs two finite costs that are at least 0, and at least one of them must be above 0. Other values raise `ValueError`.
 - **No scenarios:** The answer is an empty dictionary.
 - **No usable features:** If a row has no features, or all of them are missing, the posterior equals the prior.
 - **Alpha:** It must be a finite number above 0.

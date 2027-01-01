@@ -33,7 +33,7 @@ The key insight for Part 1 is that a status update placed after a call runs only
 | Part 2, first cause | `AsyncScheduler.start` calls `self._run(...)` and stores the coroutine, but no task ever runs it | wrap it with `loop.create_task(...)` |
 | Part 2, second cause | `AsyncScheduler._execute` calls the job function and never awaits the result | await the result when it is awaitable |
 
-The second cause of Part 2 shows up only after the first one is fixed. The job then says `COMPLETED`, but its result is a coroutine object and its body never ran. This is why the regression test checks a side effect and not only the status.
+A test that relies on `start()` sees the second cause of Part 2 only after the first one is fixed. A test that calls `run_pending()` sees it at once, because that path does not use the worker. In both cases the job then says `COMPLETED`, but its result is a coroutine object and its body never ran. This is why the regression test checks a side effect and not only the status.
 
 **Bugs in `starter_buggy_2.py`:**
 

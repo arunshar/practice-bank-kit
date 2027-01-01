@@ -85,11 +85,7 @@ The report leaves these points open. The model answer uses the choices below.
 | Open point | Choice |
 |---|---|
 | Meaning of fairness | Weighted GPU time, first between tiers and then between tenants in a tier |
-| Cancel delivery | Durable intent first, then a direct call to the worker, with the heartbeat as the backup path |
-| Queue | PostgreSQL holds the queue. SQS carries webhook deliveries. The answer also shows how to defend SQS for jobs. |
-| Checkpoint interval | 20 s, because a 30 s interval plus upload time would break the 30 s target |
 | Checkpoint size | 200 MB. The report gives no size. |
-| Progress interval | 3 s, because a 5 s interval plus delivery time cannot keep progress under 5 s old |
 | Mean time between losses of one worker | 4 hours |
 | Cold start of a GPU worker | 5 minutes, including loading the model weights |
 | Meaning of "work lost" | GPU work that must be repeated after one worker is lost. The time to notice the loss is measured separately. |

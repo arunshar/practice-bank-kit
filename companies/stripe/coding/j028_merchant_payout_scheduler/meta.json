@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Merchant payout scheduler",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Ceiling division gives each transaction's payout day in O(1), then a dictionary keyed on (merchant, payout day) and one sort give O(n + s + g log g) time for s schedules and g distinct payouts."
+  "one_line": "Floor division plus one gives the first payout day strictly after the last blocked day in O(1), then dictionaries keyed on (payout day, merchant) and one sort give O(n + s + g log g) time for s merchants and g distinct payouts."
 }

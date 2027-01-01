@@ -4,7 +4,7 @@
   "kind": "coding",
   "title": "Valid parentheses with a wildcard",
   "topic": "Stacks, queues and monotonic structures",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
   "one_line": "Track the range [low, high] of possible balances in one pass, raise low to zero, and fail when high < 0: O(n) time and O(1) space. The list-all follow-up uses DFS over output prefixes, pruned by suffix feasibility, at O(n^2) per string."

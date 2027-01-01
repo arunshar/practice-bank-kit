@@ -6,6 +6,6 @@
   "topic": "Two pointers and sliding window",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 2,
-  "one_line": "Two pointers check the palindrome in O(n) time and O(1) space; the score blends 70% mirrored-pair rate and 30% edit score, using a furthest-reaching diagonal search in O(nk) for an edit budget k."
+  "mentions": 3,
+  "one_line": "Two pointers check the palindrome in O(n) time and O(1) space, and the clean check also skips characters that are not ASCII letters or digits and ignores case; the score blends 70% mirrored-pair rate and 30% edit score, using a furthest-reaching diagonal search in O(nk + k^2) for an edit budget k."
 }

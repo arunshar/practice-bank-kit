@@ -10,6 +10,7 @@ from solution import (
     RowShardedLinear,
     ShardedMLP,
     dense_grads,
+    mlp_shapes,
     numerical_gradient,
     shard_bounds,
 )
@@ -254,6 +255,29 @@ class TestLayerRules(ShardCase):
                 kind(W, 2, comm=Comm(1))
 
 
+class TestUnusualValues(ShardCase):
+    def test_boolean_arrays_are_rejected(self):
+        flags = [[True, False], [False, True]]
+        with self.assertRaises(ValueError):
+            dense_grads(flags, W, Y)
+        for kind in (ColumnShardedLinear, RowShardedLinear):
+            with self.assertRaises(ValueError):
+                kind(flags, 1)
+            with self.assertRaises(ValueError):
+                kind(W, 2).forward([np.array(flags)] * 2)
+
+    def test_nan_stays_in_its_own_row(self):
+        # Row 1 of x holds NaN. Row 0 of every result must not notice it.
+        x = [[1.0, 2.0], [float("nan"), 4.0]]
+        for kind in (ColumnShardedLinear, RowShardedLinear):
+            layer = kind(W, 2)
+            for out in layer.forward(copies(x, 2)):
+                self.same(out[:1], Y[:1])
+                self.assertTrue(np.isnan(out[1]).any())
+            self.on_every_device(layer.backward(copies(Y, 2)), DX, 2)
+            self.assertTrue(np.isnan(layer.full_grads()[0]).any())
+
+
 class TestRandomLayers(ShardCase):
     def test_against_plain_loops(self):
         rng = np.random.default_rng(27)
@@ -294,6 +318,21 @@ class TestMLP(ShardCase):
             net.zero_grad()
             self.same(net.first.full_grads()[0], np.zeros((2, 3)))
             self.same(net.second.full_grads()[1], [0])
+
+    def test_two_batches_add_up_to_one_joined_batch(self):
+        x1, x2 = [[2.0, 1.0]], [[-1.0, 0.5], [0.25, -3.0]]
+        dy1, dy2 = [[1.0]], [[-2.0], [4.0]]
+        for world in (1, 2, 3):
+            parts = ShardedMLP(self.W1, self.B1, self.W2, self.B2, world)
+            whole = ShardedMLP(self.W1, self.B1, self.W2, self.B2, world)
+            for x, dy in ((x1, dy1), (x2, dy2)):
+                parts.forward(copies(x, world))
+                parts.backward(copies(dy, world))
+            whole.forward(copies(x1 + x2, world))
+            whole.backward(copies(dy1 + dy2, world))
+            for a, b in ((parts.first, whole.first), (parts.second, whole.second)):
+                self.same(a.full_grads()[0], b.full_grads()[0])
+                self.same(a.full_grads()[1], b.full_grads()[1])
 
     def test_slope_at_zero(self):
         net = ShardedMLP([[1.0, 1.0]], [0.0, 1.0], [[7.0], [3.0]], [0.0], 2)
@@ -346,6 +385,44 @@ class TestMLP(ShardCase):
                         sides.append(float((plain(*moved) * coef).sum()))
                     expected[index] = (sides[0] - sides[1]) / (2 * eps)
                 self.same(found[k], expected, tol=1e-6)
+
+
+class TestShapeTable(ShardCase):
+    def test_example_7(self):
+        table = mlp_shapes(2, 3, 5, 4, 2)
+        self.assertEqual(table["x"], [(2, 3), (2, 3)])
+        self.assertEqual(table["w1"], [(3, 3), (3, 2)])
+        self.assertEqual(table["b1"], [(3,), (2,)])
+        self.assertEqual(table["hidden"], [(2, 3), (2, 2)])
+        self.assertEqual(table["w2"], [(3, 4), (2, 4)])
+        self.assertEqual(table["b2"], [(4,), (4,)])
+        self.assertEqual(table["y"], [(2, 4), (2, 4)])
+        names = ["x", "w1", "b1", "hidden", "w2", "b2", "y"]
+        self.assertEqual(set(table), {*names, *(f"d_{name}" for name in names)})
+        for name in names:
+            self.assertEqual(table[f"d_{name}"], table[name])
+
+    def test_matches_a_real_pass(self):
+        for n, d, h, m in ((2, 3, 5, 4), (1, 1, 1, 1), (4, 2, 3, 3), (3, 4, 7, 2)):
+            for world in range(1, h + 1):
+                table = mlp_shapes(n, d, h, m, world)
+                net = ShardedMLP(np.ones((d, h)), np.ones(h), np.ones((h, m)), np.ones(m), world)
+                out = net.forward([np.ones((n, d))] * world)
+                dx = net.backward([np.ones((n, m))] * world)
+                found = {
+                    "y": out, "d_x": dx, "w1": net.first.weights, "b1": net.first.biases,
+                    "w2": net.second.weights, "b2": net.second.biases,
+                    "d_w1": net.first.weight_grads, "d_b1": net.first.bias_grads,
+                    "d_w2": net.second.weight_grads, "d_b2": net.second.bias_grads,
+                }
+                for name, parts in found.items():
+                    self.assertEqual([part.shape for part in parts], table[name], name)
+
+    def test_bad_sizes(self):
+        for sizes in ((0, 1, 1, 1, 1), (1, -1, 1, 1, 1), (1, 1, 0, 1, 1), (1, 1, 1, 0, 1),
+                      (1, 1, 2, 1, 3), (1, 1, 2, 1, 0), (1.0, 1, 1, 1, 1), (1, True, 1, 1, 1)):
+            with self.assertRaises(ValueError):
+                mlp_shapes(*sizes)
 
 
 class TestNumericalGradient(ShardCase):

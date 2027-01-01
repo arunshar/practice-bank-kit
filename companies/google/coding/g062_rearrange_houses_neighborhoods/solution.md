@@ -30,7 +30,7 @@ For running time, any algorithm must read all $N$ houses and write all $N$ outpu
 
 **Complexity:**
 
-- Time: $O(N \log R + D \log D)$, where $D$ is the number of distinct numbers.
+- Time: $O(R + N \log (R + 1) + D \log D)$, where $D$ is the number of distinct numbers. The $R$ term covers setting up the rows, including empty ones. When no row is empty, $R \le N$, so the other terms absorb it.
 - Space: $O(N)$ for the output, plus $O(R + D)$ for the heap and the counter.
 
 **Variants:**
@@ -46,7 +46,7 @@ For running time, any algorithm must read all $N$ houses and write all $N$ outpu
 2. **Proof of the greedy:** Suppose a valid arrangement exists, and the greedy puts $v$ in row $a$ while the valid one puts $v$ in row $b$ instead, where $a$ has at least as many free slots as $b$. Look only at the numbers that are still unplaced. In the valid arrangement, row $a$ receives $f_a$ of them without $v$, and row $b$ receives $f_b$ of them including $v$, where $f$ counts free slots. Since $f_a \ge f_b > f_b - 1$, row $a$ holds some later number $w$ that row $b$ lacks. Swap $v$ and $w$ between rows $a$ and $b$. The result stays valid and agrees with the greedy on one more placement. Repeating this exchange argument shows the greedy choice is always safe.
 3. **Skipping the final sort:** Process numbers in ascending order, as the reference code does. Each row receives its numbers in increasing order, so it is sorted by construction.
 4. **Keeping houses in place:** This becomes a minimum-cost flow problem. Build source to number (capacity $c_v$), number to row (capacity 1, cost 0 if that number started in that row and cost 1 otherwise), and row to sink (capacity $L_i$). A min-cost max-flow gives the arrangement with the fewest moves. The cost is polynomial but much higher than the greedy, so mention it and do not code it in a phone screen unless asked.
-5. **Huge input with few rows:** The heap has at most $R$ entries, so each operation costs $O(\log R)$ and the counting pass dominates. The counter needs $O(D)$ memory. If $D$ is too large for memory, sort the numbers externally and stream them in ascending order into the same greedy, because the greedy only needs one number's count at a time.
+5. **Huge input with few rows:** The heap has at most $R$ entries, so each operation costs $O(\log R)$. A feasible input repeats each number at most $R$ times, so $D \ge N/R$. With few rows, $D$ is therefore a large share of $N$, and the $O(D \log D)$ sort of the distinct values dominates. The counter needs $O(D)$ memory. If $D$ is too large for memory, sort the numbers externally and stream them in ascending order into the same greedy, because the greedy only needs one number's count at a time.
 
 **Pitfalls:**
 

@@ -63,9 +63,9 @@ All of these variants are mine, for extra practice.
 
 All of these follow-ups are mine.
 
-1. Why does the walk start at the top right corner? Which other corners work?
+1. Which cell does your search read first, and why? Would another starting cell also work?
 2. Can any algorithm beat $O(m + n)$ on a square matrix?
-3. How does a binary search in each row compare with the walk? Write it as `search_matrix_by_rows(matrix, target)`, which returns the same answer as `search_matrix`.
+3. How does a binary search in each row compare with your method? Write it as `search_matrix_by_rows(matrix, target)`, which returns the same answer as `search_matrix`.
 4. What changes when values repeat?
 5. What changes when the rows descend while the columns still ascend?
 6. The matrix is too large for memory and is stored on disk row by row. How many pages does the search read?

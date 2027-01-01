@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Kahn's topological sort with in-degrees and a queue is the core of every variant: layered for semesters, multi-source BFS damage spread then Kahn or BFS for damaged nodes, 0-1 BFS for fewest broken nodes, and adjacent-pair edges for merging sequences. All run in O(V + E) time and space."
+  "one_line": "Kahn's topological sort with in-degrees and a queue is the core of every variant: layers for semesters, multi-source BFS for damage spread, 0-1 BFS for fewest broken nodes, and adjacent-pair edges for merging sequences. The merge is unique when exactly one value is ready at each step, and a min-heap gives the smallest merge. Most parts run in O(V + E), and the smallest merge takes O(L + D log D)."
 }

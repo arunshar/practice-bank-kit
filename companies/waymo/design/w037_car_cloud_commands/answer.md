@@ -123,7 +123,7 @@ car journal (on the car's disk)   key: command_id
 | STARTED | EXECUTING |
 | SUCCEEDED or FAILED | The same final state |
 
-Each state has a fixed rank in this order, and `event_version` is that rank. The cloud applies an event only if its rank is higher, so a late DISPATCHED update cannot overwrite DELIVERED. EXPIRED is the one final state that a car report may replace. EXPIRED means that the cloud stopped trying. It does not prove that the car did nothing, so `vehicle_confirmed` stays false until the car reports.
+Each state has a fixed rank, and `event_version` is that rank. The ranks rise from CREATED to EXECUTING, then comes EXPIRED, and SUCCEEDED and FAILED share the top rank. The cloud applies an event only if its rank is higher, so a late DISPATCHED update cannot overwrite DELIVERED. EXPIRED is the one final state that a car report may replace, and only a final result from the car can replace it. The event history then keeps both rows, because their versions differ. EXPIRED means that the cloud stopped trying. It does not prove that the car did nothing, so `vehicle_confirmed` stays false until the car reports.
 
 **Architecture:**
 

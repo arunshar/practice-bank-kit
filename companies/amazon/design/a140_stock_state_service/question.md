@@ -67,7 +67,7 @@ These choices resolve the open points. State them aloud and let the interviewer 
 
 1. **Update type:** Updates are absolute snapshots by default. The answer also covers deltas in full.
 2. **Writer:** The warehouse management system (WMS) of a location is the only writer for that location's pairs.
-3. **Version:** The WMS raises a per-pair counter in the same database transaction that changes the stock. An epoch number covers a WMS that is restored from a backup.
+3. **Version:** The WMS can be changed to send any extra field that the design needs. A WMS can also be restored from a backup.
 4. **Quantity and availability:** Quantity means units on hand. Available means on hand minus the units that the WMS has reserved or put on hold, with a floor of zero.
 5. **Customer orders:** A separate order service owns the promise to a customer. This service informs that decision, and it does not reserve stock.
 6. **Scale:** The design uses 5,000 locations, 10 million items and about 100,000 stocked items per location. It uses 20,000 updates per second on average and 50,000 at peak.

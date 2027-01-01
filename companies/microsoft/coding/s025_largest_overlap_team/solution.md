@@ -2,13 +2,13 @@
 
 **Clarifying questions:**
 
-- Does a shared endpoint count as an overlap? The report says that endpoints are inclusive, so it does.
+- Does a shared endpoint count as an overlap? The report says that it does, and its second example depends on it.
 - Must the other members overlap each other, or only the core? The report asks only about one member who overlaps all the others.
-- Does the core count in the team size? The report counts 1 for the core plus every other overlapping member, so one person is a team of size 1.
-- Can a window have zero length? I allow it.
-- How large are $n$ and the times? The report gives $n \le 2 \cdot 10^5$ and times up to $10^9$. A pairwise check is too slow, and an array indexed by time is too large, so sorting fits.
+- Does the core count in the team size? The report counts 1 for the core plus every other member, so one person is a team of size 1.
+- Can a window have zero length? The limits allow a start that equals its end, so yes.
+- How large are $n$ and the times? The report gives $1 \le n \le 2 \cdot 10^5$ and times from 1 to $10^9$. A pairwise check is too slow, and an array indexed by time is too large, so sorting fits.
 
-**Brute force:** Try each employee as the core and test every other window for overlap. The best count is the answer. This takes $O(n^2)$ time and $O(1)$ extra space. At $n = 200{,}000$ it needs $4 \cdot 10^{10}$ checks, which is too slow.
+**Brute force:** Try each employee as the core and test every other window for overlap. Each core scores one point for itself and one point for each other window that it meets, and the best score is the answer. This takes $O(n^2)$ time and $O(1)$ extra space. At $n = 200{,}000$ it needs $4 \cdot 10^{10}$ checks, which is too slow.
 
 **Optimal approach:** Fix a core with window $[s, e]$. The rules do not restrict the other members, so the best team for this core takes everybody who overlaps it. The task is then to count the overlaps of each core quickly.
 
@@ -23,13 +23,13 @@ $$\#\{j : s_j \le e\} - \#\{j : e_j < s\}.$$
 
 Each count depends on one list only. Sort all starts and sort all ends, separately. One binary search in each sorted list gives the two counts. The core is included in the result, because $s \le e$ puts it in the first count and keeps it out of the second. The answer is the largest value over all cores.
 
-In the chain example, the starts are 1, 3, 6, 10 and the ends are 4, 7, 11, 13. The core $[3, 7]$ sees three starts that are at most 7 and no end below 3, so its team has size 3.
+In the first reported example, the sorted starts are 1, 1, 3, 4, 6 and the sorted ends are 2, 2, 5, 7, 8. The core $[3, 8]$ sees five starts that are at most 8 and two ends below 3, so its team has size $5 - 2 = 3$. No other core reaches 3.
 
 **Why it is optimal:** The method is correct because every valid team has a core, and that team is contained in the full overlap set of that core. The largest overlap set is also a valid team.
 
 The running time matches a lower bound for algorithms that only compare times. Take windows $[x_i, x_i]$. The answer is at least 2 exactly when two of the $x_i$ are equal. Suppose that all values are distinct, and that the algorithm never compares two values that are neighbors in sorted order. Those two values could be made equal without changing any other comparison result, so the algorithm would give a wrong answer on one of the two inputs. The algorithm must therefore compare every neighboring pair, and its results then fix the whole sorted order. There are $n!$ orders, so some input needs at least $\log_2(n!) = \Omega(n \log n)$ comparisons. Counting methods on small integers do more than compare, so this bound does not apply to them.
 
-**Complexity:** Sorting and the $2n$ binary searches take $O(n \log n)$ time. The two sorted copies take $O(n)$ space.
+**Complexity:** Sorting and the $2n$ binary searches take $O(n \log n)$ time. The two sorted copies and the list of team sizes take $O(n)$ space.
 
 **Variants:**
 
@@ -47,11 +47,13 @@ The running time matches a lower bound for algorithms that only compare times. T
 
 **Pitfalls:**
 
-- The peak number of people present solves variant 3, and it gives 2 on the chain example where the correct answer is 3.
-- The two searches need opposite sides. Starts equal to the core's end count as arrived, so that search uses `bisect_right`. Ends equal to the core's start have not left, so that search uses `bisect_left`.
+- The peak number of people present solves variant 3. It gives 2, 2 and 3 on the three reported examples, where the correct answers are 3, 3 and 4. A solution that asks every pair of members to overlap gives the same wrong numbers.
+- The two searches need opposite sides. Starts equal to the core's end count as arrived, so that search uses `bisect_right`. Ends equal to the core's start have not left, so that search uses `bisect_left`. With both sides swapped, the second and third reported examples give 2 and 3, and the right answers are 3 and 4. With only the first search wrong, all three reported examples still pass. The touching example in `question.md` catches that mistake, because it gives 2 where 3 is right. With only the second search wrong, the second reported example gives 2.
 - Sorting the windows as pairs and then looking only at neighbors misses a long window that started much earlier.
 - The core is already in the count, so adding 1 at the end is wrong.
 - In variant 2, a window shorter than $k$ must be removed first. Without that step, moving its end back puts the end before the start, and the subtraction is no longer valid.
+
+**Practice next:** The report advises timed practice on other overlap counts. In this bank, s062 (meeting rooms) counts the same peak as variant 3, but a meeting that ends at 3 there frees its room for one that starts at 3. Its own variant 1 uses inclusive ends, as this problem does. Solve both and compare the one comparison that differs.
 
 **How to say it in the interview:**
 
@@ -59,5 +61,5 @@ The running time matches a lower bound for algorithms that only compare times. T
 2. "Once I fix the core, the best team is everybody who overlaps the core. Checking all pairs is $O(n^2)$, and that is my baseline."
 3. "It is easier to count who does not overlap. Those people either left before the core arrived or arrived after the core left, and nobody can be in both groups."
 4. "Each group depends on one sorted list. I sort starts and ends separately and do two binary searches per core, for $O(n \log n)$ time and $O(n)$ space."
-5. "I will trace the chain example, because it separates this problem from the peak-attendance problem. The core $[3, 7]$ gives $3 - 0 = 3$."
-6. "I will then test touching windows, zero-length windows, duplicates and an empty list. If the times are small integers, prefix counts bring the time down to $O(n + T)$."
+5. "I will trace the first example. The core $[3, 8]$ gives $5 - 2 = 3$, while at most 2 people are present at any one moment. So this is a different problem from peak attendance."
+6. "I will then test touching windows, zero-length windows, duplicates and a single employee. If the times are small integers, prefix counts bring the time down to $O(n + T)$."

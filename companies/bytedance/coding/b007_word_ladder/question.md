@@ -44,7 +44,7 @@ def ladder_length(begin_word: str, end_word: str, word_list: Iterable[str]) -> i
 The source shows no variant. These two are practice variants added for this bank.
 
 1. **Return the chain:** `shortest_ladder` returns one shortest chain as a list of words, or `[]` when none exists.
-2. **Visit fewer words:** `ladder_length_large` returns the same number as the base problem. It searches from both ends, which the source suggests as practice.
+2. **Visit fewer words:** `ladder_length_large` returns the same number as the base problem. It should be able to visit far fewer words on a large list, and the source suggests this version as practice.
 
 ## Follow-ups
 
@@ -53,7 +53,7 @@ The source shows no variant. These two are practice variants added for this bank
 3. **Insertions and deletions:** A step may also insert or delete one letter. What changes? (Added for this bank.)
 4. **Why not depth-first search:** Could a depth-first search give the shortest chain? (Added for this bank.)
 
-**Round context:** The source suggests practising a one-directional BFS first and a search from both ends second. A trend report says that this problem often appears together with the course prerequisites problem (b002), and some interviews use it as the follow-up there.
+**Round context:** The source suggests practising two approaches in order, and the solution file describes both. A trend report says that this problem often appears together with the course prerequisites problem (b002), and some interviews use it as the follow-up there.
 
 ## Assumptions
 

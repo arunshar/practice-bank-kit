@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Rectangle board with point coverage counts and undo",
   "topic": "Stacks, queues and monotonic structures",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 4,
-  "one_line": "Keep one counter per grid cell plus a history of (id, before, after) edit lists: count_at is O(1), changes and undo cost O(area touched), and remove_at adds an O(n) scan and undoes as one batch."
+  "one_line": "Keep one counter per grid cell plus a history of (id, before, after) edit lists: count_at is O(1), add (which also replaces), remove and undo cost O(area touched), and remove_at adds an O(n) scan and undoes as one batch."
 }

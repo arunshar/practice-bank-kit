@@ -32,8 +32,8 @@ The window [1, 5, 2] removes 5 and averages 1 and 2 to get 1.5. The window [5, 2
 
 ## Follow-ups
 
-1. How do you handle big data and a stream of values? The reporter answered with incremental updates as the window slides, so no window is re-sorted from scratch.
-2. Which order-statistic structure would you use in a language without an ordered multiset? The tags point to a Fenwick tree over compressed coordinates.
+1. How do you handle big data and a stream of values? Be ready to explain what your method keeps in memory and what each new value costs.
+2. Which order-statistic structure would you use in a language without an ordered multiset?
 
 ## Assumptions
 

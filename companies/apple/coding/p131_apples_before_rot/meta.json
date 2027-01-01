@@ -1,0 +1,11 @@
+{
+  "id": "p131",
+  "slug": "apples_before_rot",
+  "kind": "coding",
+  "title": "Most apples eaten at one per day before they rot",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each day eat from the good batch that rots first, using a min-heap keyed by rot day, then drain whole batches after the last growing day: O(n log n) time and O(n) space."
+}

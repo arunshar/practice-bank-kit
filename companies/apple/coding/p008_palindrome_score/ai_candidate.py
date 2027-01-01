@@ -218,5 +218,15 @@ def palindromic_content_percent(text: str) -> int:
     return min(99, _to_whole_percent(Fraction(100 * length, len(cleaned))))
 
 
+def is_clean_palindrome(s: str) -> bool:
+    """Return True if the letters and digits of s read the same in both directions.
+
+    Only A-Z, a-z and 0-9 count, and every other character is skipped. Upper
+    and lower case are equal. Return True if nothing is left to compare.
+    """
+    kept = [ch.lower() for ch in s if ch.isascii() and ch.isalnum()]
+    return kept == kept[::-1]
+
+
 if __name__ == "__main__":
     print(answer_for_line(sys.stdin.readline()))

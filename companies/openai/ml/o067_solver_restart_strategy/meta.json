@@ -4,8 +4,8 @@
   "kind": "ml",
   "title": "Restart strategy for a solver with random solving time",
   "topic": "Probability and statistics",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 4,
-  "one_line": "A fixed cutoff minimizing E[min(T,c)]/F(c) is optimal for a known distribution (O(n log n) from samples); mixing in a Luby schedule, which costs O(V log V) on any distribution, protects the worst case."
+  "one_line": "With only the mean known, Markov gives 24/25 for two 5-minute attempts and 0.9744 for the best equal split (4 x 2.5 minutes). With a known distribution a fixed cutoff minimizing E[min(T,c)]/F(c) is optimal, and a Luby schedule costs O(V log V) without it."
 }

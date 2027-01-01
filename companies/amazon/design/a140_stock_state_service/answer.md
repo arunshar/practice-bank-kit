@@ -45,7 +45,7 @@ The state is small, so throughput decides the shard count. I use the published D
 POST /v1/locations/{location_id}/stock-updates
   body: { "updates": [ { "event_id", "item_id", "epoch", "seq",
                          "on_hand", "reserved", "status", "source_time" } ] }   # up to 100
-  202:  { "results": [ { "event_id", "result": "ACCEPTED" | "INVALID", "reason"? } ] }
+  202:  { "results": [ { "event_id", "result": "ACCEPTED" | "INVALID" | "RETRY", "reason"? } ] }
 
 GET  /v1/stock/{location_id}/{item_id}?min_version=...
   200:  { "on_hand": 40, "reserved": 5, "available": 35, "status": "ACTIVE",
@@ -58,7 +58,7 @@ POST /v1/history/queries         an asynchronous job against the history table
 ```
 
 - `ACCEPTED` means that the update is durable in the log. It does not mean that a lookup already shows it.
-- A stream client may accept part of a batch, so the response has a result for each update. The sender retries only the failed ones.
+- A stream client may accept part of a batch, so the response has a result for each update. The sender retries only the updates marked `RETRY`, which did not reach the log.
 - Each location has its own credential, and it can write only its own `location_id`.
 - Full batches of 100 would turn 50,000 updates per second into 500 requests per second. An average location sends only 10 updates per second at peak, so a relay that sends once per second makes about 5,000 requests per second in total. I size the API for the larger number.
 
@@ -89,7 +89,7 @@ POST /v1/history/queries         an asynchronous job against the history table
   |  one transaction:                |
   |   stock row, seq+1, outbox row   |
   |          |                       |
-  |       relay, retries until 202   |
+  |       relay, retries per update  |
   +----------|-----------------------+
              v
       Ingest API  --invalid-->  quarantine queue
@@ -113,7 +113,7 @@ POST /v1/history/queries         an asynchronous job against the history table
 ```
 
 1. The WMS changes the stock row, raises its sequence and adds an outbox row in one transaction. A crash can therefore never lose an update between the two.
-2. The relay sends outbox rows and retries until it gets a 202. This gives at-least-once delivery, so duplicates are normal.
+2. The relay sends outbox rows and retries each one until the API answers `ACCEPTED` or `INVALID` for it. This gives at-least-once delivery, so duplicates are normal.
 3. The ingest API validates the update and writes it to the log before it answers.
 4. The state consumer applies the conditional write, and then it moves its checkpoint.
 5. The history consumer reads the same log on its own checkpoint. A slow analyst job cannot touch the lookup path.

@@ -80,7 +80,7 @@ Arrival order makes A the winner, although B finished 50 ms earlier. The design 
 3. **Wrong character:** It is not inserted, so the cursor stays in place and backspace is not needed.
 4. **Keys during a freeze:** They are ignored. They do not count as errors, and they do not extend the freeze.
 5. **Finish:** A player finishes when the last character is accepted. Because the freeze takes real time, the finish time already includes the penalty.
-6. **Finish time:** The server decides it. It uses the client's timestamp only within a small limit that the server measures, with a hard cap of 150 ms.
+6. **Finish time:** The server decides the official finish time. You choose how it treats players with different network delays.
 7. **Room start:** A race starts at 8 players, or after a short wait with at least 2. Nobody joins after the countdown starts.
 8. **Race end:** The race ends when everyone finishes, or 60 seconds after the first finish. The hard limit is 5 minutes. Unfinished players are ranked by progress.
 9. **Disconnection:** The race clock keeps running. A player who is away for 15 seconds forfeits.

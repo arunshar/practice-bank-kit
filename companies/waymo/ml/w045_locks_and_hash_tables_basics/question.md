@@ -44,8 +44,8 @@ The source reports no other version of these questions.
 These follow-ups were reported.
 
 1. The lock bug led to a wider talk about multithreading and lock design. The candidate felt that knowing the RAII lock pattern was enough.
-2. The interviewer asked for the downside of a hash table, with a focus on its implementation. The candidate answered that every key could land in one bucket.
-3. The interviewer then proposed an array with 2^16 entries, so that keys can no longer share a bucket.
+2. The interviewer asked for the downside of a hash table, with a focus on its implementation. Section 5 of `answer.md` covers this point.
+3. The interviewer then proposed a way to avoid collisions for these values. Section 6 of `answer.md` covers it.
 
 The bank adds these practice follow-ups, which were not reported.
 
@@ -57,7 +57,7 @@ The bank adds these practice follow-ups, which were not reported.
 
 - **Depth of the lock discussion:** The source does not describe it. This entry prepares a spinlock, a sleeping mutex and a contention analysis, and it treats the RAII guard as the minimum answer.
 - **Meaning of the lock guard:** The source only names the RAII lock pattern. This entry takes it to mean a guard that locks in its constructor and unlocks in its destructor.
-- **What is bounded by 2^16:** The report says that the vector size is below 2^16, while the written task bounds the values. This entry uses the bound on the values, because that bound makes indexing by value safe.
+- **What is bounded by 2^16:** The report says that the vector size is below 2^16, while the written task bounds the values. This entry uses the bound on the values, because the written task states it.
 - **Lock API:** The debugging task used pthreads. This entry shows a pthread guard and also names the matching `std::mutex` tools.
 - **Language standard:** The source names none. This entry assumes C++17 for normal code and C++20 for `atomic::wait`.
 - **Kind and topic:** The bank files all spoken fundamentals under ml-fundamentals. The listed topic is the nearest one, because no topic covers concurrency.

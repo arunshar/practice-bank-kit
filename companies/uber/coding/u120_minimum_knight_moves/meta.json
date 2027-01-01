@@ -1,0 +1,11 @@
+{
+  "id": "u120",
+  "slug": "minimum_knight_moves",
+  "kind": "coding",
+  "title": "Fewest knight moves on an endless board",
+  "topic": "Shortest paths and grid search",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Mirror the target into the first quadrant and run BFS with coordinates allowed down to -1, in O(d^2) time and space for an answer of d moves. Two-ended search sees fewer squares, and a closed formula takes O(1) arithmetic steps."
+}

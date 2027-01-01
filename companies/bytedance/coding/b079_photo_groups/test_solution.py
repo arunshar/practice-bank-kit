@@ -1,4 +1,4 @@
-"""Tests for b079. The source gives no example, so every matrix here is our own."""
+"""Tests for b079. The first example is the practice case of the source, and the others are ours."""
 import copy
 import random
 import unittest
@@ -6,8 +6,8 @@ import unittest
 from solution import (
     PhotoGroups,
     count_groups_from_pairs,
-    count_photo_groups,
-    count_photo_groups_union_find,
+    find_groups,
+    find_groups_union_find,
     group_counts_at_thresholds,
     list_photo_groups,
 )
@@ -22,6 +22,7 @@ FIVE_PHOTOS = [
 
 # (matrix, groups)
 EXAMPLES = [
+    ([[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 1], [0, 0, 1, 1]], [[0, 1], [2, 3]]),
     (FIVE_PHOTOS, [[0, 3, 4], [1, 2]]),
     ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0], [1], [2]]),
     ([[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[0, 1, 2]]),
@@ -38,7 +39,7 @@ SCORES = [
     [0.1, 0.3, 0.8, 1.0],
 ]
 
-COUNTERS = (count_photo_groups, count_photo_groups_union_find)
+COUNTERS = (find_groups, find_groups_union_find)
 
 
 def matrix_of(n, pairs, diagonal=1):
@@ -301,6 +302,37 @@ class ThresholdTests(unittest.TestCase):
                 for t in thresholds
             ]
             self.assertEqual(group_counts_at_thresholds(scores, thresholds), expected)
+
+
+class ReviewTests(unittest.TestCase):
+    def test_new_numbers_for_the_photos_move_the_groups_and_keep_the_count(self):
+        rng = random.Random(791)
+        for _ in range(200):
+            n = rng.randint(2, 12)
+            pairs = [(i, j) for i in range(n) for j in range(i) if rng.random() < 0.15]
+            new = list(range(n))
+            rng.shuffle(new)
+            groups = list_photo_groups(matrix_of(n, pairs))
+            renamed = matrix_of(n, [(new[a], new[b]) for a, b in pairs])
+            expected = sorted(sorted(new[photo] for photo in group) for group in groups)
+            self.assertEqual(list_photo_groups(renamed), expected)
+            for counter in COUNTERS:
+                self.assertEqual(counter(renamed), len(groups))
+
+    def test_groups_merge_in_rounds_of_equal_size(self):
+        # Equal sizes at every merge give the deepest union-find trees. The links always
+        # join the last photos of two blocks, so each find starts far from a root.
+        album = PhotoGroups(256)
+        width = 1
+        while width < 256:
+            for left in range(0, 256, 2 * width):
+                last = left + 2 * width - 1
+                self.assertTrue(album.mark_similar(left + width - 1, last))
+                self.assertFalse(album.mark_similar(last, left))
+                self.assertEqual(album.group_size(left), 2 * width)
+            width *= 2
+            self.assertEqual(album.count, 256 // width)
+        self.assertTrue(album.same_group(0, 255))
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Query, key and value attention with einsum",
   "topic": "Attention and Transformers",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Write each equation as an einsum contraction with a stable masked softmax over keys: O(BLD^2 + BL^2 D) time and O(BHL^2) score memory for the common head widths."
+  "one_line": "Write each equation as an einsum contraction with a stable masked softmax over keys: O(BLD^2 + BL^2 D) time and O(BHL^2) score memory for the common head widths; the reported bug hunt is solved with an update check, finite differences and a causality test."
 }

@@ -1,8 +1,17 @@
 # j038: Review assignment from a branch diff (solution)
 
-Only a short summary of this question was available, and it shows no examples. This solution follows the Assumptions list of question.md.
+The source gives the task in three steps and shows no examples. This solution follows the Assumptions list of question.md.
+
+**Set up JGit before the round:** The report names setup as the thing that stopped a candidate with correct code. I have not run these steps.
+
+1. Ask the recruiter for the Java version, the build tool and the JGit version, and ask whether the starter project brings the dependency.
+2. Create a small Maven or Gradle project with the dependency `org.eclipse.jgit:org.eclipse.jgit`. Match its major version to your Java. As far as I know, version 7 needs Java 17, version 6 needs Java 11 and version 5 runs on Java 8.
+3. Build it once while you are online, so that the library is in your local cache. Save a copy of the API documentation, because the official pages can be down.
+4. Make a test repository with two branches that add, edit, delete and move a file. Run the Java code of Follow-up 1 on it from a fresh terminal. Compare its list with `git diff --name-only --no-renames main feature`.
+5. Check three common faults. The folder that you open must be the repository or its `.git` folder. A branch that exists only on the remote resolves as `origin/feature` and not as `feature`. The editor must use the same Java version as the build tool.
 
 **Clarifying questions:**
+- Which parts follow after the first one? The source mentions a Part 1 and describes no later part. Keep the three steps in separate functions, so that a new rule touches only one of them.
 - What are the CSV columns, and does a row name a file or a folder? We take `path,owner` with exact file paths. Variant 1 adds folders.
 - Who wins when two owners have the same count? The name that sorts first wins, so the result is the same on every run.
 - What happens to a changed file that has no owner? We ignore it, and we return `None` when nothing remains.
@@ -20,13 +29,13 @@ Only a short summary of this question was available, and it shows no examples. T
 3. Look up the owner of each changed path, skip the paths without an owner, and count per owner.
 4. Take the smallest key `(-count, name)`. This picks the highest count and then the first name, with no sort.
 
-This split also helps in the integration round. Steps 2 to 4 are plain functions that you can test without a repository, and only step 1 changes when JGit supplies the list.
+This split also helps in the reported round. Steps 2 to 4 are plain functions that you can test without a repository, and only step 1 changes when JGit supplies the list.
 
 **Why it is optimal:** Suppose that both branches are equal, every file has an owner, and an algorithm skips the content of one file. That content could differ between the branches, and the right answer would then be the owner of that file and not `None`. The algorithm cannot tell the two cases apart, so it must read every file. A skipped CSV row could be malformed or could name a second owner, so every row must be read too. The time is therefore at least linear in the input, and this solution reaches that bound in expectation.
 
 This argument covers plain dictionaries of contents. A real repository stores a hash for each file and each folder. Git skips a folder whose hash is the same in both trees, so its comparison can touch far less than the whole repository.
 
-**Complexity:** Let $n$ be the number of paths in both snapshots, $L$ the total length of the contents, $r$ the number of CSV rows, $c$ the number of changed files and $k$ the number of owners. Path and name lengths count as constant.
+**Complexity:** Let $n$ be the number of paths in both snapshots and $L$ the total length of the contents. Let $r$ be the number of CSV rows, $c$ the number of changed files and $k$ the number of owners. Path and name lengths count as constant.
 
 | Step | Time | Extra space |
 |---|---|---|
@@ -42,7 +51,7 @@ This argument covers plain dictionaries of contents. A real repository stores a 
 4. **A real repository:** `git diff --name-only -z` gives the list. The option `-z` ends each path with a zero byte, so spaces and accents arrive unquoted. The option `--no-renames` lists both paths of a move, as in the base problem. The form `A...B` starts at the split point. The suffix `^{commit}` on each name makes git refuse a name that stands for a file or for several commits. Without it, `main^!` gives a wrong list and no error. Git also reports a file when only its mode changes, for example when it becomes executable. The dictionary version cannot see that.
 
 **Follow-ups:**
-1. **JGit in Java:** Open the repository, resolve both branches, and let `DiffFormatter.scan` compare the two commits. A `DiffEntry` has an old path and a new path. The unused side holds `/dev/null`, so a deleted file must use its old path. I have not compiled or run the code below, because this machine has no Java. Check the calls against the JGit version in the interview.
+1. **JGit in Java:** Open the repository, resolve both branches, and let `DiffFormatter.scan` compare the two commits. A `DiffEntry` has an old path and a new path. The unused side holds `/dev/null`, so a deleted file must use its old path. I have not compiled or run the code below. Check the calls against your JGit version before the interview. The second method is also the Java practice that the source suggests: count files per owner in a `Map<String, Integer>` and return the largest.
 
    ```java
    import java.io.*;
@@ -92,7 +101,7 @@ This argument covers plain dictionaries of contents. A real repository stores a 
    }
    ```
 
-   Read the CSV with the library that the project already has. `line.split(",")` breaks on quoted fields, so say that aloud if you use it to save time.
+   To run it cold, add a `main` method that prints `changedFiles(new File(args[0]), args[1], args[2])`. Read the CSV with the library that the project already has. `line.split(",")` breaks on quoted fields, so say that aloud if you use it to save time.
 2. **Tips or split point:** A pull request normally shows the work since the split, so the split point is the better default for review. With a tip comparison, new commits on the base branch look like changes of the author, and the wrong owner can win. In JGit, a `RevWalk` with `RevFilter.MERGE_BASE` and both commits marked as starts returns the split commit. Branches with unrelated histories have none, and the code must handle that case.
 3. **Moved and edited:** Exact matching misses this case. Git compares the contents of deleted and added files and calls a pair a move when they are similar enough. Its default threshold is 50 percent. In JGit, call `setDetectRenames(true)` on the formatter. The result is a guess, so I would credit one owner for the pair and never drop the file.
 4. **Spreading the load:** Keep the ranking from Variant 2 and choose among the top few. Prefer the owner with the fewest open reviews, and skip people who are away. A cap on open reviews per person is easy to explain. Record the reason for each choice, so that people can question it.
@@ -103,6 +112,7 @@ This argument covers plain dictionaries of contents. A real repository stores a 
 9. **Testing the Java version:** Test the counting with plain sets and maps first. Then create a temporary repository in the test, commit on two branches, and check an added, an edited, a deleted and a moved file. The Python tests here do the same with the `git` program.
 
 **Pitfalls:**
+- Meeting JGit for the first time in the round. A wrong version or a missing dependency costs more time than the whole count.
 - Reading only the new path of a `DiffEntry` turns each deleted file into `/dev/null`.
 - Testing with `base.get(path) != head.get(path, "")` confuses an empty file with a missing one.
 - Matching a folder with `startswith("src")` also catches `src2/`.
@@ -113,7 +123,7 @@ This argument covers plain dictionaries of contents. A real repository stores a 
 **How to say it in the interview:**
 1. "I will confirm the CSV layout, the tie rule, and what to do with files that have no owner."
 2. "I split the work into three parts: list the changed files, load the owners, and count. Only the first part touches the git library."
-3. "I will write the counting first and check it with a small map. Then I will open the library documentation for the comparison."
+3. "I will write the counting first and check it with a small map from owner to count. Then I will connect the JGit comparison, which I have tried on a small repository before."
 4. "I print the raw list of changes early, so I can see how an added, a deleted and a moved file look."
 5. "The highest count wins, and the first name breaks a tie, so the result is stable. The work is linear in the input."
 6. "Next I would compare from the split point, add folder rules, and leave out the author."

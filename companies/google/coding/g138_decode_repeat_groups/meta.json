@@ -1,0 +1,11 @@
+{
+  "id": "g138",
+  "slug": "decode_repeat_groups",
+  "kind": "coding",
+  "title": "Decode a string that holds nested repeat groups",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 4,
+  "one_line": "Keep one output list and a stack of group starts and counts, and repeat the tail of the output when a group closes, in O(N + M) time for input length N and output length M."
+}

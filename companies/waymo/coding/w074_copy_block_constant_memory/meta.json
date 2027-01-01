@@ -1,0 +1,11 @@
+{
+  "id": "w074",
+  "slug": "copy_block_constant_memory",
+  "kind": "coding",
+  "title": "Copy a block inside a 2-D array with constant extra memory",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Copy backward in reading order when the target corner comes later than the source corner, and forward otherwise, like memmove: O(h*w) time plus an O(rows) shape check, and O(1) extra memory."
+}

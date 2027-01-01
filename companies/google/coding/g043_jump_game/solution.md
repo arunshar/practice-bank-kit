@@ -10,7 +10,7 @@
 
 **Brute force:**
 
-Treat each index as a graph node with an edge from `i` to every index in `i+1 .. i+nums[i]`. A DFS or BFS from index 0 answers both versions. It can touch up to $\sum_i nums[i]$ edges, which is $O(n \cdot \max(nums))$ time, about $10^9$ at the given limits. A bottom-up DP with `good[i] = any(good[j] for j in i+1..i+nums[i])` has the same cost and $O(n)$ space.
+Treat each index as a graph node with an edge from `i` to every index in `i+1 .. i+nums[i]`. A DFS or BFS from index 0 answers both versions. A jump cannot usefully pass the end of the array, so index `i` has at most `min(nums[i], n-1-i)` useful edges. The worst case is therefore $O(n \cdot \min(n, \max(nums)))$ time, which is about $5 \times 10^7$ edges at the given limits. A bottom-up DP with `good[i] = any(good[j] for j in i+1..i+nums[i])` has the same cost and $O(n)$ space.
 
 **Optimal approach:**
 
@@ -59,7 +59,7 @@ The base greedy runs in $O(n)$ time and $O(1)$ extra space. The minimum-jumps va
 **How to say it in the interview:**
 
 1. "First I will confirm the version. Do you want reachability or the minimum number of jumps, and is a single element already at the goal?"
-2. "The direct way is a graph search over jump edges. It is correct but costs about $n$ times the largest value, which is up to $10^9$ here."
+2. "The direct way is a graph search over jump edges. It is correct but quadratic in the worst case, with about $5 \times 10^7$ edges at $n = 10^4$."
 3. "The key fact is that the reachable indices form a prefix. If I can reach index `k`, I can reach every index before it, so one number `farthest` describes everything."
 4. "I scan once. If my index passes `farthest`, I am cut off and return false. Otherwise I extend `farthest`, and I return true once it covers the last index. That is $O(n)$ time and $O(1)$ space, and $\Omega(n)$ is a lower bound because every value can change the answer."
 5. "For the minimum-jumps version, I run BFS by levels with two pointers. Each level is a window, and the farthest jump from that window sets the next level's end."

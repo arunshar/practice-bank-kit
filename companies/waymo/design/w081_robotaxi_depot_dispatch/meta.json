@@ -1,0 +1,11 @@
+{
+  "id": "w081",
+  "slug": "robotaxi_depot_dispatch",
+  "kind": "design",
+  "title": "Robotaxi depot with charging, maintenance and rider dispatch",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Model the vehicle as a guarded state machine with one writer per depot, filter vehicles by hard battery and maintenance rules, pick the lowest cost in seconds, and use a ready-vehicle target from queueing math (100 of 130) to decide when vehicles may charge or get maintenance."
+}

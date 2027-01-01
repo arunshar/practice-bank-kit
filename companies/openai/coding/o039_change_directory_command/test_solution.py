@@ -8,7 +8,8 @@ import unittest
 from solution import (
     MAX_LINKS_FOLLOWED,
     cd,
-    cd_any_chain,
+    cd_each_link_once,
+    cd_hop_limit,
     cd_low_memory,
     cd_text_first,
     run_cd_commands,
@@ -16,9 +17,29 @@ from solution import (
 
 HOME = "/home/u"
 
-# (cwd, destination, expected). None of these cases has links.
+# The examples of part 1 in the source: (current_dir, destination, expected).
+SOURCE_PART_1 = [
+    ("/usr/local", "bin", "/usr/local/bin"),
+    ("/usr/local", "../bin", "/usr/bin"),
+    ("/usr/local", "../A/B/", "/usr/A/B"),
+    ("/usr/local", "./A/", "/usr/local/A"),
+    ("/usr/local", "../A/B/../", "/usr/A"),
+    ("/usr/local", "../../..", "/"),
+    ("/", "..", "/"),
+    ("/a/b/c", "../../x/./y//", "/a/x/y"),
+]
+
+# The examples of part 2 in the source. The home directory is /home/alice.
+SOURCE_PART_2 = [
+    ("/usr/local", "/etc/nginx", "/etc/nginx"),
+    ("/usr/local", "~", "/home/alice"),
+    ("/usr/local", "~/projects", "/home/alice/projects"),
+    ("/tmp", "../docs", "/docs"),
+]
+
+# (current_dir, destination, expected). None of these cases has links.
 CASES = [
-    # The examples in question.md.
+    # The bank's own examples in question.md.
     ("/a/b", "c", "/a/b/c"),
     ("/a/b", "../c/./d", "/a/c/d"),
     ("/a", "b//c///", "/a/b/c"),
@@ -28,8 +49,9 @@ CASES = [
     ("/a/b", "/etc//ssh/../x/", "/etc/x"),
     ("/a", "~", "/home/u"),
     ("/a", "~/docs/..", "/home/u"),
-    ("/a", "~bob", "/a/~bob"),
+    ("/a", "./~bob", "/a/~bob"),
     ("/a", "b/~", "/a/b/~"),
+    ("/a", "b/~bob", "/a/b/~bob"),
     ("/a/b", "", "/a/b"),
     # The root.
     ("/", "", "/"),
@@ -42,7 +64,7 @@ CASES = [
     # An untidy current directory.
     ("//a/./b/../c//", "", "/a/c"),
     ("/../a/", "b", "/a/b"),
-    # The destination climbs out of cwd partly, exactly, and too far.
+    # The destination climbs out of current_dir partly, exactly, and too far.
     ("/a/b", "..", "/a"),
     ("/a/b", "../../c", "/c"),
     ("/a/b", "../../../c", "/c"),
@@ -50,7 +72,7 @@ CASES = [
     ("/", "a/b/../../c", "/c"),
     ("/", "a/../b/../c", "/c"),
     ("/x", "../a/../../b", "/b"),
-    # Absolute destinations with parents must not reach into cwd.
+    # Absolute destinations with parents must not reach into current_dir.
     ("/a/b", "/../c", "/c"),
     ("/a/b", "//c", "/c"),
     # Home.
@@ -61,7 +83,7 @@ CASES = [
     ("/a", "~/~", "/home/u/~"),
     ("/a", "./~", "/a/~"),
     ("/a", "/~/b", "/~/b"),
-    ("/a", "~~/b", "/a/~~/b"),
+    ("/a", "./~~/b", "/a/~~/b"),
     ("/a", " ~", "/a/ ~"),
     # Names that look special but are not.
     ("/", "..a", "/..a"),
@@ -73,21 +95,23 @@ CASES = [
     ("/", "A/a_1-2", "/A/a_1-2"),
 ]
 
-ALL_WITHOUT_LINKS = (cd, cd_low_memory, cd_text_first, cd_any_chain)
-ALL_WITH_LINKS = (cd, cd_text_first, cd_any_chain)
+ALL_WITHOUT_LINKS = (cd, cd_low_memory, cd_text_first, cd_each_link_once, cd_hop_limit)
+# These three differ only in when they give up.
+REAL_PATH = (cd, cd_each_link_once, cd_hop_limit)
+ALL_WITH_LINKS = REAL_PATH + (cd_text_first,)
 
 
-def starting_text(cwd, destination, home):
+def starting_text(current_dir, destination, home):
     if destination == "~" or destination.startswith("~/"):
         return home + destination[1:]
     if destination.startswith("/"):
         return destination
-    return cwd + "/" + destination
+    return current_dir + "/" + destination
 
 
-def rewrite_until_stable(cwd, destination, home):
+def rewrite_until_stable(current_dir, destination, home):
     """Rewrite the text one small step at a time until nothing changes."""
-    text = starting_text(cwd, destination, home) + "/"
+    text = starting_text(current_dir, destination, home) + "/"
     while True:
         new = text.replace("//", "/", 1)
         if new == text:
@@ -102,12 +126,14 @@ def rewrite_until_stable(cwd, destination, home):
         text = new
 
 
-def slow_real_path(text, links, limit=None):
+def slow_real_path(text, links, limit=None, once=False):
     """Find the real path from the last component back, by plain recursion.
 
-    Return None for a loop, or when more than limit links are followed.
+    Return None for a loop, or when more than limit links are followed. With
+    once=True, also return None when a link is met a second time.
     """
     followed = 0
+    met = set()
 
     def visit(parts):
         nonlocal followed
@@ -118,12 +144,14 @@ def slow_real_path(text, links, limit=None):
             return base
         if last == "..":
             return base[:-1]
-        target = links.get("/" + "/".join(base + [last]))
+        location = "/" + "/".join(base + [last])
+        target = links.get(location)
         if target is None:
             return base + [last]
         followed += 1
-        if limit is not None and followed > limit:
+        if (limit is not None and followed > limit) or (once and location in met):
             raise OverflowError
+        met.add(location)
         start = [] if target.startswith("/") else base
         return visit(start + target.split("/"))
 
@@ -164,17 +192,46 @@ def result_or_none(function, *arguments):
 
 
 class WithoutLinks(unittest.TestCase):
+    def test_source_part_1(self):
+        for function in ALL_WITHOUT_LINKS:
+            for current_dir, destination, expected in SOURCE_PART_1:
+                with self.subTest(f=function.__name__, c=current_dir, d=destination):
+                    # Part 1 passes two arguments only.
+                    self.assertEqual(function(current_dir, destination), expected)
+
+    def test_source_part_2(self):
+        for function in ALL_WITHOUT_LINKS:
+            for current_dir, destination, expected in SOURCE_PART_2:
+                with self.subTest(f=function.__name__, c=current_dir, d=destination):
+                    self.assertEqual(
+                        function(current_dir, destination, "/home/alice"), expected
+                    )
+
+    def test_parameter_names(self):
+        self.assertEqual(
+            cd(current_dir="/a", destination="~/x", home_dir="/h", symlinks={"/h": "/k"}),
+            "/k/x",
+        )
+
+    def test_another_users_home_is_rejected(self):
+        for function in ALL_WITHOUT_LINKS:
+            for destination in ("~bob", "~bob/x", "~~", "~~/b", "~.", "~..", "~ /x"):
+                for home in (HOME, None):
+                    with self.subTest(f=function.__name__, d=destination, home=home):
+                        with self.assertRaises(ValueError):
+                            function("/a", destination, home)
+
     def test_cases(self):
         for function in ALL_WITHOUT_LINKS:
-            for cwd, destination, expected in CASES:
-                with self.subTest(f=function.__name__, cwd=cwd, d=destination):
-                    self.assertEqual(function(cwd, destination, HOME), expected)
+            for current_dir, destination, expected in CASES:
+                with self.subTest(f=function.__name__, current_dir=current_dir, d=destination):
+                    self.assertEqual(function(current_dir, destination, HOME), expected)
 
     def test_home_is_optional_when_unused(self):
         for function in ALL_WITHOUT_LINKS:
             with self.subTest(f=function.__name__):
                 self.assertEqual(function("/a", "../b"), "/b")
-                self.assertEqual(function("/a", "~bob"), "/a/~bob")
+                self.assertEqual(function("/a", "./~bob"), "/a/~bob")
 
     def test_untidy_home(self):
         for function in ALL_WITHOUT_LINKS:
@@ -189,7 +246,7 @@ class WithoutLinks(unittest.TestCase):
                 self.assertEqual(function("/a/../../b", "../../c"), "/c")
 
     def test_only_ascii_characters_are_special(self):
-        for name in ("\uff0e\uff0e", "\u2026", " ..", ".. ", "a\\..", "\u2215", "\uff5e"):
+        for name in ("\uff0e\uff0e", "\u2026", " ..", ".. ", "a\\..", "\u2215", "\uff5e", "\uff5ebob"):
             for function in ALL_WITHOUT_LINKS:
                 with self.subTest(name=name, f=function.__name__):
                     self.assertEqual(function("/a", name, HOME), "/a/" + name)
@@ -214,15 +271,15 @@ class WithoutLinks(unittest.TestCase):
     def test_random(self):
         rng = random.Random(39)
         for _ in range(5000):
-            cwd = "/" + random_path(rng, 6)
+            current_dir = "/" + random_path(rng, 6)
             home = "/" + random_path(rng, 4)
             destination = random_path(rng, 8)
-            expected = rewrite_until_stable(cwd, destination, home)
+            expected = rewrite_until_stable(current_dir, destination, home)
             for function in ALL_WITHOUT_LINKS:
                 self.assertEqual(
-                    function(cwd, destination, home),
+                    function(current_dir, destination, home),
                     expected,
-                    (function.__name__, cwd, destination, home),
+                    (function.__name__, current_dir, destination, home),
                 )
 
     def test_large_inputs(self):
@@ -235,25 +292,60 @@ class WithoutLinks(unittest.TestCase):
             ("/", "x" * 199_999, "/" + "x" * 199_999),
         ]
         started = time.perf_counter()
-        for cwd, destination, expected in inputs:
+        for current_dir, destination, expected in inputs:
             # assertTrue avoids a very slow diff when a test fails.
-            self.assertTrue(cd(cwd, destination) == expected)
-            self.assertTrue(cd_low_memory(cwd, destination) == expected)
+            self.assertTrue(cd(current_dir, destination) == expected)
+            self.assertTrue(cd_low_memory(current_dir, destination) == expected)
         self.assertLess(time.perf_counter() - started, 3.0)
 
 
 class WithLinks(unittest.TestCase):
-    def check(self, cwd, destination, links, expected, functions=ALL_WITH_LINKS):
+    def test_source_part_3(self):
+        links = {
+            "/shortcut": "/var/data/archive",
+            "/home/alice/latest": "/mnt/releases/2026-03-01",
+        }
+        home = "/home/alice"
+        for function in REAL_PATH:
+            with self.subTest(f=function.__name__):
+                self.assertEqual(
+                    function(home, "latest/logs/../config", home, links),
+                    "/mnt/releases/2026-03-01/config",
+                )
+                self.assertEqual(
+                    function(home, "latest/../config", home, links),
+                    "/mnt/releases/config",
+                )
+                self.assertEqual(
+                    function(home, "latest-backup/x", home, links),
+                    "/home/alice/latest-backup/x",
+                )
+                self.assertEqual(
+                    function("/tmp", "~/latest", home, links), "/mnt/releases/2026-03-01"
+                )
+                self.assertEqual(function("/", "shortcut/..", home, links), "/var/data")
+                # More parent steps than the target has names stop at the root.
+                self.assertEqual(
+                    function(home, "latest/../../../../x", home, links), "/x"
+                )
+        self.assertEqual(
+            cd_text_first(home, "latest/../config", home, links), "/home/alice/config"
+        )
+        # Without the mapping, cd gives the path that keeps the link's name.
+        self.assertEqual(cd(home, "latest/logs", home), "/home/alice/latest/logs")
+        self.assertEqual(cd(home, "latest/../config", home), "/home/alice/config")
+
+    def check(self, current_dir, destination, links, expected, functions=ALL_WITH_LINKS):
         for function in functions:
-            with self.subTest(f=function.__name__, cwd=cwd, d=destination):
-                self.assertEqual(function(cwd, destination, HOME, links), expected)
+            with self.subTest(f=function.__name__, current_dir=current_dir, d=destination):
+                self.assertEqual(function(current_dir, destination, HOME, links), expected)
 
     def test_question_examples(self):
         links = {"/a/link": "/x/y", "/a/rel": "../b/c", "/x/y/deep": "/z"}
         self.check("/a", "link/d", links, "/x/y/d")
         self.check("/a", "rel/d", links, "/b/c/d")
         self.check("/a", "link/deep/e", links, "/z/e")
-        self.check("/a", "link/..", links, "/x", (cd, cd_any_chain))
+        self.check("/a", "link/..", links, "/x", REAL_PATH)
         self.check("/a", "link/..", links, "/a", (cd_text_first,))
         for function in ALL_WITH_LINKS:
             with self.assertRaises(ValueError):
@@ -261,13 +353,13 @@ class WithLinks(unittest.TestCase):
 
     def test_nested_locations_show_the_order(self):
         links = {"/a": "/x", "/a/b": "/y"}
-        self.check("/", "a/b/c", links, "/x/b/c", (cd, cd_any_chain))
+        self.check("/", "a/b/c", links, "/x/b/c", REAL_PATH)
         self.check("/", "a/b/c", links, "/y/c", (cd_text_first,))
 
     def test_link_in_cwd_and_in_home(self):
         links = {"/link": "/x/y", "/home": "/users"}
         self.check("/link", "", links, "/x/y")
-        self.check("/link", "..", links, "/x", (cd, cd_any_chain))
+        self.check("/link", "..", links, "/x", REAL_PATH)
         self.check("/link", "/z", links, "/z")
         self.check("/a", "~/d", links, "/users/u/d")
 
@@ -293,7 +385,15 @@ class WithLinks(unittest.TestCase):
 
     def test_repeated_link_is_not_a_loop(self):
         links = {"/a": "/b", "/b/back": "/"}
-        self.check("/", "a/back/a/back/a", links, "/b")
+        self.check("/", "a/back", links, "/")
+        self.check("/", "a/back/a", links, "/b", (cd, cd_hop_limit, cd_text_first))
+        self.check("/", "a/back/a/back/a", links, "/b", (cd, cd_hop_limit, cd_text_first))
+        with self.assertRaises(ValueError):
+            cd_each_link_once("/", "a/back/a", HOME, links)
+        # The first visit may come from current_dir.
+        with self.assertRaises(ValueError):
+            cd_each_link_once("/a", "/../a/../a", HOME, {"/a": "/b"})
+        self.assertEqual(cd("/a", "/../a/../a", HOME, {"/a": "/b"}), "/b")
 
     def test_loops(self):
         for links in (
@@ -308,26 +408,44 @@ class WithLinks(unittest.TestCase):
                     # A loop that is not on the way does no harm.
                     self.assertEqual(function("/", "z", HOME, links), "/z")
 
+    def test_loop_hidden_behind_a_parent_step(self):
+        # The target leaves the link again, but reading it needs the link itself.
+        links = {"/a/x": "../a/x/.."}
+        for function in REAL_PATH:
+            with self.subTest(f=function.__name__), self.assertRaises(ValueError):
+                function("/a", "x/..", HOME, links)
+        # Cleaning the text first cancels the link name, so nothing is followed.
+        self.assertEqual(cd_text_first("/a", "x/..", HOME, links), "/a")
+
+    def test_finished_link_met_again_inside_an_open_link(self):
+        # While /p is open, /q is read, left and then needed again through /r.
+        links = {"/p": "q/../r", "/r": "q", "/q": "/z"}
+        self.check("/", "p/w", links, "/z/w", (cd, cd_hop_limit))
+        with self.assertRaises(ValueError):
+            cd_each_link_once("/", "p/w", HOME, links)
+
     def test_link_limit(self):
         def chain(count):
             return {f"/n{i}": f"n{i + 1}" for i in range(count)}
 
         self.assertEqual(MAX_LINKS_FOLLOWED, 40)
         self.check("/", "n0", chain(40), "/n40")
-        for function in (cd, cd_text_first):
+        for function in (cd_hop_limit, cd_text_first):
             with self.assertRaises(ValueError):
                 function("/", "n0", HOME, chain(41))
-        self.assertEqual(cd_any_chain("/", "n0", None, chain(5000)), "/n5000")
+        for function in (cd, cd_each_link_once):
+            self.assertEqual(function("/", "n0", None, chain(41)), "/n41")
+            self.assertEqual(function("/", "n0", None, chain(5000)), "/n5000")
 
     def test_limit_counts_every_visit_of_the_same_link(self):
-        # Each round follows two links, partly from cwd and partly from destination.
+        # Each round follows two links, partly from current_dir and partly from destination.
         links = {"/a": "/b", "/b/back": "/"}
         half = "a/back/" * 10
-        self.check("/" + half, half, links, "/")
-        for function in (cd, cd_text_first):
+        self.check("/" + half, half, links, "/", (cd, cd_hop_limit, cd_text_first))
+        for function in (cd_hop_limit, cd_text_first):
             with self.assertRaises(ValueError):
                 function("/" + half, half + "a", HOME, links)
-        self.assertEqual(cd_any_chain("/" + half, half + "a", HOME, links), "/b")
+        self.assertEqual(cd("/" + half, half + "a", HOME, links), "/b")
 
     def test_absolute_destination_ignores_a_loop_in_cwd(self):
         links = {"/p": "/p"}
@@ -336,11 +454,11 @@ class WithLinks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 function("/p", "z", HOME, links)
 
-    def test_any_chain_with_doubling_links(self):
+    def test_doubling_links(self):
         # Reading every target again on each visit takes about 2**24 steps.
         links = {f"/n{i}": f"n{i + 1}/../n{i + 1}" for i in range(24)}
         started = time.perf_counter()
-        self.assertEqual(cd_any_chain("/", "n0", None, links), "/n24")
+        self.assertEqual(cd("/", "n0", None, links), "/n24")
         self.assertLess(time.perf_counter() - started, 2.0)
 
     def test_bad_links(self):
@@ -361,7 +479,7 @@ class WithLinks(unittest.TestCase):
         rng = random.Random(40)
         names = ("a", "b", "c")
         pieces = ("", ".", "..", "a", "b", "c", "a", "b", "c")
-        solved = loops = 0
+        solved = loops = repeats = 0
         for _ in range(4000):
             links = {}
             for _ in range(rng.randint(1, 4)):
@@ -370,18 +488,21 @@ class WithLinks(unittest.TestCase):
                 if rng.random() < 0.4:
                     target = "/" + target
                 links["/" + "/".join(parts)] = target or "."
-            cwd = "/" + random_path(rng, 3, pieces)
+            current_dir = "/" + random_path(rng, 3, pieces)
             home = "/" + random_path(rng, 2, pieces)
             destination = random_path(rng, 5, pieces)
             if rng.random() < 0.2:
                 destination = "~/" + destination
-            text = starting_text(cwd, destination, home)
-            where = (cwd, destination, home, links)
+            text = starting_text(current_dir, destination, home)
+            where = (current_dir, destination, home, links)
 
             limited = slow_real_path(text, links, limit=40)
-            self.assertEqual(result_or_none(cd, *where), limited, where)
+            self.assertEqual(result_or_none(cd_hop_limit, *where), limited, where)
             exact = slow_real_path(text, links)
-            self.assertEqual(result_or_none(cd_any_chain, *where), exact, where)
+            self.assertEqual(result_or_none(cd, *where), exact, where)
+            strict = slow_real_path(text, links, once=True)
+            self.assertEqual(result_or_none(cd_each_link_once, *where), strict, where)
+            repeats += strict is None and exact is not None
             self.assertEqual(
                 result_or_none(cd_text_first, *where),
                 slow_text_first(text, links),
@@ -389,7 +510,8 @@ class WithLinks(unittest.TestCase):
             )
             solved += exact is not None
             loops += exact is None
-        # The random data must reach both outcomes.
+        # The random data must reach every outcome.
+        self.assertGreater(repeats, 50)
         self.assertGreater(solved, 500)
         self.assertGreater(loops, 300)
 

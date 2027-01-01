@@ -31,7 +31,7 @@ One value and one timestamp for each key are both necessary and enough.
 | Class | `set` | `get` | Other | Space |
 |---|---|---|---|---|
 | `LatestStore` | $O(1)$ | $O(1)$ | none | $O(K)$ |
-| `HistoryStore` | $O(1)$ amortized at the end, $O(n)$ for a late write | $O(1)$ | `get_at` is $O(\log n)$ | all distinct versions |
+| `HistoryStore` | $O(\log n)$ amortized at the end, $O(n)$ for a late write | $O(1)$ | `get_at` is $O(\log n)$ | all distinct versions |
 | `DeletableStore` | $O(1)$ | $O(1)$ | `delete` is $O(1)$ | live and deleted keys |
 
 **Variants:**

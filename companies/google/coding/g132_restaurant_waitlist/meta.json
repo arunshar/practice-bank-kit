@@ -1,0 +1,11 @@
+{
+  "id": "g132",
+  "slug": "restaurant_waitlist",
+  "kind": "coding",
+  "title": "Restaurant waitlist that finds the earliest party that fits a table",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep one ordered line per party size with growing tickets plus a map from id to size. Join and leave are O(1) expected and find or serve is O(D) for D waiting sizes. A tree over the sizes lowers find to O(log G) for a largest table of G seats."
+}

@@ -55,8 +55,8 @@ The report gives no further examples and no expected answer.
 
 ## Assumptions
 
-1. **Meaning of "origins":** The report does not say how far back to go. This entry starts with the late 1940s and early 1950s, and it covers rules, statistics, neural models and LLMs in about one minute.
-2. **Meaning of "earliest embedding model":** The term has no single agreed first example. This entry names latent semantic analysis (1990) as the first widely used dense text vectors, the neural probabilistic language model (2003) as the first well-known neural word embeddings, and word2vec (2013) as the model that made them popular.
+1. **Meaning of "origins":** The report does not say how far back to go. This entry goes back to the beginning of the field and keeps the history to about one minute.
+2. **Meaning of "earliest embedding model":** The term has no single agreed first example, so say what you count as an embedding before you name one.
 3. **Meaning of "latest":** The answer uses the state of the field as known in late 2026. New models appear every few months, so refresh the list in the week before an interview.
 4. **Vendor figures:** Sizes, prices and scores in `answer.md` were written from memory and were not checked against a web page. Items marked "check" need a look at the vendor's page before you quote them.
 5. **Which models to name:** The answer keeps the reported pair and adds one open-weight model and one Amazon model, so that the comparison covers cost, control and platform fit.

@@ -53,7 +53,7 @@ def _parity_masks(arr: Sequence[int]) -> dict[int, int]:
     return masks
 
 
-def count_special_subarrays(arr: Sequence[int]) -> int:
+def countSpecialSubarrays(arr: Sequence[int]) -> int:
     """Return how many nonempty subarrays have a product with an odd number of divisors.
 
     Raise ValueError if a value is not an integer from 1 to MAX_VALUE.
@@ -122,7 +122,7 @@ def count_power_subarrays(arr: Sequence[int], power: int) -> int:
 
 
 def count_special_subarrays_large(arr: Sequence[int]) -> int:
-    """Return the same count as count_special_subarrays, for larger values.
+    """Return the same count as countSpecialSubarrays, for larger values.
 
     Raise ValueError if a value is not an integer from 1 to MAX_LARGE_VALUE.
     """

@@ -348,7 +348,7 @@ Each automatic rule starts in shadow mode, where it only suggests a label. It be
 | Duplicate bug rate | Duplicate bugs / filed bugs | Down each month |
 | Resource use | Device hours, queue time, total turnaround time and retry share | Retry share under 3% |
 
-I report both false-failure measures. The first can fall only because real failures went up, and the second does not have that problem. The escape rate is a guardrail. If it rises, I roll back the last rule even when the review rate looks good.
+I report both false-failure measures. The first can fall just because real failures went up, and the second does not have that problem. The escape rate is a guardrail. If it rises, I roll back the last rule even when the review rate looks good.
 
 **Rollout:** I start with one component in shadow mode. Known-issue linking and infrastructure routing go live next. Benchmark gates come last, after the A/A tests pass.
 

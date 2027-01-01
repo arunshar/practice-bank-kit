@@ -1,0 +1,11 @@
+{
+  "id": "g128",
+  "slug": "swipe_keyboard_words",
+  "kind": "coding",
+  "title": "Find the words that a swipe across a phone keyboard could spell",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk a trie of the words together with the swipe and always take the earliest allowed index of the next letter, so each node is reached once. Allowing the same index again covers doubled letters. One swipe costs O(n + T log n + F log F) expected time after an O(S) build."
+}

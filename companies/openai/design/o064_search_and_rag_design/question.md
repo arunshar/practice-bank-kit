@@ -1,8 +1,8 @@
 # o064: Search and RAG design, spoken round
 
-**Kind:** ml-system-design | **Topic:** ML system design | **Roles:** RE, MLE | **Level:** untagged | **Round:** ML design, spoken, 60 minutes (loop stage untagged) | **Reported month:** not shown | **Mentions:** 2 linked discussions
+**Kind:** ml-system-design | **Topic:** ML system design | **Roles:** RE, MLE | **Level:** untagged | **Round:** onsite system design, a spoken ML design round of 60 minutes | **Last asked:** Mar 2026 | **Mentions:** 2 linked discussions (the title of one of them names another company) | **Difficulty:** untagged | **Frequency label:** low
 
-**Source:** a reported OpenAI interview (month not shown). The listing gives it a low frequency label, and it does not appear in the August to October 2026 trend tables.
+**Source:** a reported OpenAI interview (Mar 2026). The full source page lists the questions that the interviewer asked.
 
 ## Problem
 
@@ -17,13 +17,21 @@ The interviewer often works on search, so expect detailed questions at each step
 
 ## Examples
 
-The report shows no example queries, documents or outputs.
+The page shows no example queries, documents or outputs. It lists these questions from the round:
+
+1. How do you train the text embedding model?
+2. Which loss do you use?
+3. How do you choose the positive and the negative examples, and how many do you use?
+4. How does retrieval work from start to end, how do you combine retrieval methods, and how do you rank?
+
+**Whiteboard task:** Write the InfoNCE loss. Then say which term changes when you double the batch size, and which term changes when you add mined hard negatives.
 
 ## Constraints
 
 - The round lasts 60 minutes and it is spoken.
 - The report gives no corpus, product, traffic, latency target or budget. Ask for them, or state your own.
-- The source holds only a summary of the question. The exact wording of the prompt is not known.
+- The page lists questions and study notes. The exact opening prompt is not known.
+- Long earlier experience with RAG is not required, according to the page. A focused review of contrastive training and retrieval is enough.
 
 ## Variants
 
@@ -31,18 +39,22 @@ None are reported. The original title pairs RAG with search, so practice both op
 
 ## Follow-ups
 
-The report lists no follow-up questions. The questions below are this bank's own practice set, built from the four reported areas.
+**Reported:** The four questions and the whiteboard task in the Examples section are the reported probes. The page also names the triplet loss as preparation, and it suggests reading how SimCSE, DPR and ColBERT were trained.
 
-1. Write the contrastive loss and explain what the temperature does.
-2. Where do hard negatives come from, and what goes wrong when some of them are really relevant?
-3. Why does a larger batch help, and how do you get one when GPU memory is limited?
-4. Recall is low. How do you tell a weak embedding model from a weak approximate index?
-5. Why add keyword search when the embedding model is strong, and how do you merge the two lists?
-6. Why not use the cross-encoder for every document?
-7. How do you train a ranker from clicks when users mostly click the top result?
-8. The answer is wrong. How do you find out whether retrieval or generation caused it?
-9. How do you replace the embedding model without downtime?
-10. When does a long context window remove the need for retrieval?
+**Written for this bank:**
+
+1. What does the temperature do, and what happens when it is too low or too high?
+2. You have no labels at all. Where do positive pairs come from?
+3. How does the triplet loss compare with InfoNCE?
+4. Where do hard negatives come from, and what goes wrong when some of them are really relevant?
+5. Why does a larger batch help, and how do you get one when GPU memory is limited?
+6. Recall is low. How do you tell a weak embedding model from a weak approximate index?
+7. Why add keyword search when the embedding model is strong, and how do you merge the two lists?
+8. Why not use the cross-encoder for every document?
+9. How do you train a ranker from clicks when users mostly click the top result?
+10. The answer is wrong. How do you find out whether retrieval or generation caused it?
+11. How do you replace the embedding model without downtime?
+12. When does a long context window remove the need for retrieval?
 
 ## Assumptions
 

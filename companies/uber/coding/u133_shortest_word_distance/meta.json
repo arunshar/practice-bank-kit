@@ -1,0 +1,11 @@
+{
+  "id": "u133",
+  "slug": "shortest_word_distance",
+  "kind": "coding",
+  "title": "Smallest distance between two words in a list",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One pass keeps the latest position of each word and updates the best gap, in O(n) word comparisons and O(1) extra space; for many queries, a word-to-sorted-positions index answers each pair with a two-pointer walk in O(k1 + k2) expected time."
+}

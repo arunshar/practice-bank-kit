@@ -32,7 +32,7 @@ This printing rule always produces the minimal-parentheses string. Different spl
 
 ## Why it is optimal
 
-**Why it is optimal:** Any algorithm that lists the answers must write each one, so $\Omega(K \cdot N)$ is a lower bound, where $K$ is the number of answers and each string has length $\Theta(N)$. The DP never rebuilds a sub-interval, because each of the $O(N^2)$ intervals is solved once. When N is large and K is small, the bottleneck is the intermediate buckets. The value-only DP (`reachable_values`) shows that the value sets stay far smaller than the expression sets. For digits 1 through 9 in order, the full interval reaches 8,907 distinct values, while it holds 41,586 distinct expressions. So the value layer is the right place to prune when only one target matters.
+**Why it is optimal:** Any algorithm that lists the answers must write each one, so $\Omega(K \cdot N)$ is a lower bound, where $K$ is the number of answers and each string has length $\Theta(N)$. The DP never rebuilds a sub-interval, because each of the $O(N^2)$ intervals is solved once. When N is large and K is small, this DP is far from that bound, because it builds the expressions of every value, including those of the full interval that miss the target. The value-only DP (`reachable_values`) shows that the value sets stay far smaller than the expression sets. For digits 1 through 9 in order, the full interval reaches 8,907 distinct values, while it holds 41,586 distinct expressions. So the value layer is the right place to prune when only one target matters.
 
 ## Complexity
 
@@ -63,7 +63,7 @@ This printing rule always produces the minimal-parentheses string. Different spl
 2. **Must every digit be used:** In the base problem, yes. If skips are allowed, the answer is the union over subsequences, as in variant 4. I would confirm this before coding, because it changes both the output and the cost.
 3. **Distinct parenthesizations:** I treat two expressions as the same when their minimal-parentheses strings match. If the interviewer wants every binary tree counted separately, I drop the dedup set and print fully parenthesized strings. The count then becomes $C_{N-1} \cdot 2^{N-1}$ trees filtered by value, and the same interval DP with lists in place of sets handles it.
 4. **Duplicates:** Duplicate values are expected and are the point of the grouping. Duplicate strings arise from associativity, such as both groupings of `1 + 2 + 3`. A set per value bucket removes them. Repeated digits can also produce the same string from different positions in the skip variant, and the final union removes those too.
-5. **Running time:** The output can be exponential, so no algorithm is polynomial in N for the enumeration task. The DP is output-sensitive up to the cost of intermediate buckets. If only a count or a yes or no answer is needed, the value-only DPs avoid strings entirely.
+5. **Running time:** The output can be exponential, so no algorithm is polynomial in N for the enumeration task. The reference DP is not output-sensitive, because it builds every expression of every interval, including the full one, and only then picks the target bucket. If only a count or a yes or no answer is needed, the value-only DPs avoid strings entirely.
 
 ## Pitfalls
 
@@ -75,7 +75,7 @@ This printing rule always produces the minimal-parentheses string. Different spl
 - Zeros and ones create many ties. For example, `0 * x` is 0 for every x, so buckets for 0 can grow large.
 - With concatenation, `05` must not become an operand. A lone `0` is still fine.
 - Empty input should return an empty list, and a single digit is an expression by itself.
-- Multiplying nine 9s gives $9^9 = 387{,}420{,}489$. Python integers do not overflow, but in a fixed-width language this needs 64-bit values.
+- Multiplying nine 9s gives $9^9 = 387{,}420{,}489$. This value still fits in a signed 32-bit integer. Ten 9s can reach $9^{10} = 3{,}486{,}784{,}401$, which does not fit, so a fixed-width language needs 64-bit values for longer inputs.
 
 ## How to say it in the interview
 
@@ -85,5 +85,5 @@ This printing rule always produces the minimal-parentheses string. Different spl
 2. I solve three digits by listing the six shapes and checking the example, where [2, 3, 4] with target 14 gives `2 + 3 * 4` and `2 * (3 + 4)`.
 3. I point out that every expression has a last operator that splits the digits into two contiguous intervals. That gives an interval recursion, and memoizing it by $(l, r)$ removes the repeated work.
 4. I store, per interval, a map from value to expressions with a kind tag. I explain that the tag decides when `*` needs parentheses, and that a set removes associativity duplicates.
-5. I state the cost honestly. The output can be exponential, so the DP is output-sensitive, and a count or yes or no version drops to value maps.
+5. I state the cost honestly. The output can be exponential, and this DP also builds the expressions that miss the target. A count or yes or no version drops to value maps.
 6. I test with the example, a single digit, all ones, a case with zeros, and a randomized check against a brute force that enumerates trees.

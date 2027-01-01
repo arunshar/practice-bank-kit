@@ -4,8 +4,8 @@
   "kind": "design",
   "title": "Design search ranking for Experiences",
   "topic": "ML system design",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Filter by place, dates and seats, score every eligible candidate (about 500) with a multi-task ranker over a LambdaMART baseline, and use a two-tower model only for broad searches. Cost is about 250,000 rows scored per second at peak."
+  "one_line": "Name two-tower retrieval plus a boosted-tree or deep cross ranker as the standard design, then filter by place, dates and seats and score every eligible candidate (about 500) with a multi-task ranker inside a 100 ms p99 ranking budget. Cost is about 250,000 rows scored per second at peak."
 }

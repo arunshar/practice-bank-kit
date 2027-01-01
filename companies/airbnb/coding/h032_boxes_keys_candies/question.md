@@ -93,5 +93,5 @@ The source lists no follow-ups. One reader asked whether this was a front-end qu
 3. **Open boxes elsewhere:** An open box that lies inside a locked box is out of reach until the outer box opens. An open box that nobody finds gives nothing.
 4. **Counting once:** Each box gives its candies one time. Repeated keys, repeated children, repeated start ids and cycles change nothing.
 5. **Keys:** A key is never used up. You may keep a key for a box that you have not found yet. Some locked boxes may have no key anywhere, and they stay locked.
-6. **Opening order in the report:** Boxes open in the order in which they become openable. Start boxes come first, in the given order. After a box opens, its keys are handled in listed order, and then its children in listed order.
+6. **Opening order in the report:** Boxes open in the order in which they become openable. Start boxes that need no key come first, in the given order. A locked start box opens only after you collect its key. After a box opens, its keys are handled in listed order, and then its children in listed order.
 7. **Bad input:** A duplicate box id, a key or child or start id that names no box, and a negative candy count raise `ValueError`. The array form also rejects unequal lengths, a status other than 0 or 1, and negative indices.

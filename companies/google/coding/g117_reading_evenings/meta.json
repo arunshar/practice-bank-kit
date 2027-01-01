@@ -1,0 +1,11 @@
+{
+  "id": "g117",
+  "slug": "reading_evenings",
+  "kind": "coding",
+  "title": "Count the evenings needed to read all chapters in order",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Follow the rules with two positions, the next chapter and the current evening, and return the evening that finishes the last chapter or -1. Time is O(M + N) for M chapters and N evenings, and extra space is O(1)."
+}

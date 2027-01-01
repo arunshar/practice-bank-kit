@@ -40,8 +40,9 @@ def _check_count(n: int) -> int:
 
 # ---- base problem
 
-def count_photo_groups(is_similar: Sequence[Sequence[int]]) -> int:
-    """Count the groups with one BFS per group. O(n^2) time, O(n) extra space."""
+def find_groups(is_similar: Sequence[Sequence[int]]) -> int:
+    """Return the number of groups."""
+    # One search per group: O(n^2) time and O(n) extra space.
     n = _check_matrix(is_similar)
     seen = [False] * n
     groups = 0
@@ -52,7 +53,7 @@ def count_photo_groups(is_similar: Sequence[Sequence[int]]) -> int:
         seen[start] = True
         queue = deque([start])
         while queue:
-            photo = queue.popleft()
+            photo = queue.popleft()  # pop() gives the depth-first version
             for other, linked in enumerate(is_similar[photo]):
                 if linked and not seen[other]:
                     seen[other] = True  # Mark on entry, so it is queued once.
@@ -113,7 +114,7 @@ class PhotoGroups:
         return self._size[self._find(photo)]
 
 
-def count_photo_groups_union_find(is_similar: Sequence[Sequence[int]]) -> int:
+def find_groups_union_find(is_similar: Sequence[Sequence[int]]) -> int:
     """Same answer as the BFS. Only the cells above the diagonal are used."""
     n = _check_matrix(is_similar)
     groups = PhotoGroups(n)

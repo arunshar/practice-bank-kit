@@ -17,14 +17,14 @@
 
 The key insight is that the order rule and the thread supply are two separate problems. The lock solves the first one, and the queue order solves the second one.
 
-**Why it is optimal:** Every task has to be started and recorded, so any scheduler does $\Omega(n)$ work. The lock and the pool do $O(1)$ expected work per task plus one wake-up per waiting score, so the coordination is $O(n)$ in total.
+**Why it is optimal:** Every task has to be started and recorded, so any scheduler does $\Omega(n)$ work. The lock and `TaskPool` do $O(1)$ expected work per task plus one wake-up per waiting score, so their coordination is $O(n)$ in total. `run_pool` also sorts its queue once, and the Complexity section covers that cost.
 
 The finishing time depends on the schedule. `run_pool` keeps the lock simple, but a worker can sleep on a score while another score could run. `TaskPool` removes that loss, because a worker is idle only when no accepted task may start. For a batch that is submitted at time 0, let $T_1$ be the sum of all task times, $T_\infty$ the longest gen plus score pair, and $W$ the worker count. Whenever a worker is idle, every unfinished chain has a running task, so the longest remaining chain shrinks. This gives a finishing time of at most $T_1/W + (1 - 1/W)\,T_\infty$. No schedule can beat $\max(T_1/W, T_\infty)$, so `TaskPool` is within a factor of $2 - 1/W$ of the best schedule. The bound ignores the coordination time and assumes that task times do not depend on the order.
 
 **Complexity:**
 
 - `acquire` and `release` take $O(1)$ expected time without the waiting. A gen release wakes $k$ waiting scores in $O(k)$ time.
-- `run_pool` and `TaskPool` do $O(n)$ expected coordination work. The sort in `run_pool` has a two-value key, and it can be replaced by two list passes.
+- `TaskPool` does $O(n)$ expected coordination work. `run_pool` also sorts the queue by a two-value key. A general sort costs $O(n \log n)$ in the worst case, so that is the safe bound for `run_pool` as written. Two list passes would build the same order in $O(n)$.
 - The space is $O(n)$ for results and states, plus one stack per thread.
 
 **Variants:**

@@ -1,0 +1,11 @@
+{
+  "id": "g120",
+  "slug": "element_symbol_spellings",
+  "kind": "coding",
+  "title": "Count the ways to spell a word with chemical element symbols",
+  "topic": "Dynamic programming on sequences, knapsack and intervals",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count spellings from right to left, where ways[i] adds ways[i + 1] and ways[i + 2] when the one-letter or two-letter piece at i is a symbol. Time and space are O(S + n) for S symbol letters and n word letters."
+}

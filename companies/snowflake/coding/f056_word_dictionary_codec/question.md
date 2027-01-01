@@ -65,7 +65,7 @@ The source names no follow-ups. These are the ones that I would expect.
 - **Compact size:** The source has a compression tag but no size goal. The limit $3P + 1$ in the base problem is my choice, and variant 2 asks for more.
 - **Order:** The result is in the order of Python's `sorted`, so a word comes before its own extensions. The order of the input list does not change the string.
 - **Repeated words:** The input promises unique words, so a repeated word raises `ValueError`.
-- **Bad words:** An item that is not a string raises `ValueError`. So does a single string passed in place of the list. In every function except `serialize_any`, a character outside `a` to `z` raises it too.
+- **Bad words:** An item that is not a string raises `ValueError`. So does a single string passed in place of the list. In `serialize` and `serialize_compact`, a word with a character outside `a` to `z` raises it too.
 - **Bad text:** Each decoder raises `ValueError` for a text that its encoder can never produce. A damaged text that happens to be a valid encoding of other words is accepted.
 - **Bad chunks:** `iter_words` may yield some words before it finds the damage and raises `ValueError`.
 - **`contains`:** It trusts that the text is valid. A word with characters outside `a` to `z` is simply absent, so the result is `False`. An argument that is not a string raises `ValueError`.

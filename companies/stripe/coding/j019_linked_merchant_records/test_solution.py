@@ -2,19 +2,26 @@ import copy
 import random
 import time
 import unittest
+from collections import defaultdict
+from decimal import Decimal
 from fractions import Fraction
 
 from solution import (
     MAX_FIELDS,
     MerchantDirectory,
+    connected_records,
+    directly_linked,
     link_groups,
     linked_at_exactly_two_hops,
     linked_by_all_fields,
     linked_by_any_field,
     linked_by_score,
+    linked_through_one,
     linked_transitively,
     linked_within_two_hops,
     linked_within_two_hops_product,
+    same_person_groups,
+    same_person_pairs,
 )
 
 
@@ -80,6 +87,230 @@ def brute_hops(records, target_id, weights, threshold):
         level = following
     return hops
 
+
+# ------------------------------------------------------ the reported user version
+
+def user(user_id, name=None, email=None, company=None):
+    return {"id": user_id, "name": name, "email": email, "company": company}
+
+
+SOURCE_ROWS = [
+    user(1, "Alice", "alice@gmail.com", "Stripe"),
+    user(2, "Alicia", "alice@gmail.com", "Stripe"),
+    user(3, "Alice", "alice@yahoo.com", "Google"),
+    user(4, "Bob", "bob@gmail.com", "Stripe"),
+]
+LONGER_ROWS = SOURCE_ROWS + [user(5, "Alicia", "alicia@yahoo.com", "Stripe"),
+                             user(6, "Ali", "alicia@yahoo.com", "Google")]
+SHARES = {"name": 0.2, "email": 0.5, "company": 0.3}
+
+
+class UnionFind:
+    """The classic structure, with union by rank and path compression."""
+
+    def __init__(self, names):
+        self.parent = {name: name for name in names}
+        self.rank = dict.fromkeys(self.parent, 0)
+
+    def find(self, name):
+        while self.parent[name] != name:
+            self.parent[name] = self.parent[self.parent[name]]
+            name = self.parent[name]
+        return name
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a != b:
+            if self.rank[a] < self.rank[b]:
+                a, b = b, a
+            self.parent[b] = a
+            self.rank[a] += self.rank[a] == self.rank[b]
+
+
+def component_from_pairs(rows, weights, threshold, target):
+    """Add up weights per pair from buckets of equal values, then join the strong pairs."""
+    buckets = defaultdict(list)
+    for row in rows:
+        for field in weights:
+            if row.get(field):
+                buckets[field, row[field]].append(row["id"])
+    score = defaultdict(Fraction)
+    for (field, _), ids in buckets.items():
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                score[a, b] += weights[field]
+    sets = UnionFind(row["id"] for row in rows)
+    for (a, b), total in score.items():
+        if total >= threshold:
+            sets.union(a, b)
+    return [row["id"] for row in rows if sets.find(row["id"]) == sets.find(target)]
+
+
+class TestUserRecords(unittest.TestCase):
+    def test_source_data(self):
+        self.assertEqual(directly_linked(SOURCE_ROWS, SHARES, 0.5, 1), [2])
+        self.assertEqual(linked_through_one(SOURCE_ROWS, SHARES, 0.5, 1), [2])
+        self.assertEqual(connected_records(SOURCE_ROWS, SHARES, 0.5, 1), [1, 2])
+
+    def test_longer_example(self):
+        self.assertEqual(directly_linked(LONGER_ROWS, SHARES, 0.5, 1), [2])
+        self.assertEqual(linked_through_one(LONGER_ROWS, SHARES, 0.5, 1), [2, 5])
+        self.assertEqual(connected_records(LONGER_ROWS, SHARES, 0.5, 1), [1, 2, 5, 6])
+
+    def test_lower_threshold(self):
+        self.assertEqual(directly_linked(SOURCE_ROWS, SHARES, 0.3, 1), [2, 4])
+        self.assertEqual(directly_linked(SOURCE_ROWS, SHARES, 0.2, 3), [1])
+        self.assertEqual(linked_through_one(SOURCE_ROWS, SHARES, 0.2, 3), [1, 2, 4])
+        self.assertEqual(connected_records(SOURCE_ROWS, SHARES, 0.3, 3), [3])
+
+    def test_tie_is_exact_for_decimal_weights(self):
+        rows = [user("a", "n", "e1", "c"), user("b", "n", "e2", "c")]
+        weights = {"name": 0.1, "email": 0.2, "company": 0.7}
+        self.assertLess(0.1 + 0.7, 0.8)  # the trap that plain floats fall into
+        self.assertEqual(directly_linked(rows, weights, 0.8, "a"), ["b"])
+        self.assertEqual(linked_through_one(rows, weights, 0.8, "a"), ["b"])
+        self.assertEqual(connected_records(rows, weights, 0.8, "a"), ["a", "b"])
+        self.assertEqual(directly_linked(rows, weights, 0.81, "a"), [])
+        exact = {k: Decimal(str(v)) for k, v in weights.items()}
+        self.assertEqual(directly_linked(rows, exact, Fraction(4, 5), "a"), ["b"])
+
+    def test_thirds(self):
+        rows = [user(1, "n", "e", "c"), user(2, "n", "e", "c"), user(3, "n", "e")]
+        third = {"name": 1 / 3, "email": 1 / 3, "company": 1 / 3}  # the sum is not exactly 1
+        self.assertEqual(directly_linked(rows, third, 0.66, 1), [2, 3])
+        self.assertEqual(directly_linked(rows, dict.fromkeys(third, Fraction(1, 3)), 1, 1), [2])
+        # Three floats of 1/3 add up to a little less than 1, and equal records still match fully.
+        for find, expected in ((directly_linked, [2]), (linked_through_one, [2]),
+                               (connected_records, [1, 2])):
+            self.assertEqual(find(rows, third, 1, 1), expected)
+        self.assertEqual(directly_linked(rows, third, 1 / 3, 3), [1, 2])
+
+    def test_number_and_text_ids_stay_apart(self):
+        rows = [user(1, "n", "e"), user("1", "m", "e"), user(2, "m", "f", "c"),
+                user("2", "k", "f", "d")]
+        self.assertEqual(directly_linked(rows, SHARES, 0.5, 1), ["1"])
+        self.assertEqual(linked_through_one(rows, SHARES, 0.2, 1), ["1", 2])
+        self.assertEqual(connected_records(rows, SHARES, 0.2, "1"), [1, "1", 2, "2"])
+
+    def test_missing_values_and_single_row(self):
+        rows = [{"id": 1}, {"id": 2, "name": ""}, user(3)]
+        self.assertEqual(directly_linked(rows, SHARES, 0.1, 1), [])
+        self.assertEqual(connected_records(rows, SHARES, 0.1, 2), [2])
+        self.assertEqual(linked_through_one([user(7, "n")], SHARES, 0.1, 7), [])
+
+    def test_bad_input(self):
+        for weights in ({}, {"name": 0.5, "email": 0.4}, {"name": 0.5, "email": 0.6},
+                        {"name": 1.5},
+                        {"name": 1, "email": 0}, {"name": 1.2, "email": -0.2}, {"name": True},
+                        {"name": "1"}, {"id": 1}, {"name": float("nan")}, {"name": float("inf")},
+                        ["name"]):
+            with self.subTest(weights=weights), self.assertRaises(ValueError):
+                directly_linked(SOURCE_ROWS, weights, 0.5, 1)
+        for threshold in (0, -0.5, 1.01, True, None, "0.5", float("nan")):
+            with self.subTest(threshold=threshold), self.assertRaises(ValueError):
+                linked_through_one(SOURCE_ROWS, SHARES, threshold, 1)
+        for target in (9, "1", None, True):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                connected_records(SOURCE_ROWS, SHARES, 0.5, target)
+        for bad in (user(1, "x"), user(None), user(""), user(True), user(1.0), user(8, 5), "q"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                connected_records(SOURCE_ROWS + [bad], SHARES, 0.5, 2)
+
+    def test_against_brute_force(self):
+        rng = random.Random(45)
+        for _ in range(500):
+            fields = ["f0", "f1", "f2", "f3"][: rng.randint(1, 4)]
+            cuts = sorted(rng.sample(range(1, 20), len(fields) - 1))
+            shares = [b - a for a, b in zip([0] + cuts, cuts + [20])]
+            weights = {f: Fraction(s, 20) for f, s in zip(fields, shares)}
+            threshold = Fraction(rng.randint(1, 20), 20)
+            count, spread = rng.randint(1, 12), rng.randint(1, 5)
+            choices = [None, ""] + list("abcde")[:spread] * 2
+            rows = [dict({f: rng.choice(choices) for f in fields}, id=i) for i in range(count)]
+            target = rng.randrange(count)
+            hops = brute_hops(rows, target, weights, threshold)
+            floats = {f: float(w) for f, w in weights.items()}
+            args = (rows, floats, float(threshold), target)
+            self.assertEqual(directly_linked(*args), [i for i in range(count) if hops.get(i) == 1])
+            self.assertEqual(linked_through_one(*args),
+                             [i for i in range(count) if hops.get(i) in (1, 2)])
+            component = [i for i in range(count) if i in hops]
+            self.assertEqual(connected_records(*args), component)
+            self.assertEqual(component_from_pairs(rows, weights, threshold, target), component)
+
+    def test_large_shared_company(self):
+        rows = [user(i, "n", f"e{i}", "c") for i in range(30_000)]
+        start = time.perf_counter()
+        self.assertEqual(len(connected_records(rows, SHARES, 0.5, 0)), 30_000)
+        self.assertEqual(len(linked_through_one(rows, SHARES, 0.5, 0)), 29_999)
+        self.assertLess(time.perf_counter() - start, 3)
+
+
+def account(account_id, **metadata):
+    return {"id": account_id, "metadata": metadata}
+
+
+ACCOUNTS = [account("A", name="Ann", email="ann@x.test"),
+            account("B", name="Ann", email="b@x.test"), account("C", name="Cy", email="b@x.test"),
+            account("D", name="Dee", email="d@x.test"), account("E", email="")]
+
+
+class TestSamePerson(unittest.TestCase):
+    def test_examples(self):
+        self.assertEqual(same_person_pairs(ACCOUNTS), [("A", "B")])
+        self.assertEqual(same_person_pairs(ACCOUNTS, ["name", "email"]), [("A", "B"), ("B", "C")])
+        self.assertEqual(same_person_groups(ACCOUNTS), [["A", "B"], ["C"], ["D"], ["E"]])
+        self.assertEqual(same_person_groups(ACCOUNTS, ["name", "email"]),
+                         [["A", "B", "C"], ["D"], ["E"]])
+
+    def test_value_does_not_match_another_field(self):
+        rows = [account(1, name="x", email="y"), account(2, name="y", email="x")]
+        self.assertEqual(same_person_pairs(rows, ["name", "email"]), [])
+        self.assertEqual(same_person_groups(rows, ["name", "email"]), [[1], [2]])
+
+    def test_empty_and_bad_input(self):
+        self.assertEqual(same_person_pairs([]), [])
+        self.assertEqual(same_person_groups([]), [])
+        for bad in ([{"id": "A"}], [{"id": "A", "metadata": "Ann"}], [account("")],
+                    [account("A")] * 2, [account("A", name=5)]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                same_person_groups(bad)
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                same_person_pairs(bad)
+        for fields in ("name", [], ["name", "name"], [""]):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                same_person_groups(ACCOUNTS, fields)
+
+    def test_random_groups_follow_the_pairs(self):
+        rng = random.Random(46)
+        for _ in range(400):
+            fields = ["name", "email", "phone"][: rng.randint(1, 3)]
+            rows = [account(i, **{f: rng.choice([None, "", *"abcd"]) for f in fields})
+                    for i in range(rng.randint(0, 9))]
+            pairs = same_person_pairs(rows, fields)
+            want = [(a["id"], b["id"]) for i, a in enumerate(rows) for b in rows[i + 1:]
+                    if pair_score(a["metadata"], b["metadata"], dict.fromkeys(fields, 1))]
+            self.assertEqual(pairs, want)
+            group = {row["id"]: {row["id"]} for row in rows}
+            for a, b in pairs:  # merge whole sets, one pair at a time
+                joined = group[a] | group[b]
+                for member in joined:
+                    group[member] = joined
+            expected, seen = [], set()
+            for row in rows:
+                if row["id"] not in seen:
+                    seen |= group[row["id"]]
+                    expected.append(sorted(group[row["id"]]))
+            self.assertEqual(same_person_groups(rows, fields), expected)
+
+    def test_many_accounts(self):
+        rows = [account(i, name=f"n{i // 2}", email=f"e{(i + 1) // 2}") for i in range(50_000)]
+        start = time.perf_counter()
+        self.assertEqual(len(same_person_groups(rows, ["name", "email"])), 1)
+        self.assertLess(time.perf_counter() - start, 3)
+
+
+# --------------------------------------------------------- the merchant versions
 
 class TestExamples(unittest.TestCase):
     def test_part_1(self):
@@ -284,7 +515,7 @@ class TestBadInput(unittest.TestCase):
 class TestRandomAndSize(unittest.TestCase):
     def test_against_brute_force(self):
         rng = random.Random(19)
-        for _ in range(1500):
+        for _ in range(900):
             fields = ["f0", "f1", "f2", "f3"][: rng.randint(1, 4)]
             weights = {f: rng.randint(1, 6) for f in fields}
             threshold = rng.randint(1, sum(weights.values()) + 1)

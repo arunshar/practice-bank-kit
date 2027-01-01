@@ -61,8 +61,8 @@ The growth trigger has a simple upper bound. If each refresh needs at least 10 n
 | `DELETE /v1/reviews/{id}` | Delete a review | Hides the review immediately and starts cleanup. |
 | `POST /v1/media/uploads` | Get upload permission | Returns a short-lived upload link and a media id. |
 | `GET /v1/stores/{id}/review-page` | Load the first view | Returns the mean, the rating spread, the summary if one is valid, and the first 10 reviews. |
-| `GET /v1/stores/{id}/reviews?sort=&rating=&from=&to=&has_media=&helpful=&lang=&item=&cursor=` | Filter and load more | Sorts by helpful, newest, highest or lowest. |
-| `GET /v1/stores/{id}/reviews/search?q=&rating=&from=&to=&has_media=&helpful=&lang=&item=&cursor=` | Search one store | Returns highlighted matches. |
+| `GET /v1/stores/{id}/reviews?sort=&rating=&from=&to=&has_photo=&helpful=&lang=&item=&cursor=` | Filter and load more | Sorts by helpful, newest, highest or lowest. |
+| `GET /v1/stores/{id}/reviews/search?q=&rating=&from=&to=&has_photo=&helpful=&lang=&item=&cursor=` | Search one store | Returns highlighted matches. |
 | `PUT /v1/reviews/{id}/helpful` | Mark as helpful | One vote per customer, so a retry changes nothing. |
 | `PUT /v1/stores/{id}/summary/{summary_id}/feedback` | Thumbs up or down | One vote per customer and summary version. |
 | `POST /v1/reviews/{id}/reports` | Report a review | Sends it to moderation. |
@@ -77,7 +77,7 @@ A create request returns the review with the status `pending`. The server takes 
 ```text
 reviews(id PK, order_id UNIQUE, store_id, author_id, rating CHECK 1..5,
         body, language, status, version, quality_score,
-        helpful_count, has_media, summary_opt_out,
+        helpful_count, has_photo, summary_opt_out,
         created_at, published_at)
         status: pending | visible | rejected | deleted
         index (store_id, status, published_at DESC, id)
@@ -103,7 +103,7 @@ outbox(id PK, event_type, subject_id, subject_version, created_at, sent_at)
 
 - **Source of truth:** The `reviews` table is the source of truth. Ratings, search data, cache entries and summaries can all be rebuilt from it.
 - **Rating update:** One transaction makes a review visible, changes `store_rating` and adds an outbox event. An edit applies the difference between the old and new ratings. At about 40 writes a second across all stores, a lock on one store's row is acceptable.
-- **Two counters:** `page_version` changes on every public change and is used by the cache. `content_epoch` changes only when a visible review is edited or taken down. It protects summaries.
+- **Two counters:** `page_version` changes on every public change and is used by the cache. `content_epoch` changes only when a visible review is edited, taken down or opted out of summaries. It protects summaries.
 
 **Architecture:**
 
@@ -134,7 +134,7 @@ outbox(id PK, event_type, subject_id, subject_version, created_at, sent_at)
                 Human review         select -> generate -> verify -> publish
 ```
 
-- **Read path:** The service reads one page entry from Redis. On a miss, it reads the database and fills the entry. If the summary is missing, the page shows reviews without it.
+- **Read path:** The service reads one page entry from Redis. On a miss, it reads the database and fills the entry. If the summary is missing, the page shows reviews without it. For a signed-in customer, the service also reads that customer's own pending reviews of the store from the primary and adds them to the response, so authors see their reviews at once. This read needs an index on `(author_id, store_id)` and adds at most 1,157 small reads a second at peak. Its result never enters the shared cache.
 - **Write path:** The service saves a pending review and answers the author. Moderation makes it visible, and the outbox then triggers the cache and summary work.
 - **Boundaries:** I would start with one review service and background workers in one codebase. Six engineers do not need five services.
 
@@ -142,7 +142,7 @@ outbox(id PK, event_type, subject_id, subject_version, created_at, sent_at)
 
 **1. The AI summary:** Treat it as derived content with its own quality gate.
 
-- **Framing:** The input is a set of visible, opted-in reviews for one store and language. The output is 2 to 3 sentences that cover highlights and lowlights. Each sentence carries the ids of the reviews that support it.
+- **Framing:** The input is a set of visible, opted-in reviews for one store and language. The scheduler starts a summary only when at least 20 such reviews contain text, so a store with 4 reviews shows them without a summary. The output is 2 to 3 sentences that cover highlights and lowlights. Each sentence carries the ids of the reviews that support it.
 - **Baseline:** Start with topic labels and counts, such as "portion size: 31 positive, 6 negative". This version is cheap and easy to check. The language model must beat it in an experiment.
 - **Selecting reviews:** Do not take only the newest or most helpful reviews. Sample across ratings in proportion to the real mix, prefer the last 180 days, and limit near copies. Pass the full topic counts too, so that 50 samples do not misstate how common a point is.
 - **Generation:** Ask for structured output with a claim, a sentiment and review ids. Set the count words, such as "many" or "a few", in code from the topic counts.

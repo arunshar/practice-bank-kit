@@ -67,7 +67,7 @@ FROM (SELECT DISTINCT user_id FROM events) AS u
 LEFT JOIN per_user AS p ON p.user_id = u.user_id;
 ```
 
-**PostgreSQL differences (not run):** Replace `CAST(strftime('%s', x) AS INTEGER)` with `EXTRACT(EPOCH FROM x)::bigint`. Store `ts` as `timestamp`. Replace `MAX(activity = 'login')` with `MAX((activity = 'login')::int)`.
+**PostgreSQL differences (not run):** Replace `CAST(strftime('%s', x) AS INTEGER)` with `EXTRACT(EPOCH FROM x)::bigint`. Store `ts` as `timestamp`. Replace `MAX(activity = 'login')` with `MAX((activity = 'login')::int)`, and replace `MAX(activity = 'logout')` with `MAX((activity = 'logout')::int)`.
 
 **Pitfalls:**
 

@@ -1,0 +1,11 @@
+{
+  "id": "u109",
+  "slug": "division_ratio_queries",
+  "kind": "coding",
+  "title": "Ratio queries from known division equations",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Weighted graph with edges v and 1/v and one BFS per query: O(E + Q(V + E)) expected time and O(V + E) space. Weighted union-find answers a query in amortized O(alpha(V)) expected time."
+}

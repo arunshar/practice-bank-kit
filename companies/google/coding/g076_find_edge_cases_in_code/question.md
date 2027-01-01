@@ -41,20 +41,11 @@ Find the edge cases the code misses. For each one, give a concrete input, the ou
 
 ## Examples as data
 
-| Input | Snippet returns | Contract requires | Why |
-| --- | --- | --- | --- |
-| weights `[1, 3]`, r `1` | 0 | 1 | `r` equals a prefix sum, and the comparison `<` should be `<=` |
-| weights `[0, 5]`, r `0` | 0 | 1 | a zero weight index gets picked |
-| weights `[2, 0, 0, 3]`, r `2` | 0 | 3 | the boundary bug sends `r` left past both zero weight indexes to index 0 |
-| weights `[]`, any r | 0 | error | there is no valid index to return |
-| weights `[0, 0]`, r `0` | 0 | error | total is zero, so no index can be chosen fairly |
-| weights `[3, -1, 2]`, r `2` | 0 | error | a negative weight breaks the sorted order of the prefix sums |
-| weights `[4]`, r `4` | 0 | error | `r` is out of range, and `pick_random` produces it because `randint` is inclusive |
-| weights `[1, 1]` through `pick_random` | index 0 with probability 2/3 | 1/2 each | the inclusive upper bound and the boundary bug skew the distribution |
+The contract on an ordinary input looks like this. The weights `[2, 1]` have total 3. The draws `r = 0` and `r = 1` must return index 0, and the draw `r = 2` must return index 1.
 
 ## Variants
 
-1. **Range sum snippet:** The interviewer gives a range sum helper that builds a length-n prefix array and returns `prefix[right] - prefix[left - 1]`. Find its edge cases. In Python, `left = 0` reads `prefix[-1]`, which silently returns the whole-array total and produces a wrong answer with no error.
+1. **Range sum snippet:** The interviewer gives a range sum helper that builds a length-n prefix array and returns `prefix[right] - prefix[left - 1]`. Find its edge cases.
 2. **AI-generated snippet:** Some Cloud teams pilot a code-comprehension round where the snippet may come from Gemini and the candidate must judge and fix it. The task is the same, but you should expect plausible code with subtle contract violations.
 3. **Write the bug finder:** Write a small differential tester that compares a candidate function with a trusted reference over all small inputs and returns the smallest disagreeing input.
 

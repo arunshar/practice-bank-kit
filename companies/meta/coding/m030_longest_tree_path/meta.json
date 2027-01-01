@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "One bottom-up pass joins the two longest downward chains at each node, in O(n) time and O(n) space (O(h) stack if recursive)."
+  "one_line": "One bottom-up pass joins the two longest downward chains at each node, kept in two variables when a node has many children, in O(n) time and O(n) space (O(h) stack if recursive)."
 }

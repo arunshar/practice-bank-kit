@@ -1,129 +1,121 @@
 # j039: Time slot generator from weekly working hours
 
-**Kind:** coding | **Topic:** heaps, top-k, intervals and sweep line | **Roles:** SWE | **Level:** untagged | **Round:** phone screen, 45 minutes | **Reported month:** untagged | **Mentions:** 1 (single report) | **Difficulty:** easy | **Tags:** interval
+**Kind:** coding | **Topic:** heaps, top-k, intervals and sweep line | **Roles:** SWE | **Level:** untagged | **Round:** phone screen, 45 minutes | **Reported month:** Apr 2026 (last asked 30 Apr 2026) | **Mentions:** 1 (single report) | **Difficulty:** easy | **Tags:** interval
 
-**Source:** a reported Stripe interview (month untagged). Only a two-line summary on a listing page was available. It gives the three inputs, the 30-minute slot length, the weekly repetition and the strict rule for the first and last day. This bank wrote the exact interface, all examples, all variants and all follow-ups.
+**Source:** a reported Stripe interview (Apr 2026). The function, its rules, Example 1 and the boundary cases under it come from the source. Examples 2 to 6, the variants and most follow-ups were written for this bank. Parts 2 and 3 of the round exist, but the source does not know them fully. It names time zones, daylight saving time and recurring exceptions as likely topics.
 
 ## Problem
 
 A business keeps the same opening hours every week. You receive a start, an end and those weekly hours. List every 30-minute slot that lies inside the opening hours and also inside the range from the start to the end.
 
-Write `generate_slots(start_date, end_date, working_hours)`.
+```python
+def generate_time_slots(start_date: str, end_date: str, working_hours: list[dict]) -> list[tuple[str, str]]
+```
 
-- `start_date` and `end_date` are `datetime` values, so they can fall in the middle of a working day.
-- `working_hours` is a dictionary. Each key is a lowercase English day name, such as `"monday"`. Each value is a list of `(open, close)` pairs, and each time is a 24-hour `"HH:MM"` string.
-- A day that is missing, or that has an empty list, is closed.
-- The first slot of an opening window starts when the window opens. Each later slot starts when the previous one ends.
-- A slot counts only if all 30 minutes fit inside its window.
-- The first and last day are strict. A slot may not start before `start_date`, and it may not end after `end_date`.
+- `start_date` and `end_date` have the format `"YYYY-MM-DD HH:MM"`, so they can fall in the middle of a working day.
+- Each row of `working_hours` is `{"day_of_week": 0, "start_time": "09:00", "end_time": "12:00"}`. The day 0 is Monday and the day 6 is Sunday. A weekday may have several rows or none, and a weekday with no row is closed.
+- Return a list of `(slot_start, slot_end)` pairs in the same text format as the dates, sorted by start.
+- All times use one time zone, and no clock changes happen.
 
-Return a list of `(slot_start, slot_end)` pairs of `datetime` values, sorted by start.
+**Slot rules:**
+
+- A slot is exactly 30 minutes long. The first slot of an interval starts at its `start_time`, and each later slot starts 30 minutes after the one before it.
+- The whole slot must fit inside the interval. It may end exactly at `end_time`.
+- The first and last day are strict, so compare the full date and time. A slot may not start before `start_date`, and it may not end after `end_date`. It may end exactly at `end_date`.
+- Rows of the same weekday that overlap or touch are merged into one interval first, so no slot appears twice.
+- When `start_date` is at or after `end_date`, return an empty list.
+
+**Bad rows:** A `day_of_week` outside 0 to 6 raises `ValueError`. So does a row whose `start_time` is not strictly before its `end_time`.
+
+**Your own tests:** The round asks you to write the test cases yourself, and you run them in front of the interviewer.
 
 ## Examples
 
-The source shows no examples. All of these were written for this bank. 4 January 2027 is a Monday.
-
-**Example 1 (both end days are cut):**
+**Example 1 (from the source, both end days are cut):** 2 March 2026 is a Monday.
 
 ```text
-working_hours = {"monday": [("09:00", "11:00")], "tuesday": [("14:00", "15:00")]}
-start_date    = 2027-01-04 09:10
-end_date      = 2027-01-05 14:45
+start_date = "2026-03-02 10:15"
+end_date   = "2026-03-04 11:45"
+hours      = Monday 09:00 to 12:00, Tuesday 13:00 to 14:00, Wednesday 10:00 to 12:00
 
-Mon 09:30-10:00
-Mon 10:00-10:30
-Mon 10:30-11:00
-Tue 14:00-14:30
+("2026-03-02 10:30", "2026-03-02 11:00")
+("2026-03-02 11:00", "2026-03-02 11:30")
+("2026-03-02 11:30", "2026-03-02 12:00")
+("2026-03-03 13:00", "2026-03-03 13:30")
+("2026-03-03 13:30", "2026-03-03 14:00")
+("2026-03-04 10:00", "2026-03-04 10:30")
+("2026-03-04 10:30", "2026-03-04 11:00")
+("2026-03-04 11:00", "2026-03-04 11:30")
 ```
 
-The Monday slot at 09:00 begins too early. The Tuesday slot at 14:30 would end at 15:00, which is too late.
+The Monday slot at 10:00 begins too early. The Wednesday slot at 11:30 would end at 12:00, which is too late.
 
-**Example 2 (slots that touch the limits exactly):**
+**Boundary cases from the source:** The hours are 09:00 to 10:00 on one day.
 
-```text
-working_hours = {"monday": [("09:00", "17:00")]}
-start_date    = 2027-01-04 10:00
-end_date      = 2027-01-04 11:00
+| range on that day | slots |
+|---|---|
+| starts at 09:01 | only 09:30 to 10:00 |
+| ends at 09:59 | only 09:00 to 09:30 |
+| covers only weekdays that have no row | an empty list |
 
-Mon 10:00-10:30
-Mon 10:30-11:00
-```
+All examples below are ours. 4 January 2027 is a Monday, and the range covers that whole day unless the text says otherwise.
 
-**Example 3 (a window that does not divide evenly):**
+**Example 2 (merged rows):**
 
-```text
-working_hours = {"monday": [("09:15", "10:20")]}
-start_date    = 2027-01-04 00:00
-end_date      = 2027-01-05 00:00
+| Monday rows | slot starts |
+|---|---|
+| 09:00 to 09:45, and 09:45 to 10:30 | 09:00, 09:30, 10:00 |
+| 09:00 to 10:00, and 09:15 to 11:00 | 09:00, 09:30, 10:00, 10:30 |
+| 09:00 to 09:45, and 09:46 to 10:30 | 09:00, 09:46 |
 
-Mon 09:15-09:45
-Mon 09:45-10:15
-```
+**Example 3 (an interval that does not divide evenly):** The row 09:15 to 10:20 gives the slots 09:15 to 09:45 and 09:45 to 10:15.
 
-**Example 4 (two windows in a day, and the week repeats):**
-
-```text
-working_hours = {"monday": [("12:00", "12:30"), ("09:00", "09:30")]}
-start_date    = 2027-01-04 00:00
-end_date      = 2027-01-12 00:00
-
-Mon 4 Jan  09:00-09:30
-Mon 4 Jan  12:00-12:30
-Mon 11 Jan 09:00-09:30
-Mon 11 Jan 12:00-12:30
-```
-
-**Example 5 (no slot fits):**
-
-```text
-working_hours = {"monday": [("09:00", "17:00")]}
-start_date    = 2027-01-04 10:05
-end_date      = 2027-01-04 10:55
-
-(empty list)
-```
+**Example 4 (the week repeats):** The Monday rows are 12:00 to 12:30 and 09:00 to 09:30, and the range runs from `"2027-01-04 00:00"` to `"2027-01-12 00:00"`. The slots start at 09:00 and 12:00 on 4 January, and at 09:00 and 12:00 on 11 January.
 
 ## Constraints
 
 - The source gives no limits. This bank assumes a range of up to a few years.
-- Windows on one day may arrive in any order, but they may not overlap.
-- A window opens before it closes. A close of `"24:00"` means the end of the day.
-- The base problem uses one local clock with no time zone.
-- Bad input raises `ValueError`. The function must not change its input.
+- The rows may arrive in any order, and the function must not change them.
+- A close of `"24:00"` means the end of the day.
 
 ## Variants
 
-The source shows no variants. These were added for this bank.
+Variants 1 and 2 cover topics that the source names as likely. The exact tasks are ours, and so are Variants 3 to 6. All functions use the text formats of the base problem.
 
-1. **Whole dates:** The inputs are plain dates, and both days count in full. Write `generate_slots_for_dates(first_day, last_day, working_hours)`.
-2. **Other lengths, steps and alignment:** Write `generate_custom_slots(start_date, end_date, working_hours, slot_minutes, step_minutes, align)`. A new slot may start every `step_minutes`. With `align="window"` the steps count from the opening time. With `align="clock"` they count from midnight, so a 30-minute step gives starts at `:00` and `:30` only.
-3. **Bookings and holidays:** Write `generate_free_slots(start_date, end_date, working_hours, busy)`. `busy` is a list of `(start, end)` `datetime` pairs in any order, and they may overlap. Return only the base slots that overlap no busy period.
-4. **Night shifts:** A window such as `("22:00", "02:00")` ends on the next day. Write `generate_overnight_slots(start_date, end_date, working_hours)`.
-5. **Time zones:** The hours are wall-clock times in a named zone, and the range is given in time-zone-aware `datetime` values. Write `generate_zoned_slots(start_date, end_date, working_hours, zone_name)`, which returns slots in UTC. Every slot must last 30 real minutes, even on a day when the clocks change.
+1. **Time zones and clock changes:** `generate_zoned_slots(start_utc, end_utc, working_hours, zone_name)` takes the range in UTC and returns slots in UTC. The working hours are wall-clock times in the named zone. Every slot must last 30 real minutes, even on a day when the clocks change.
+2. **Recurring exceptions:** `generate_slots_with_exceptions(start_date, end_date, working_hours, exceptions)` takes a dictionary of special days. A key is `"YYYY-MM-DD"` for one date or `"MM-DD"` for that date in every year. The value is a list of rows with `start_time` and `end_time`, which replaces the weekly hours of that date. An empty list closes the day.
+3. **Whole dates:** `generate_slots_for_dates(first_day, last_day, working_hours)` takes two `"YYYY-MM-DD"` dates, and both days count in full.
+4. **Other lengths, steps and alignment:** `generate_custom_slots(start_date, end_date, working_hours, slot_minutes, step_minutes, align)` allows a new slot start every `step_minutes`. With `align="window"` the steps count from the opening time of the merged interval. With `align="clock"` they count from midnight, so a 30-minute step gives starts at `:00` and `:30` only.
+5. **Bookings:** `generate_free_slots(start_date, end_date, working_hours, busy)` takes a list of busy `(start, end)` pairs in any order, and they may overlap. Return only the base slots that overlap no busy period.
+6. **Separate shifts, also at night:** `generate_shift_slots(start_date, end_date, working_hours)` keeps an earlier rule of this bank. Every row is a shift with its own slots, so touching rows are not merged, and overlapping rows raise `ValueError`. A row whose `end_time` is earlier than its `start_time` ends on the next day.
+
+**Example 5 (Variant 1):** The hours are Sunday 01:00 to 04:00 in `"America/New_York"`. On 14 March 2027 the clocks jump from 02:00 to 03:00 there. The range from `"2027-03-14 05:00"` to `"2027-03-15 04:00"` in UTC gives slots that start at 06:00, 06:30, 07:00 and 07:30 UTC.
+
+**Example 6 (Variant 2):** Every weekday has the hours 09:00 to 10:00. The exceptions are `{"12-25": [], "2026-12-24": [{"start_time": "09:00", "end_time": "09:30"}]}`. The range from `"2026-12-24 00:00"` to `"2026-12-27 00:00"` gives one slot at 09:00 on 24 December. It gives no slot on 25 December, and two slots on 26 December.
 
 ## Follow-ups
 
-The source shows no follow-ups. These were added for this bank.
+The source names the first topic and asks for your own tests. The other follow-ups were added for this bank.
 
-1. **Counting only:** Return just the number of base slots, for a range that may cover thousands of years. Write `count_slots(start_date, end_date, working_hours)`.
-2. **Paging:** A client shows 20 slots at a time. How do you serve the next page?
-3. **Booking a slot:** Two customers pick the same slot at the same moment. How do you prevent a double booking?
-4. **Changing hours:** The business changes its weekly hours from next month. What happens to stored slots and to bookings?
-5. **Testing:** Which tests would you write first in a 45-minute screen?
+1. **Exceptions in a real product:** How would you store holidays and one-time changes, such as "closed on the first Monday of each month"?
+2. **Counting only:** Return just the number of base slots, for a range that may cover thousands of years. Write `count_slots(start_date, end_date, working_hours)`.
+3. **Paging:** A client shows 20 slots at a time. How do you serve the next page?
+4. **Booking a slot:** Two customers pick the same slot at the same moment. How do you prevent a double booking?
+5. **Changing hours:** The business changes its weekly hours from next month. What happens to stored slots and to bookings?
+6. **Testing:** Which tests would you write first in a 45-minute screen?
 
 ## Assumptions
 
-1. **Meaning of the dates:** The inputs are `datetime` values, because a strict rule for the first and last day matters most when they carry a time. An `end_date` at 00:00 leaves out that whole day. Variant 1 covers the reading with plain dates.
-2. **Alignment:** Slots line up with the opening time of their window. A late `start_date` drops early slots and does not move the others. Variant 2 covers alignment to the clock.
-3. **Partial slots:** A slot that does not fit in full is dropped. It is never shortened.
-4. **Ties:** A slot may start exactly at `start_date` or at the opening time. It may end exactly at `end_date` or at the closing time.
-5. **Empty range:** Equal start and end give an empty list. A start after the end raises `ValueError`.
-6. **Windows that touch:** Two windows such as 09:00 to 09:45 and 09:45 to 10:30 are allowed. Each keeps its own slots, so no slot crosses from one window into the next. The same holds at midnight.
-7. **Windows that overlap or are empty:** Overlapping windows raise `ValueError`, and so does a window of zero length. In the night-shift variant, this check also covers a window that runs into the next day, including Sunday into Monday.
-8. **Night windows in the base problem:** A close at or before the opening raises `ValueError` outside Variant 4.
-9. **Time format:** Each time is exactly two ASCII digits, a colon and two ASCII digits. `"24:00"` is valid only as a close. An unknown day name raises `ValueError`, even if the range never reaches that day.
-10. **Seconds:** `start_date` and `end_date` may carry seconds. A start of 10:00:01 therefore rules out the slot at 10:00.
-11. **Time zones:** The base problem and Variants 2 to 4 reject aware `datetime` values, and Variant 5 rejects naive ones.
-12. **Busy periods:** A busy period contains its start and not its end, so a slot may touch it. A busy period of zero length blocks nothing.
-13. **Clock changes in Variant 5:** An opening or closing time that the clocks skip moves to the moment of the change. A time that happens twice means its first occurrence.
-14. **Calendar limits:** Ranges that touch year 1 or year 9999 are out of scope, because Python dates end there.
+1. **Alignment after a merge:** The slots count from the start of the merged interval. Example 2 shows that this can remove a slot start that one of the original rows would give.
+2. **Partial slots:** A slot that does not fit in full is dropped. It is never shortened.
+3. **Midnight:** Rows merge only within one weekday. A Monday row that ends at 24:00 and a Tuesday row that starts at 00:00 stay apart, so no slot crosses midnight in the base problem.
+4. **An end at 00:00:** An `end_date` at midnight leaves out that whole day.
+5. **Text format:** Dates and times use the exact formats with leading zeros and ASCII digits. A date that does not exist, another format or a value that is not text raises `ValueError`. `"24:00"` is valid only as an `end_time`. `day_of_week` is an integer, and a boolean raises `ValueError`.
+6. **Order of checks:** All arguments are checked before the empty range is handled. A bad row therefore raises `ValueError` even when the result would be empty.
+7. **Missing keys:** Every row has the keys shown above. The functions do not promise a certain error for a missing key.
+8. **Clock changes in Variant 1:** An opening or closing time that the clocks skip moves to the moment of the change. A time that happens twice means its first occurrence. An unknown zone name raises `ValueError`.
+9. **Exceptions in Variant 2:** A full date wins over a yearly date. The rows of an exception merge like weekly rows. The key `"02-29"` is valid and applies only in leap years. Any other key raises `ValueError`.
+10. **Busy periods:** A busy period contains its start and not its end, so a slot may touch it. A period of zero length blocks nothing, and a period that ends before it starts raises `ValueError`.
+11. **Shifts in Variant 6:** Equal start and end times raise `ValueError`. The overlap check also covers a shift that runs into the next day, including Sunday into Monday.
+12. **Custom lengths:** `slot_minutes` and `step_minutes` are whole numbers of at least 1. Another value, or an unknown `align`, raises `ValueError`.
+13. **Calendar limits:** Ranges that touch year 1 or year 9999 are out of scope, because Python dates end there.

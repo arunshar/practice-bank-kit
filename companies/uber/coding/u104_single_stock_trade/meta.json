@@ -1,0 +1,11 @@
+{
+  "id": "u104",
+  "slug": "single_stock_trade",
+  "kind": "coding",
+  "title": "Best profit from one stock purchase and sale",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "One pass that keeps the lowest earlier price and the best difference, or equally the largest sum of neighboring daily changes floored at 0: O(n) time and O(1) space."
+}

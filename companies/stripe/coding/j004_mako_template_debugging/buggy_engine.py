@@ -83,7 +83,8 @@ def scan_expression(text: str, start: int) -> tuple[str, list[str], int]:
             raise TemplateSyntaxError("the brackets inside ${...} do not match")
         elif char == "}":
             return _checked(text[start:i]), [], i + 1
-        elif char == "|":
+        elif char == "|" and not awaited:
+            # Only a pipe outside every bracket starts the filter list.
             end = text.find("}", i)
             if end < 0:
                 break
@@ -389,7 +390,7 @@ def signature_source(signature: str) -> str:
 
 # ---------------------------------------------------------------- template compiler
 
-_COMMENT_LINE = re.compile(r"[ \t]*##[^\n]*\n?")
+_COMMENT_LINE = re.compile(r"[^\n]*##[^\n]*\n?")
 _ESCAPED_PERCENT = re.compile(r"([ \t]*)%%")
 _CONTROL_LINE = re.compile(r"[ \t]*%([^\n]*)\n?")
 _SPECIAL = re.compile(r"\$\{|</?%|\n")
@@ -434,7 +435,7 @@ class _Compiler:
                 self._step()
         except TemplateSyntaxError as error:
             raise TemplateSyntaxError(f"line {self.line_number()}: {error}") from None
-        if self.blocks:
+        if self.blocks and self.blocks[-1][0] != "def":
             keyword, line, _ = self.blocks[-1]
             raise TemplateSyntaxError(f"line {line}: {keyword} is never closed")
         return "\n".join(self.defs + self.main) + "\n"

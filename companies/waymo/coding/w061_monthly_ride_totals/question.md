@@ -57,7 +57,7 @@ The source states no limits. These are this bank's practice assumptions.
 
 - `ride_id` is the primary key.
 - `ride_date` is a valid date written as `YYYY-MM-DD`, and it is never NULL.
-- `ride_rating` is a whole number from 1 to 5, or NULL for a ride with no rating.
+- `ride_rating` is stored in an `INTEGER` column. It holds a whole number from 1 to 5, or NULL for a ride with no rating.
 - The table may be empty.
 
 ## Variants

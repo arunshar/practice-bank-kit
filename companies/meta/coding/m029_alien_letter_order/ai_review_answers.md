@@ -4,8 +4,8 @@ Read this file only after you finish the review card. Line numbers refer to the 
 
 **Bug 1:** `_build_graph`, lines 32 and 33. The code counts a repeated rule twice but stores it once.
 
-- **What is wrong:** `followers[a]` is a set, so a second copy of the rule `a -> b` changes nothing there. The line `in_degree[b] += 1` still runs for the second copy. The sort later lowers the count of `b` only once, so `b` never becomes ready. A valid list then looks like a contradiction. The three functions that build the graph all inherit the error.
-- **Minimal input:** `letter_order(["aa", "ab", "b"])` returns `""`. The right output is `"ab"`, because both neighboring pairs give the same rule that a comes before b. For the same list, `has_unique_order` returns `False`, and the right output is `True`.
+- **What is wrong:** `followers[a]` is a set, so a second copy of the rule `a -> b` changes nothing there. The line `in_degree[b] += 1` still runs for the second copy. The sort later lowers the count of `b` only once, so `b` never becomes ready. A valid list then looks like a contradiction. Four functions read these counts, so `letter_order`, `smallest_letter_order`, `has_unique_order` and `all_letter_orders` all inherit the error. `letter_order_alternative` reads only the follower sets, so it still gives the right answer.
+- **Minimal input:** `letter_order(["aa", "ab", "b"])` returns `""`. The right output is `"ab"`, because both neighboring pairs give the same rule that a comes before b. For the same list, `has_unique_order` returns `False` and `all_letter_orders` returns `[]`. The right outputs are `True` and `["ab"]`.
 - **Caught by:** `EdgeTests.test_same_rule_seen_twice`, `RandomTests.test_against_all_permutations` and `SizeTests.test_many_words` catch it. The first two also fail because of Bug 2, so they stay red until you fix both bugs. `SizeTests.test_many_words` turns green as soon as you fix Bug 1.
 - **Fix:** Raise the count only when the rule is new.
 
@@ -49,7 +49,7 @@ Read this file only after you finish the review card. Line numbers refer to the 
 
 - **What is wrong:** `question.md` says that `order` must contain every letter in the words, and that anything else raises `ValueError`. The candidate checks membership inside the comparison loop. The loop stops at the first difference and at the end of the shorter word, and it never runs for a list with one word. Unknown letters in all the other positions pass without an error.
 - **Minimal input:** `is_sorted_by(["z"], "a")` returns `True`. The right behavior is a `ValueError`. The calls `is_sorted_by(["az", "b"], "ab")` and `is_sorted_by(["a", "ab"], "a")` also return `True`, and both must raise `ValueError`.
-- **Caught by:** silent: no existing test catches it. `ValidationTests.test_bad_alphabet` and `ValidationTests.test_missing_letter_after_an_early_failure` use only one-letter words in lists of at least two words, so the loop reaches every letter. `RandomTests.test_known_alphabet` always passes a complete alphabet.
+- **Caught by:** only `ValidationTests.test_missing_letter_that_no_comparison_reaches` catches it. The two older validation tests, `test_bad_alphabet` and `test_missing_letter_after_an_early_failure`, use only one-letter words in lists of at least two words, so the loop reaches every letter. `RandomTests.test_known_alphabet` always passes a complete alphabet.
 - **Fix:** Check every letter before the comparisons start.
 
 ```diff
@@ -65,7 +65,7 @@ Read this file only after you finish the review card. Line numbers refer to the 
 
 - **Why an LLM makes this mistake:** Joining the check with the comparison saves a pass over the words, and it looks efficient. The code even avoids an early return so that a bad letter in a later pair is still reported. That care makes the check look complete, but it covers later pairs and misses later positions in a word.
 
-This test method catches Bug 3. Add it to `ValidationTests`.
+This is the test method in `ValidationTests` that catches Bug 3. Without it, the whole suite stays green on this bug, so the three inputs in it are the point to remember.
 
 ```python
     def test_missing_letter_that_no_comparison_reaches(self):
@@ -75,7 +75,7 @@ This test method catches Bug 3. Add it to `ValidationTests`.
                     is_sorted_by(words, order)
 ```
 
-**Code that is correct:** The body of `letter_order` has no bug of its own, and it detects cycles correctly once Bug 1 is fixed. The prefix rule in `_build_graph` is correct. The direct-rule check in `has_unique_order` is also correct. That function builds the graph twice, which costs a constant factor and does not change the stated complexity.
+**Code that is correct:** The body of `letter_order` has no bug of its own, and it detects cycles correctly once Bug 1 is fixed. The same is true of `all_letter_orders`. The depth-first search in `letter_order_alternative` is correct as it stands. The prefix rule in `_build_graph` is correct. The direct-rule check in `has_unique_order` is also correct. That function builds the graph twice, which costs a constant factor and does not change the stated complexity.
 
 **Scoring:** Give up to 3 points for each of the 3 bugs, for a total of 9.
 
@@ -83,4 +83,4 @@ This test method catches Bug 3. Add it to `ValidationTests`.
 - **One point for proving it:** The candidate gives a concrete input with the wrong and right outputs.
 - **One point for fixing it:** The fix is correct, and the candidate names or writes a test that covers it.
 
-A score of 8 or 9 is strong, and it requires finding Bug 3 without help. A score of 5 to 7 is a pass with gaps. A score of 4 or less means that you should repeat the card on another day. Subtract one point for each correct piece of code that the candidate reports as a bug and does not withdraw after testing.
+A score of 8 or 9 is strong, and it requires finding Bug 3 by reading, before you run the tests. A score of 5 to 7 is a pass with gaps. A score of 4 or less means that you should repeat the card on another day. Subtract one point for each correct piece of code that the candidate reports as a bug and does not withdraw after testing.

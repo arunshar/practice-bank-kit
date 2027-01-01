@@ -281,7 +281,7 @@ For a single machine, I would mirror the disks. RAID 5 can also leave data and p
 5. **How do you tell a torn tail from damage?** Batch headers carry the last durable number. Deep dive 3 explains the check.
 6. **How do versions and deletion work?** A delete adds a marker, so old versions stay readable. The collector removes a row only when no reader, snapshot or retention rule can need it.
 7. **Is RAID enough?** No. It covers disk failure in one machine. Deep dive 8 compares the tools.
-8. **How do you survive the loss of a data center?** The other two zones hold every committed write. They elect a leader within the 15-second target.
+8. **How do you survive the loss of a data center?** The other two zones together hold every committed write, because a commit needs two of the three replicas. A replica that has every committed entry wins the election within the 15-second target.
 9. **What if a flush fails?** The engine stops and recovers. A second flush may report success although the data is gone.
 10. **How do you prove recovery?** The test builds every crash state and compares it with a model. Deep dive 9 lists the rules.
 11. **How do you support many small writes?** The engine puts writes under 8 KB into the log record. The log flush makes them durable, so they need no data flush. A checkpoint later merges them into chunks.

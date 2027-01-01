@@ -73,7 +73,7 @@ Each choice settles a point that the source leaves open.
 2. **Peak:** Peak traffic is five times the daily average.
 3. **Size:** The average image is 3 MB, and the maximum is 100 MB.
 4. **Duplicates:** 30% of uploaded bytes match content that is already stored. Measure this figure before you rely on it.
-5. **Hash:** The client may send a digest as a claim. The server side always verifies the digest from the received bytes before it commits.
+5. **Hash:** The client may send a digest as a claim. You decide which component produces the digest that the system trusts, and when.
 6. **Identity:** Each upload creates a new random image ID, even when one user uploads the same file twice. Each image record is one reference.
 7. **Equality:** Only byte-identical files are duplicates. A resized or re-encoded copy is different content.
 8. **Privacy:** The service never tells a user that another user has the same content.

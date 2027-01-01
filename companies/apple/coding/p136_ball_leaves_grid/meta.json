@@ -1,0 +1,11 @@
+{
+  "id": "p136",
+  "slug": "ball_leaves_grid",
+  "kind": "coding",
+  "title": "Count the ways a ball can leave a grid within a move limit",
+  "topic": "Dynamic programming on 1-D arrays and grids",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep the number of paths per cell after each move, push counts to the four neighbors and add pushes that leave the grid to the answer: O(mn(K + 1)) time for K moves and O(mn) memory."
+}

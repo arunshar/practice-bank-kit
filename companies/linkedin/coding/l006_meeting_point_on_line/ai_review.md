@@ -1,6 +1,6 @@
 # l006 AI review card
 
-**Task:** People stand at integer positions on a line, and they all walk to one meeting point. The code must return the point with the smallest total walking distance, and the smallest such point when several tie. It must also return the full range of optimal points, solve the squared-distance version, place up to k points under either distance, and keep the answer current while positions arrive in a stream. Read question.md for the full statement, the constraints and the assumptions.
+**Task:** People stand at integer positions on a line, and they all walk to one meeting point. The code must return the point with the smallest total walking distance, and the smallest such point when several tie. It must also return the full range of optimal points, solve the squared-distance version, place up to k routers on integer positions, place up to k points under either distance, solve the two-dimensional versions, and keep the answer current while positions arrive in a stream. Read question.md for the full statement, the constraints and the assumptions.
 
 **What you have:** An AI assistant produced `ai_candidate.py` in answer to that prompt. It has the same public functions as the reference solution. Treat it as a pull request from a colleague that you must approve or correct.
 

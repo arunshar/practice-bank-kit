@@ -7,5 +7,5 @@
   "difficulty": "easy",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Append to a time-sorted list with running balances and binary search the range ends: O(1) amortized writes, O(log n) balance, O(log n + k) history, O(n) space."
+  "one_line": "Append signed entries to a time-sorted list with running balances and binary search the range ends: O(1) amortized writes, O(log n) balance, O(log n + k) history. Late entries use a treap with subtree sums and smallest running sums for O(log n) expected writes. O(n) space."
 }

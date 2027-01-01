@@ -1,0 +1,11 @@
+{
+  "id": "p149",
+  "slug": "point_visible_to_camera",
+  "kind": "coding",
+  "title": "Decide whether a 3D point is visible to a camera",
+  "topic": "ML coding from scratch",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compute Xc = R X + t, require z > 0, then compare u' and v' with 0 and W*w or H*w without dividing, in O(1) time and space per point."
+}

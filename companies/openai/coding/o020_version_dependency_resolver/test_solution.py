@@ -302,6 +302,25 @@ class ResolveTests(unittest.TestCase):
         )
         self.assertEqual(resolve(registry, ["X", "Z"]), {"X": "1", "Z": "1", "W": "2"})
 
+    def test_blame_passes_through_a_chain_to_an_early_choice(self):
+        # C fails because of X. B and A have no other version, and U has nothing to do with it.
+        registry = Registry(["X 1", "X 2", "U 1", "U 2", "A 1 requires B", "B 1 requires C",
+                             "C 1 requires X < 2"])
+        self.assertEqual(resolve(registry, ["X", "U", "A"]),
+                         {"X": "1", "U": "2", "A": "1", "B": "1", "C": "1"})
+        with self.assertRaises(ConflictError):
+            resolve(registry, ["X >= 2", "U", "A"])
+        self.assertEqual(conflicting_requests(registry, ["X >= 2", "U", "A"]), ["X >= 2", "A"])
+
+    def test_spelling_of_a_version_does_not_matter_in_any_part(self):
+        registry = Registry(["B v2", "B 2.0.1", "B 02.1", "A 1.0 requires B != 2.0.0, B < v2.1.0"])
+        self.assertEqual(registry.matching("B", ["B >= 2.0.0", "B != 2.1"]), ["2.0.1", "v2"])
+        self.assertEqual(registry.dependents("B", "2.0.1.0"), [("A", "1.0")])
+        self.assertEqual(registry.dependents("B", "2"), [])
+        self.assertEqual(resolve(registry, ["A"], {"B": "2.00"}), {"A": "1.0", "B": "2.0.1"})
+        self.assertEqual(resolve(registry, ["B"], {"B": "2.00"}), {"B": "v2"})
+        self.assertEqual(install_order(registry, {"A": "v1", "B": "v2.0.1"}), ["B", "A"])
+
     def test_undo_removes_packages_that_nothing_needs(self):
         registry = Registry(["X 2 requires Extra, Y < 1", "X 1 requires Y", "Extra 1", "Y 1"])
         self.assertEqual(resolve(registry, ["X"]), {"X": "1", "Y": "1"})

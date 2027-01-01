@@ -4,9 +4,11 @@ import itertools
 import json
 import random
 import unittest
+from collections.abc import Sequence
 
 from solution import (
     any_topological_order,
+    can_finish,
     find_cycle,
     has_unique_order,
     is_valid_order,
@@ -23,6 +25,7 @@ GRAPH_FUNCTIONS = (
     parallel_rounds,
     has_unique_order,
     smallest_labels_earliest,
+    can_finish,
     lambda n, edges: is_valid_order(n, edges, list(range(n)) if isinstance(n, int) else []),
 )
 
@@ -35,6 +38,34 @@ def brute_orders(n, edges):
         if all(place[u] < place[v] for u, v in edges):
             found.append(list(candidate))
     return found
+
+
+def brute_can_finish(num_courses, prerequisites):
+    """Take any course whose earlier courses are all done, until nothing changes."""
+    done = set()
+    changed = True
+    while changed:
+        changed = False
+        for course in range(num_courses):
+            if course not in done and all(b in done for a, b in prerequisites if a == course):
+                done.add(course)
+                changed = True
+    return len(done) == num_courses
+
+
+class CountedReads(Sequence):
+    """A read-only sequence that counts how many items were read from it."""
+
+    def __init__(self, items):
+        self.items = list(items)
+        self.reads = 0
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, index):
+        self.reads += 1
+        return self.items[index]
 
 
 def brute_rounds(n, edges):
@@ -86,6 +117,77 @@ class Base(unittest.TestCase):
         topological_order(3, edges)
         smallest_labels_earliest(3, edges)
         self.assertEqual(edges, [[2, 0], [2, 0], [1, 0]])
+
+
+class CourseForm(unittest.TestCase):
+    def test_source_examples(self):
+        self.assertIs(can_finish(2, [[0, 1]]), True)
+        self.assertIs(can_finish(2, [[0, 1], [1, 0]]), False)
+
+    def test_own_examples(self):
+        self.assertIs(can_finish(4, [[1, 0], [2, 0], [3, 1], [3, 2]]), True)
+        self.assertIs(can_finish(4, [[1, 2], [2, 3], [3, 1]]), False)
+        self.assertIs(can_finish(3, []), True)
+        self.assertIs(can_finish(1, [[0, 0]]), False)
+
+    def test_no_courses_and_one_course(self):
+        self.assertIs(can_finish(0, []), True)
+        self.assertIs(can_finish(1, []), True)
+
+    def test_repeated_pair_counts_once(self):
+        self.assertIs(can_finish(2, [[0, 1], [0, 1]]), True)
+        self.assertIs(can_finish(3, [[0, 1], [0, 1], [0, 2]]), True)
+
+    def test_limits_of_the_source(self):
+        # 1000 courses in one chain, given in both directions, then closed.
+        chain = [[c, c + 1] for c in range(999)]
+        self.assertIs(can_finish(1000, chain), True)
+        self.assertIs(can_finish(1000, [[b, a] for a, b in chain]), True)
+        self.assertIs(can_finish(1000, chain + [[999, 0]]), False)
+
+    def test_small_cycle_hidden_among_free_courses(self):
+        # Only the last one or two of 1000 courses are blocked.
+        self.assertIs(can_finish(1000, [[999, 999]]), False)
+        self.assertIs(can_finish(1000, [[998, 999], [999, 998]]), False)
+        # A long chain ends in a course that also waits for itself.
+        chain = [[c + 1, c] for c in range(999)]
+        self.assertIs(can_finish(1000, chain + [[999, 999]]), False)
+
+    def test_one_closing_pair_changes_the_answer_at_the_limits(self):
+        rng = random.Random(1000)
+        order = rng.sample(range(1000), 1000)  # a hidden order that obeys every pair
+        pairs = {(order[i + 1], order[i]) for i in range(300, 700)}
+        while len(pairs) < 999:
+            first, second = sorted(rng.sample(range(1000), 2))
+            pairs.add((order[second], order[first]))
+        pairs = [list(pair) for pair in sorted(pairs)]
+        self.assertIs(can_finish(1000, pairs), True)
+        # The chain from place 300 to place 700 is now closed into a cycle.
+        self.assertIs(can_finish(1000, pairs + [[order[300], order[700]]]), False)
+
+    def test_input_is_not_changed(self):
+        pairs = [[0, 1], [2, 1]]
+        can_finish(3, pairs)
+        self.assertEqual(pairs, [[0, 1], [2, 1]])
+
+    def test_pairs_reversed_give_an_order(self):
+        # The pair [a, b] is the edge [b, a] of the ordering task.
+        pairs = [[1, 0], [2, 0], [3, 1], [3, 2]]
+        self.assertEqual(topological_order(4, [[b, a] for a, b in pairs]), [0, 1, 2, 3])
+        self.assertEqual(topological_order(4, pairs), [3, 1, 2, 0])
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(207)
+        answers = set()
+        for _ in range(800):
+            n = rng.randint(1, 7)
+            every = [[a, b] for a in range(n) for b in range(n)]
+            pairs = rng.sample(every, rng.randint(0, min(len(every), 8)))
+            with self.subTest(n=n, pairs=pairs):
+                expected = brute_can_finish(n, pairs)
+                answers.add(expected)
+                self.assertIs(can_finish(n, pairs), expected)
+        self.assertEqual(answers, {True, False})
 
 
 class BadInput(unittest.TestCase):
@@ -149,10 +251,18 @@ class Variants(unittest.TestCase):
         self.assertTrue(is_valid_order(0, [], []))
         self.assertFalse(is_valid_order(1, [[0, 0]], [0]))
 
+    def test_order_checker_reads_each_label_a_few_times(self):
+        n = 400
+        edges = [[v, v + 1] for v in range(n - 1)]
+        order = CountedReads(range(n))
+        self.assertTrue(is_valid_order(n, edges, order))
+        self.assertLess(order.reads, 10 * n)
+
     def test_find_cycle(self):
         self.assertEqual(find_cycle(0, []), [])
         self.assertEqual(find_cycle(3, [[0, 1], [0, 2], [1, 2]]), [])
         self.assertEqual(find_cycle(2, [[1, 1]]), [1])
+        self.assertEqual(find_cycle(2, [[0, 1], [0, 1]]), [])  # a repeat is no cycle
         # A tail leads into the cycle, and another tail leads out of it.
         edges = [[0, 1], [1, 2], [2, 3], [3, 1], [3, 4], [4, 5]]
         cycle = find_cycle(6, edges)
@@ -188,6 +298,7 @@ class AgainstBruteForce(unittest.TestCase):
         self.assertEqual(topological_order(n, edges), smallest)
         text = json.dumps({"n": n, "edges": edges})
         self.assertEqual(json.loads(topological_order_json(text)), smallest)
+        self.assertEqual(can_finish(n, [[v, u] for u, v in edges]), bool(orders))
         self.assertEqual(has_unique_order(n, edges), len(orders) == 1)
         cycle = find_cycle(n, edges)
         if orders:
@@ -225,6 +336,22 @@ class AgainstBruteForce(unittest.TestCase):
             with self.subTest(n=n, edges=edges):
                 self.compare(n, edges)
 
+    def test_larger_graphs_against_a_repeated_scan(self):
+        rng = random.Random(61)
+        for _ in range(40):
+            n = rng.randint(20, 60)
+            rank = rng.sample(range(n), n)
+            pairs = {tuple(sorted(rng.sample(range(n), 2), key=rank.__getitem__))
+                     for _ in range(rng.randint(0, 3 * n))}
+            edges = [list(pair) for pair in sorted(pairs)]
+            # Scan for the smallest vertex that waits for nothing, n times.
+            expected = []
+            while len(expected) < n:
+                blocked = {v for u, v in edges if u not in expected}
+                expected.append(min(set(range(n)) - blocked - set(expected)))
+            with self.subTest(n=n, edges=edges):
+                self.assertEqual(topological_order(n, edges), expected)
+
     def test_random_orders_for_the_checker(self):
         rng = random.Random(60)
         for _ in range(300):
@@ -249,12 +376,14 @@ class Large(unittest.TestCase):
         self.assertEqual(any_topological_order(n, edges), expected)
         self.assertEqual(smallest_labels_earliest(n, edges), expected)
         self.assertTrue(has_unique_order(n, edges))
+        self.assertTrue(can_finish(n, edges))
 
     def test_long_cycle(self):
         n = self.N
         edges = [[v, (v + 1) % n] for v in range(n)]
         self.assertEqual(topological_order(n, edges), [])
         self.assertEqual(len(find_cycle(n, edges)), n)
+        self.assertFalse(can_finish(n, edges))
 
     def test_wide_star(self):
         n = self.N

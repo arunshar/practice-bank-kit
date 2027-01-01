@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Sparse vector and sparse matrix products",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Two-pointer dot product on sorted nonzero indices in O(k1 + k2), and a row-by-row (Gustavson) matrix product on compressed nonempty rows in O(nnz(A) + nnz(B) + F log N) expected time, where F is the number of matching nonzero pairs."
+  "one_line": "Hash maps of nonzero cells give O(min(k1, k2)) expected dot products and a row-by-row (Gustavson) matmul in O(nnz(A) + F) expected time, where F is the number of matching nonzero pairs, with CSR as the compact end state."
 }

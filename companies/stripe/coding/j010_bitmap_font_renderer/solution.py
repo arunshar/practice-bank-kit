@@ -2,92 +2,142 @@
 
 from __future__ import annotations
 
-from typing import Iterator, Mapping, Sequence
+from itertools import groupby
+from string import ascii_lowercase
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
-INK = "#"  # a filled cell
-BLANK = "."  # an empty cell
-MAX_CELLS = 1_000_000  # largest bitmap, in cells, that decompress may return
+RAW_FACES = frozenset({"Simple Font"})  # faces whose grids are plain 0/1 rows
+RLE_FACES = frozenset({"Compressed Font"})  # faces whose grids are encoded rows
 
-Font = Mapping[str, Sequence[str]]  # character -> glyph rows, top row first
+Grid = Sequence[str]
+Font = Mapping[str, Any]  # {"face": str, "chars": {character: grid}}
 
-
-# ----- Shared checks -----
-
-
-def _bitmap_width(rows: Sequence[str]) -> int:
-    """Check the cells and the shape of rows, and return their common width."""
-    width = len(rows[0]) if rows else 0
-    for row in rows:
-        if len(row) != width:
-            raise ValueError("the rows have different lengths")
-        if any(cell != INK and cell != BLANK for cell in row):
-            raise ValueError("a cell is neither ink nor blank")
-    return width
+_TO_PICTURE = str.maketrans("01", ".#")
+_LENGTH_CODES = "0123456789" + ascii_lowercase
+_LONGEST_RUN = len(_LENGTH_CODES) - 1
 
 
-def _font_height(font: Font) -> int:
-    """Check every glyph, and return the height that they share."""
-    if not font:
-        raise ValueError("the font has no glyphs")
-    height = len(next(iter(font.values())))
-    for ch, glyph in font.items():
-        if len(ch) != 1:
-            raise ValueError(f"{ch!r} is not a single character")
-        if len(glyph) != height or height == 0:
-            raise ValueError("glyphs need one shared height of at least 1")
-        if _bitmap_width(glyph) == 0:
-            raise ValueError(f"the glyph for {ch!r} has no columns")
-    return height
+def _check_grid(grid: Grid) -> Grid:
+    for row in grid:
+        if len(row) != len(grid[0]):
+            raise ValueError("the rows of a grid have different lengths")
+        if not set(row) <= {"0", "1"}:
+            raise ValueError(f"a cell is neither 0 nor 1: {row!r}")
+    return grid
 
 
-def _check_gap(name: str, value: int) -> None:
-    if value < 0:
-        raise ValueError(f"{name} must not be negative")
+# ----- Part 1: one character -----
 
 
-def _glyph(font: Font, ch: str) -> Sequence[str]:
-    if ch not in font:
-        raise ValueError(f"the font has no glyph for {ch!r}")
-    return font[ch]
+def render_character(grid: Grid) -> list[str]:
+    """Part 1: Return the picture of a 0/1 grid, with "." for 0 and "#" for 1.
 
-
-# ----- Part 1: one line -----
-
-
-def _draw_line(font: Font, line: str, height: int, gap: int) -> list[str]:
-    """Draw one line with a font that is already checked."""
-    glyphs = [_glyph(font, ch) for ch in line]
-    # A row of output takes the same row from every glyph, left to right.
-    spacer = BLANK * gap if len(line) > 1 else ""  # a single glyph draws no gap
-    return [spacer.join(glyph[r] for glyph in glyphs) for r in range(height)]
-
-
-def render(font: Font, text: str, gap: int = 1) -> list[str]:
-    """Part 1: Return the bitmap rows that show text on one line, top row first.
-
-    Neighboring glyphs have gap blank columns between them. Empty text gives one
-    empty string per glyph row. Raise ValueError if the font is malformed, if gap
-    is negative, or if a character of text has no glyph.
+    Raise ValueError for another cell or for rows of different lengths.
     """
-    height = _font_height(font)
-    _check_gap("gap", gap)
-    return _draw_line(font, text, height, gap)
+    return [row.translate(_TO_PICTURE) for row in _check_grid(grid)]
 
 
-# ----- Part 2: wrapped lines -----
+# ----- Part 2: one word -----
 
 
-def _break_line(font: Font, text: str, max_width: int, gap: int) -> list[str]:
+def _load_glyphs(
+    text: str, font: Font, read: Callable[[Grid], Grid]
+) -> dict[str, Grid]:
+    """Return the 0/1 grid of every different character of text."""
+    chars = font.get("chars")
+    if chars is None:
+        raise ValueError("the font has no chars")
+    glyphs: dict[str, Grid] = {}
+    for ch in dict.fromkeys(text):
+        if ch not in chars:
+            raise ValueError(f"the font has no grid for {ch!r}")
+        glyphs[ch] = read(chars[ch])
+    return glyphs
+
+
+def _width(glyph: Grid) -> int:
+    return len(glyph[0]) if glyph else 0
+
+
+def _join(line: str, glyphs: Mapping[str, Grid], height: int, gap: int = 0) -> list[str]:
+    """Return the 0/1 rows of one line, with every glyph padded to height."""
+    padded: dict[str, list[str]] = {}
+    for ch in dict.fromkeys(line):
+        missing = height - len(glyphs[ch])
+        if missing < 0:
+            raise ValueError(f"the grid for {ch!r} is taller than the first one")
+        padded[ch] = [*glyphs[ch], *["0" * _width(glyphs[ch])] * missing]
+    spacer = "0" * gap if len(line) > 1 else ""  # a single glyph draws no gap
+    return [spacer.join(padded[ch][r] for ch in line) for r in range(height)]
+
+
+def render_word(text: str, font: Font) -> list[str]:
+    """Part 2: Return the picture of text on one line, with no space between glyphs.
+
+    Empty text gives an empty list. The first glyph sets the height, and a shorter
+    glyph gets empty rows at the bottom. Raise ValueError for a character that has
+    no grid, for a malformed grid, or for a glyph taller than the first one.
+    """
+    if not text:
+        return []
+    glyphs = _load_glyphs(text, font, _check_grid)
+    return render_character(_join(text, glyphs, len(glyphs[text[0]])))
+
+
+# ----- Part 3: compressed fonts -----
+
+
+def char_to_length(c: str) -> int:
+    """Part 3: Return the run length that c stands for: 0 to 9, then a=10 to z=35.
+
+    Raise ValueError for anything else.
+    """
+    # str.isdigit would also accept digits outside ASCII.
+    if len(c) != 1 or c not in _LENGTH_CODES:
+        raise ValueError(f"not a run length: {c!r}")
+    return _LENGTH_CODES.index(c)
+
+
+def decode_rle(encoded_rows: Iterable[str]) -> list[str]:
+    """Part 3: Return the 0/1 rows that the encoded rows stand for.
+
+    Raise ValueError for a bad length or for decoded rows of different widths.
+    """
+    rows: list[str] = []
+    for encoded in encoded_rows:
+        # The runs take turns, so the position alone gives the pixel of a run.
+        # A run of length 0 adds nothing and still uses up its turn.
+        rows.append("".join("01"[i % 2] * char_to_length(c) for i, c in enumerate(encoded)))
+    return list(_check_grid(rows))
+
+
+def render_word_rle(text: str, font: Font) -> list[str]:
+    """Part 3: Return the picture of text for a font whose grids are encoded rows.
+
+    The rules and errors are those of render_word and decode_rle.
+    """
+    if not text:
+        return []
+    glyphs = _load_glyphs(text, font, decode_rle)
+    return render_character(_join(text, glyphs, len(glyphs[text[0]])))
+
+
+# ----- Variant 1: a phrase on several lines -----
+
+
+def _break_line(
+    text: str, glyphs: Mapping[str, Grid], max_width: int, gap: int = 0
+) -> list[str]:
     """Split text into lines that each hold as many characters as fit."""
     lines: list[str] = []
     start = 0  # index of the first character on the open line
-    used = 0  # pixel width of the open line, with no gap after its last glyph
+    used = 0  # width of the open line, with no gap after its last glyph
     for i, ch in enumerate(text):
-        width = len(_glyph(font, ch)[0])
+        width = _width(glyphs[ch])
         if width > max_width:
             raise ValueError(f"the glyph for {ch!r} is wider than a line")
         if i == start:
-            used = width  # the first glyph of the text needs no gap
+            used = width
         elif used + gap + width <= max_width:
             used += gap + width
         else:
@@ -98,250 +148,162 @@ def _break_line(font: Font, text: str, max_width: int, gap: int) -> list[str]:
     return lines
 
 
-def _stack_lines(
-    font: Font, lines: Sequence[str], height: int, max_width: int, gap: int, line_gap: int
-) -> list[str]:
-    """Draw the lines one under another, padded on the right to max_width."""
-    rows: list[str] = []
-    for number, line in enumerate(lines):
-        if number > 0:
-            rows.extend([BLANK * max_width] * line_gap)
-        rows.extend(row.ljust(max_width, BLANK) for row in _draw_line(font, line, height, gap))
-    return rows
-
-
-def _check_layout(max_width: int, gap: int, line_gap: int) -> None:
+def _check_layout(max_width: int, gap: int = 0) -> None:
     if max_width < 1:
         raise ValueError("max_width must be at least 1")
-    _check_gap("gap", gap)
-    _check_gap("line_gap", line_gap)
+    if gap < 0:
+        raise ValueError("gap must not be negative")
 
 
-def render_wrapped(
-    font: Font, text: str, max_width: int, gap: int = 1, line_gap: int = 1
+def _draw_lines(
+    lines: Iterable[str], glyphs: Mapping[str, Grid], height: int, gap: int = 0
 ) -> list[str]:
-    """Part 2: Return the bitmap rows of text on lines of at most max_width columns.
+    return [row for line in lines for row in render_character(_join(line, glyphs, height, gap))]
+
+
+def render_phrase(text: str, font: Font, max_width: int = 72, gap: int = 0) -> list[str]:
+    """Variants 1 and 2: Return the picture of text on lines of at most max_width columns.
 
     A character moves to the next line only when it does not fit on the current
-    one. Every row is padded with blanks to max_width, and line_gap blank rows
-    separate two lines. Empty text gives an empty list. Raise ValueError if the
-    font is malformed, if max_width is below 1, if a gap is negative, if a
-    character has no glyph, or if one of its glyphs is wider than max_width.
+    one. Neighbors on one line have gap empty columns between them. Raise ValueError
+    where render_word does, for a glyph wider than max_width, for max_width below 1
+    or for a negative gap.
     """
-    height = _font_height(font)
-    _check_layout(max_width, gap, line_gap)
-    lines = _break_line(font, text, max_width, gap)
-    return _stack_lines(font, lines, height, max_width, gap, line_gap)
+    _check_layout(max_width, gap)
+    if not text:
+        return []
+    glyphs = _load_glyphs(text, font, _check_grid)
+    lines = _break_line(text, glyphs, max_width, gap)
+    return _draw_lines(lines, glyphs, len(glyphs[text[0]]), gap)
 
 
-# ----- Variant 1: bitmap back to text, one glyph width -----
+# ----- Follow-up 1: one entry point -----
 
 
-def decode(font: Font, rows: Sequence[str], gap: int = 1) -> str:
-    """Variant 1: Return the text whose one-line bitmap is rows, for a font of one width.
+def render_text(text: str, font: Font) -> list[str]:
+    """Follow-up 1: Return the picture of text for a raw or a compressed font.
 
-    Raise ValueError if the font is malformed or has several glyph widths, if gap
-    is negative, or if rows is not the drawing of exactly one text.
+    An "encoding" key decides when the font has one, with the value "raw" or "rle".
+    Otherwise the face decides. Raise ValueError for an unknown encoding or face.
     """
-    height = _font_height(font)
-    _check_gap("gap", gap)
-    widths = {len(glyph[0]) for glyph in font.values()}
-    if len(widths) != 1:
-        raise ValueError("the glyphs have different widths")
-    glyph_width = widths.pop()
-    if len(rows) != height:
-        raise ValueError("the bitmap and the font have different heights")
-    total = _bitmap_width(rows)
-
-    # Turn the font around, so that a shape leads to its characters.
-    by_shape: dict[tuple[str, ...], list[str]] = {}
-    for ch, glyph in font.items():
-        by_shape.setdefault(tuple(glyph), []).append(ch)
-
-    step = glyph_width + gap
-    # n glyphs take n * step - gap columns, so total + gap is a multiple of step.
-    if total and (total + gap) % step:
-        raise ValueError("the bitmap ends inside a glyph or a gap")
-    out: list[str] = []
-    for left in range(0, total, step):
-        right = left + glyph_width
-        if any(INK in row[right:right + gap] for row in rows):
-            raise ValueError(f"there is ink in the gap at column {right}")
-        matches = by_shape.get(tuple(row[left:right] for row in rows), [])
-        if len(matches) != 1:
-            problem = "several glyphs match" if matches else "no glyph matches"
-            raise ValueError(f"{problem} at column {left}")
-        out.append(matches[0])
-    return "".join(out)
+    if "encoding" in font:
+        kind = font["encoding"]
+    elif font.get("face") in RAW_FACES:
+        kind = "raw"
+    elif font.get("face") in RLE_FACES:
+        kind = "rle"
+    else:
+        raise ValueError(f"unknown font face: {font.get('face')!r}")
+    if kind == "raw":
+        return render_word(text, font)
+    if kind == "rle":
+        return render_word_rle(text, font)
+    raise ValueError(f"unknown font encoding: {kind!r}")
 
 
-# ----- Variant 2: a shorter form of a bitmap -----
+# ----- Variant 3: write a compressed font -----
 
 
-def _runs(row: str) -> Iterator[str]:
-    """Yield each run of equal cells as its length and its cell."""
-    start = 0
-    for i in range(1, len(row) + 1):
-        if i == len(row) or row[i] != row[start]:
-            yield f"{i - start}{row[start]}"
-            start = i
+def encode_rle(rows: Grid) -> list[str]:
+    """Variant 3: Return encoded rows that decode_rle turns back into rows.
 
-
-def compress(rows: Sequence[str]) -> str:
-    """Variant 2: Return the compressed form of a bitmap, as question.md defines it.
-
-    An empty list gives an empty string. Raise ValueError if the rows have
-    different lengths or hold a cell that is neither INK nor BLANK.
+    Raise ValueError for a cell other than 0 and 1 or for rows of different lengths.
     """
-    _bitmap_width(rows)
-    return "".join("".join(_runs(row)) + "/" for row in rows)
+    encoded: list[str] = []
+    for row in _check_grid(rows):
+        codes: list[str] = []
+        if row.startswith("1"):
+            codes.append("0")  # the first run is always off
+        for _, run in groupby(row):
+            length = len(list(run))
+            while length > _LONGEST_RUN:
+                # A run of 0 cells of the other kind returns the turn to this kind.
+                codes.append(_LENGTH_CODES[_LONGEST_RUN] + "0")
+                length -= _LONGEST_RUN
+            codes.append(_LENGTH_CODES[length])
+        encoded.append("".join(codes))
+    return encoded
 
 
-def decompress(data: str) -> list[str]:
-    """Variant 2: Return the bitmap rows whose compressed form is data.
-
-    Raise ValueError if data is malformed, if its rows have different lengths, or
-    if the bitmap would have more than MAX_CELLS cells.
-    """
-    rows: list[str] = []
-    parts: list[str] = []  # finished runs of the open row
-    count: int | None = None  # None means that no digit of this run has arrived
-    cells = 0
-    row_open = False
-    for i, ch in enumerate(data):
-        # str.isdigit would also accept digits outside ASCII.
-        if "0" <= ch <= "9":
-            count = (count or 0) * 10 + int(ch)
-            # Stopping here also keeps count small when it has many digits.
-            if cells + count > MAX_CELLS:
-                raise ValueError("the bitmap is too large")
-            row_open = True
-        elif ch == INK or ch == BLANK:
-            if not count:
-                raise ValueError(f"expected a positive count before index {i}")
-            parts.append(ch * count)
-            cells += count
-            count = None
-        elif ch == "/":
-            if count is not None:
-                raise ValueError(f"the count before index {i} has no cell")
-            rows.append("".join(parts))
-            parts = []
-            row_open = False
-        else:
-            raise ValueError(f"unexpected character {ch!r} at index {i}")
-    if row_open:
-        raise ValueError("the last row has no end mark")
-    _bitmap_width(rows)
-    return rows
+def compress_font(font: Font) -> dict[str, Any]:
+    """Variant 3: Return the same font with encoded grids and the encoding "rle"."""
+    if "chars" not in font:
+        raise ValueError("the font has no chars")
+    chars = {ch: encode_rle(grid) for ch, grid in font["chars"].items()}
+    return {**font, "encoding": "rle", "chars": chars}
 
 
-# ----- Variant 3: text to compressed bitmap and back -----
+# ----- Variant 4: break between words -----
 
 
-def encode_message(font: Font, text: str, gap: int = 1, replacement: str | None = None) -> str:
-    """Variant 3: Return the compressed form of the one-line drawing of text.
-
-    When replacement is given, it is drawn for every character that has no glyph.
-    Raise ValueError where render does, and also if replacement has no glyph.
-    """
-    if replacement is not None:
-        _glyph(font, replacement)
-        text = "".join(ch if ch in font else replacement for ch in text)
-    return compress(render(font, text, gap))
-
-
-def decode_message(font: Font, data: str, gap: int = 1) -> str:
-    """Variant 3: Return the text whose compressed one-line drawing is data.
-
-    Raise ValueError where decompress or decode does.
-    """
-    return decode(font, decompress(data), gap)
-
-
-# ----- Variant 4: wrap between words -----
-
-
-def _line_width(font: Font, line: str, gap: int) -> int:
-    return sum(len(_glyph(font, ch)[0]) for ch in line) + gap * (len(line) - 1)
-
-
-def render_word_wrapped(
-    font: Font, text: str, max_width: int, gap: int = 1, line_gap: int = 1
-) -> list[str]:
-    """Variant 4: Return the bitmap rows of text, with line breaks between words.
+def render_phrase_by_words(text: str, font: Font, max_width: int = 72) -> list[str]:
+    """Variant 4: Return the picture of text, with line breaks between words.
 
     Words are separated by one or more spaces, and one space is drawn between two
-    words on a line. A word that is wider than max_width starts on a new line and
-    is split as in render_wrapped, and the next word may follow its last piece.
-    Padding, line_gap and errors are as in render_wrapped. A missing glyph for the
-    space is an error only when text has at least two words.
+    words on a line. A word wider than max_width starts on a new line and is split
+    between characters, and the next word may follow its last piece. Errors are as
+    in render_phrase, but the space needs a grid only when text has two words.
     """
-    height = _font_height(font)
-    _check_layout(max_width, gap, line_gap)
+    _check_layout(max_width)
     words = [word for word in text.split(" ") if word]
-    space = len(_glyph(font, " ")[0]) if len(words) > 1 else 0
+    if not words:
+        return []
+    joined = " ".join(words)
+    glyphs = _load_glyphs(joined, font, _check_grid)
+    space = _width(glyphs[" "]) if len(words) > 1 else 0
     lines: list[list[str]] = []  # the words, or pieces of words, on each line
-    used = 0  # pixel width of the last line
+    used = 0  # width of the last line
     for word in words:
-        width = _line_width(font, word, gap)
-        if lines and used + gap + space + gap + width <= max_width:
+        width = sum(_width(glyphs[ch]) for ch in word)
+        if lines and used + space + width <= max_width:
             lines[-1].append(word)
-            used += gap + space + gap + width
+            used += space + width
         else:
-            pieces = _break_line(font, word, max_width, gap)
+            pieces = _break_line(word, glyphs, max_width)
             lines.extend([piece] for piece in pieces)
-            used = _line_width(font, pieces[-1], gap)
-    joined = [" ".join(line) for line in lines]
-    return _stack_lines(font, joined, height, max_width, gap, line_gap)
+            used = sum(_width(glyphs[ch]) for ch in pieces[-1])
+    return _draw_lines(map(" ".join, lines), glyphs, len(glyphs[joined[0]]))
 
 
-# ----- Variant 5: bitmap back to text, mixed glyph widths -----
+# ----- Variant 5: picture back to text -----
 
 
-def decode_mixed(font: Font, rows: Sequence[str], gap: int = 1) -> str:
-    """Variant 5: Return the text whose one-line bitmap is rows, for glyphs of any widths.
+def read_word(rows: Sequence[str], font: Font) -> str:
+    """Variant 5: Return the only text whose render_word picture is rows.
 
-    Raise ValueError if the font is malformed, if gap is negative, if no text has
-    this drawing, or if more than one text has it.
+    Raise ValueError if no text or more than one text has this picture, if the font
+    is malformed, if its grids have different heights, or if a grid has no cells.
     """
-    height = _font_height(font)
-    _check_gap("gap", gap)
-    if len(rows) != height:
-        raise ValueError("the bitmap and the font have different heights")
-    total = _bitmap_width(rows)
-    if total == 0:
+    if not rows:
         return ""
+    chars = font.get("chars") or {}
+    shapes: list[tuple[str, list[str]]] = []  # each glyph as a list of its columns
+    for ch, grid in chars.items():
+        picture = render_character(grid)
+        if len(picture) != len(rows) or not picture[0]:
+            raise ValueError(f"the grid for {ch!r} has no columns or another height")
+        shapes.append((ch, ["".join(column) for column in zip(*picture)]))
+    if any(len(row) != len(rows[0]) for row in rows):
+        raise ValueError("the rows of the picture have different lengths")
     columns = ["".join(column) for column in zip(*rows)]
-    glyphs = [(ch, ["".join(column) for column in zip(*glyph)]) for ch, glyph in font.items()]
-    blank = BLANK * height
 
-    # ways[p] is the number of texts that explain columns p to the end when a
-    # glyph starts at p. It is capped at 2, because only 0, 1 and many matter.
-    # A glyph that ends at the right edge has no gap after it and leads to index end.
-    end = total + 1
-    ways = [0] * (end + 1)
-    ways[end] = 1
-    choice = [""] * total  # a character that starts some reading at p
-    jump = [0] * total  # where the next glyph starts after that character
+    # ways[p] is the number of texts that explain the columns from p to the end.
+    # It is capped at 2, because only 0, 1 and many matter.
+    total = len(columns)
+    ways = [0] * total + [1]
+    choice = [("", total)] * total  # a character that starts at p, and where it ends
     for p in range(total - 1, -1, -1):
-        for ch, shape in glyphs:
+        for ch, shape in shapes:
             stop = p + len(shape)
-            after = end if stop == total else stop + gap
-            if stop != total and after >= total:  # no room for the gap and a next glyph
-                continue
-            if ways[after] == 0 or columns[p:stop] != shape:
-                continue
-            if any(column != blank for column in columns[stop:after]):
-                continue
-            ways[p] = min(2, ways[p] + ways[after])
-            choice[p], jump[p] = ch, after
-    if ways[0] != 1:
-        raise ValueError("several texts match" if ways[0] else "no text matches")
+            if stop <= total and ways[stop] and columns[p:stop] == shape:
+                ways[p] = min(2, ways[p] + ways[stop])
+                choice[p] = (ch, stop)
+    if total == 0 or ways[0] != 1:
+        raise ValueError("several texts match" if ways[0] > 1 else "no text matches")
     # A single reading means that every stored choice on this path is the only one.
     out: list[str] = []
     p = 0
-    while p != end:
-        out.append(choice[p])
-        p = jump[p]
+    while p < total:
+        ch, p = choice[p]
+        out.append(ch)
     return "".join(out)

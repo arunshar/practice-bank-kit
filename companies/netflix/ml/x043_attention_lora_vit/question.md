@@ -46,7 +46,7 @@ The candidate did not pass, and the report gives no reason.
 
 1. **Call length:** The call lasts 60 minutes, so about 20 minutes remain for seven questions. That leaves a little under 3 minutes for each one.
 2. **Answer depth:** The first answer takes 30 to 45 seconds. The math comes next if the interviewer wants it.
-3. **The dimension in question 2:** It is the size $d_k$ of one key vector in one head. It is not the full model width.
+3. **The dimension in question 2:** The question does not say which dimension it means. Your answer should name the exact size.
 4. **LoRA memory:** The question is about training memory. Memory for serving is covered as a follow-up.
 5. **SGD:** The comparison covers plain SGD and SGD with momentum. AdamW is included because it is the common form of Adam in practice.
 6. **ViT and CNN:** ViT means the plain model with fixed square patches and global attention. CNN means a residual network such as ResNet.

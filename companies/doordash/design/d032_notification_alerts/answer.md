@@ -8,7 +8,7 @@
 
 Ask these questions first. The answer that this design assumes follows each one.
 
-- **What does the cap `N` do to an urgent alert?** The cap is 6 a minute and always holds. Urgent alerts have reserved slots, so promotions cannot use them up.
+- **What does the cap `N` do to an urgent alert?** The cap is 6 a minute. It weakens only for critical alerts while the Redis limiter is down. Urgent alerts have reserved slots, so promotions cannot use them up.
 - **Does "never drop" include alerts over the cap?** It does not. "Never drop" covers provider limits and failures. The cap may delay, merge or suppress an alert.
 - **Does "seconds" for push cover a 10M broadcast?** Normal push has a p95 of 5 seconds. A 10M broadcast finishes in 5 minutes.
 - **Who defines the audience?** The publisher sends user IDs, a saved segment or a condition. The platform finds the people.

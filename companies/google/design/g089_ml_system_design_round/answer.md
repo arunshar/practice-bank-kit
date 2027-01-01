@@ -32,7 +32,7 @@ The answer below designs the video feed recommender in full. A section near the 
 - Item embeddings: 100M items times 256 dimensions times 4 bytes equals 102.4 GB in fp32. int8 cuts this to 25.6 GB. Product quantization to 32 bytes per item cuts it to 3.2 GB, which fits in RAM on every ANN replica.
 - User embeddings: we compute the user tower online per request, so we do not store 500M user vectors in the serving path. A cache of 50M active-user vectors at 256 int8 bytes is about 12.8 GB.
 - Ranking compute: the heavy ranker scores 500 candidates per request. 350K QPS times 500 equals 175M item scorings per second at peak. A ranker of about 10 MFLOPs per item needs about 1.75 PFLOP/s, which is a large but normal accelerator fleet. This number is why we add a light ranker in front.
-- Training data: we sample 10 percent of negative impressions and keep all positives. That gives roughly 20B to 30B training rows per day for the ranker.
+- Training data: we sample 10 percent of negative impressions and keep all positives. That gives roughly 20B to 30B training rows per day for the ranker. Sampling alone would inflate the predicted probabilities, so I give each kept negative row a weight of 10 in the loss to undo that bias.
 
 **Latency budget (200 ms p99):** feature fetch 20 ms, retrieval in parallel 30 ms, light ranker 20 ms, feature fetch for 500 candidates 20 ms, heavy ranker 60 ms, re-ranking 10 ms, and about 40 ms for network and slack.
 
@@ -106,7 +106,7 @@ session events -> user state cache        rebuild full ANN index, push to servin
 - User features include long-term topic affinity vectors, the last 50 watched item ids, the device, the locale and the time of day.
 - Item features include the content embedding (from video frames, audio, title and description), duration, age, smoothed engagement rates and creator statistics.
 - Cross features include the user's past engagement with this creator and with this topic, and the similarity between the user embedding and the item embedding.
-- Position is a training-time feature for debiasing. At serving time we fix it to a constant.
+- Position is a training-time input for debiasing. It feeds only a small side tower, which is dropped at serving time (see deep dive 2).
 
 **Model choice and baseline:**
 

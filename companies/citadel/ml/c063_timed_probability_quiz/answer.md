@@ -276,7 +276,7 @@ This goes to zero, so a tie is certain in the end. The sum of these tails diverg
 
 **Next follow-up:** What changes when each person picks A with probability $p \ne 1/2$? The walk drifts, and it ever ties with probability $1 - |2p-1| = 2\min(p, 1-p)$. For p = 0.6 the chance is 0.8.
 
-**Second follow-up:** What does this say about families that stop when boys equal girls? Such a family would stop with probability 1, but its expected size would be infinite. Any real limit on family size makes the mean finite. With a limit of four children, half the families stop at two and the rest reach four, so the mean is 3.
+**Second follow-up:** What does this say about families that stop when boys equal girls? Such a family would stop with probability 1, but its expected size would be infinite. Every family that has stopped has equal numbers, so the fraction of girls among the children of completed families is exactly 1/2. Any real limit on family size makes the mean finite. With a limit of four children, half the families stop at two and the rest reach four, so the mean is 3.
 
 ## Concept 13: People who switch sides
 

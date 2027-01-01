@@ -3,9 +3,9 @@
   "slug": "recent_likes",
   "kind": "design",
   "title": "Like counts and top posts in the last minute",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Two-stage stream counter over the like store's change log: 60 one-second buckets per post and region, closed-time marks for exact snapshots at time T, and exact top lists merged from single-owner partitions, at O(log n) per change and about 2 s of delay."
+  "one_line": "One change log feeds two paths: Redis hashes with one counter per post and second, summed over 60 buckets for an exact count at time T, and a Flink job with 60 one-second buckets that publishes merged top lists to Redis sorted sets each second, at O(log n) per change and about 2 s of delay."
 }

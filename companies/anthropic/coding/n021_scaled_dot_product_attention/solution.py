@@ -2,7 +2,7 @@
 
 Axis letters used in the subscripts:
 b batch, h head, q query position, k key position, d key width, e value width,
-m model width (n is the output model width), f feature.
+m model width (n is the output model width), f feature, t position in both roles, c token class.
 "..." stands for any leading axes. Vectors are rows, so a projection is x @ W.
 """
 
@@ -14,6 +14,7 @@ import string
 import numpy as np
 
 Cache = tuple[np.ndarray, np.ndarray]
+Params = dict[str, np.ndarray]
 
 
 # ---------------------------------------------------------------- validation
@@ -109,27 +110,35 @@ def attention(
     """
     q, k, v = _check_qkv(q, k, v)
     mask = _check_mask(mask, (*q.shape[:-1], k.shape[-2]))
+    scores = _scores(q, k)
+    if mask is not None:
+        scores = np.where(mask, scores, -np.inf)
+    weights = _softmax(scores)
+    # Now k is the shared letter, so the sum runs over keys.
+    with np.errstate(over="ignore", invalid="ignore"):
+        output = np.einsum("...qk,...ke->...qe", weights, v)
+    return _finite_result(output), weights
 
+
+def _scores(q: np.ndarray, k: np.ndarray) -> np.ndarray:
+    """Return q . k / sqrt(d) for every pair, with shape (..., Lq, Lk)."""
     # d appears in both inputs and not in the output, so it is summed away.
     with np.errstate(over="ignore", invalid="ignore"):
         scores = np.einsum("...qd,...kd->...qk", q, k) / np.sqrt(q.shape[-1])
     if not np.isfinite(scores).all():
         raise ValueError("a score is too large for a float")
-    if mask is not None:
-        scores = np.where(mask, scores, -np.inf)
+    return scores
 
-    # Stable softmax over keys: after the shift the largest exponent is 0.
+
+def _softmax(scores: np.ndarray) -> np.ndarray:
+    """Return weights over the last axis. A row that holds only -inf gives zeros."""
     row_max = scores.max(axis=-1, keepdims=True)              # (..., Lq, 1)
     row_max = np.where(np.isfinite(row_max), row_max, 0.0)    # A row with no keys is all -inf.
     with np.errstate(over="ignore"):
-        weights = np.exp(scores - row_max)
+        weights = np.exp(scores - row_max)                    # The largest exponent is 0.
     total = weights.sum(axis=-1, keepdims=True)
     weights /= np.where(total > 0.0, total, 1.0)
-
-    # Now k is the shared letter, so the sum runs over keys.
-    with np.errstate(over="ignore", invalid="ignore"):
-        output = np.einsum("...qk,...ke->...qe", weights, v)
-    return _finite_result(output), weights
+    return weights
 
 
 def multi_head_attention(
@@ -152,12 +161,7 @@ def multi_head_attention(
     if context.shape[0] != x.shape[0]:
         raise ValueError("context must have the same batch size as x")
     w_q, w_k, w_v, w_o = _check_weights(w_q, w_k, w_v, w_o, x.shape[2], context.shape[2])
-    if mask is not None:
-        mask = np.asarray(mask)
-        if mask.ndim not in (2, 3):
-            raise ValueError("mask must have shape (L, Lk) or (B, L, Lk)")
-        if mask.ndim == 3:
-            mask = mask[:, None, :, :]                        # (B, 1, L, Lk), shared by heads
+    mask = _add_head_axis(mask)
 
     with np.errstate(over="ignore", invalid="ignore"):        # Overflow raises ValueError below.
         q = np.einsum("bqm,hmd->bhqd", x, w_q)
@@ -169,7 +173,126 @@ def multi_head_attention(
     return _finite_result(output)
 
 
+def _add_head_axis(mask: np.ndarray | None) -> np.ndarray | None:
+    """Return a (L, Lk) mask unchanged, and a (B, L, Lk) mask as (B, 1, L, Lk)."""
+    if mask is None:
+        return None
+    mask = np.asarray(mask)
+    if mask.ndim not in (2, 3):
+        raise ValueError("mask must have shape (L, Lk) or (B, L, Lk)")
+    return mask[:, None, :, :] if mask.ndim == 3 else mask    # All heads share the mask.
+
+
 # ---------------------------------------------------------------- variants
+
+def attention_mask(lengths: np.ndarray, size: int, causal: bool = False) -> np.ndarray:
+    """Return a boolean mask of shape (B, size, size) for sequences padded at the end.
+
+    Entry [b, i, j] is True when j < lengths[b], and also j <= i when causal is True.
+    """
+    if isinstance(size, bool) or not isinstance(size, (int, np.integer)) or size < 1:
+        raise ValueError("size must be a positive integer")
+    lengths = np.asarray(lengths)
+    if lengths.ndim != 1 or lengths.size == 0 or lengths.dtype.kind not in "iu":
+        raise ValueError("lengths must be a non-empty list of integers")
+    if lengths.min() < 0 or lengths.max() > size:
+        raise ValueError("every length must lie in 0 .. size")
+    position = np.arange(size)
+    mask = np.broadcast_to(position < lengths[:, None, None], (len(lengths), size, size))
+    return mask & (position <= position[:, None]) if causal else mask.copy()
+
+
+def attention_with_bias(
+    q: np.ndarray, k: np.ndarray, v: np.ndarray, bias: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return (output, weights) like attention, after adding bias to the scaled scores.
+
+    bias holds real numbers or -inf and broadcasts to (..., Lq, Lk). A query whose bias
+    is -inf for every key gets zero weights and a zero output.
+    """
+    q, k, v = _check_qkv(q, k, v)
+    bias = np.asarray(bias)
+    if bias.dtype.kind not in "fiu":                          # A boolean mask belongs in attention.
+        raise ValueError("bias must hold real numbers")
+    bias = np.broadcast_to(bias.astype(np.float64), (*q.shape[:-1], k.shape[-2]))
+    with np.errstate(over="ignore", invalid="ignore"):
+        scores = _scores(q, k) + bias
+    if not (np.isfinite(scores) | (bias == -np.inf)).all():
+        raise ValueError("bias must be finite or -inf, and the sums must fit in a float")
+    weights = _softmax(scores)
+    with np.errstate(over="ignore", invalid="ignore"):
+        output = np.einsum("...qk,...ke->...qe", weights, v)
+    return _finite_result(output), weights
+
+
+def multi_head_attention_matmul(
+    x: np.ndarray,
+    w_q: np.ndarray,
+    w_k: np.ndarray,
+    w_v: np.ndarray,
+    w_o: np.ndarray,
+    heads: int,
+    mask: np.ndarray | None = None,
+) -> np.ndarray:
+    """Return the multi-head output with shape (B, L, M), from one matrix per projection.
+
+    The weights are w_q (D, H * d), w_k (D, H * d), w_v (D, H * e) and w_o (H * e, M).
+    """
+    x = _with_ndim("x", x, 3)
+    w_q, w_k = _with_ndim("w_q", w_q, 2), _with_ndim("w_k", w_k, 2)
+    w_v, w_o = _with_ndim("w_v", w_v, 2), _with_ndim("w_o", w_o, 2)
+    if isinstance(heads, bool) or not isinstance(heads, (int, np.integer)) or heads < 1:
+        raise ValueError("heads must be a positive integer")
+    batch, length, width = x.shape
+    if not width == w_q.shape[0] == w_k.shape[0] == w_v.shape[0]:
+        raise ValueError("w_q, w_k and w_v must fit the width of x")
+    if w_q.shape[1] != w_k.shape[1] or w_v.shape[1] != w_o.shape[0]:
+        raise ValueError("w_q must match w_k, and w_v must match w_o")
+    if w_q.shape[1] % heads or w_v.shape[1] % heads:
+        raise ValueError("the projection widths must be multiples of heads")
+
+    def split(t: np.ndarray) -> np.ndarray:
+        # (B, L, H * d) -> (B, L, H, d) -> (B, H, L, d). Reshaping straight to the
+        # last shape would mix positions with heads.
+        return t.reshape(batch, length, heads, -1).transpose(0, 2, 1, 3)
+
+    mask = _check_mask(_add_head_axis(mask), (batch, heads, length, length))
+    with np.errstate(over="ignore", invalid="ignore"):        # Overflow raises ValueError below.
+        q, k, v = split(x @ w_q), split(x @ w_k), split(x @ w_v)
+        scores = q @ k.transpose(0, 1, 3, 2) / np.sqrt(q.shape[-1])   # (B, H, L, L)
+        _finite_result(scores)
+        if mask is not None:
+            scores = np.where(mask, scores, -np.inf)
+        joined = (_softmax(scores) @ v).transpose(0, 2, 1, 3).reshape(batch, length, -1)
+        output = joined @ w_o
+    return _finite_result(output)
+
+
+def attention_half(
+    q: np.ndarray, k: np.ndarray, v: np.ndarray, mask: np.ndarray | None = None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return (output, weights) like attention, for float16 inputs.
+
+    output has type float16 and weights have type float32. A score above the float16
+    range raises ValueError.
+    """
+    q, k, v = np.asarray(q), np.asarray(k), np.asarray(v)
+    if not q.dtype == k.dtype == v.dtype == np.float16:
+        raise ValueError("q, k and v must have type float16")
+    _check_qkv(q, k, v)
+    mask = _check_mask(mask, (*q.shape[:-1], k.shape[-2]))
+    with np.errstate(over="ignore", invalid="ignore"):
+        # Scaling q first keeps the sums smaller than scaling the finished product.
+        scores = np.einsum("...qd,...kd->...qk", q / np.float16(np.sqrt(q.shape[-1])), k)
+    if not np.isfinite(scores).all():
+        raise ValueError("a score is too large for float16")
+    scores = scores.astype(np.float32)                        # The softmax runs in float32.
+    if mask is not None:
+        scores = np.where(mask, scores, np.float32(-np.inf))
+    weights = _softmax(scores)
+    output = np.einsum("...qk,...ke->...qe", weights, v.astype(np.float32))
+    return output.astype(np.float16), weights
+
 
 def attention_step(
     token: np.ndarray,
@@ -328,3 +451,108 @@ def small_einsum(equation: str, *arrays: np.ndarray) -> np.ndarray:
         with np.errstate(over="ignore", invalid="ignore"):
             result[tuple(at[label] for label in out_labels)] += product
     return _finite_result(result)
+
+
+# ---------------------------------------------------------------- a block that learns
+
+def init_block(vocab: int, size: int, width: int, heads: int, seed: int) -> Params:
+    """Return random weights for a one-layer block with at most size input positions."""
+    for value in (vocab, size, width, heads):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError("vocab, size, width and heads must be positive integers")
+    if width % heads:
+        raise ValueError("width must be a multiple of heads")
+    rng = np.random.default_rng(seed)
+    d = width // heads
+    shapes = {
+        "tok": (vocab, width), "pos": (size, width),
+        "w_q": (heads, width, d), "w_k": (heads, width, d), "w_v": (heads, width, d), "w_o": (heads, d, width),
+        "up": (width, 4 * width), "down": (4 * width, width), "head": (width, vocab),
+    }
+    return {name: rng.normal(0.0, 0.2, shape) for name, shape in shapes.items()}
+
+
+def _check_tokens(params: Params, tokens: np.ndarray, longest: int) -> np.ndarray:
+    tokens = np.asarray(tokens)
+    if tokens.ndim != 2 or tokens.size == 0 or tokens.dtype.kind not in "iu":
+        raise ValueError("tokens must be a non-empty (B, T) array of integers")
+    # A negative id would silently read a row from the end of the table.
+    if tokens.min() < 0 or tokens.max() >= len(params["tok"]):
+        raise ValueError("a token is outside the vocabulary")
+    if tokens.shape[1] > longest:
+        raise ValueError("the sequence is longer than the position table")
+    return tokens
+
+
+def _block_forward(p: Params, inputs: np.ndarray) -> tuple[np.ndarray, ...]:
+    """Return every intermediate array that the backward pass needs, and the logits last."""
+    length = inputs.shape[1]
+    x0 = p["tok"][inputs] + p["pos"][:length]                 # (B, T, D)
+    q = np.einsum("bqm,hmd->bhqd", x0, p["w_q"])
+    k = np.einsum("bkm,hmd->bhkd", x0, p["w_k"])
+    v = np.einsum("bkm,hme->bhke", x0, p["w_v"])
+    y, _ = attention(q, k, v, np.tri(length, dtype=bool))     # (B, H, T, e)
+    x1 = x0 + np.einsum("bhqe,hen->bqn", y, p["w_o"])
+    hidden = x1 @ p["up"]
+    x2 = x1 + np.maximum(hidden, 0.0) @ p["down"]
+    return x0, q, k, v, y, x1, hidden, x2, x2 @ p["head"]
+
+
+def block_logits(params: Params, inputs: np.ndarray) -> np.ndarray:
+    """Return next-token scores with shape (B, T, vocab) for token ids with shape (B, T)."""
+    return _block_forward(params, _check_tokens(params, inputs, len(params["pos"])))[-1]
+
+
+def block_loss_and_grads(params: Params, tokens: np.ndarray) -> tuple[float, Params]:
+    """Return the mean next-token loss of tokens (B, T + 1), and its gradient for each weight."""
+    tokens = _check_tokens(params, tokens, len(params["pos"]) + 1)
+    if tokens.shape[1] < 2:
+        raise ValueError("a sequence needs at least two tokens")
+    inputs, targets = tokens[:, :-1], tokens[:, 1:]
+    p = params
+    batch, length = inputs.shape
+    x0, q, k, v, y, x1, hidden, x2, logits = _block_forward(p, inputs)
+
+    shifted = logits - logits.max(axis=-1, keepdims=True)     # log-sum-exp with the maximum removed
+    log_probs = shifted - np.log(np.exp(shifted).sum(axis=-1, keepdims=True))
+    at = (np.arange(batch)[:, None], np.arange(length), targets)
+    loss = -float(log_probs[at].mean())
+
+    grads: Params = {}
+    g_logits = np.exp(log_probs)                              # softmax minus one-hot, then the mean
+    g_logits[at] -= 1.0
+    g_logits /= batch * length
+    grads["head"] = np.einsum("btm,btc->mc", x2, g_logits)
+    g_x2 = g_logits @ p["head"].T
+    grads["down"] = np.einsum("btf,btm->fm", np.maximum(hidden, 0.0), g_x2)
+    g_hidden = (g_x2 @ p["down"].T) * (hidden > 0.0)
+    grads["up"] = np.einsum("btm,btf->mf", x1, g_hidden)
+    g_x1 = g_x2 + g_hidden @ p["up"].T                        # the residual path adds g_x2
+    grads["w_o"] = np.einsum("bhqe,bqn->hen", y, g_x1)
+    g_y = np.einsum("bqn,hen->bhqe", g_x1, p["w_o"])
+    g_q, g_k, g_v = attention_backward(q, k, v, g_y, np.tri(length, dtype=bool))
+    grads["w_q"] = np.einsum("bqm,bhqd->hmd", x0, g_q)
+    grads["w_k"] = np.einsum("bkm,bhkd->hmd", x0, g_k)
+    grads["w_v"] = np.einsum("bkm,bhke->hme", x0, g_v)
+    g_x0 = (
+        g_x1
+        + np.einsum("bhqd,hmd->bqm", g_q, p["w_q"])
+        + np.einsum("bhkd,hmd->bkm", g_k, p["w_k"])
+        + np.einsum("bhke,hme->bkm", g_v, p["w_v"])
+    )
+    grads["tok"] = np.zeros_like(p["tok"])
+    np.add.at(grads["tok"], inputs, g_x0)                     # A repeated token adds every time.
+    grads["pos"] = np.zeros_like(p["pos"])
+    grads["pos"][:length] = g_x0.sum(axis=0)
+    return loss, grads
+
+
+def train_block(params: Params, tokens: np.ndarray, steps: int, learning_rate: float) -> list[float]:
+    """Return the loss before each step, after changing params in place."""
+    losses = []
+    for _ in range(steps):
+        loss, grads = block_loss_and_grads(params, tokens)
+        losses.append(loss)
+        for name, grad in grads.items():
+            params[name] = params[name] - learning_rate * grad
+    return losses

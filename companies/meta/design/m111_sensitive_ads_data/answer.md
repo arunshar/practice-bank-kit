@@ -64,7 +64,7 @@ POST /events:batch                 client and server logging
   body: events[] with event_id, event_type, schema_version, required fields
 
 POST /conversions                  advertiser server
-  body: event_id, click_token, event_time, event_name, value_bucket, consent_state
+  body: event_id, click_token (if present), match_key (hashed email or phone, only with consent), event_time, event_name, value_bucket, consent_state
 
 POST /reports                      a person reports an ad
 POST /consent                      a person changes a privacy choice
@@ -226,7 +226,7 @@ The best allocation puts samples in proportion to group size times standard devi
 
 ### 4. Attribution under privacy limits
 
-1. **Join:** I join the conversion to the signed click token first. If no token exists, I use a view inside the 1-day window, and only when consent allows it.
+1. **Join:** I join the conversion to the signed click token first. If no token exists, I use a view inside the 1-day window, and only when consent allows it. To find that view, the key vault maps the advertiser's hashed `match_key` to a `user_key`, and ingest then drops the hash. If there is no match, the conversion gets no view credit.
 2. **Duplicates:** Browser and server may send the same order. They share an advertiser `event_id`, so the key is advertiser, event name and `event_id`. If the id is missing, I mark the row and do not merge it by guesswork.
 3. **Official credit:** The last valid click wins, and the last valid view is the fallback. The rule is simple enough for an advertiser to check.
 4. **Several touches:** Multi-touch credit is a separate analysis table. It never changes billing. Randomized holdout tests estimate the real lift, because credit rules do not prove cause.

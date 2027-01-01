@@ -5,7 +5,7 @@ RunTracker keeps run lengths at the run ends, so runs merge as values arrive.
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 
 def _check_int(value: int) -> None:
@@ -15,7 +15,7 @@ def _check_int(value: int) -> None:
 
 
 def longest_consecutive_run(nums: Sequence[int]) -> int:
-    """Return the length of the longest run of consecutive integers in nums."""
+    """Return how many members the longest consecutive run in nums has."""
     bounds = longest_run_bounds(nums)
     if bounds is None:
         return 0
@@ -81,3 +81,15 @@ def longest_ordered_run(nums: Sequence[int]) -> int:
             continue
         best_ending[value] = best_ending.get(value - 1, 0) + 1
     return max(best_ending.values(), default=0)
+
+
+def longest_run_members(nums: Sequence[int]) -> List[int]:
+    """Return the members of the longest run, from smallest to largest.
+
+    The tie rule is the one of longest_run_bounds. An empty list gives [].
+    """
+    bounds = longest_run_bounds(nums)
+    if bounds is None:
+        return []
+    first, last = bounds
+    return list(range(first, last + 1))

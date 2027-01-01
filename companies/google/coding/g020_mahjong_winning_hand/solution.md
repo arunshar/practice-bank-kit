@@ -61,7 +61,7 @@ The exact check also generalizes to any meld count through the `melds` parameter
 2. Explain that I will convert the hand to a 34-slot count array, because counts make the groups easy to remove and restore.
 3. Give the key insight. The smallest remaining tile must be the pair, start a triplet, or start a run, so the search has at most three branches per step.
 4. Code the recursion with clear base cases, restore the counts after each failed branch, and guard runs against suit boundaries and honors.
-5. Walk through Example 4 to show backtracking on the pair choice, then state the constant time bound of at most $3^5$ states.
+5. Walk through Example 4 to show backtracking on the pair choice, then state that the search visits fewer than 400 states, which is a constant.
 6. Extend to special hands and the two-meld variant by adding independent checks or one extra "skip this tile" branch.
 
 **Note on the source:** The report gave no sample hands or expected outputs, so every example in question.md is constructed and verified by the tests against a brute force.

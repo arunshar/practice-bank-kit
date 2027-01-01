@@ -1,8 +1,8 @@
 # o046: Grid demand response: monitor and control device power use
 
-**Kind:** system-design | **Topic:** ML system design | **Roles:** SWE | **Level:** untagged, with one report from a staff-target candidate | **Round:** phone screen system design | **Reported month:** Oct 2026 (also reported in Aug and Sep 2026) | **Mentions:** 12 linked discussions, with 10 reports in the Aug to Oct 2026 trend count | **Frequency label:** high | **Difficulty:** untagged
+**Kind:** system-design | **Topic:** ML system design | **Roles:** SWE | **Level:** untagged, with one report from a staff-target candidate | **Round:** phone screen and onsite system design | **Reported month:** last asked Nov 2026 (also reported in Aug, Sep and Oct 2026) | **Mentions:** 12 linked discussions, with 10 reports in the Aug to Oct 2026 trend count | **Frequency label:** high | **Difficulty:** untagged
 
-**Source:** a reported OpenAI interview (Oct 2026)
+**Source:** a reported OpenAI interview (Nov 2026). Form A is the more common wording. Form B was given in writing in one recent phone screen.
 
 ## Problem
 
@@ -12,7 +12,9 @@ The most detailed report describes a central service with two jobs.
 
 **Job 1, control:** Internal teams send requests to the service. A request names a region, a device type, a start time, an end time and the size of the reduction. The service must get the resulting policy to every matching device and track what each device did with it.
 
-**Job 2, monitoring:** Devices send usage data all the time. A user picks a region, a device type and a time range, and the system draws usage against time.
+**Job 2, monitoring:** Devices send usage data all the time. A user picks a region, a device type and a time range, and the system draws usage against time. Some reports also want the live usage of a single device.
+
+**Settle this first:** In this form, an outside request arrives and the service sends it to the devices. In Form B below, nobody sends a request, and the system must notice the overload by itself. Agree on the form with the interviewer early, because the control loop depends on it.
 
 **The main difficulty:** The network between the devices and the service is fragile. Devices drop off and come back later. The design must answer these questions:
 
@@ -51,15 +53,17 @@ The most detailed report describes a central service with two jobs.
 | Lost acknowledgment | The device applies the policy, but its report is lost. | The status is UNKNOWN until the device reports again. It is not FAILED. |
 | Duplicate upload | A batch of 60 readings is sent twice. | The chart does not change after the second copy. |
 | Critical device | A request selects hospital equipment. | The API rejects it. |
+| Charging deadline | A car needs 2 hours of charging and must be ready at 07:00. The time is 04:30. | The charger can wait for at most 30 minutes. |
 
 ## Constraints
 
 - The network is unreliable, and this is the key non-functional requirement in the report.
-- The reports give no device count, reporting rate or latency target. State your own before you design.
+- The reports give no device count, reporting rate or latency target. State your own before you design, and include the time from the detection of an overload to the reduction.
 - The reports do not say whether usage means power (watts) or energy (watt-hours). Say which one you mean.
 - The reports do not define the size of a reduction. Define it in your example.
 - Critical loads must keep their power.
 - The prompt text is long. Read all of it before you start to draw.
+- Some interviewers say very little. Keep moving through the design, and check from time to time which part matters most to them.
 
 ## Variants
 
@@ -67,9 +71,19 @@ The reports describe one family of question, but they stress different parts. As
 
 **Form A, requested curtailment:** Internal teams send requests by region, device type and time. This is the form in the Problem section.
 
-**Form B, automatic load shedding:** The system watches total demand. When demand gets close to the capacity of the grid, the system sheds or defers flexible loads by itself. Critical loads stay on.
+**Form B, automatic load shedding:** One phone screen gave this form in writing. The system watches how much power its devices draw, from car chargers and cooling units to machines in a hospital. When the total gets close to the limit of the grid, the system cuts or postpones the loads that can wait. Critical equipment stays on.
 
-**Form C, usage strategy per device:** The system monitors the power use of many kinds of devices in real time, and it changes the usage strategy of each one according to what it consumes. The Sep 2026 report gives only this summary. In a reply, its author thought that telemetry means real-time usage and not command results.
+- **Core requirements:**
+  - Track the power that all devices draw together, and check it against what the grid can supply at that moment.
+  - Make the devices act together once the total gets near that limit or passes it.
+  - Put hospital devices and other critical equipment first. Loads that can wait, such as the charging of a car, give up power before anything else does.
+- **Points that the prompt tells you to clarify:**
+  - **Device constraints:** Each device has limits. An EV has a time by which it must be charged, and a refrigerator has a safe temperature range.
+  - **Response time:** How fast must the system notice an overload and bring demand down?
+  - **Failure handling:** What happens with missing readings, offline devices and commands without an acknowledgment?
+  - **Recovery:** Delayed loads must return step by step, so that devices that restart together do not cause the next overload.
+
+**Form C, usage strategy per device:** The system monitors the power use of many kinds of devices in real time, and it changes the usage strategy of each one according to what it consumes. The Sep 2026 report gives only this summary. Telemetry there probably means real-time usage and not command results.
 
 **Form D, grid monitoring and control for operators:** The staff-target report gives only this topic name. The scope below was written for practice, so it is not a confirmed prompt.
 
@@ -84,7 +98,11 @@ The reports describe one family of question, but they stress different parts. As
 
 ## Follow-ups
 
-**Reported:** The Oct 2026 interviewer asked follow-up questions after the high-level design, but the report does not list them.
+**Reported:**
+
+- **Dashboard:** How would you build a dashboard that shows usage in real time?
+- **Offline devices:** Interviewers press on three cases. A command goes to a device that is not connected. A device reconnects after the window has ended. Telemetry is missing.
+- **Others:** The Oct 2026 interviewer asked more questions after the high-level design, but the report does not list them.
 
 **Likely follow-ups, written by this bank:**
 
@@ -98,18 +116,22 @@ The reports describe one family of question, but they stress different parts. As
 8. An attacker steals an internal team's credentials. How much damage is possible?
 9. The control database fails over and loses its last few writes. Can a device be given an old policy as a new one?
 10. The fleet grows ten times. What changes?
+11. Two thousand chargers must wait. Which ones do you choose, and how do you respect each driver's deadline?
+12. You told 7,000 chargers to stop, and a minute later demand has not moved. What do you do?
 
 ## Assumptions
 
 | Open point | Choice |
 |---|---|
-| Which form? | Form A first, then Form B as a client of the same policy API. Form D is covered in the deep dives. |
+| Which form? | Form A first, then Form B as a client of the same policy API. If the interviewer gives Form B, start with deep dive 7 of the answer and use the rest as its delivery layer. Form D is covered in the deep dives. |
 | Device count | 10 million devices, 20 regions and 50 device types. |
 | Reporting rate | One reading per device per minute, at about 100 bytes. |
 | Power or energy? | Both. Each reading carries average watts for its minute and a cumulative watt-hour counter. |
 | Size of a reduction | A percentage below the device's baseline for that hour, or a total in megawatts that the service turns into a percentage. |
 | Is a reduction guaranteed? | No. It is a request, and the device's own safety limits always win. |
 | Control latency | An online device gets a new policy within 60 seconds at the 99th percentile. |
+| Detection to action, Form B | Measured demand falls within 2 minutes after it crosses the warning level. |
+| Device constraints | A charger reports the energy that it still needs and the time when the car must be ready. A refrigerator reports its temperature and its safe limit. |
 | Chart freshness | Recent points appear within 2 minutes and are marked provisional. |
 | How long can a device be offline? | Its local buffer holds 7 days of readings. |
 | Running without contact | A device runs a received policy for at most 60 minutes after the policy start or its last contact, whichever is later. |

@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Debounce function",
   "topic": "Stacks, queues and monotonic structures",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Keep one restartable timer and the newest waiting call, which costs O(1) wrapper work per call and O(1) space."
+  "mentions": 2,
+  "one_line": "Keep one restartable timer and the newest waiting call in a closure, which costs O(1) wrapper work per call and O(1) space."
 }

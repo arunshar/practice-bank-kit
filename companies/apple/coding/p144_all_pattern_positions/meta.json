@@ -1,0 +1,11 @@
+{
+  "id": "p144",
+  "slug": "all_pattern_positions",
+  "kind": "coding",
+  "title": "Every start position of a pattern in a string, also as a generator",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "KMP reads the text once, keeps the length of the longest pattern start that the text ends with, and falls back to borders after a mismatch or a match: O(n + m) time and O(m) space, and the same loop with yield is the generator."
+}

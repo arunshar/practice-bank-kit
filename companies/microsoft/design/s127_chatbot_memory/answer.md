@@ -153,7 +153,7 @@ READ PATH (user waits)
 
 *Write path, step by step*
 
-1. The chat service appends each turn to the log. This is the only step that must succeed before the turn counts as saved.
+1. The chat service appends each turn to the log. This is the only step that must succeed before the turn counts as saved. A direct command such as "remember" or "forget" does not wait for the steps below. The gate in the memory reader recognizes it in text that the user typed, and the reader writes the fact or the tombstone before the prompt is built.
 2. A session with no new message for 45 seconds triggers a job. A long session triggers one every 20 turns. The queue keeps the order for each user.
 3. The filter drops sessions with nothing to learn, such as a single arithmetic question.
 4. The extractor returns typed facts as structured output, and each fact quotes its evidence turn. I reject any fact whose quote does not appear in that turn.
@@ -309,7 +309,7 @@ I keep **truth** and **usefulness** as separate values. A correction changes the
 - **Sensitive facts:** The extractor may not infer health, religion, politics, sexuality or money problems. It stores such a fact only when the user asks. Allergies and diet limits that the user states directly are the one exception, and the bot tells the user that it saved them.
 - **Planted memories:** Pasted text, web pages and tool results carry an `origin` label, and they cannot create facts about the user. Without this rule, a hostile document could write an instruction that lasts for months.
 - **Deletion:** A delete first writes a tombstone, which blocks the fact on the next read. A tracked job then removes the fact, its vector, the profile line, the summaries that quote it, the cache entries and its training labels. The tombstone also stops the extractor from learning the same fact again from old turns, and it hides the linked evidence turns from recall. It applies only to turns before `deleted_at`, so the user can state the fact again later.
-- **Backups:** Each user's data has its own encryption key. Full account deletion destroys the key, so old backups become unreadable.
+- **Backups:** Each user's data has its own encryption key. Full account deletion destroys the key, so old backups become unreadable. A single deleted fact stays in older backups until they expire, so I keep backups for a short, fixed period. I also store a copy of the tombstones apart from those backups and apply them after any restore, before the data is read.
 - **Training:** Personal memories do not train a shared generator. The gate and the ranker train on features and outcomes, and only for users who agreed.
 
 **Trade-offs:**

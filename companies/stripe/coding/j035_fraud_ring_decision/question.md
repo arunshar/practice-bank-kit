@@ -1,106 +1,108 @@
 # j035: Six degrees of collusion: fraud ring size and block decision
 
-**Metadata:** kind: coding | topic: graph traversal, topological order and union-find | roles: SWE | level: not tagged | round: online assessment, 60 minutes | reported month: not tagged | mentions: 1 (a single report)
+**Metadata:** kind: coding | topic: graph traversal, topological order and union-find | roles: SWE | level: not tagged | round: online assessment on HackerRank, 60 minutes | reported month: Jun 2026 (last asked 24 Jun 2026) | mentions: 1 (a single report) | difficulty: medium
 
-**Source:** a reported Stripe interview (month not given). Only a two-line summary was available, and its last words were cut off. It names three steps: parse transaction strings to link users who share identifiers, find the size of the target user's fraud ring, and decide whether to block the ring from an average risk score that treats trusted users differently. The input format, the signatures, the three-part split, the limits and all example data are ours.
+**Source:** a reported Stripe interview (Jun 2026). The three tasks, the signatures, the row formats, the rules for the average and for a missing target, and Examples 1 to 3 come from the source. Example 4, the limits, the variants, the follow-ups and the validation rules are ours.
 
 ## Problem
 
-A payments platform wants to find groups of users who work together to commit fraud. You get a list of transaction strings. Each string has five fields, separated by commas:
+A payments platform wants to find groups of user accounts that work together to commit fraud. You get a transaction log as a list of strings. Accounts are connected when they share an identifier, such as a device or a credit card. The problem comes as three tasks, and each task adds one field to the strings.
 
-`transaction_id,user_id,email,device_id,card_id`
+A user can appear in many strings with different identifiers. One user who uses two devices connects those two devices.
 
-The last three fields are identifiers. Any of them may be empty. Two users are linked directly when they have used the same email, the same device or the same card. They may do so in any of their transactions. A user can appear in many transactions.
+**Task 1, direct links:** Each string is `user_id,device_id`. Return the users who have used at least one device that the target user has used. Count one step only, and do not follow chains. Sort the result in ascending text order, and leave out the target user.
 
-The fraud ring of a user holds that user and everyone who can be reached from that user through a chain of direct links.
+```python
+def find_direct_links(transactions: list[str], target_user: str) -> list[str]
+```
 
-**Part 1: direct links:** Write `direct_links(transactions, target)`. It returns the sorted list of users who are linked directly to the target. The target is not in the list.
+**Task 2, fraud ring size:** Each string is `user_id,device_id,credit_card`. A fraud ring holds every user who can be reached through any chain of shared devices and shared cards. Suppose A shares a device with B, and B shares a card with C. Then all three are in one ring. Return the number of different users in the target's ring, and count the target. Return 0 when the target is not in the log.
 
-**Part 2: ring size:** Write `ring_size(transactions, target)`. It returns the number of users in the target's ring, and it counts the target.
+```python
+def fraud_ring_size(transactions: list[str], target_user: str) -> int
+```
 
-**Part 3: block decision:** Write `should_block(transactions, target, risk_scores, trusted, threshold)`. `risk_scores` maps a user to a whole number from 0 to 100. `trusted` is a collection of users that the platform trusts. Take the average risk score of the ring members who are not trusted. Return `True` when this average is at least `threshold`, and `False` otherwise. Return `False` when every member of the ring is trusted.
+**Task 3, risk scoring:** Each string is `user_id,device_id,credit_card,risk_score`. The score is a whole number from 0 to 100, and it is the same in every string of one user. Return the text `"true"` when the target's ring must be blocked, and `"false"` otherwise.
 
-Trusted users still belong to the ring, and they still link other users. They are left out of the average only.
+- Block the ring when the average score of its users is strictly greater than 75. Each user counts once, however many strings the user has.
+- A user with a score of 0 is trusted. Trusted users still connect the other users of the ring. They are left out of both the sum and the count of the average.
+- Return `"false"` when every user of the ring is trusted, and when the target is not in the log.
+
+```python
+def should_block_ring(transactions: list[str], target_user: str) -> str
+```
 
 ## Examples
 
-The source shows no examples. All of these are ours.
+**Example 1 (Task 1, from the source):** The strings are `Alice,D1`, `Bob,D1`, `Charlie,D2`, `David,D3` and `Eve,D1`. For target `Alice` the result is `["Bob", "Eve"]`, because both used `D1`.
+
+**Example 2 (Task 2, from the source):** The strings are `Alice,D1,CC1`, `Bob,D1,CC2`, `Charlie,D2,CC2`, `David,D3,CC3` and `Eve,D3,CC4`. For target `Alice` the result is `3`. Alice and Bob share `D1`, and Bob and Charlie share `CC2`. David and Eve form another ring.
+
+**Example 3 (Task 3, from the source):** The strings are `Alice,D1,CC1,90`, `Bob,D1,CC2,0` and `Charlie,D2,CC2,80`. For target `Alice` the result is `"true"`. Bob connects the other two but does not count, so the average is (90 + 80) / 2 = 85.
+
+**Example 4 (ours):**
 
 ```text
-T1,ana,a@x.test,dev1,card1
-T2,ben,b@x.test,dev1,card2
-T3,cam,c@x.test,dev3,card2
-T4,dee,d@x.test,dev4,card4
-T5,ana,a2@x.test,dev5,card5
-T6,eli,,dev5,card6
-T7,fay,dev4,dev7,card7
+ana,dev1,card1,90
+ben,dev1,card2,0
+cam,dev3,card2,60
+dee,dev4,card4,95
+ana,dev5,card5,90
+eli,dev5,card6,78
+fay,card4,dev4,20
 ```
 
-The risk scores are ana 90, ben 80, cam 70, dee 95, eli 10 and fay 20.
-
-**Example 1 (Part 1):** `direct_links(transactions, "ana")` is `["ben", "eli"]`. Ben shares `dev1` with ana, and eli shares `dev5`. Cam shares nothing with ana directly.
-
-**Example 2 (Part 2):** `ring_size(transactions, "ana")` is `4`. The ring is ana, ben, cam and eli. Cam joins through ben, because both used `card2`.
-
-**Example 3 (Part 2):** `ring_size(transactions, "dee")` is `1`. Fay has the text `dev4` in the email field, and dee has it in the device field. These are different kinds of identifier, so they do not match.
-
-**Example 4 (Part 3):** The target is ana.
-
-| trusted | threshold | scores in the average | average | result |
-|---|---|---|---|---|
-| eli | 80 | 90, 80, 70 | 80 | `True` |
-| eli | 81 | 90, 80, 70 | 80 | `False` |
-| nobody | 80 | 90, 80, 70, 10 | 62.5 | `False` |
-| ana, ben, cam, eli | 0 | none | none | `False` |
+- **Ring of ana:** It holds ana, ben, cam and eli, so its size is 4. The counted scores are 90, 60 and 78. Their average is 76, so the result is `"true"`.
+- **Exact tie:** With a score of 57 for cam, the average is exactly 75 and the result is `"false"`.
+- **Dee and fay:** Fay's device has the same text as dee's card, and fay's card has the same text as dee's device. Different kinds of identifier do not match, so both rings have size 1.
+- **Direct links:** With only the first two fields, the direct links of ana are `["ben", "eli"]`, and the direct links of ben are `["ana"]`.
 
 ## Constraints
 
 The source states no limits. We plan for these:
 
-- There can be up to about $10^5$ transactions.
+- There can be up to about $10^5$ strings.
 - One chain of links can pass through every user.
 - Many users can share one identifier.
-- Risk scores and the threshold are whole numbers from 0 to 100.
 - The input must not be changed.
 
 ## Variants
 
-The source shows no variants. All of these are ours. The first one covers the other reading of the cut-off sentence, and the third one follows the words "six degrees" in the title.
+The source shows no variants. All of these are ours. They use the Task 3 strings unless the text says otherwise, and the results refer to Example 4.
 
-1. **Trusted users do not link others:** `ring_size_without_trusted(transactions, target, trusted)` ignores every transaction of a trusted user before it finds the ring. It returns the size of what is left around the target. A trusted target gives 1. For target ana and trusted user ben, the example gives `2`, because only ana and eli stay together.
-2. **Risk score on each transaction:** Each string has a sixth field, which is the risk score of that transaction. `should_block_by_transactions(scored_transactions, target, trusted, threshold)` averages over the transactions of the untrusted ring members. So a user with many transactions counts more. Add the scores 90, 80, 70, 95, 30, 10 and 20 to T1 through T7. With target ana and trusted user eli, the average is (90 + 80 + 70 + 30) / 4 = 67.5. The result is `True` for threshold 67 and `False` for threshold 68.
-3. **Limited degrees:** `ring_size_within(transactions, target, max_degrees)` counts only users who are at most `max_degrees` direct links away from the target. For target cam, the limits 0, 1, 2 and 3 give the sizes 1, 2, 3 and 4.
-4. **Every ring to block:** `rings_to_block(transactions, risk_scores, trusted, threshold)` applies the Part 3 rule to every ring. It returns the sorted member list of each blocked ring, and the rings are ordered by their first member. With trusted user eli and threshold 80, the example gives `[["ana", "ben", "cam", "eli"], ["dee"]]`.
-5. **Transactions arrive over time:** `RingTracker(risk_scores, trusted, threshold)` has `add(transaction)`, `ring_size(user)` and `should_block(user)`. The answers cover the transactions added so far.
+1. **Trusted users do not connect others:** `ring_size_without_trusted(transactions, target_user)` ignores every string of a trusted user before it finds the ring. A trusted target gives 1, and an unknown target gives 0. For ana the result is `2`, because only ana and eli stay together.
+2. **Scores that differ between rows:** One user may now have a different score in each string. `should_block_by_rows(transactions, target_user)` averages over the strings of the ring that have a score above 0, and the limit stays at 75. For ana the average is (90 + 60 + 90 + 78) / 4 = 79.5, so the result is `"true"`.
+3. **Limited degrees:** `ring_size_within(transactions, target_user, max_degrees)` takes the Task 2 strings. It counts only users who are at most `max_degrees` direct links away from the target, where a shared device or a shared card is one link. For target cam, the limits 0, 1, 2 and 3 give the sizes 1, 2, 3 and 4.
+4. **Every ring to block:** `rings_to_block(transactions)` applies the Task 3 rule to every ring. It returns the sorted member list of each blocked ring, and the rings are ordered by their first member. The example gives `[["ana", "ben", "cam", "eli"], ["dee"]]`.
+5. **Strings arrive over time:** `RingTracker()` has `add(transaction)`, `ring_size(user)` and `should_block(user)`. The answers cover the strings added so far.
+6. **A rule from the caller:** This is an earlier version from this bank. `should_block_custom(transactions, target_user, risk_scores, trusted, threshold)` takes the Task 2 strings, a dictionary of scores and a separate collection of trusted users. It returns `True` when the untrusted users of the ring average at least `threshold`, so a tie blocks here. With ben as the only trusted user, threshold 76 gives `True` and threshold 77 gives `False`.
 
 ## Follow-ups
 
 The source shows no follow-ups. These are likely ones that we added.
 
-1. A public device, such as a library computer, links thousands of honest users. What do you do?
-2. Should a trusted user be able to connect two groups of untrusted users?
-3. Is the average a good rule for this decision? How could a ring game it?
-4. What changes when a link expires or a transaction is deleted?
-5. The transactions do not fit on one machine. How do you find the rings?
-6. An analyst asks why a user was blocked. What do you show?
-7. How would you test this code during the assessment?
+1. The platform adds a third kind of identifier, such as an IP address. What changes in your code?
+2. A public device, such as a library computer, links thousands of honest users. What do you do?
+3. Should a trusted user be able to connect two groups of untrusted users?
+4. Is the average a good rule for this decision? How could a ring game it?
+5. What changes when a link expires or a transaction is deleted?
+6. The log does not fit on one machine. How do you find the rings?
+7. An analyst asks why a user was blocked. What do you show?
+8. How would you test this code during the assessment?
 
 ## Assumptions
 
-1. **String format:** The source does not give one. We use five comma-separated fields. Quotes have no special meaning, so a field cannot contain a comma.
-2. **Spaces and case:** Spaces around a field are removed. After that, text is compared character by character, so `A@x.test` and `a@x.test` differ.
-3. **Empty identifiers:** An empty identifier matches nothing, including another empty one. A transaction with three empty identifiers still puts its user in the data.
-4. **Kinds of identifier:** An email matches only an email, a device only a device, and a card only a card.
-5. **Bad strings:** A wrong number of fields, an empty transaction id, an empty user id, a repeated transaction id or a value that is not a string raises `ValueError`.
-6. **Unknown target:** A target that appears in no transaction raises `ValueError`. This applies to `RingTracker` queries too.
-7. **Where trust applies:** The summary was cut off after it said that trusted users are excluded. We exclude them from the average only. They count in the ring size and they link other users. Variant 1 covers the other reading.
-8. **Average per user:** Each untrusted member counts once, no matter how many transactions the member has. Variant 2 averages per transaction.
-9. **Threshold tie:** An average that equals the threshold blocks the ring. The comparison is exact, with no rounding.
-10. **No untrusted member:** There is no average in this case, so the ring is not blocked, even when the threshold is 0.
-11. **Ring of one:** A user with no links is a ring of size 1, and the same rule decides whether to block it.
-12. **Scores:** Every score and the threshold must be an integer from 0 to 100. Booleans, floats and values outside the range raise `ValueError`. In Variant 2, the score text may hold only the ten ASCII digits.
-13. **Missing scores:** An untrusted member of the ring being judged must have a score, or `ValueError` is raised. A trusted user needs no score. A user in another ring needs none in Part 3.
-14. **Trusted collection:** It may name users who appear in no transaction. One bare string raises `ValueError`, because it is almost surely a mistake.
-15. **Degrees:** `max_degrees` is a whole number of at least 0, and any other value raises `ValueError`.
-16. **Tracker:** A rejected transaction changes nothing. `add` raises `ValueError` when it meets an untrusted user with no score.
-17. **Block scope:** A `True` answer is a decision about the whole ring. What happens to trusted members after that is a policy question, which Follow-up 2 discusses.
+The source leaves these points open, and each answer is our choice.
+
+1. **Fields:** Quotes have no special meaning, so a field cannot contain a comma. Spaces around a field are removed. After that, text is compared character by character, so `D1` and `d1` differ.
+2. **Empty identifiers:** An empty device or card matches nothing, including another empty one. The string still puts its user in the log.
+3. **Kinds of identifier:** A device matches only a device, and a card matches only a card.
+4. **Bad strings:** A wrong number of fields, an empty user id or a value that is not a string raises `ValueError`. So does one bare string in place of the list.
+5. **Score text:** A score has one to three ASCII digits and a value from 0 to 100. Any other text raises `ValueError`.
+6. **Conflicting scores:** The source promises one score per user. Two different scores for one user raise `ValueError`, even when the user is in another ring. Variant 2 is the exception.
+7. **Unknown target in Task 1:** The source gives the answer for Tasks 2 and 3 only. Task 1 returns an empty list.
+8. **Repeated strings:** The same string may appear twice. It changes nothing in the three tasks, and it counts twice in Variant 2.
+9. **Ring of one:** A user with no links is a ring of size 1, and the same rule decides whether to block it.
+10. **Degrees:** `max_degrees` is a whole number of at least 0, and any other value raises `ValueError`.
+11. **Tracker:** A rejected string changes nothing. An unknown user has ring size 0 and the answer `"false"`.
+12. **Variant 6:** Scores and the threshold are integers from 0 to 100. An untrusted member of the judged ring with no score raises `ValueError`, and so does one bare string as `trusted`. An unknown target and a ring of trusted users both give `False`.

@@ -179,8 +179,8 @@ class Trie:
 
         Depth d in the trie equals word length d, so BFS yields words grouped
         by length. Inside one length, sorting children keeps them alphabetical.
-        Inner list k holds the words of length k that exist; empty lengths are
-        skipped. The empty string, if stored, appears as a level of its own.
+        Each inner list holds the words of one length, shortest first, and
+        lengths with no word are skipped. The empty string, if stored, appears as a level of its own.
         """
         result: List[List[str]] = []
         queue: deque[tuple[TrieNode, str]] = deque([(self.root, "")])

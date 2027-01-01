@@ -1,13 +1,19 @@
 import math
 import random
 import unittest
+import warnings
 from fractions import Fraction
 
+import numpy as np
+
 from solution import (
+    LinearRegressionGD,
+    LogisticRegressionGD,
     fit_linear,
     fit_linear_gd,
     fit_linear_stream,
     fit_logistic,
+    fit_normal_equations,
     fit_ridge,
     logistic_loss,
     predict,
@@ -74,6 +80,299 @@ class Base(unittest.TestCase):
     def model(self, actual, weights, intercept, tol=1e-9):
         self.close(actual[0], weights, tol)
         self.close([actual[1]], [intercept], tol)
+
+
+def slow_train(kind, X, y, lr, epochs, l2):
+    """Reference: explicit loops over rows and features, with every row in each update."""
+    n, d = len(X), len(X[0])
+    w, b, history = [0.0] * d, 0.0, []
+    for epoch in range(epochs + 1):
+        total, grad_w, grad_b = 0.0, [0.0] * d, 0.0
+        for i in range(n):
+            score = b + sum(X[i][j] * w[j] for j in range(d))
+            if kind == "linear":
+                total += (score - y[i]) ** 2
+                slope = 2 * (score - y[i])
+            else:
+                p = 1 / (1 + math.exp(-score))
+                total += -math.log(p if y[i] == 1 else 1 - p)
+                slope = p - y[i]
+            grad_b += slope
+            for j in range(d):
+                grad_w[j] += slope * X[i][j]
+        history.append(total / n + l2 / 2 * sum(v * v for v in w))
+        if epoch < epochs:
+            w = [v - lr * (g / n + l2 * v) for v, g in zip(w, grad_w)]
+            b -= lr * grad_b / n
+    return w, b, history
+
+
+class TestReportedClasses(Base):
+    X = np.array([[1.0], [2.0], [3.0]])
+    y = np.array([2.0, 4.0, 6.0])
+
+    def test_source_sanity_check(self):
+        model = LinearRegressionGD(epochs=5000)
+        self.assertIsNone(model.fit(self.X, self.y))
+        self.model((model.w, model.b), [2], 0, 1e-4)
+        self.close(model.predict(self.X), self.y, 1e-4)
+        self.assertLess(model.loss(self.X, self.y), 1e-9)
+        # The default 1000 epochs are close, and they are not enough for three digits.
+        short = LinearRegressionGD()
+        short.fit(self.X, self.y)
+        self.assertEqual(len(short.history), 1001)
+        self.close([short.w[0], short.b], [1.97078, 0.06642], 1e-4)
+
+    def test_one_epoch_by_hand(self):
+        model = LinearRegressionGD(epochs=1)
+        model.fit(self.X, self.y)
+        self.model((model.w, model.b), [0.56 / 3], 0.08)
+        self.close(model.history[:1], [56 / 3])
+        logistic = LogisticRegressionGD(lr=1, epochs=1)
+        logistic.fit(np.array([[0.0], [2.0]]), np.array([0, 1]))
+        self.model((logistic.w, logistic.b), [0.5], 0)
+        self.close(logistic.history, [math.log(2), 0.5032044340390841])
+        self.close(logistic.predict_proba(np.array([[0.0], [2.0]])), [0.5, 0.7310585786300049])
+
+    def test_random_against_slow_loops(self):
+        rng = random.Random(415)
+        for _ in range(60):
+            n, d = rng.randint(1, 8), rng.randint(1, 3)
+            X = [[rng.uniform(-2, 2) for _ in range(d)] for _ in range(n)]
+            lr, l2 = rng.choice([0.01, 0.05]), rng.choice([0.0, 0.3])
+            for kind, cls in (("linear", LinearRegressionGD), ("logistic", LogisticRegressionGD)):
+                y = [rng.uniform(-3, 3) if kind == "linear" else rng.randint(0, 1) for _ in X]
+                model = cls(lr=lr, epochs=12, l2=l2)
+                model.fit(np.array(X), np.array(y))
+                w, b, history = slow_train(kind, X, y, lr, 12, l2)
+                self.model((model.w, model.b), w, b)
+                self.close(model.history, history)
+                penalty = l2 / 2 * sum(v * v for v in w)
+                self.close([model.loss(np.array(X), np.array(y)) + penalty], history[-1:])
+
+    def test_shapes(self):
+        X = np.arange(12.0).reshape(4, 3) / 10
+        for model, y in [(LinearRegressionGD(), np.ones(4)), (LogisticRegressionGD(), np.ones(4))]:
+            model.fit(X, y)
+            self.assertEqual(model.w.shape, (3,))
+            self.assertIsInstance(model.b, float)
+            self.assertEqual(model.predict(X).shape, (4,))
+            self.assertIsInstance(model.loss(X, y), float)
+        self.assertEqual(model.predict(X).dtype.kind, "i")
+
+    def test_sigmoid_and_loss_stay_finite(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")  # an overflow warning would fail the test
+            values = LogisticRegressionGD.sigmoid(np.array([-1e6, -500.0, 0.0, 500.0, 1e6]))
+            self.assertEqual(values[2:].tolist(), [0.5, 1.0, 1.0])
+            for low in values[:2].tolist():  # exactly 0 is also a correct rounding here
+                self.assertTrue(0 <= low < 1e-200, low)
+            model = LogisticRegressionGD(lr=1000, epochs=1)
+            X, y = np.array([[-10.0], [10.0]]), np.array([0, 1])
+            model.fit(X, y)
+            self.assertLess(model.loss(X, y), 1e-11)
+            # Every label is wrong here, so the loss is the largest value that question.md allows.
+            self.close([model.loss(X, 1 - y)], [-math.log(1e-12)], 1e-4)
+
+    def test_threshold(self):
+        model = LogisticRegressionGD(epochs=0)
+        model.fit(np.array([[1.0]]), np.array([1]))
+        X = np.array([[4.0], [-4.0]])  # zero parameters give the probability 0.5
+        self.assertEqual(model.predict(X).tolist(), [1, 1])
+        self.assertEqual(model.predict(X, threshold=0.51).tolist(), [0, 0])
+        for bad in (-0.1, 1.1, math.nan):
+            with self.assertRaises(ValueError):
+                model.predict(X, threshold=bad)
+
+    def test_batches_cover_every_row_once(self):
+        # Five equal rows: an epoch with batches of 2, 2 and 1 rows is three equal updates.
+        X, y = np.ones((5, 1)), np.full(5, 3.0)
+        model = LinearRegressionGD(lr=0.1, epochs=1, batch_size=2)
+        model.fit(X, y)
+        w, b, _ = slow_train("linear", [[1.0]], [3.0], 0.1, 3, 0)
+        self.model((model.w, model.b), w, b)
+        # A batch as large as the data, or larger, is a full update.
+        full = LinearRegressionGD(lr=0.1, epochs=7)
+        full.fit(self.X, self.y)
+        for size in (3, 50):
+            same = LinearRegressionGD(lr=0.1, epochs=7, batch_size=size)
+            same.fit(self.X, self.y)
+            self.assertEqual(same.w.tolist(), full.w.tolist())
+
+    def test_mini_batches_learn_and_repeat_with_the_seed(self):
+        rng = np.random.default_rng(3)
+        X = rng.normal(size=(200, 2))
+        y = (X @ np.array([2.0, -1.0]) + 0.5 > 0).astype(int)
+        results = []
+        for seed in (0, 0, 1):
+            model = LogisticRegressionGD(lr=0.1, epochs=40, batch_size=16, l2=0.01, seed=seed)
+            model.fit(X, y)
+            results.append(model.w.tolist())
+            self.assertGreater((model.predict(X) == y).mean(), 0.95)
+            self.assertLess(model.history[-1], model.history[0] / 2)
+        self.assertEqual(results[0], results[1])
+        self.assertNotEqual(results[0], results[2])
+
+    def test_stop_on_small_change_of_the_loss(self):
+        model = LinearRegressionGD(epochs=100_000, tol=1e-10)
+        model.fit(self.X, self.y)
+        changes = [a - b for a, b in zip(model.history, model.history[1:])]
+        self.assertLess(len(changes), 10_000)
+        self.assertLessEqual(changes[-1], 1e-10)
+        self.assertGreater(min(changes[:-1]), 1e-10)
+        # A change exactly equal to tol stops: the objective goes 1, 0.25, 0.0625.
+        tie = LinearRegressionGD(lr=0.125, epochs=9, tol=0.75)
+        tie.fit(np.array([[1.0]]), np.array([1.0]))
+        self.assertEqual(len(tie.history), 2)
+        # Without tol, training runs every epoch even when nothing changes any more.
+        flat = LinearRegressionGD(epochs=9)
+        flat.fit(self.X, np.zeros(3))
+        self.assertEqual(flat.history, [0.0] * 10)
+
+    def test_overfit_one_small_batch(self):
+        rng = np.random.default_rng(8)
+        X, y = rng.normal(size=(4, 6)), np.array([0, 1, 1, 0])
+        model = LogisticRegressionGD(lr=0.5, epochs=5000)
+        model.fit(X, y)
+        self.assertEqual(model.predict(X).tolist(), y.tolist())
+        self.assertLess(model.loss(X, y), 0.01)
+
+    def test_gradient_against_central_differences(self):
+        # One epoch moves w by -lr times the gradient, so the step gives the gradient back.
+        rng = np.random.default_rng(5)
+        X = rng.normal(size=(6, 2))
+        for cls, y in [(LinearRegressionGD, rng.normal(size=6)),
+                       (LogisticRegressionGD, np.array([0, 1, 1, 0, 1, 0]))]:
+            model = cls(lr=1.0, epochs=1)
+            model.fit(X, y)
+            gradient = [-model.w[0], -model.w[1], -model.b]
+            probe = cls(epochs=0)
+            probe.fit(X, y)
+            for k in range(3):
+                values = []
+                for step in (1e-5, -1e-5):
+                    probe.w, probe.b = np.zeros(2), 0.0
+                    if k < 2:
+                        probe.w[k] = step
+                    else:
+                        probe.b = step
+                    values.append(probe.loss(X, y))
+                self.close([(values[0] - values[1]) / 2e-5], [gradient[k]], 1e-6)
+
+    def test_divergence_keeps_the_old_model(self):
+        model = LinearRegressionGD(lr=10, epochs=2000)
+        with self.assertRaises(FloatingPointError):
+            model.fit(self.X, self.y)
+        with self.assertRaises(RuntimeError):
+            model.predict(self.X)
+
+    def test_bad_input(self):
+        bad = [
+            (np.zeros(3), np.zeros(3)), (np.zeros((3, 1)), np.zeros((3, 1))),
+            (np.zeros((3, 1)), np.zeros(2)), (np.zeros((0, 1)), np.zeros(0)),
+            (np.zeros((2, 0)), np.zeros(2)), (np.array([[math.nan]]), np.zeros(1)),
+            (np.zeros((1, 1)), np.array([math.inf])), ([[1], [2, 3]], [0, 1]),
+            ([["a"]], [0]), ([[1]], ["a"]),
+        ]
+        for X, y in bad:
+            for cls in (LinearRegressionGD, LogisticRegressionGD):
+                with self.subTest(X=str(X), cls=cls.__name__), self.assertRaises(ValueError):
+                    cls().fit(X, y)
+            with self.assertRaises(ValueError):
+                fit_normal_equations(X, y)
+        for y in ([-1, 1], [0, 2], [0, 0.5]):
+            with self.assertRaises(ValueError):
+                LogisticRegressionGD().fit([[0], [1]], y)
+        model = LinearRegressionGD(epochs=1)
+        with self.assertRaises(RuntimeError):
+            model.predict([[1]])
+        model.fit([[1, 2]], [3])
+        with self.assertRaises(ValueError):
+            model.predict([[1]])
+        # Targets of shape (n, 1) must not broadcast against predictions of shape (n,).
+        for cls in (LinearRegressionGD, LogisticRegressionGD):
+            fitted = cls(epochs=1)
+            fitted.fit([[0], [1]], [0, 1])
+            with self.assertRaises(ValueError):
+                fitted.loss([[0], [1]], [[0], [1]])
+        for name, values in {
+            "lr": (0, -1, math.nan, math.inf), "epochs": (-1, 1.5, True),
+            "batch_size": (0, -1, 2.0, True), "l2": (-1, math.nan), "tol": (-1, math.inf),
+        }.items():
+            for value in values:
+                for cls in (LinearRegressionGD, LogisticRegressionGD):
+                    with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                        cls(**{name: value})
+
+    def test_penalty_with_a_short_last_batch(self):
+        # Equal rows make each batch the same update, and the penalty counts fully in each one.
+        for kind, cls, target in (("linear", LinearRegressionGD, 3.0), ("logistic", LogisticRegressionGD, 1)):
+            model = cls(lr=0.1, epochs=2, batch_size=3, l2=0.5)
+            model.fit(np.full((7, 1), 0.5), np.full(7, target))
+            w, b, history = slow_train(kind, [[0.5]], [target], 0.1, 6, 0.5)
+            self.model((model.w, model.b), w, b)
+            self.close(model.history, [history[0], history[3], history[6]])
+
+    def test_second_fit_starts_again_and_keeps_the_input(self):
+        X, y = np.array([[1, 5], [2, 1], [3, 4], [4, 0]]), np.array([0, 1, 1, 0])
+        for cls in (LinearRegressionGD, LogisticRegressionGD):
+            model, fresh = cls(epochs=20, batch_size=3), cls(epochs=20, batch_size=3)
+            model.fit(X[:, ::-1] * 2, 1 - y)
+            model.fit(X, y)
+            fresh.fit(X, y)
+            self.assertEqual((model.w.tolist(), model.b), (fresh.w.tolist(), fresh.b))
+            self.assertEqual(model.history, fresh.history)
+        self.assertEqual(X.tolist(), [[1, 5], [2, 1], [3, 4], [4, 0]])
+        self.assertEqual(y.tolist(), [0, 1, 1, 0])
+
+
+class TestNormalEquations(Base):
+    def test_examples(self):
+        self.model(fit_normal_equations([[1], [2], [3]], [2, 4, 6]), [2], 0)
+        self.model(fit_normal_equations([[1], [2], [3]], [1, 2, 2]), [0.5], 2 / 3)
+
+    def test_random_against_exact_reference(self):
+        rng = random.Random(67)
+        for _ in range(300):
+            n, d = rng.randint(1, 7), rng.randint(1, 3)
+            X = [[rng.randint(-3, 3) for _ in range(d)] for _ in range(n)]
+            y = [rng.randint(-5, 5) for _ in range(n)]
+            expected = exact_fit(X, y)
+            if expected is None:
+                with self.assertRaises(ValueError):
+                    fit_normal_equations(X, y)
+            else:
+                self.model(fit_normal_equations(X, y), *expected, tol=1e-7)
+            # l2 / 2 on the mean squared error is n * l2 / 2 on the sum of squared errors.
+            self.model(fit_normal_equations(X, y, 0.5), *exact_fit(X, y, Fraction(n, 4)), tol=1e-7)
+
+    def test_constant_columns_and_offsets(self):
+        for value in (0, 0.1, 1 / 3, 1e8 + 0.1):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                fit_normal_equations([[i, value] for i in range(12)], range(12))
+        X = [[1e8 + i] for i in range(10)]
+        w, _ = fit_normal_equations(X, [3 * i + 2 for i in range(10)])
+        self.close(w, [3], 1e-6)
+
+    def test_units_do_not_change_the_fit(self):
+        rng = np.random.default_rng(66)
+        X = rng.normal(size=(20, 2))
+        y = X @ np.array([2.0, -3.0]) + 1
+        w, b = fit_normal_equations(X * np.array([1e-6, 1e6]), y)
+        self.model((w * np.array([1e-6, 1e6]), b), [2, -3], 1, 1e-8)
+
+    def test_gradient_descent_reaches_the_same_point(self):
+        rng = np.random.default_rng(1)
+        X, y = rng.normal(size=(30, 3)), rng.normal(size=30)
+        for l2 in (0.0, 0.4):
+            model = LinearRegressionGD(lr=0.1, epochs=2000, l2=l2)
+            model.fit(X, y)
+            self.model((model.w, model.b), *fit_normal_equations(X, y, l2), tol=1e-7)
+
+    def test_bad_penalty(self):
+        for bad in (-1, math.nan, math.inf):
+            with self.assertRaises(ValueError):
+                fit_normal_equations([[1], [2]], [1, 2], bad)
 
 
 class TestDirectFit(Base):

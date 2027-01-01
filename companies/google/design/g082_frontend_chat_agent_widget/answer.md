@@ -33,9 +33,9 @@ The conclusion is that this system is bounded by client rendering and connection
 
 The client talks to an edge gateway over HTTPS. All calls carry a short-lived session token in an `Authorization` header.
 
-- `POST /v1/session` with `{siteKey, visitorToken?}` returns `{sessionToken, expiresAt, config}`. The config holds theme colors, greeting text and feature flags for this host.
+- `POST /v1/session` with `{siteKey, visitorToken?, visitorKey?}` returns `{sessionToken, expiresAt, config, convId, visitorKey}`. The server issues `visitorKey` as a random secret for an anonymous visitor. The widget stores it and sends it on the next visit to get the same conversation back. The server creates a conversation when none exists. The config holds theme colors, greeting text and feature flags for this host.
 - `GET /v1/conversations/{convId}/messages?before={cursor}&limit=30` returns a page of messages, newest first, plus `nextCursor`. Cursor pagination stays stable while new messages arrive.
-- `POST /v1/conversations/{convId}/messages` with `{clientMsgId, text}` stores the user message and starts a reply. It returns `{messageId, replyId, streamUrl}`. The `clientMsgId` is a UUID the client creates, and the server uses it as an idempotency key.
+- `POST /v1/conversations/{convId}/messages` with `{clientMsgId, text, attempt}` stores the user message and starts a reply. A higher `attempt` after a failed reply starts a new reply without storing the message again. The call returns `{messageId, replyId, streamUrl}`. The `clientMsgId` is a UUID the client creates, and the server uses it as an idempotency key.
 - `GET /v1/replies/{replyId}/stream` opens an SSE stream. The client sends `Last-Event-ID` on reconnect, and the server resumes from the next event.
 - `POST /v1/replies/{replyId}/cancel` stops generation when the visitor presses Stop.
 - `POST /v1/replies/{replyId}/feedback` with `{rating, reason?}` records a thumbs up or down.
@@ -76,7 +76,7 @@ interface ConversationState {
 
 The store is normalized, so an update to one streaming message does not re-render the whole list. Each row subscribes only to its own message by id.
 
-**Client cache:** IndexedDB holds the last 20 conversations and up to 200 messages each. A small `sessionStorage` entry holds the active `replyId` and `lastSeq` so a refresh can resume a stream.
+**Client cache:** IndexedDB holds the last 20 conversations and up to 200 messages each. A small `sessionStorage` entry holds the active `replyId` so a refresh can replay that stream from its first event and rebuild the partial reply.
 
 ## Architecture
 
@@ -109,7 +109,7 @@ Conversation service  <-->  LLM orchestration and serving tier
   - history API              - safety filters on input and output
 ```
 
-**Request path for one turn:** The visitor types and presses Enter. The store adds the user message with status `sending` and shows it at once, which is an optimistic update. The client calls `POST /messages` with the `clientMsgId`. The gateway checks the idempotency key, saves the message, starts generation, and returns `replyId`. The client adds an empty agent message with status `streaming` and opens the SSE stream. Each `delta` event goes into a buffer, and one `requestAnimationFrame` callback flushes the buffer into the store per frame. The `done` event marks the message `complete`, and the client writes it to IndexedDB.
+**Request path for one turn:** The visitor types and presses Enter. The store adds the user message with status `sending` and shows it at once, which is an optimistic update. The client calls `POST /messages` with the `clientMsgId`. The gateway checks the idempotency key, saves the message, starts generation, and returns `replyId`. The client adds an empty agent message with status `streaming` and opens the SSE stream. If a reply is still streaming when the visitor sends another message, the client first calls the cancel endpoint and marks that reply `cancelled`. Each `delta` event goes into a buffer, and one `requestAnimationFrame` callback flushes the buffer into the store per frame. The `done` event marks the message `complete`, and the client writes it to IndexedDB.
 
 **Why the iframe plus a Shadow DOM launcher:** The iframe gives a separate origin, separate JavaScript globals and separate CSS. Host scripts cannot read the conversation, and host styles cannot leak in. The launcher button lives in a Shadow DOM root on the host page because it must sit in the host layout, and a full iframe for a small button costs more memory. The iframe loads lazily on first open, so visitors who never open chat pay only for the loader.
 
@@ -158,7 +158,7 @@ A fixed-height window does not work, because rows wrap differently and the strea
 | Failure | Detection | Handling |
 |---|---|---|
 | Network drop mid-stream | `fetch` reader throws, or no heartbeat for 30 s | Reconnect with exponential backoff and jitter (0.5 s, 1 s, 2 s, cap 10 s), resume from `lastSeq` |
-| Page refresh mid-stream | `sessionStorage` holds `replyId` and `lastSeq` on load | Render cached history, reopen the stream from `lastSeq` |
+| Page refresh mid-stream | `sessionStorage` holds `replyId` on load | Render cached history, then replay the stream from the first event to rebuild the partial reply |
 | Duplicate user message (double click, retry after timeout) | Same `clientMsgId` reaches the server twice | Server returns the original `messageId` and `replyId`, and the client merges by `localId` |
 | Duplicate stream events after replay | `seq` at or below `lastSeq` | Client drops the event |
 | Stream fails with `error` event | `retryable` flag in the event | Retryable errors retry once automatically. Others mark the message `failed` with a Retry button |
@@ -195,21 +195,21 @@ A fixed-height window does not work, because rows wrap differently and the strea
 
 1. **SSE versus WebSockets or gRPC-Web:** Chat traffic is one request up and one long stream down per turn, which matches SSE exactly. SSE reuses HTTP auth, caching layers and HTTP/2 multiplexing, and it has a standard resume field. I would switch to WebSockets if the product added live two-way features such as typing indicators from a human agent, collaborative sessions or voice. I would choose gRPC-Web if the company already runs gRPC with Envoy everywhere and wants one typed schema across services.
 
-2. **Two-way isolation:** The panel runs in a cross-origin iframe, so the host cannot read its DOM, storage or network calls, and widget CSS cannot affect the host. The launcher sits in a closed Shadow DOM root with all styles reset by `all: initial`. The loader uses no globals except one namespaced object, and it never patches host prototypes. All postMessage traffic checks `event.origin` and a message schema. The iframe gets a `sandbox` attribute that allows only scripts, same-origin storage, popups and forms.
+2. **Two-way isolation:** The panel runs in a cross-origin iframe, so the host cannot read its DOM, storage or network calls, and widget CSS cannot affect the host. The launcher sits in a closed Shadow DOM root with all styles reset by `all: initial`. The loader uses no globals except one namespaced object, and it never patches host prototypes. All postMessage traffic checks `event.origin` and a message schema. The iframe gets a `sandbox` attribute that allows only scripts, same-origin storage, forms, popups and popups that escape the sandbox, so that linked pages work normally.
 
 3. **Smooth rendering under fast tokens:** I batch deltas per animation frame, re-parse only the last open markdown block, and memoize finished blocks. Syntax highlighting for code runs after the fence closes, and for long blocks it runs in a Web Worker. I keep the streaming row's subscription separate so other rows never re-render.
 
-4. **Virtualization with changing heights:** I measure rows with `ResizeObserver`, store heights in a prefix-sum array, and estimate unmeasured rows. I keep the streaming row pinned and mounted. I correct `scrollTop` when older pages prepend, and I use CSS `overflow-anchor` where supported.
+4. **Virtualization with changing heights:** I measure rows with `ResizeObserver`, store heights in a prefix-sum array, and estimate unmeasured rows. I keep the streaming row pinned and mounted. I correct `scrollTop` when older pages prepend, and I set `overflow-anchor: none` on the list so the browser does not apply the same correction a second time.
 
-5. **Client cache consistency:** The server is the source of truth, and the cache serves only fast first paint. On open, the widget renders from IndexedDB at once, then requests messages newer than the highest cached `serverSeq` and merges by `serverId`. Messages that the server edited or deleted carry a version number, and the newer version wins. A schema version in the cache lets a new widget release discard an old incompatible cache safely.
+5. **Client cache consistency:** The server is the source of truth, and the cache serves only fast first paint. On open, the widget renders from IndexedDB at once, then requests the newest page of history without a cursor, pages back until it reaches a cached message, and merges by `serverId`. It refreshes older cached pages in the same way when the visitor scrolls back to them. Messages that the server edited or deleted carry a version number, and the newer version wins. A schema version in the cache lets a new widget release discard an old incompatible cache safely.
 
-6. **Network drop, refresh, duplicates and failed streams:** Every user message has a client-made `clientMsgId`, so retries are idempotent on the server. Every stream event has a `seq`, so resume and replay never duplicate text. The active `replyId` and `lastSeq` live in `sessionStorage`, so a refresh resumes the stream. A failed stream marks the message `failed` with a visible Retry control, and retry sends the same `clientMsgId` with a new attempt number so the server can tell retry from resend.
+6. **Network drop, refresh, duplicates and failed streams:** Every user message has a client-made `clientMsgId`, so retries are idempotent on the server. Every stream event has a `seq`, so resume and replay never duplicate text. The active `replyId` lives in `sessionStorage`, so after a refresh the client replays the stream from the start and rebuilds the reply. A failed stream marks the message `failed` with a visible Retry control, and retry sends the same `clientMsgId` with a new attempt number so the server can tell retry from resend.
 
 7. **Metrics:** For product health I track start rate, messages per conversation, completion rate, thumbs-up ratio, regenerate rate and resolution rate. For reliability I track TTFT p95, stream error rate, reconnect success, duplicate rate, loader weight, INP during streaming and the widget's effect on host LCP. Each has a target, for example TTFT p95 under 1.5 s and stream error rate under 0.5 percent, and an alert tied to it.
 
 8. **Security and privacy:** The site key only identifies the host and is not a secret. The gateway checks the request's `Origin` against the host's allowlist, and it issues a short-lived session token. Rendered model output is sanitized against XSS, and the widget itself ships a strict CSP. Visitor text never goes to the host page unless the host asks for it through a documented, opt-in event. Storage is partitioned per top-level site, and logs redact personal data. The widget shows a short notice that the visitor is talking to an AI, and it honors a host-level setting to disable history retention.
 
-9. **Accessibility:** The message list uses `role="log"` with `aria-live="polite"`. To avoid reading every token aloud, the live region announces the reply once per completed sentence or when it finishes. The launcher and controls have visible focus rings and labels, and Escape closes the panel and returns focus to the launcher. Focus stays trapped in the panel only while it is open as a modal on mobile. The widget respects `prefers-reduced-motion` and passes color contrast checks against every host theme the config allows.
+9. **Accessibility:** The message list uses `role="log"` with `aria-live="off"`, so token updates and rows mounted by scrolling are not read aloud. A separate, visually hidden polite live region announces the reply once per completed sentence or when it finishes. The launcher and controls have visible focus rings and labels, and Escape closes the panel and returns focus to the launcher. Focus stays trapped in the panel only while it is open as a modal on mobile. The widget respects `prefers-reduced-motion` and passes color contrast checks against every host theme the config allows.
 
 10. **Production observability across many hosts:** I use client-made trace ids that flow through the gateway and model tier, sampled RUM beacons, and error reports with message text stripped. Dashboards slice by site id, widget version, browser and region. Widget releases roll out by percentage of sites, and an automatic rollback fires if stream error rate or host LCP regresses beyond a threshold for the canary group.
 

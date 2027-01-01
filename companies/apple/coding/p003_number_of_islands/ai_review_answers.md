@@ -1,6 +1,6 @@
 # p003 AI review answers
 
-This is the answer key. Do not read it before you finish the card. Line numbers refer to the original `ai_candidate.py`. The original candidate passes 26 of the 33 tests.
+This is the answer key. Do not read it before you finish the card. Line numbers refer to the original `ai_candidate.py`. The original candidate passes 30 of the 39 tests, and `test_solution.py` catches all three bugs.
 
 ## Bugs
 
@@ -8,7 +8,7 @@ This is the answer key. Do not read it before you finish the card. Line numbers 
 
 - **What is wrong:** The code ignores the return value of `union`. Only a call that really merges two groups may lower the count. When land forms a cycle, the last pair is already in one group, and the code still subtracts 1.
 - **Minimal input:** `count_islands_with_grouping([["1","1"],["1","1"]])` returns `0`. The right answer is `1`, because the block has 4 cells and 4 pairs but only 3 merges.
-- **Caught by:** `GridTests.test_source_example_2`, `test_block_with_a_cycle`, `test_island_inside_a_lake`, `test_full_grid_at_the_size_limit` and `test_random_against_brute_force`.
+- **Caught by:** the `GridTests` methods `test_source_example_2`, `test_block_with_a_cycle`, `test_island_inside_a_lake`, `test_full_grid_at_the_size_limit` and `test_random_against_brute_force`.
 - **Fix:**
 
 ```diff
@@ -28,7 +28,7 @@ This is the answer key. Do not read it before you finish the card. Line numbers 
 
 - **What is wrong:** The code finds neighbors with the flat index alone. The check `0 <= neighbor < total` protects the top and bottom of the map, but it does not protect the left and right sides. The cell after the last cell of a row is the first cell of the next row, and the code treats the two as neighbors.
 - **Minimal input:** `counts_as_land_appears(2, 2, [(0, 1), (1, 0)])` returns `[1, 1]`. The right answer is `[1, 2]`, because the two cells touch only at a corner.
-- **Caught by:** `LandAppearsTests.test_row_end_does_not_join_next_row_start` and `LandAppearsTests.test_random_against_brute_force`.
+- **Caught by:** `LandAppearsTests.test_row_end_does_not_join_next_row_start`, `LandAppearsTests.test_last_count_does_not_depend_on_the_order` and `LandAppearsTests.test_random_against_brute_force`.
 - **Fix:**
 
 ```diff
@@ -40,13 +40,13 @@ This is the answer key. Do not read it before you finish the card. Line numbers 
 +                    islands -= groups.union(cell, r * cols + c)
 ```
 
-- **Why an LLM makes this mistake:** Union-find works on flat indices, so index arithmetic looks shorter and cleaner. The range check looks like a complete bounds check, and the example in the statement does not expose the gap.
+- **Why an LLM makes this mistake:** Union-find works on flat indices, so index arithmetic looks shorter and cleaner. The range check looks like a complete bounds check, and neither source example of Problem 2 exposes the gap.
 
 **Bug 3:** `counts_as_land_appears`, lines 155 and 166, loops over `positions` twice.
 
 - **What is wrong:** The signature accepts any `Iterable`, and a generator is an iterable that can be read only once. The validation loop uses it up. The counting loop then sees nothing, and the function returns an empty list without any error.
 - **Minimal input:** `counts_as_land_appears(1, 1, iter([(0, 0)]))` returns `[]`. The right answer is `[1]`.
-- **Caught by:** silent: no existing test catches it. Every existing test passes a list, and a list can be read twice.
+- **Caught by:** only `LandAppearsTests.test_positions_may_be_a_generator` catches it. Every other test passes a list, and a list can be read twice.
 - **Fix:** The smallest fix copies the input first. Moving the checks into the counting loop also works, and it keeps the function to a single pass.
 
 ```diff
@@ -56,15 +56,6 @@ This is the answer key. Do not read it before you finish the card. Line numbers 
 ```
 
 - **Why an LLM makes this mistake:** "Validate everything first, then compute" is a common clean-code habit. The model copies the `Iterable` type hint but reasons as if the input were always a list.
-- **Missing test:** Add this method to `LandAppearsTests`.
-
-```python
-    def test_positions_may_be_a_generator(self):
-        positions = [(0, 0), (0, 1), (1, 2), (2, 1), (1, 1)]
-        self.assertEqual(
-            counts_as_land_appears(3, 3, (p for p in positions)), [1, 1, 2, 3, 1]
-        )
-```
 
 ## Scoring
 
@@ -76,8 +67,8 @@ This is the answer key. Do not read it before you finish the card. Line numbers 
 
 **Bands:**
 
-- **8 or 9 points:** This is a strong result. The candidate found the silent bug and proved it.
-- **5 to 7 points:** This is a passing result. The candidate fixed both bugs that the tests expose, and the review of the silent one was missing or incomplete.
+- **8 or 9 points:** This is a strong result. The candidate found Bug 3, which needs a close look at the type hint, and proved it.
+- **5 to 7 points:** This is a passing result. The candidate fixed Bugs 1 and 2, and the review of Bug 3 was missing or incomplete.
 - **4 points or fewer:** Practice again. Read each loop and ask what it assumes about its input.
 
 **Deductions:** Take away 1 point for each false bug report that the candidate cannot prove with an input. Take away 1 point if the candidate rewrites a whole function when a small change is enough.

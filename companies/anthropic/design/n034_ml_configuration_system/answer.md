@@ -2,9 +2,9 @@
 
 **Short version:** The schema is typed Python, and the config files are plain data. A pure function merges the parent files and the overrides, checks everything, and returns one frozen config with the origin of each value. The launcher stores that resolved config with the code, data and environment identities before it asks for any accelerator. The job reads only the stored copy.
 
-**Status of the task:** The source documents only the four themes. All numbers and rules below are my stated choices, and I would confirm them with the interviewer.
+**Status of the task:** The source documents the expectations and not the full prompt. It names composition, overrides, schema checks, a later relaunch on another node, and the balance between short files and strict schemas. All numbers and rules below are my stated choices, and I would confirm them with the interviewer.
 
-**Suggested pacing for 55 minutes:** Spend 5 minutes on questions, 3 on scale, 12 on the design, 25 on the code, and 10 on reproducibility and follow-ups. Agree on the split early, because the amount of code is unknown.
+**Suggested pacing for 55 minutes:** Some rounds ask you to complete the loader, and some are a discussion only. For a round with code, spend 5 minutes on questions, 3 on scale, 12 on the design, 25 on the code, and 10 on reproducibility and follow-ups. For a discussion, give the 25 minutes to deep dives 2 to 4, 8 and 9. Agree on the format in the first minute.
 
 **Clarify:**
 
@@ -14,7 +14,7 @@
 | Is this one repository or many? | A schema that lives beside the code needs no separate version service. | One main repository holds the code and the schemas. |
 | What does reproducible mean here? | Identical inputs are cheap, and identical bits are costly. | Every input is recorded. Bitwise equality is an optional mode. |
 | Must old runs still launch? | This decides whether schema migrations are needed. | Yes, with their original code and image. |
-| How much should I implement? | It sets the time plan. | I write merge, validation, provenance and the hash. |
+| Do I complete the loader, or is this a discussion? | Both formats are reported, and the answer sets the time plan. | I write merge, validation, provenance and the hash. |
 
 **Goals, in order:** A silent wrong value is the worst outcome, because it can invalidate a research result without any error. A late failure is second, because it wastes accelerators. Typing speed is third.
 
@@ -47,11 +47,13 @@ cfg rerun   RUN_ID [a.b=v ...]       start from a stored record
 load(schema, name, files, overrides) -> (config, origins)   raises ConfigError
 config_hash(config, schema_version)  -> hex string
 
-POST /runs         {idempotency_key, resolved_config, origins, code, image, data}
+POST /runs         {idempotency_key, resolved_config, origins, overrides, code, image, data}
                    -> {run_id, config_hash}
 GET  /runs/{id}    -> the full immutable record
 GET  /runs?config_hash=...           -> runs with the same semantic config
 ```
+
+**Overrides from two places:** The command line and the API both pass a list of `a.b=value` strings to `load`. One function applies them, so the precedence rule is the same for a person and for a sweep controller.
 
 **One rule for the API:** `load` is a pure function of its arguments. It reads no clock, no environment variable and no network. The same inputs therefore always give the same output, and unit tests need no mocks. `cfg explain` needs the full history of a field, so it keeps a list of layers. The code below stores only the winner.
 
@@ -71,7 +73,8 @@ runs(run_id PK, idempotency_key UNIQUE, config_hash FK,
      full_config_json, origins_json, source_files_uri, overrides[],
      git_commit, dirty_patch_uri, image_digest, lockfile_hash,
      data_manifest_hash, tokenizer_hash, init_checkpoint_hash,
-     hardware_type, world_size, parent_run_id, sweep_id, user_id, created_at)
+     hardware_type, driver_version, world_size, is_scratch,
+     parent_run_id, sweep_id, user_id, created_at)
 
 run_events(run_id, seq, kind, payload, at)     status changes and resumes
 ```
@@ -262,7 +265,7 @@ def build(tp, value, path, origin, problems):
         prefix = path + "." if path else ""
         for key in sorted(map(str, value.keys() - hints.keys())):   # YAML can give a bool key
             near = difflib.get_close_matches(key, hints, 1)
-            source = origin.get(prefix + key)
+            source = origin.get((prefix + key).split("[")[0])
             problems.append(f"{prefix}{key}: unknown field"
                             + (f", did you mean {near[0]!r}?" if near else "")
                             + (f" (set in {source})" if source else ""))
@@ -326,11 +329,13 @@ def config_hash(cfg, schema_version=1):
 
 **Cost:** With F files of at most N fields each, the merge copies the maps that it touches and scans the origins. The worst case is about O(F x N^2) because of the simple `forget` scan. With 10 files and 500 fields this is at most 2.5 million small steps. A tree of origins would remove the scan if configs grew much larger.
 
-**Limits I would say out loud:** The builder supports only `Optional`, `Literal`, `tuple[T, ...]`, nested dataclasses and basic types. A parser in front of it must reject duplicate keys, because a Python dictionary keeps only the last one. An override that looks like JSON is read as JSON, so the text run name `123` must be written as `run_name="123"` with the quotes protected from the shell. In production I would compare this code with an existing library such as Pydantic before I maintained my own type checker.
+**Limits I would say out loud:** The builder supports only `Optional`, `Literal`, `tuple[T, ...]`, nested dataclasses and basic types. A parser in front of it must reject duplicate keys, because a Python dictionary keeps only the last one. An override that looks like JSON is read as JSON, so the text run name `123` must be written as `run_name="123"` with the quotes protected from the shell. In production I would compare this code with existing libraries before I maintained my own type checker. Deep dive 8 does that.
 
 ### 2. Inheritance rules
 
 **Order:** `exp` extends `wide` and `long`, and both extend `base`. A naive loader resolves each parent fully and merges the results. It would apply `base` again through `long`, and `base` would undo the `d_model` set by `wide`. My loader applies each ancestor once, in the order `base`, `wide`, `long`, `exp`, so 1024 survives.
+
+**Mixins:** A mixin is a parent file that sets only a few related fields, such as precision and gradient clipping. It uses the same `extends` list, so `exp` can extend one full base and two mixins. The rule of "later parent wins" covers a mixin that overlaps with the base.
 
 **Parents that disagree:** The later parent in the list normally wins. The one exception is a parent that is also an ancestor of an earlier parent, because ancestors always come first. `cfg check` prints a warning when two unrelated parents set the same field to different values and the child does not settle it.
 
@@ -363,6 +368,26 @@ def config_hash(cfg, schema_version=1):
 
 **What the config hash does not cover:** The same config can give different weights under different code or data. A run is therefore identified by five things together: config hash, code commit, image digest, data manifest hash and starting checkpoint hash.
 
+**The reported relaunch question:** A frozen config is necessary, and it is only one of the things to freeze. I would answer with this table.
+
+| Input | What the record freezes | Check before the relaunch |
+|---|---|---|
+| Settings | The full resolved config and its hash | Hash the stored config again and compare. |
+| Code | The commit, plus the patch if there was one | Check out the commit, apply the patch, and resolve the config with that code. |
+| Environment | The container image digest and the lockfile hash | Pull the image by digest. A tag such as `latest` can move. |
+| Data | The hash of a manifest that lists every shard with its own hash, and the tokenizer hash | Confirm that each shard exists, and check the hashes of the shards. |
+| Starting weights | The hash of the checkpoint | Compare the hash after the download. |
+| Randomness | The root seed and the rule that derives the other seeds | The rule lives in the recorded code. |
+| Hardware | The device type, the world size and the driver version | Warn when the new node differs. |
+
+Three more rules make the promise real.
+
+- **Nothing local:** The record holds no host name, no local path and no value read from the shell of the old node. The job gets such values from the cluster at start time.
+- **Retention:** The image, the data version and the checkpoint must still exist. The registry holds a reference to each one, and the cleanup job must not delete anything that a kept run refers to. Without this rule, a perfect hash names a file that is gone.
+- **A short comparison:** The relaunch runs the first few steps and compares the loss with the recorded values. On the same hardware with deterministic kernels I expect equal numbers. On other hardware I allow a small tolerance.
+
+**What I would promise:** I promise that the same inputs start the run again for as long as the retention rule holds. I do not promise equal bits on a different device type, because kernels and reduction order can change the last digits.
+
 **Uncommitted code:** The launcher saves the patch with the record. For large or published runs it refuses uncommitted code.
 
 **Randomness:** One root seed is stored. Each use gets its own seed from a stable hash of the root seed, a purpose name such as `data` or `dropout`, and the rank. Adding a new random step then does not shift the others.
@@ -394,6 +419,128 @@ A sweep file names a base config and a search space. The controller expands it i
 - **Paths:** Configs name data and checkpoints by a logical name and a content hash. The cluster maps that name to a local path.
 - **Cluster settings:** Partition, priority and node type live in a separate section that is marked as not semantic. World size and batch layout can change numerical results, so they stay semantic.
 
+### 8. Existing tools, by name
+
+These facts come from general knowledge, so check them against the current documentation.
+
+| Tool | What it does well | What I would still have to add |
+|---|---|---|
+| OmegaConf | It merges YAML, dictionaries and command-line lists. It resolves references such as `${optim.lr}`, and it checks types when the schema is a dataclass. | Rules across fields, groups of files, and the run record |
+| Hydra | It builds on OmegaConf. It adds config groups, a defaults list, command-line overrides and sweeps, and it saves the config and the overrides of each run in an output folder. | Rules across fields, and the identity of code, data and image. The saved file can still hold unresolved references, so I would store the resolved config too. |
+| pydantic-settings | It loads typed settings from environment variables, `.env` files and secret files. Newer versions can also read command-line arguments and YAML or TOML files. It fits a service or the launcher itself. | Inheritance between experiment files. Reading the environment also breaks the pure `load` rule, so I would keep it out of the run config. |
+| Pydantic | It validates nested typed models, supports rules across fields, and exports JSON Schema. | Merging and the record of origins. By default it converts some values and ignores unknown fields, so I would turn on strict types and forbid extra fields. |
+| Plain dataclasses | They need no dependency, and editors and type checkers understand them. | All checks at run time, because Python does not enforce the annotations. |
+
+**Which one I would choose:** For a research group that starts from nothing, I would use Hydra for composition and a typed schema for validation, and I would build only the launcher, the record and `explain`. In an interview that asks for the loader, I write the small version in deep dive 1 and name what each library would replace.
+
+**Typed models or dataclasses:** I use dataclasses when one small library of checks is enough and the values are built inside Python. I use Pydantic when data arrives from outside, when I need clear errors for nested input, or when another language needs the schema. I avoid classes that are created at run time from whatever the file contains, for example with `make_dataclass`. They accept every typing mistake as a new field, and no editor can check them.
+
+**Groups and references in plain Python:** The source recommends this exercise. The code answers variant 3, and I ran it against the rules in `question.md`.
+
+```python
+import json, re
+
+REF = re.compile(r"\$\{([^${}]+)\}")           # ${a.b}
+
+def merge_maps(base, layer):
+    """Maps merge by key, and everything else replaces. Return a new dict."""
+    out = dict(base)
+    for key, value in layer.items():
+        if isinstance(value, dict):
+            old = out.get(key)
+            value = merge_maps(old if isinstance(old, dict) else {}, value)
+        out[key] = value
+    return out
+
+def compose(files, name, args=()):
+    """Return the plain, fully resolved dict for one main file and its command line."""
+    main = files[name]
+    defaults = list(main.get("defaults", []))
+    if "_self_" not in defaults:
+        defaults.append("_self_")               # the main file wins over its groups
+    chosen = {g: option for d in defaults if d != "_self_" for g, option in d.items()}
+    value_args = []
+    for arg in args:
+        key, eq, raw = arg.partition("=")
+        if not eq or not all(key.split(".")):
+            raise ValueError(f"{arg!r} must look like group=option or a.b=value")
+        if key in chosen:
+            chosen[key] = raw                    # model=large picks another file
+        else:
+            value_args.append((key, raw))        # optim.lr=0.01 sets one value
+    tree = {}
+    for item in defaults:
+        if item == "_self_":
+            layer = {k: v for k, v in main.items() if k != "defaults"}
+            tree = merge_maps(tree, layer)
+            continue
+        for group in item:
+            path = f"{group}/{chosen[group]}"
+            if path not in files:
+                options = sorted(f for f in files if f.startswith(group + "/"))
+                raise ValueError(f"no file {path}, the options are {options}")
+            tree = merge_maps(tree, {group: files[path]})
+    for path, raw in value_args:
+        *parents, last = path.split(".")
+        node = tree
+        for key in parents:
+            node = node.get(key) if isinstance(node, dict) else None
+        if not isinstance(node, dict) or last not in node:
+            raise ValueError(f"{path} names no existing setting")
+        try:
+            node[last] = json.loads(raw)
+        except ValueError:
+            node[last] = raw
+    return interpolate(tree)
+
+def interpolate(tree):
+    """Replace each ${a.b} after all overrides, so it sees the final value."""
+    def lookup(path, trail):
+        if path in trail:
+            raise ValueError("interpolation cycle: " + " -> ".join(trail + (path,)))
+        node = tree
+        for key in path.split("."):
+            if not isinstance(node, dict) or key not in node:
+                raise ValueError(f"${{{path}}} names no setting")
+            node = node[key]
+        return expand(node, trail + (path,))
+
+    def expand(value, trail):
+        if isinstance(value, dict):
+            return {k: expand(v, trail) for k, v in value.items()}
+        if isinstance(value, list):
+            return [expand(v, trail) for v in value]
+        if not isinstance(value, str):
+            return value
+        whole = REF.fullmatch(value)
+        if whole:                                # a lone reference keeps its type
+            return lookup(whole[1], trail)
+        return REF.sub(lambda m: str(lookup(m[1], trail)), value)
+
+    return expand(tree, ())
+```
+
+For example, take a main file with `defaults` of `[{"model": "small"}, {"optim": "adamw"}]` and a `run_name` of `${model.name}-lr${optim.lr}`. The arguments `model=large optim.lr=0.01` load `model/large`, change one number and give the run name `large-lr0.01`. The result is a plain dictionary, so it still goes through `build` for the typed check.
+
+**Cost of `compose`:** Each layer copies the maps that it touches, so the merge costs at most the number of layers times the total size of the loaded files. That bound is loose. References can repeat a section many times, so a short file can expand into a large result. A tool that accepts files from strangers needs a size limit. The code also recurses, so it is meant for ordinary nesting depth. An unknown main file raises `KeyError`.
+
+**Groups or `extends`:** Groups suit choices between whole alternatives, such as one optimizer or another. `extends` suits an experiment that changes a few values of an older one. Groups keep the chain short, and they avoid most of the order questions of deep dive 2.
+
+### 9. Short files or strict schemas
+
+**My position:** The file may be short, and the check must be strict. These two goals conflict less than they seem to, because the schema can supply what the file leaves out.
+
+| Wish of the researcher | How I keep it short | What stays strict |
+|---|---|---|
+| "I only want to write what changes." | `extends` and schema defaults fill in the rest. | The resolved config is complete, and `cfg show` prints it. |
+| "I want to try one value." | One override on the command line is enough. | The same type and range checks run on it. |
+| "My idea needs a new setting." | Adding one line to the schema takes a minute, in the same commit as the code that reads it. | Unknown fields are still errors. |
+| "I cannot wait for a review of a quick test." | A scratch run may use uncommitted code and a section named `scratch` that holds free-form values. | The record marks the run as scratch, and a run with a filled `scratch` section cannot use the large partition. |
+
+**Why I lean to strict:** By my own estimate, a failed check costs a researcher about a minute. A silently ignored field can cost a whole run and lead to a wrong conclusion. The balance changes for a solo project with cheap runs, where a plain dictionary may be enough.
+
+**How I would know that it is too strict:** I would count how often people copy a whole config to avoid the schema, how long the first launch of a new setting takes, and how many runs use the `scratch` section. If those numbers grow, the schema is in the way.
+
 **Trade-offs:**
 
 | Choice | Benefit | Cost | When I would switch |
@@ -403,7 +550,7 @@ A sweep file names a base config and a search space. The controller expands it i
 | Several parents in `extends` | It supports small reusable pieces. | The order can surprise people. | If warnings are frequent, I would allow one parent plus named groups. |
 | Strict unknown fields | Typing mistakes cannot pass. | Old files break after a field is removed. | I would keep it strict and supply migrations. |
 | Store the resolved config, not only the sources | A record can be read without the old loader. | It uses more storage, about 215 GB per year. | I would not switch. |
-| No interpolation such as `${a.b}` | Every value in a file is literal. | Derived values must be computed in code. | Only if a clear need appears. |
+| No references such as `${a.b}` in the main design | Every value in a file is literal. | Derived values must be computed in code. | If the group already uses Hydra, I would allow references and store only the resolved result. |
 
 **Failure modes and monitoring:**
 
@@ -424,18 +571,21 @@ A sweep file names a base config and a search space. The controller expands it i
 
 **Follow-ups:**
 
-1. **Two parents set the same field. Which wins?** The later parent wins, unless it is an ancestor of the earlier one. The tool warns about the conflict, and `cfg explain` shows each layer.
-2. **What happens to AdamW settings after a switch to SGD?** Separate schemas per optimizer make the leftover field an error. The child uses `"$replace": true` to start from an empty section.
-3. **How do you change the schema safely?** Every record has a schema version. Migrations are small tested functions, and stored records never change.
-4. **Does the same config hash mean the same weights?** No. Code, data, image, starting checkpoint, hardware and nondeterministic kernels also matter.
-5. **What may change on resume?** Only fields marked `resume_ok` may change. Other changes start a child run.
-6. **Where do secrets go?** The config holds a reference, and the worker resolves it at run time.
-7. **How do sweeps scale?** The controller expands them into ordinary override lists, validates them all first and applies a cap. The registry inserts trials in batches.
-8. **Should configs contain Python?** I keep stored configs as data. Python may generate them, but the resolved output is what gets checked, reviewed and hashed.
-9. **What can validation not catch?** It cannot catch a legal value that is a poor choice or that has no effect. Short trial runs and sensitivity tests cover part of that gap.
+1. **How do you start a frozen run again next month on another node?** I freeze seven inputs and not only the config: settings, code, image, data, starting weights, seeds and hardware type. I check each hash before the launch, keep the referenced files alive, and compare the first steps with the old run. Deep dive 4 has the table and the limit of the promise.
+2. **Short files or strict schemas?** The file is short because defaults and parents fill it, and the check on the resolved config is strict. Deep dive 9 gives the one exception for scratch runs.
+3. **How does this compare with Hydra, OmegaConf and pydantic-settings?** Hydra and OmegaConf cover composition and overrides, and pydantic-settings covers service settings from the environment. None of them records the code, data and image of a run, so the launcher and the record remain my work. Deep dive 8 compares them.
+4. **Two parents set the same field. Which wins?** The later parent wins, unless it is an ancestor of the earlier one. The tool warns about the conflict, and `cfg explain` shows each layer.
+5. **What happens to AdamW settings after a switch to SGD?** Separate schemas per optimizer make the leftover field an error. The child uses `"$replace": true` to start from an empty section.
+6. **How do you change the schema safely?** Every record has a schema version. Migrations are small tested functions, and stored records never change.
+7. **Does the same config hash mean the same weights?** No. Code, data, image, starting checkpoint, hardware and nondeterministic kernels also matter.
+8. **What may change on resume?** Only fields marked `resume_ok` may change. Other changes start a child run.
+9. **Where do secrets go?** The config holds a reference, and the worker resolves it at run time.
+10. **How do sweeps scale?** The controller expands them into ordinary override lists, validates them all first and applies a cap. The registry inserts trials in batches.
+11. **Should configs contain Python?** I keep stored configs as data. Python may generate them, but the resolved output is what gets checked, reviewed and hashed.
+12. **What can validation not catch?** It cannot catch a legal value that is a poor choice or that has no effect. Short trial runs and sensitivity tests cover part of that gap.
 
 **What a strong answer shows at each level:** The source gives no level, so these bars are my own judgment.
 
 - **Mid-level:** The candidate writes a working merge and typed build, rejects unknown fields, and stores the resolved config with the run.
-- **Senior:** The candidate also handles shared ancestors, origins, complete error reports and the limits of a hash. They separate inputs, statistics and bits when they discuss reproducibility.
+- **Senior:** The candidate also handles shared ancestors, origins, complete error reports and the limits of a hash. They separate inputs, statistics and bits when they discuss reproducibility, and they name what an existing library would replace.
 - **Staff:** The candidate also plans migrations, ownership of shared bases, protected settings and rollout to teams with old configs. They measure success by lost GPU hours and by past runs that can really be repeated.

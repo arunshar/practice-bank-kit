@@ -1,0 +1,11 @@
+{
+  "id": "u135",
+  "slug": "time_based_key_value_store",
+  "kind": "coding",
+  "title": "Key-value store that reads the value at a given time",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Each key has an append-only list of times and values: set is O(1) expected amortized and get is a hand-written upper-bound binary search in O(log n); late writes need a sorted insert, which is O(n) in a list and O(log n) in an ordered map."
+}

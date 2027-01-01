@@ -1,16 +1,21 @@
 """Compress the segments of a URL-like path (j041)."""
 
-from typing import Iterable, Iterator, List, Optional
+from typing import Callable, Iterable, Iterator, List, Optional
 
 MAJOR_SEPARATOR = "/"
 MINOR_SEPARATOR = "."
+SINGLE_CHOICES = ("keep", "zero", "reject")
 
 
 def _shorten(text: str) -> str:
-    """Apply the first, count, last rule to text that is already validated."""
-    if len(text) <= 2:
-        return text  # There are no inner characters to count.
+    """Write the first character, the inner count and the last character."""
+    if len(text) < 2:
+        return text  # One character cannot be both the first and the last.
     return f"{text[0]}{len(text) - 2}{text[-1]}"
+
+
+def _shorten_without_zero(text: str) -> str:
+    return text if len(text) <= 2 else _shorten(text)
 
 
 def _require_int(name: str, value: int, minimum: int) -> None:
@@ -19,91 +24,85 @@ def _require_int(name: str, value: int, minimum: int) -> None:
         raise ValueError(f"{name} must be an integer of at least {minimum}")
 
 
-def compress_segment(segment: str) -> str:
-    """Return the first character, the inner character count and the last one.
-
-    A segment of at most two characters is returned unchanged.
-    Raise ValueError when the segment holds "/" or ".".
-    """
-    if MAJOR_SEPARATOR in segment or MINOR_SEPARATOR in segment:
-        raise ValueError("a segment cannot hold a separator")
-    return _shorten(segment)
-
-
-def compress_path(path: str) -> str:
-    """Return the path with every minor segment compressed (Part 1)."""
-    return MAJOR_SEPARATOR.join(
-        MINOR_SEPARATOR.join(_shorten(minor) for minor in major.split(MINOR_SEPARATOR))
-        for major in path.split(MAJOR_SEPARATOR)
-    )
-
-
-def _cap_minors(minors: List[str], max_minor: int) -> List[str]:
-    """Join the minor segments from position max_minor - 1 onward."""
-    if len(minors) <= max_minor:
+def _cap_minors(minors: List[str], m: int) -> List[str]:
+    """Join the minor parts from position m - 1 onward."""
+    if len(minors) <= m:
         return minors
-    return minors[: max_minor - 1] + ["".join(minors[max_minor - 1:])]
+    return minors[: m - 1] + ["".join(minors[m - 1:])]
 
 
-def compress_path_capped(path: str, max_minor: int) -> str:
-    """Return the compressed path with at most max_minor minors per major (Part 2).
+def _rewrite(s: str, m: Optional[int], shorten: Callable[[str], str]) -> str:
+    """Split into major and minor parts, cap them when m is given, and shorten each one."""
+    majors = []
+    for major in s.split(MAJOR_SEPARATOR):
+        minors = major.split(MINOR_SEPARATOR)
+        if m is not None:
+            minors = _cap_minors(minors, m)
+        majors.append(MINOR_SEPARATOR.join(map(shorten, minors)))
+    return MAJOR_SEPARATOR.join(majors)
 
-    Extra minor segments are joined without dots before the compression.
-    Raise ValueError when max_minor is not an integer of at least 1.
+
+def compress_word(word: str, single: str = "keep") -> str:
+    """Return the first character, the count of inner characters and the last one.
+
+    `single` decides what happens to a word of one character: "keep" returns it
+    unchanged, "zero" returns it twice around a 0, and "reject" raises ValueError.
+    An empty word stays empty. Raise ValueError when the word holds "/" or ".",
+    or when `single` has another value.
     """
-    _require_int("max_minor", max_minor, 1)
-    compressed_majors = []
-    for major in path.split(MAJOR_SEPARATOR):
-        minors = _cap_minors(major.split(MINOR_SEPARATOR), max_minor)
-        compressed_majors.append(MINOR_SEPARATOR.join(map(_shorten, minors)))
-    return MAJOR_SEPARATOR.join(compressed_majors)
+    if single not in SINGLE_CHOICES:
+        raise ValueError(f"single must be one of {SINGLE_CHOICES}")
+    if MAJOR_SEPARATOR in word or MINOR_SEPARATOR in word:
+        raise ValueError("a word cannot hold a separator")
+    if len(word) == 1:
+        if single == "reject":
+            raise ValueError("a word needs at least two characters")
+        if single == "zero":
+            return f"{word}0{word}"
+    return _shorten(word)
 
 
-def compress_to_length(path: str, max_length: int) -> Optional[str]:
-    """Return the Part 2 result for the largest cap that fits (Variant 1).
+def compress(s: str) -> str:
+    """Return the string with every minor part compressed (Part 1)."""
+    return _rewrite(s, None, _shorten)
 
-    A result fits when it has at most max_length characters. Return None when
-    a cap of 1 does not fit. Raise ValueError when max_length is not an integer
-    of at least 0.
+
+def compress_bounded(s: str, m: int) -> str:
+    """Return the compressed string with at most m minor parts per major part (Part 2).
+
+    The extra minor parts are joined without dots before the compression.
+    Raise ValueError when m is not an integer of at least 1.
     """
-    _require_int("max_length", max_length, 0)
-    # A cap equal to the largest minor count changes nothing, so stop there.
-    high = max(major.count(MINOR_SEPARATOR) + 1 for major in path.split(MAJOR_SEPARATOR))
-    low = 1
-    best: Optional[str] = None
-    # The output length never drops when the cap grows, so bisect on the cap.
-    while low <= high:
-        cap = (low + high) // 2
-        candidate = compress_path_capped(path, cap)
-        if len(candidate) <= max_length:
-            best = candidate
-            low = cap + 1
-        else:
-            high = cap - 1
-    return best
+    _require_int("m", m, 1)
+    return _rewrite(s, m, _shorten)
 
 
-def compress_stream(characters: Iterable[str]) -> Iterator[str]:
-    """Yield pieces of text that join into the Part 1 result (Variant 2).
+def compress_stream(characters: Iterable[str], m: Optional[int] = None) -> Iterator[str]:
+    """Yield pieces of text that join into the Part 1 or Part 2 result (Variant 1).
 
-    The output for a finished segment is yielded before more input is read.
-    Raise ValueError when an item is not a string of length 1.
+    With m the pieces join into compress_bounded, and without it into compress.
+    The output for a finished part is yielded before more input is read. Raise
+    ValueError for a bad m or for an item that is not a string of length 1.
     """
-    length = 0  # Characters seen in the current minor segment.
-    last = ""  # Most recent character of that segment.
+    if m is not None:
+        _require_int("m", m, 1)
+    length = 0  # Characters in the part that is open now.
+    last = ""  # Most recent character of that part.
+    minors = 1  # Minor parts written for this major part, with the open one.
 
     def tail() -> str:
         """Return what follows the first character, which is already out."""
-        if length <= 1:
-            return ""
-        return last if length == 2 else f"{length - 2}{last}"
+        return f"{length - 2}{last}" if length >= 2 else ""
 
     for character in characters:
         if not isinstance(character, str) or len(character) != 1:
             raise ValueError("each item must be a single character")
+        if character == MINOR_SEPARATOR and minors == m:
+            continue  # The last allowed part absorbs the rest, so drop the dot.
         if character in (MAJOR_SEPARATOR, MINOR_SEPARATOR):
             yield tail() + character
             length, last = 0, ""
+            minors = 1 if character == MAJOR_SEPARATOR else minors + 1
         else:
             length += 1
             last = character
@@ -111,3 +110,38 @@ def compress_stream(characters: Iterable[str]) -> Iterator[str]:
                 yield character
     if length > 1:
         yield tail()
+
+
+def compress_to_length(s: str, max_length: int) -> Optional[str]:
+    """Return the Part 2 result for the largest m that fits (Variant 2).
+
+    A result fits when it has at most max_length characters. Return None when
+    m = 1 does not fit. Raise ValueError when max_length is not an integer of
+    at least 0.
+    """
+    _require_int("max_length", max_length, 0)
+    # An m equal to the largest minor count changes nothing, so stop there.
+    high = max(major.count(MINOR_SEPARATOR) + 1 for major in s.split(MAJOR_SEPARATOR))
+    low = 1
+    best: Optional[str] = None
+    # The output length never drops when m grows, so bisect on m.
+    while low <= high:
+        m = (low + high) // 2
+        candidate = compress_bounded(s, m)
+        if len(candidate) <= max_length:
+            best = candidate
+            low = m + 1
+        else:
+            high = m - 1
+    return best
+
+
+def compress_without_zero(s: str, m: Optional[int] = None) -> str:
+    """Return the result when a part of one or two characters stays unchanged (Variant 3).
+
+    With m the extra minor parts are joined first, as in Part 2. Raise
+    ValueError when m is given and is not an integer of at least 1.
+    """
+    if m is not None:
+        _require_int("m", m, 1)
+    return _rewrite(s, m, _shorten_without_zero)

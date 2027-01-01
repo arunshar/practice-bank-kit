@@ -31,7 +31,7 @@ A security team describes how an attacker could move from one cloud resource to 
 
 **JSON form:** `solve_json(text)` reads an object with `nodes` and `edges`. The `type` of a node is `node`, `vm` or `database`. An edge names its ends by id in `source` and `target`. The answer holds `valid`, `node_ids` and `severity` for a valid path, and only `valid` otherwise.
 
-The generated blank exercise shows the finished classes. Write Part 1 on an empty page first, with a target of 10 minutes, and then use the blank for Part 2.
+The generated blank exercise shows the finished classes. Write Part 1 on an empty page first, with a target of 10 minutes, and then use the blank for Part 2. The `AttackPath` constructor in the blank calls `is_ordered_path` (variant 1), so write that function first.
 
 ## Examples
 

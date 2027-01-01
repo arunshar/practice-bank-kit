@@ -6,12 +6,14 @@ import unittest
 from fractions import Fraction
 
 from solution import (
+    best_grid_source,
     compare_bins,
     estimate_px_known_height,
     estimate_source,
     hit_cdf,
     hit_pdf,
     hit_position,
+    improve_source,
     log_likelihood,
     max_cdf_gap,
     sample_hits,
@@ -170,6 +172,12 @@ class CompareTest(unittest.TestCase):
                 want = max(want, abs(at - f), abs(before - f))
             self.assertAlmostEqual(max_cdf_gap(hits, px, py), want, places=12)
 
+    def test_gap_with_repeated_hits(self):
+        # One jump of full height at the median leaves half above and half below.
+        self.assertAlmostEqual(max_cdf_gap([0, 0, 0], 0, 1), 0.5)
+        # The steps inside a tie do not exist, so only 0 and 3/4 count at x = 1.
+        self.assertAlmostEqual(max_cdf_gap([1, 1, 1, 1e9], 0, 1), 0.75)
+
     def test_gap_exposes_a_wrong_source(self):
         hits = make_hits(0, 1, 4000, random.Random(21))
         self.assertLess(max_cdf_gap(hits, 0, 1), 2.2 / math.sqrt(4000))
@@ -194,9 +202,46 @@ class LikelihoodTest(unittest.TestCase):
                          lambda: max_cdf_gap(hits, 0, 1),
                          lambda: compare_bins(hits, 0, 1, [0]),
                          lambda: estimate_source(hits),
+                         lambda: improve_source(hits, (0, 1)),
+                         lambda: best_grid_source(hits, [0], [1]),
                          lambda: estimate_px_known_height(hits, 1)):
                 with self.assertRaises(ValueError):
                     call()
+
+
+class GridTest(unittest.TestCase):
+    def test_examples(self):
+        self.assertEqual(best_grid_source([0, 1, 2, 5], [0, 1, 2], [0.5, 1, 2]), (1, 1))
+        self.assertEqual(best_grid_source([4], [1], [7]), (1, 7))
+
+    def test_ties_go_to_the_earlier_value(self):
+        # The two hits are symmetric around 0, so px and -px tie.
+        self.assertEqual(best_grid_source([-1, 1], [-3, 3], [1])[0], -3)
+        self.assertEqual(best_grid_source([-1, 1], [3, -3], [1])[0], 3)
+        # With px = 0 and one hit at 1, the heights 0.25 and 4 tie as well.
+        self.assertEqual(log_likelihood([1], 0, 0.25), log_likelihood([1], 0, 4))
+        self.assertEqual(best_grid_source([1], [0], [0.25, 4]), (0, 0.25))
+        self.assertEqual(best_grid_source([1], [0], [4, 0.25]), (0, 4))
+
+    def test_matches_the_product_of_densities(self):
+        rng = random.Random(33)
+        for _ in range(200):
+            hits = [rng.uniform(-5, 5) for _ in range(rng.randint(1, 8))]
+            xs = [rng.uniform(-6, 6) for _ in range(rng.randint(1, 5))]
+            ys = [rng.uniform(0.1, 6) for _ in range(rng.randint(1, 5))]
+            want = max(((x, y) for x in xs for y in ys),
+                       key=lambda p: math.prod(hit_pdf(h, *p) for h in hits))
+            self.assertEqual(best_grid_source(hits, xs, ys), want)
+
+    def test_finds_the_cell_of_the_true_source(self):
+        hits = make_hits(3.0, 2.0, 4000, random.Random(34))
+        self.assertEqual(
+            best_grid_source(hits, range(-10, 11), [0.5, 1, 2, 4, 8]), (3, 2))
+
+    def test_bad_values(self):
+        for xs, ys in (([], [1]), ([0], []), ([0], [0]), ([math.nan], [1]), ([0], [1, -1])):
+            with self.assertRaises(ValueError):
+                best_grid_source([0, 1, 2], xs, ys)
 
 
 class EstimateSourceTest(unittest.TestCase):
@@ -275,6 +320,52 @@ class EstimateSourceTest(unittest.TestCase):
             self.assertAlmostEqual(got[1], py, delta=margin)
 
 
+    def test_error_shrinks_as_the_sample_grows(self):
+        def mean_squared_error(n):
+            total = 0.0
+            for seed in range(60):
+                px, py = estimate_source(make_hits(1.0, 2.0, n, random.Random(1000 + seed)))
+                total += (px - 1.0) ** 2 + (py - 2.0) ** 2
+            return total / 60
+
+        # Theory: 2 * py**2 / n for each coordinate, so 16 / n in total.
+        for n in (50, 800):
+            self.assertAlmostEqual(mean_squared_error(n) * n / 16, 1.0, delta=0.5)
+
+
+class ImproveSourceTest(unittest.TestCase):
+    def check(self, hits, start, want=None, tolerance=1e-5):
+        px, py = improve_source(hits, start)
+        want = want or estimate_source(hits)
+        self.assertAlmostEqual(px, want[0], delta=tolerance * want[1])
+        self.assertAlmostEqual(py, want[1], delta=tolerance * want[1])
+
+    def test_examples(self):
+        self.check([-1, 0, 1], (5, 5), (0, 1 / math.sqrt(3)))
+        self.check([0, 1, 2, 5], (1, 1), (1.25, math.sqrt(0.9375)))
+
+    def test_far_starts(self):
+        for start in ((1e6, 1), (0, 1e-6), (-1e6, 1e6), (2, 1e9)):
+            with self.subTest(start=start):
+                self.check([0, 1, 2, 5], start)
+
+    def test_random_hits_after_a_grid(self):
+        rng = random.Random(35)
+        for _ in range(40):
+            px, py = rng.uniform(-50, 50), rng.uniform(0.5, 5)
+            hits = make_hits(px, py, rng.randint(20, 60), rng)
+            start = best_grid_source(hits, range(-50, 51, 10), [0.5, 1, 2, 4, 8])
+            self.check(hits, start)
+
+    def test_bad_input(self):
+        for hits in ([3], [1, 2], [0, 0, 1, 1]):
+            with self.assertRaises(ValueError):
+                improve_source(hits, (0, 1))
+        for start in ((0, 0), (0, -1), (math.inf, 1), (0, math.nan)):
+            with self.assertRaises(ValueError):
+                improve_source([0, 1, 2], start)
+
+
 class KnownHeightTest(unittest.TestCase):
     def test_examples(self):
         self.assertAlmostEqual(estimate_px_known_height([5], 2), 5, places=4)
@@ -285,6 +376,12 @@ class KnownHeightTest(unittest.TestCase):
     def test_picks_the_higher_of_two_peaks(self):
         self.assertAlmostEqual(
             estimate_px_known_height([0, 100, 100.5, 101], 0.5), 100.5, delta=0.01)
+
+    def test_one_close_pair_beats_many_single_hits(self):
+        # Each hit has its own peak, and only the last two share one.
+        hits = [0, 50, 100, 150, 200, 200.6]
+        for order in (hits, hits[::-1]):
+            self.assertAlmostEqual(estimate_px_known_height(order, 0.5), 200.3, delta=0.02)
 
     def test_far_apart_hits(self):
         got = estimate_px_known_height([-1e100, 7, 7, 1e100], 1e-100)

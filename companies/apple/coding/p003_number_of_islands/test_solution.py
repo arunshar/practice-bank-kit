@@ -221,9 +221,39 @@ class GroupingTests(unittest.TestCase):
 
 
 class LandAppearsTests(unittest.TestCase):
-    def test_example(self):
-        positions = [(0, 0), (0, 1), (1, 2), (2, 1), (1, 1)]
+    def test_source_examples(self):
+        positions = [[0, 0], [0, 1], [1, 2], [2, 1], [1, 1]]
         self.assertEqual(counts_as_land_appears(3, 3, positions), [1, 1, 2, 3, 1])
+        self.assertEqual(counts_as_land_appears(1, 1, [[0, 0]]), [1])
+
+    def test_positions_may_be_a_generator(self):
+        positions = [(0, 0), (0, 1), (1, 2), (2, 1), (1, 1)]
+        self.assertEqual(
+            counts_as_land_appears(3, 3, (p for p in positions)), [1, 1, 2, 3, 1]
+        )
+
+    def test_new_land_that_closes_a_ring(self):
+        # The last cell touches two cells that already share an island.
+        positions = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        self.assertEqual(counts_as_land_appears(2, 2, positions), [1, 1, 1, 1])
+
+    def test_longest_row_and_column_of_the_source(self):
+        # Fill every second cell first, so the count climbs to 5000. Each later
+        # cell then joins two islands, except the last one, which joins one.
+        size = 10_000
+        line = list(range(0, size, 2)) + list(range(1, size, 2))
+        expected = list(range(1, 5001)) + list(range(4999, 0, -1)) + [1]
+        self.assertEqual(
+            counts_as_land_appears(1, size, [(0, i) for i in line]), expected
+        )
+        self.assertEqual(
+            counts_as_land_appears(size, 1, [(i, 0) for i in line]), expected
+        )
+
+    def test_full_square_at_the_limits_of_the_source(self):
+        # Row by row, each new row starts one island that joins at once.
+        positions = [(r, c) for r in range(100) for c in range(100)]
+        self.assertEqual(counts_as_land_appears(100, 100, positions), [1] * 10_000)
 
     def test_no_positions(self):
         self.assertEqual(counts_as_land_appears(2, 2, []), [])
@@ -237,6 +267,28 @@ class LandAppearsTests(unittest.TestCase):
         positions = [(0, 1), (1, 0), (1, 2), (2, 1), (1, 1)]
         self.assertEqual(counts_as_land_appears(3, 3, positions), [1, 2, 3, 4, 1])
 
+    def test_three_neighbors_from_two_islands(self):
+        # The last cell touches (0, 1) and (1, 0) of one island, and (1, 2) of
+        # another one. The three contacts remove two islands and not three.
+        positions = [(0, 1), (0, 0), (1, 0), (1, 2), (1, 1)]
+        self.assertEqual(counts_as_land_appears(2, 3, positions), [1, 1, 1, 2, 1])
+
+    def test_last_count_does_not_depend_on_the_order(self):
+        rng = random.Random(34)
+        for _ in range(60):
+            rows, cols = rng.randint(1, 12), rng.randint(1, 12)
+            every = [(r, c) for r in range(rows) for c in range(cols)]
+            positions = rng.sample(every, rng.randint(1, len(every)))
+            grid = [["0"] * cols for _ in range(rows)]
+            for r, c in positions:
+                grid[r][c] = "1"
+            expected = brute_force(grid)
+            for _ in range(3):
+                rng.shuffle(positions)
+                with self.subTest(rows=rows, cols=cols, positions=positions):
+                    counts = counts_as_land_appears(rows, cols, positions)
+                    self.assertEqual(counts[-1], expected)
+
     def test_row_end_does_not_join_next_row_start(self):
         self.assertEqual(counts_as_land_appears(2, 3, [(0, 2), (1, 0)]), [1, 2])
 
@@ -244,7 +296,8 @@ class LandAppearsTests(unittest.TestCase):
         for rows, cols in ((0, 1), (1, 0), (-1, 2), (1.0, 2), (True, 2)):
             with self.subTest(rows=rows, cols=cols), self.assertRaises(ValueError):
                 counts_as_land_appears(rows, cols, [])
-        for position in ((-1, 0), (0, -1), (2, 0), (0, 3), (0.0, 0), (0, True)):
+        for position in ((-1, 0), (0, -1), (2, 0), (0, 3), (0.0, 0), (0, True),
+                         (0,), (0, 1, 1)):
             with self.subTest(position=position), self.assertRaises(ValueError):
                 counts_as_land_appears(2, 3, [position])
 

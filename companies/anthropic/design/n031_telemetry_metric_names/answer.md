@@ -61,7 +61,7 @@ one metric, one day    = 50 sources x 10 regions x 1,440 = 720,000 rollup rows
 
 The registry fits in the memory of every server. At an assumed 10 million rows per second per core, 720,000 rows take about 0.07 seconds. Merging names at query time is therefore cheap, and I do not need to store the merged result as the only copy.
 
-**Fleet:** At 5,000 batches per second, 50 gateway nodes carry the peak, and I would run 75 across three zones so that one zone can fail. At 50,000 points per second per core, the stream job needs 100 cores at peak.
+**Fleet:** At 5,000 batches per second on each node, 50 gateway nodes carry the peak, and I would run 75 across three zones so that one zone can fail. At 50,000 points per second per core, the stream job needs 100 cores at peak.
 
 ## **API:**
 
@@ -94,7 +94,7 @@ POST /v1/mappings/rollback      {to_version, metric_id}
 | `metric` | `metric_id` | definition in words, type, unit, owner, sensitivity | relational |
 | `mapping_rule` | `rule_id`, `from_mv`, `to_mv` | family, version range, raw name, type, unit, `metric_id`, scale, offset, role, evidence, approver | relational |
 | `source_map` | (`source_id`, `from_mv`) | `to_mv`, `metric_id`, scale, offset, role, status | relational, copied to every query node |
-| `raw_point` | clustered by `source_id` and event time | value, attributes, install id, receive time | columnar files in object storage |
+| `raw_point` | clustered by `source_id` and event time | value, attributes, install id, `batch_seq`, receive time | columnar files in object storage |
 | `rollup_1m`, `rollup_1h` | (`source_id`, dimensions, time bucket) | count, sum, min, max, histogram | columnar OLAP store |
 
 - **`source_id` includes the version:** The same name can change meaning between versions, as `upload.time` does in the example.
@@ -210,7 +210,7 @@ Old records fall into three groups, and I treat each one differently.
 
 **Old rollups kept by raw name:** These are older than 90 days, so no raw points remain. I load them as sources with version `unknown` and apply the same two tests as in the table.
 
-**Cost of the backfill:** The job reads the raw files once to build per-source rollups. With 100 cores at an assumed 100 MB/s each, 104 TB takes 104,000 GB / 10 GB/s = 10,400 seconds, or about 3 hours. The job writes to a new table, compares counts per day with the raw data, and then switches the query service over. Later mapping changes need no backfill.
+**Cost of the backfill:** The job reads the raw files once, drops repeated batches by install id and `batch_seq`, and builds per-source rollups. Old records that have no `batch_seq` cannot be checked this way. With 100 cores at an assumed 100 MB/s each, 104 TB takes 104,000 GB / 10 GB/s = 10,400 seconds, or about 3 hours. The job writes to a new table, compares counts per day with the raw data after the same removal of repeats, and then switches the query service over. Later mapping changes need no backfill.
 
 ### 4. Same event under two names
 

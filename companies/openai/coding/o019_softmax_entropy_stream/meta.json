@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 5,
-  "one_line": "Shift by the running maximum and keep (max, sum of the other weights, weighted gap sum), so H = log1p(R) + D/(1+R); this takes O(n) time in one pass, with O(1) time and memory per streamed logit."
+  "one_line": "Compute log p as (x - max) - log(sum(exp(x - max))). In blocks, keep (m, s, u), rescale and shift both sums when the maximum changes, and return log(s) - u/s: O(N) time, one read and O(block size) extra memory."
 }

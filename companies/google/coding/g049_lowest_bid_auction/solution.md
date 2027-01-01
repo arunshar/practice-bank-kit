@@ -27,9 +27,9 @@ Store each bid as the tuple `(amount, seq, bid_id, bidder)`. Python's `heapq` co
 
 ## Why it is optimal:
 
-Any structure must at least read each bid, so a single operation cannot cost less than $O(1)$. For a heap-style design with comparisons only, the per-operation cost of $O(\log n)$ is also a lower bound in the amortized sense. If both insert and extract-min ran in $o(\log n)$ by comparisons alone, then $n$ inserts followed by $n$ extractions would sort $n$ numbers in $o(n \log n)$ comparisons. That contradicts the $\Omega(n \log n)$ lower bound for comparison sorting.
+The two base operations do not need a heap. One variable that holds the best `(amount, bidder)` so far, and that changes only for a strictly lower amount, gives $O(1)$ time for both calls and $O(1)$ space. Say this out loud, and then explain that the heap is there for withdrawals.
 
-The base problem only asks for peek-min, which the heap already answers in $O(1)$. The bounded follow-up beats $O(\log n)$ because it stops comparing values and uses the amount as an array index, which lies outside the comparison model.
+Once a bid can be withdrawn, the service must be able to recover the next lowest bid. By comparisons alone, insert and remove-min cannot both run in $o(\log n)$ amortized time. If they could, then $n$ inserts and $n$ removals would sort $n$ numbers in $o(n \log n)$ comparisons, which is impossible. The heap meets this bound. The bound does not apply to the bounded design, because that design uses the amount as an array index, which lies outside the comparison model.
 
 ## Complexity:
 
@@ -74,7 +74,7 @@ This design is the right choice when $R$ is small compared with the number of bi
 ## How to say it in the interview:
 
 1. "I will confirm the API first. `place_bid(bidder, amount)` records a bid, and `lowest_bid()` returns the amount and bidder, or `None` when empty. Ties go to the earliest bid."
-2. "We only need the minimum, so a min-heap fits. A bid costs $O(\log n)$ and a peek costs $O(1)$. I store a sequence number in each tuple so ties break by arrival order."
+2. "With only these two calls, one variable would be enough. I will use a min-heap because bids may later be withdrawn. A bid costs $O(\log n)$ and a peek costs $O(1)$. I store a sequence number in each tuple so ties break by arrival order."
 3. "I will code the class and walk through the alice, bob, carol example, including the empty case and a tie."
 4. "For the bounded range, the amount can index an array of buckets. Insert and query both drop to $O(1)$, and the price is $O(R)$ memory plus an $O(R)$ pointer scan on withdraw."
 5. "To remove an auction, I add its id to a removed set and skip stale entries when they reach the top of the global heap. Removal is $O(1)$, cleanup is amortized $O(\log n)$, and I can rebuild the heap if dead entries pile up."

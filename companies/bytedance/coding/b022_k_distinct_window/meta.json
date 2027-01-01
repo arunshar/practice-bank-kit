@@ -7,5 +7,5 @@
   "difficulty": "easy",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "A sliding window with a character count map shrinks from the left while it holds more than K characters, in O(n) expected time and O(min(n, K)) space."
+  "one_line": "A sliding window with a character count map shrinks from the left while it holds more than K characters, in O(n) expected time and O(min(n, K + 1)) space. The limit-of-two variant needs no map and runs in O(n) worst-case time and O(1) space."
 }

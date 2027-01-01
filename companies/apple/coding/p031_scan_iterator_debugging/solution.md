@@ -30,7 +30,7 @@ The fixed loop follows four rules.
 | `entry[0] > self._end` | The end key is returned. | keys a, b, c, end "c" | Use `>=`. |
 | `if self._end and ...` treats "" as no bound | The scan returns everything when `end` is "". | end "" | Compare with `None`. |
 | `if v` drops the value "" | A live entry is missing. | a = "", b = "2" | Compare with `None`. |
-| An empty filtered page is taken as the end of the store | All data after a fully deleted page is missing. | a, b deleted, c deleted, d, page size 2 | Test the raw page. |
+| An empty filtered page is taken as the end of the store | All data after a fully deleted page is missing. | a, b deleted, c deleted, d, page size 1 | Test the raw page. |
 | `has_next()` moves `_pos` | Two calls in a row skip an entry. | keys a, b, c with extra `has_next()` calls | Keep the entry in `_pending`. |
 | `__next__` ignores the result of `has_next()` | The last entry comes back forever, or `None` does. | any scan | Raise `StopIteration`. |
 | `_cursor` comes from the filtered page | The scan reads the same deleted page forever, once the empty-page fault is fixed. | the same input as for the deleted page | Take the key from the raw page. |

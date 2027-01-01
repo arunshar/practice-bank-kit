@@ -2,9 +2,9 @@
 
 **Clarifying questions:**
 
-- Do you want the node values or the node objects? I return values, and the node version differs by one word.
+- Do you want a list of the values, with the root level first? The source signature returns values, so I only confirm it. The version that returns nodes differs by one word.
 - What does an empty tree return? I return an empty list.
-- How will the tree reach me? The report says that the candidate built the input, so I propose a level-order list with `None` for a missing child.
+- Do I write the node class and the input myself? In the report the candidate did both, so I propose a small builder that reads a level-order list with `None` for a missing child.
 - How deep can the tree be? A tree with more than about 1000 levels breaks plain recursion in Python.
 - Can a node in the left subtree be visible? The answer is yes, whenever the left subtree is deeper at that level. This question shows that I saw the main trap.
 
@@ -49,7 +49,7 @@ The result is `[6,9,4]`. A walk that only follows right links would stop at 9 an
 
 **Follow-ups:**
 
-1. **The other traversal, and memory:** Visit the node, then the right subtree, then the left subtree, and carry the depth. At each depth, the first node that this order reaches is the rightmost one. So a node is visible exactly when its depth equals the current length of the answer. The explicit stack never holds more than $h$ nodes, because each level leaves at most one left child waiting. DFS is better on wide trees, where a perfect tree has $h = \log_2(n + 1)$. On a chain, the BFS queue and the explicit stack both hold one node, but the recursive form needs $n$ frames. BFS is better on a comb, which is a chain of right children where each parent also has a left leaf. There the stack grows to $(n + 1)/2$ nodes, and the queue never holds more than two.
+1. **The other traversal, and memory:** Some interviewers ask for both solutions, so prepare to write each one in a few minutes. For the DFS, visit the node, then the right subtree, then the left subtree, and carry the depth. At each depth, the first node that this order reaches is the rightmost one. So a node is visible exactly when its depth equals the current length of the answer. The explicit stack never holds more than $h$ nodes, because each level leaves at most one left child waiting. DFS is better on wide trees, where a perfect tree has $h = \log_2(n + 1)$. On a chain, the BFS queue and the explicit stack both hold one node, but the recursive form needs $n$ frames. BFS is better on a comb, which is a chain of right children where each parent also has a left leaf. There the stack grows to $(n + 1)/2$ nodes, and the queue never holds more than two.
 2. **A tree with 50,000 levels:** Plain recursion fails, because Python stops at about 1000 frames by default. I would use the BFS or the explicit stack, and both keep their data on the heap. Raising the recursion limit is a weaker fix, because on some Python versions a deep recursion can overflow the C stack and crash the process. The tests run every loop version on 50,000 levels.
 3. **Constant extra space:** Use a Morris traversal, mirrored so that it visits the node, the right subtree and then the left subtree.
    - The last node visited in a right subtree is its leftmost node, and the left link of that node is empty. Before going right, I store a temporary link there that leads back to the current node.
@@ -58,11 +58,14 @@ The result is `[6,9,4]`. A walk that only follows right links would stop at 9 an
    - Each edge is walked at most twice while the code looks for leftmost nodes, so the time stays $O(n)$.
    - The tree changes during the call, so this version is unsafe when another thread reads the tree.
 4. **Stopping early:** The code cannot stop early in general, because any unread child slot could hide a deeper level. The proof above shows this. Extra information changes the answer. If the height is known, the right-first DFS can stop as soon as it has one value for each level. If each node stores the height of its subtree, the DFS can skip any left subtree that does not reach below the levels already seen.
-5. **First tests:** I would start with the empty tree and one node with the value 0. Next come a chain of left children and a tree whose left subtree is deeper than its right one. The deeper left subtree is the most useful single case, because it catches the walk that only follows right links. After that, I would compare the BFS and the DFS on random trees, since they share little logic.
+5. **First tests:** I would start with the three shapes that the source names, which are a single node, a tree with only left children and a full tree. The chain of left children must return every node. I add the empty tree and a tree whose left subtree is deeper than its right one. The deeper left subtree is the most useful single case, because it catches a walk that only follows right links. After that, I would compare the BFS and the DFS on random trees, since they share little logic.
+6. **Why plain preorder is not enough:** A preorder walk gives the order of the visits, but it does not say which level a node is on. The answer needs one node for each level, so the walk must also carry the depth. Level order is one way to get the levels, and it is not the only way. With the depth, a walk that goes right first keeps the first node it meets at each depth. A walk that goes left first also works if it keeps the last node at each depth. Both handle a missing right subtree, because the left subtree still supplies the deeper levels.
 
 **Pitfalls:**
 
 - Following `root.right` until it ends is wrong. It fails on `[6,2,9,4]`.
+- The view is not the path to the rightmost leaf. In `[6,2,9,4]` that path is 6 and 9, but the view also holds 4. A visible node does not have to be a leaf either. Here the 6 is visible, and it has two children.
+- The setup takes time from the slot. The source advises practicing the node class and the builder until they take less than three minutes.
 - Reading `len(queue)` again inside the loop mixes two levels. `range(len(queue))` reads it once, before any child is added.
 - A test such as `if node.val` or `if value` drops nodes whose value is 0. Compare with `None`.
 - In the DFS with an explicit stack, the right child must be pushed last, because the last push is popped first.

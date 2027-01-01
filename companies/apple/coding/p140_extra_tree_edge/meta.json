@@ -1,0 +1,11 @@
+{
+  "id": "p140",
+  "slug": "extra_tree_edge",
+  "kind": "coding",
+  "title": "Find the one extra edge that stops a graph from being a tree",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Add the edges in input order with union-find and return the first edge whose ends are already connected, which is the last edge of the only cycle: O(n α(n)) time (expected with the repeated-pair check) and O(n) space."
+}

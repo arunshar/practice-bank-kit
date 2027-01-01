@@ -3,9 +3,9 @@
   "slug": "team_messaging_service",
   "kind": "design",
   "title": "Team messaging service (Slack-like)",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Store each message once in an ordered per-conversation log sharded by conversation_id, push live events through channel routers and gateways, and let devices repair gaps by event_seq, so a post costs O(1) message writes plus fan-out to online devices."
+  "one_line": "Store each message once in an ordered log sharded by conversation_id with workspace_id in every key, push live events on user topics for small conversations and channel topics for large ones, and let devices repair gaps by event_seq, so a post costs O(1) message writes plus fan-out to online devices."
 }

@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Class-balanced sampler from bucketed JSON",
   "topic": "ML coding from scratch",
-  "difficulty": "unknown",
+  "difficulty": "easy",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Keep the non-empty labels and their examples in lists, then draw a uniform class position and a uniform example position: O(C + N) setup and O(1) expected time per sample."
+  "one_line": "Pick a uniform non-empty class and then a uniform example in O(C) expected time per call, and for shards keep one reservoir example and a count per class, then weight the shard draw by its count."
 }

@@ -1,0 +1,11 @@
+{
+  "id": "p119",
+  "slug": "failed_login_ranking",
+  "kind": "coding",
+  "title": "Rank IP addresses by number of failed logins",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count failures per IP in a hash map, then sort the IPs by (-count, IP text): O(n + u log u) expected time and O(u) space for n entries and u different failing IPs."
+}

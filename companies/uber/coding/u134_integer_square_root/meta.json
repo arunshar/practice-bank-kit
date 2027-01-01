@@ -1,0 +1,11 @@
+{
+  "id": "u134",
+  "slug": "integer_square_root",
+  "kind": "coding",
+  "title": "Integer square root without a power function",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Binary search with the invariant low^2 <= x < high^2, comparing middle with x // middle to avoid overflow, takes O(log x) steps and O(1) space (31 steps at 2^31 - 1); Newton's method from x took 19 steps there."
+}

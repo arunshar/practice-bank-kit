@@ -1,0 +1,11 @@
+{
+  "id": "p150",
+  "slug": "news_search_without_ml",
+  "kind": "design",
+  "title": "First version of news article search with no trained model",
+  "topic": "ML system design",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Inverted index sharded by article, with a hand-weighted sum of squeezed BM25, freshness decay, authority and category scored fully on each shard, copies folded at the broker, and full logging for a later learned ranker."
+}

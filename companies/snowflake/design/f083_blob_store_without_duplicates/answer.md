@@ -334,7 +334,7 @@ The main invariant is: every object row has a reference row, a content row and a
 
 | Failure | Effect | Response |
 |---|---|---|
-| Content index is down | Duplicates cannot be found | Commit the staged blob as private content with no `content_id`, and deduplicate it later. Reads continue. |
+| Content index is down | Duplicates cannot be found | Commit the staged blob as private content with no `content_id`, and deduplicate it later. If an `acquire` was sent and its result is unknown, copy the bytes to a new blob and commit the copy, because a content row may already point to the first blob and cleanup could delete it. Reads continue. |
 | Object shard loses its leader | Its names pause for a few seconds | A replica in another zone takes over. Clients retry with the same `request_id`. |
 | Zone is lost | Less spare capacity | Read any nine fragments, and write new extents with an agreed lower protection until the zone returns |
 | Bad fragment | None for the caller | The hash check finds it, other fragments replace it, and repair starts |

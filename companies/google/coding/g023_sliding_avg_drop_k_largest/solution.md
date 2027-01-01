@@ -41,7 +41,7 @@ The key insight is the same in both: you never need the window sorted. You only 
 - Lazy deletion can leave an item stale in one heap after it moves. This code avoids that, because a move always pops the item and only deletions leave stale entries.
 - Stale entries that never surface can grow the heaps without bound on a long stream. The code rebuilds a heap when stale entries outnumber live ones.
 - Float running sums lose precision near $10^{14}$, so keep integer sums and divide once per window.
-- The window start index is `i - w`, and no average should be emitted before the first full window.
+- The element that leaves has index `i - w`, so the window that ends at index `i` starts at `i - w + 1`. No average should be emitted before the first full window.
 - Three edge cases deserve tests. `w = n` gives one output, `k = w - 1` gives the window minimum, and `w = 1` with `k = 0` returns the array itself.
 - The source example checks out by hand, so no reference output needed correction.
 

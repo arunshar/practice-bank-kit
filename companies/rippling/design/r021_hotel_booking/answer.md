@@ -73,7 +73,7 @@ POST /v1/bookings                          header: Idempotency-Key
 POST /v1/bookings/{booking_id}/confirm     header: Idempotency-Key
      -> 200 {status: CONFIRMED, confirmation_no}
      -> 202 {status: CONFIRMING}           the client polls or gets a push
-     -> 409 {reason: SOLD_OUT}, 410 {reason: HOLD_EXPIRED}
+     -> 409 {reason: SOLD_OUT | PRICE_CHANGED, new_quote?}, 410 {reason: HOLD_EXPIRED}
 
 GET  /v1/bookings/{booking_id}
 POST /v1/bookings/{booking_id}/cancel
@@ -333,7 +333,7 @@ return 0
 | Option | Good for | Weak point |
 |---|---|---|
 | Geohash prefix | Any database with a normal B-tree index | Cell shape changes with latitude, and borders need extra cells |
-| S2 cells | Even cell sizes and exact covers | It needs a library |
+| S2 cells | More even cell sizes and tight covers of a circle | It needs a library |
 | Bounding box on `lat` and `lng` | A small system | A B-tree uses only the first range well |
 | Spatial index (R-tree) | Radius and polygon queries in PostgreSQL | Search traffic would load the database |
 

@@ -4,10 +4,10 @@
   "kind": "coding",
   "title": "Shortest graph route that avoids broken nodes",
   "topic": "Shortest paths and grid search",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "BFS from the start that skips broken nodes and counts nodes on the route, O(n + m) time and O(n) extra space.",
+  "mentions": 2,
+  "one_line": "One BFS that skips broken servers grows through hop distance, reachability, all distances and a failure radius, where a first search from the failed servers builds the down set. Each part is O(V + E + b) time and O(V + b) space for b broken ids.",
   "keep": [
     "build_adjacency"
   ]

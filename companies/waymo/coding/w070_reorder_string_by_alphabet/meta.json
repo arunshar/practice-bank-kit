@@ -1,0 +1,11 @@
+{
+  "id": "w070",
+  "slug": "reorder_string_by_alphabet",
+  "kind": "coding",
+  "title": "Reorder a string to follow a given character order",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count the characters of target, write them while walking order and removing each count, then append the rest: O(n + m) expected time and O(n + m) space."
+}

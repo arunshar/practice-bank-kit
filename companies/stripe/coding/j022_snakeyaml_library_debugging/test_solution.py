@@ -41,7 +41,8 @@ class QuestionExamples(Case):
                   {"columns": "id,amount,currency", "limit": 3})
 
     def test_example_2_switch_words(self):
-        self.same(load("retries: on\nsandbox: off"), {"retries": True, "sandbox": False})
+        self.same(load("flag: on\nsandbox: Off"), {"flag": True, "sandbox": False})
+        self.same(load("flag: On"), {"flag": True})
 
     def test_example_3_yes_is_true(self):
         self.same(load("live: yes\nrefunds: No"), {"live": True, "refunds": False})
@@ -49,16 +50,19 @@ class QuestionExamples(Case):
     def test_example_4_trailing_comma(self):
         self.same(load("currencies: [usd, eur, ]"), {"currencies": ["usd", "eur"]})
 
-    def test_example_5_already_works(self):
+    def test_example_5_quotes_inside_a_row(self):
+        self.same(load('row: 7,"Smith, Jo",usd'), {"row": '7,"Smith, Jo",usd'})
+
+    def test_example_6_already_works(self):
         text = "accounts:\n  - id: 7\n    name: 'yes'\n  - id: 8\n    name: ~\n"
         self.same(load(text), {"accounts": [{"id": 7, "name": "yes"},
                                             {"id": 8, "name": None}]})
 
-    def test_example_6_version_changes_no(self):
+    def test_example_7_version_changes_no(self):
         self.same(load("country: no"), {"country": False})
         self.same(load("country: no", version="1.2"), {"country": "no"})
 
-    def test_example_7_writer(self):
+    def test_example_8_writer(self):
         value = {"country": "no", "row": "a,b", "n": 5}
         self.assertEqual(dump_flow(value), '{country: "no", row: "a,b", n: 5}')
 
@@ -158,6 +162,17 @@ class Scalars(Case):
         self.assertEqual(construct_scalar("yes", "str"), "yes")
         with self.assertRaises(ValueError):
             construct_scalar("a", "date")
+
+    def test_quotes_inside_plain_text_are_kept(self):
+        for text in ('7,"Ann",usd', 'a,""', "a,'b'", '5"', 'say "hi"', "it's", 'x,"y, z"'):
+            with self.subTest(text=text):
+                self.assertEqual(construct_scalar(text, "str"), text)
+                self.same(load("v: " + text), {"v": text})
+                self.same(load("- " + text), [text])
+                self.same(load(dump_flow(text)), text)
+        # Quotes around the whole value belong to YAML, so they do go away.
+        self.same(load("""v: '7,"Ann",usd'"""), {"v": '7,"Ann",usd'})
+        self.same(load('v: "Ann"'), {"v": "Ann"})
 
     def test_numbers_out_of_range(self):
         self.rejects("v: 1e999", "line 1")
@@ -276,6 +291,17 @@ class Block(Case):
             with self.subTest(text=text):
                 self.rejects(text, f"line {line}:")
 
+    def test_row_that_begins_with_a_quote(self):
+        # The quote opens a quoted scalar, so the rest of the row is an error and is not lost.
+        self.rejects('row: "Smith, Jo",7,usd', "line 1:", "','")
+        self.same(load("row: '\"Smith, Jo\",7,usd'"), {"row": '"Smith, Jo",7,usd'})
+        self.same(load('- "a"\n- 7,"b"'), ["a", '7,"b"'])
+
+    def test_every_repair_at_once(self):
+        text = 'header: id,name,note\nrows:\n- {live: [On, off, ], note: x"y", }\n- 3,"a, b",\n'
+        self.same(load(text), {"header": "id,name,note",
+                               "rows": [{"live": [True, False], "note": 'x"y"'}, '3,"a, b",']})
+
     def test_keys_are_text(self):
         self.same(load("on: 1\n007: 2\n'a: b': 3\n\"c\" : 4"),
                   {"on": 1, "007": 2, "a: b": 3, "c": 4})
@@ -334,7 +360,7 @@ class Writer(Case):
 WORDS = ["", "a", "a,b", "a, b", "yes", "No", "on", "OFF", "true", "null", "~", "12", "010",
          "0x1f", "1e3", "1.5", ".5", "it's", '"', "\\", "a: b", "a:b", "a:", "#", "a #b", "a#b",
          "[x]", "{", "- a", "-", "---", "\n", "\t", "\x85", "\u2028", "\u00e9", "\U0001F600", " a "]
-PLAIN = {"a,b": "a,b", "x y": "x y", "a:b": "a:b", "a#b": "a#b", "z[0]": "z[0]",
+PLAIN = {"a,b": "a,b", '7,"x, y",z': '7,"x, y",z', '5"': '5"', "x y": "x y", "a:b": "a:b", "a#b": "a#b", "z[0]": "z[0]",
          "on": True, "Off": False, "yes": True, "NO": False, "TRUE": True, "false": False,
          "~": None, "010": 8, "-7": -7, "2.5": 2.5}
 

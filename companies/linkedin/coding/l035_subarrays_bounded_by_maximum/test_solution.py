@@ -5,12 +5,13 @@ import unittest
 
 from solution import (
     MaxBoundedCounter,
-    count_max_bounded,
+    count_first_last_max_subarrays,
     count_max_bounded_min_length,
     longest_max_bounded,
 )
 
 EXAMPLES = [
+    ([3, 1, 1, 3], 6),  # from the source
     ([2, 1, 2], 4),
     ([2, 3, 2], 3),
     ([5, 5, 5], 6),
@@ -45,56 +46,66 @@ class CountTests(unittest.TestCase):
     def test_examples(self):
         for nums, expected in EXAMPLES:
             with self.subTest(nums=nums):
-                self.assertEqual(count_max_bounded(nums), expected)
+                self.assertEqual(count_first_last_max_subarrays(nums), expected)
                 self.assertEqual(len(good_blocks(nums)), expected)
 
     def test_single_entry(self):
         for value in (0, -7, 10**20):
-            self.assertEqual(count_max_bounded([value]), 1)
+            self.assertEqual(count_first_last_max_subarrays([value]), 1)
 
     def test_strictly_monotone_lists_have_only_single_blocks(self):
-        self.assertEqual(count_max_bounded([1, 2, 3, 4]), 4)
-        self.assertEqual(count_max_bounded([4, 3, 2, 1]), 4)
+        self.assertEqual(count_first_last_max_subarrays([1, 2, 3, 4]), 4)
+        self.assertEqual(count_first_last_max_subarrays([4, 3, 2, 1]), 4)
 
     def test_larger_entry_separates_equal_values(self):
-        self.assertEqual(count_max_bounded([1, 1, 2, 1, 1]), 7)
+        self.assertEqual(count_first_last_max_subarrays([1, 1, 2, 1, 1]), 7)
 
     def test_smaller_dip_does_not_close_an_outer_value(self):
-        self.assertEqual(count_max_bounded([5, 3, 4, 3, 5]), 6)
+        self.assertEqual(count_first_last_max_subarrays([5, 3, 4, 3, 5]), 6)
 
     def test_zero_is_an_ordinary_value(self):
-        self.assertEqual(count_max_bounded([0, -1, 0, 0]), 7)
-        self.assertEqual(count_max_bounded([0, 1, 0, -1, 0]), 6)
+        self.assertEqual(count_first_last_max_subarrays([0, -1, 0, 0]), 7)
+        self.assertEqual(count_first_last_max_subarrays([0, 1, 0, -1, 0]), 6)
 
     def test_one_entry_closes_many_values_at_once(self):
         # The 9 closes 3, 2 and 1, so the later copies start again.
-        self.assertEqual(count_max_bounded([9, 3, 2, 1, 9, 1, 2, 3]), 9)
+        self.assertEqual(count_first_last_max_subarrays([9, 3, 2, 1, 9, 1, 2, 3]), 9)
 
     def test_integers_beyond_float_precision(self):
         big = 2**53
-        self.assertEqual(count_max_bounded([big, big + 1, big]), 3)
-        self.assertEqual(count_max_bounded([-big, -big - 1, -big]), 4)
+        self.assertEqual(count_first_last_max_subarrays([big, big + 1, big]), 3)
+        self.assertEqual(count_first_last_max_subarrays([-big, -big - 1, -big]), 4)
 
     def test_random_against_brute_force(self):
         for nums in random_lists(35, 1500):
-            self.assertEqual(count_max_bounded(nums), len(good_blocks(nums)), nums)
+            self.assertEqual(count_first_last_max_subarrays(nums), len(good_blocks(nums)), nums)
 
     def test_large_inputs(self):
         n = 100_000
-        self.assertEqual(count_max_bounded([7] * n), n * (n + 1) // 2)
-        self.assertEqual(count_max_bounded(range(n)), n)
-        self.assertEqual(count_max_bounded(range(n, 0, -1)), n)
+        self.assertEqual(count_first_last_max_subarrays([7] * n), n * (n + 1) // 2)
+        self.assertEqual(count_first_last_max_subarrays(range(n)), n)
+        self.assertEqual(count_first_last_max_subarrays(range(n, 0, -1)), n)
+
+    def test_long_zigzag(self):
+        # Every pair of 2s works, and each 1 stands alone.
+        k = 50_000
+        self.assertEqual(count_first_last_max_subarrays([2, 1] * k), k * (k + 1) // 2 + k)
+
+    def test_equal_values_that_a_larger_one_always_separates(self):
+        # Entry i counts the factors of 2 in i, plus 1. Two equal entries always have a larger one between them.
+        ruler = [(i & -i).bit_length() for i in range(1, 2**16)]
+        self.assertEqual(count_first_last_max_subarrays(ruler), len(ruler))
 
     def test_one_pass_input_and_no_mutation(self):
-        self.assertEqual(count_max_bounded(x for x in [2, 1, 2]), 4)
+        self.assertEqual(count_first_last_max_subarrays(x for x in [2, 1, 2]), 4)
         nums = [3, 1, 3]
-        count_max_bounded(nums)
+        count_first_last_max_subarrays(nums)
         self.assertEqual(nums, [3, 1, 3])
 
     def test_bad_entries(self):
         for bad in BAD_ENTRIES:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                count_max_bounded([1, bad])
+                count_first_last_max_subarrays([1, bad])
 
 
 class MinLengthTests(unittest.TestCase):

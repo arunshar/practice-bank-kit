@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Matching contacts by email domain and preference",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Group contacts by domain in a dictionary, then build one tuple of preference positions per contact that both filters and sorts, in expected O(L + M T + sum of T m log m) time, where L is the input length, M the domain matches, T the preference items and m the matches of one person."
+  "one_line": "Group contacts by lowercase domain in a dictionary, then build one tuple of preference positions per contact that both filters and sorts, with every comparison in one matches function that wildcards extend: expected O(L + M T V + sum of T m log m) time."
 }

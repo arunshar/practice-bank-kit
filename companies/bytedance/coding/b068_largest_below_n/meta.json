@@ -7,5 +7,5 @@
   "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Scan N once from the left, remember the last position where a smaller allowed digit fits, then fill with the largest digit (or use one digit fewer): O(L) time for L digits, O(1) state plus the O(L) output."
+  "one_line": "Scan N once from the left, remember the last position where a smaller allowed digit fits, then fill with the largest digit (or use one digit fewer): O(L*D) time for L digits and D <= 10 allowed digits, with O(1) state plus the O(L) output. A digit DP gives the same answer in O(L*D) time and O(L) space."
 }

@@ -4,18 +4,59 @@ Each concept has a one-breath answer, the math, an intuition and the next follow
 
 **Notation:** $r$ is a region, $b$ is a time block, $Z_{rb}\in\{0,1\}$ is the assigned policy, $Y_{rb}$ is the block metric, $N$ is the number of region-blocks, $L$ is the block length, $c$ is the carryover time and $f=c/L$ is the share of a block that carryover touches.
 
-**Numbers:** Every number comes from the practice scenario or from the small simulation in section 6. None of them is Uber data.
+**Numbers:** Every number comes from the practice scenario, from a worked example or from the small simulations in sections 6 and 16. Values from the source are marked. None of them is Uber data.
+
+## The first 60 seconds
+
+The reported round grades how fast and how exactly you define the metric. Say these three things first, and then stop for a reaction.
+
+1. **Metric:** "My primary metric is completed rides per session. It is a ratio, so I will compute its interval as a ratio of sums."
+2. **Decision rule:** "I ask one question. Does the change touch a resource that users share, such as drivers? If yes, I use a switchback by city and time of day. If no, I use a user-level A/B test."
+3. **Choice:** "A change of the shown ETA changes who requests a ride, and requests compete for the same drivers. So I use a switchback here."
+
+Define the metric in one breath: name the numerator, the denominator, the unit of time and place, and the rule for odd cases. For rides per session, the numerator is the completed rides that started from a session. The denominator is every session that loaded a price or an ETA. A session belongs to the block in which it started.
+
+## The reported round, step by step
+
+| Part | What I say |
+|---|---|
+| Metric | Completed rides per session, measured for each city and time block |
+| Framework | A switchback, because the change touches shared drivers |
+| Treatment | An ETA multiplier of 0.8, 1.0 and 1.2, where 1.0 is the control (source values) |
+| Guardrails | Rider cancellations, driver earnings per online hour, and the gap between the shown and the real arrival time |
+| Rollout | 1%, then 10%, then 50% of the region-blocks (source phases), with written rollback rules |
+| Interval | 95%, for a ratio of sums, with whole blocks as the unit, by bootstrap or the delta method |
+| Several metrics | One primary metric, and a correction for the secondary ones |
+| Decision | Launch only when the interval of the primary metric is above zero and no guardrail fails |
+
+Sections 15 to 19 explain the parts that the earlier sections do not cover: the grid and the rollout, the ratio interval, a result between 90% and 95%, several metrics, and the two common window lengths.
+
+**Plan for 60 minutes:** Use 1 minute for the opening and 5 for the main answer. Then expect about 45 minutes of questions. Keep the last minutes for your own questions about the team's data systems. Good ones are "Who owns the assignment log?", "How late do trip outcomes arrive?" and "Which switchback analyses are automated today?"
+
+**Two experiments to prepare:** Have both ready, so that you never search for an example.
+
+| | ETA experiment | Product surface experiment |
+|---|---|---|
+| Change | The shown ETA is multiplied by 0.8, 1.0 or 1.2 | A new order of the shortcuts on the home screen |
+| Metric | Completed rides per session | Sessions with a request per session |
+| Shared resource | Yes, drivers | Nearly none, if the layout hardly changes total demand |
+| Design | Switchback by city and time block | User-level A/B test |
+| Cluster in the interval | Region-block or region-day | User, because one user has many sessions |
+| Guardrail | Cancellations and the accuracy of the shown ETA | App latency and help contacts |
+| Main risk | Riders lose trust when the shown time is too short | The novelty of the new layout wears off |
+
+If the home screen change raised requests a lot, it would touch the driver supply too. I would then confirm the result with a switchback.
 
 ## The five-minute answer
 
 1. **Need:** Riders share drivers, so a user-level split lets one arm take supply from the other. I want the effect of a full launch.
 2. **Unit:** I randomize region-blocks. Each region is large enough to contain most of its own supply.
-3. **Block length:** I start near 4 hours and check it on past data. The block must be much longer than the carryover.
+3. **Block length:** For a dispatch change I start near 4 hours and check it on past data. The block must be much longer than the carryover. For an effect that settles within about 5 minutes, windows of 30 to 60 minutes fit better, and section 19 compares the two.
 4. **Washout:** I drop the first 30 to 60 minutes of each block from the analysis. The policy still runs during that time. With 30 minutes of carryover and coin flips, a 4-hour block loses 12.5 percent of the true effect without a washout. It loses none when the washout covers the carryover.
 5. **Randomization:** I pair each region-block with the same hour and weekday in the next week. A coin decides which week gets treatment.
 6. **Analysis:** I use one row per region-block, adjust for region and hour of the week, and cluster the errors. I confirm the result with a randomization test.
 7. **Power:** With 1,680 blocks and 6 percent noise, the test can detect an effect of about 0.8 percent. I run whole weeks.
-8. **Decision:** I fix the primary metric, guardrails and stop rules before the start. I do not use this design for slow effects such as retention.
+8. **Decision:** I fix the primary metric, guardrails, rollout phases and rollback rules before the start. I do not use this design for slow effects such as retention.
 
 ## 1. Interference and the estimand
 
@@ -329,9 +370,9 @@ $$
 
 **Intuition:** A quiet block at 4 a.m. and a busy block at 6 p.m. count the same in the first estimate. The second estimate counts each request the same, so it follows the business result more closely.
 
-**Next follow-up:** What are your guardrails for a dispatch change?
+**Next follow-up:** What is your guardrail metric?
 
-**Answer:** I watch rider cancellations, the 95th percentile of pickup time, driver earnings per online hour, driver idle time and system latency. I also check that no city or neighborhood is much worse off. The policy can change the number of requests, so I report total trips along with the ratio.
+**Answer:** I name one at once: rider cancellations after a match, because they rise quickly when riders are disappointed. For a dispatch change I also watch the 95th percentile of pickup time, driver earnings per online hour, driver idle time and system latency. I also check that no city or neighborhood is much worse off. The policy can change the number of requests, so I report total trips along with the ratio.
 
 ## 12. When to use a switchback
 
@@ -393,7 +434,192 @@ A user-level test has low variance and high interference bias. A switchback has 
 
 **Answer:** I can rescue part of it. I drop the first 30 minutes of each hour, collapse the rest to one row per block, and compute clustered errors. The time of day is still a problem, because 24 is even and each hour of the day always has the same policy within a city. If every city used the same schedule, the hour and the policy are the same variable and no adjustment helps. If cities started on different policies, I can compare cities at the same hour, but only a few cities carry that information. I would run the test again with matched random blocks.
 
-## 16. Rapid fire
+## 15. Treatment grid and rollout
+
+**One breath:** A continuous treatment needs a few fixed values, a control in the middle and limits that protect users. I raise the share of treated blocks in steps, and each step has a written rule that stops it.
+
+**Math:** With three arms, $N=1{,}680$ blocks give 560 blocks for each arm. The standard error of one comparison with the control is
+
+$$
+\mathrm{SE}=\sigma_L\sqrt{\frac{1}{560}+\frac{1}{560}}=6\times 0.0598\approx 0.36\text{ percent}
+$$
+
+The smallest effect that the test can detect is then about $2.8\times 0.36\approx 1.0$ percent, compared with 0.82 percent for two arms.
+
+**Grid:** The source uses an ETA multiplier of 0.8, 1.0 and 1.2. Three points show the direction of the effect and whether it bends. I can also fit one slope over all arms, which uses all blocks but assumes a straight line. I keep the range small, because a multiplier of 0.8 shows riders a time that is 20 percent too short. The gap between the shown and the real arrival time is therefore a guardrail. I would also ask the product and legal teams before the app shows an estimate that we know is wrong.
+
+**Rollout:** The phases 1%, 10% and 50% come from the source. In a switchback I read them as the share of region-blocks that get the treatment.
+
+| Phase | Purpose | What I read | Error compared with 50% |
+|---|---|---|---|
+| 1% | Find crashes and wrong assignments | Logs, latency, error rate | about 5.0 times larger |
+| 10% | Find strong harm | Guardrails | about 1.7 times larger |
+| 50% | Measure the effect | The primary metric | 1 |
+
+The last column follows from $\mathrm{Var}\propto 1/p+1/(1-p)$ for a treated share $p$. The first two phases are safety checks, and they cannot measure a small effect. Each phase covers at least one full day with its peaks.
+
+**Rollback triggers:** I write them before the start.
+
+- A guardrail interval lies fully on the bad side of its limit, for example cancellations up by more than 2 percent.
+- A system metric fails, such as the crash rate or dispatch latency. This trigger is automatic and needs no statistics.
+- The logged policy differs from the plan in more than 1 percent of the blocks.
+
+**Intuition:** Small phases answer "is it safe?" Only the equal split answers "does it work?"
+
+**Next follow-up:** Can you add the data of the three phases together?
+
+**Answer:** I do not simply pool them. The treated share changes with the date, so a busy later week would hold more treated blocks and would look like an effect. I report the 50% phase alone, or I estimate the effect inside each phase and then combine the estimates.
+
+## 16. Interval for a ratio metric
+
+**One breath:** Rides per session is a ratio of two random sums, and sessions in one block are related. I treat each block as one pair of numbers, and I compute the interval with the delta method or by drawing whole blocks again.
+
+**Math:** An arm has $n$ blocks with rides $C_b$ and sessions $Q_b$. The ratio is $\hat R=\sum_b C_b/\sum_b Q_b$, and the delta method gives
+
+$$
+\widehat{\mathrm{SE}}(\hat R)=\frac{1}{\sum_b Q_b}\sqrt{\frac{n}{n-1}\sum_b (C_b-\hat R\,Q_b)^2}
+$$
+
+This is the formula of section 11 with a small-sample factor.
+
+**Worked example on paper:** Each arm has four blocks, written as (rides, sessions).
+
+| Arm | Blocks | Ratio | Residuals $C_b-\hat R Q_b$ | Standard error |
+|---|---|---|---|---|
+| Treatment | (30,100), (60,150), (12,80), (24,120) | 126/450 = 0.280 | 2, 18, -10.4, -9.6 | 0.059 |
+| Control | (25,100), (40,160), (15,90), (20,100) | 100/450 = 0.222 | 2.8, 4.4, -5.0, -2.2 | 0.019 |
+
+1. The squared residuals of the treatment arm add up to $4+324+108.16+92.16=528.32$.
+2. Multiply by $4/3$, take the root and divide by 450 sessions. The result is $26.54/450=0.059$.
+3. The difference is $0.280-0.222=0.058$.
+4. Its standard error is $\sqrt{0.059^2+0.019^2}=0.062$.
+5. The 95% interval is $0.058\pm 1.96\times 0.062$, or about $-0.064$ to $0.179$. It contains zero, so four blocks per arm prove nothing.
+
+A binomial formula over the 450 sessions of the treatment arm gives a standard error of 0.021. That is 2.8 times too small, because sessions in one block move together.
+
+**Bootstrap:** Draw the blocks of each arm with replacement, compute the two ratios again, and keep the difference. Repeat this many times. The 2.5% and 97.5% points are the interval. Draw whole blocks, or whole region-days when neighboring blocks are related. With a matched design, draw whole pairs.
+
+**Which one to quote:** The source prefers the bootstrap for a switchback ratio. It needs no formula, and it also works for a percentile. The delta method is fast and exact enough when there are many blocks. I ran both on simulated blocks with no true effect and counted how often the 95% interval contained zero.
+
+| Blocks in each arm | Runs | Delta method | Bootstrap | Binomial formula over sessions |
+|---|---|---|---|---|
+| 5 | 1,000 | 90.3 percent | 88.8 percent | 68.8 percent |
+| 60 | 600 | 95.3 percent | 94.2 percent | 65.3 percent |
+
+Both methods are close to 95 percent with 60 blocks. With 5 blocks both intervals are too narrow, so the bootstrap does not fix a small number of units. I would then use the randomization test of section 8.
+
+```python
+from math import sqrt
+
+def ratio_and_se(blocks):
+    """blocks holds one (rides, sessions) pair per block. Return the ratio and its delta-method SE."""
+    n = len(blocks)
+    sessions = sum(q for _, q in blocks)
+    r = sum(c for c, _ in blocks) / sessions
+    spread = sum((c - r * q) ** 2 for c, q in blocks) * n / (n - 1)
+    return r, sqrt(spread) / sessions
+
+def delta_interval(treated, control, z=1.96):
+    (r1, s1), (r0, s0) = ratio_and_se(treated), ratio_and_se(control)
+    half = z * sqrt(s1 ** 2 + s0 ** 2)
+    return r1 - r0 - half, r1 - r0 + half
+
+def bootstrap_interval(treated, control, rng, runs=400):
+    """Percentile interval. Whole blocks are drawn with replacement inside each arm."""
+    def ratio(blocks):
+        drawn = rng.choices(blocks, k=len(blocks))
+        return sum(c for c, _ in drawn) / sum(q for _, q in drawn)
+    diffs = sorted(ratio(treated) - ratio(control) for _ in range(runs))
+    return diffs[int(0.025 * runs)], diffs[int(0.975 * runs) - 1]
+```
+
+In the simulation, a block had 50 to 400 sessions, and its true conversion rate came from a normal distribution with mean 0.30 and deviation 0.05. The random seed was 0.
+
+**Intuition:** The interval must answer "what if we had drawn other evenings?" It must not answer "what if other riders had opened the app on the same evenings?"
+
+**Next follow-up:** What does a 95% interval mean?
+
+**Answer:** If I repeated the whole experiment many times, about 95 percent of the intervals built this way would contain the true effect. It does not say that this one interval contains it with 95 percent probability. For the decision, I read both ends. I ask whether the lower end is above zero, and whether the upper end is large enough to matter.
+
+## 17. An effect at 90 percent but not at 95 percent
+
+**One breath:** The rule was 95 percent, so the test did not reach it. I report the estimate and the interval, I check the power, and I do not change the level after seeing the data.
+
+**Worked example:** One week has $20\times 7\times 6=840$ blocks. The standard error is $12/\sqrt{840}=0.41$ percent, and the estimate is 0.72 percent.
+
+| Quantity | Value |
+|---|---|
+| z value and p-value | 1.74 and 0.082 |
+| 90% interval | 0.04 to 1.40 percent |
+| 95% interval | -0.09 to 1.53 percent |
+| Power if the true effect is 0.72 percent | 41 percent |
+| Blocks for 80 percent power | $(2.8\times 12/0.72)^2\approx 2{,}180$, or about 18 days |
+
+**What I say:**
+
+1. **Result:** The data fits a small positive effect, and it also fits zero. It is not evidence that the change does nothing.
+2. **Power:** The test was too small for an effect of this size. The size of the observed effect is also likely to be too high, because small tests reach such values mostly by luck.
+3. **Multiple testing:** I ask how many metrics, arms and segments we looked at. If this is the best of five, the evidence is weaker still.
+4. **Next step:** I run a new test that is planned for 80 percent power, here 3 full weeks. I can also reduce the noise first (section 10).
+5. **Decision under uncertainty:** If the change is cheap, easy to undo and safe on all guardrails, a product owner may launch it with a holdout. That is a business choice, and I would not call the effect proven.
+
+**Intuition:** The line at 95 percent is a promise about how often we fool ourselves. Moving the line after the result breaks the promise.
+
+**Next follow-up:** Can you run the same test one more week?
+
+**Answer:** I can do it only if the plan allowed a second look. Each extra look gives chance another try, so a sequential plan must set a stricter level from the start. Otherwise I start a new test.
+
+## 18. Several metrics or arms
+
+**One breath:** Each extra test is another chance for a false alarm. I name one primary metric, and I correct the rest.
+
+**Math:** With $m$ independent tests at 5 percent and no real effect, the chance of at least one false alarm is $1-0.95^m$. For $m=5$ it is 22.6 percent.
+
+| Method | Rule | When I use it |
+|---|---|---|
+| Bonferroni | Test each at $0.05/m$ | Few tests, and any false alarm is costly |
+| Holm | Sort the p-values and test them at $0.05/m$, $0.05/(m-1)$ and so on, until one fails | The same guarantee with more power |
+| Benjamini-Hochberg | Find the largest $k$ with $p_{(k)}\le 0.05\,k/m$, and call the $k$ smallest p-values significant | Many exploratory metrics, where some false alarms are fine |
+
+- **Primary metric:** One metric with one comparison needs no correction.
+- **Two treatment arms against one control:** That is two comparisons. With 2.5 percent each, the smallest detectable effect of section 15 grows from about 1.0 to 1.1 percent.
+- **Guardrails:** I do not make them stricter. A correction would make it harder to notice harm.
+- **Segments:** Results by city or rider type are ideas for the next test.
+
+**Intuition:** If you throw five darts with your eyes closed, one of them may hit the board. That does not show skill.
+
+**Next follow-up:** The primary metric is flat and a secondary one is significant after the correction. Do you launch?
+
+**Answer:** I do not launch on that alone. I report it, and I make it the primary metric of a new test.
+
+## 19. Minutes or hours: two window defaults
+
+**One breath:** The window must be long compared with the carryover. An effect that settles in minutes allows windows of 30 to 60 minutes. An effect that moves drivers around the city needs hours.
+
+**Math:** Drop $w$ minutes at each end of a window of length $L$, and let the old policy last $c$ minutes. With coin flips, the share of the effect that is lost is
+
+$$
+f'=\frac{\max(0,\,c-w)}{L-2w}\qquad\text{for } c\le L-w
+$$
+
+| Window | Dropped | Carryover $c$ | Data kept | Effect lost | Blocks in 14 days and 20 cities |
+|---|---|---|---|---|---|
+| 30 min | 5 min at each end | 5 min | 67 percent | none | 13,440 |
+| 60 min | 5 min at each end | 5 min | 83 percent | none | 6,720 |
+| 60 min | 5 min at each end | 30 min | 83 percent | 50 percent | 6,720 |
+| 4 hours | first 30 min | 30 min | 87.5 percent | none | 1,680 |
+
+**When each one fits:** The source calls windows of 30 to 60 minutes with 5 minutes dropped on each side a common default. It fits when the effect acts inside one session, such as a shown ETA or a price that changes the decision to request. The practice scenario here is a dispatch rule. It changes where drivers are, and that takes about 30 minutes to fade, so I start near 4 hours.
+
+**Why drop the end too:** A ride that is requested in the last minutes runs mostly under the next policy. Dropping these requests keeps the outcome and the policy together.
+
+**Intuition:** Short windows give many more coin flips, but only if the market forgets the last policy quickly.
+
+**Next follow-up:** You do not know the carryover. What do you choose?
+
+**Answer:** I take the longer window first, because a biased result is worse than a slow one. I then read the metric minute by minute after each switch. If it is flat after 5 minutes, the next test can use 60-minute windows.
+
+## 20. Rapid fire
 
 1. **What is the unit of randomization?** It is one region during one time block.
 2. **Which assumption does a user-level test break in a marketplace?** It breaks the part of SUTVA that says users do not affect each other.
@@ -417,9 +643,17 @@ A user-level test has low variance and high interference bias. A switchback has 
 20. **When is difference-in-differences better?** It helps when the launch dates are already fixed and nobody can randomize. It needs parallel trends.
 21. **How do you handle a holiday or a system outage?** Set the exclusion rule in advance, and drop the matched partner block too.
 22. **Should you report a relative effect?** Yes, next to the absolute one. Use the control mean as the base, and use the delta method for its error.
+23. **What do you say in the first sentence?** I name a ratio metric, such as completed rides per session, with its numerator and denominator.
+24. **What is the one-question rule for the design?** If the change touches a resource that users share, use a switchback. If it does not, use a user-level A/B test.
+25. **What is a sensible grid for an ETA multiplier?** The source uses 0.8, 1.0 and 1.2, with 1.0 as the control.
+26. **What does a 1% phase measure?** It checks safety and logging. Its error is about 5 times larger than at 50%.
+27. **Delta method or bootstrap?** Both work with many blocks, and the bootstrap needs no formula. Both are too narrow with a handful of blocks.
+28. **An effect at 90% but not at 95%?** It did not pass the rule. Report the interval, check the power and plan a larger test.
+29. **Five metrics at 5%, no real effect?** The chance of at least one false alarm is about 23 percent when they are independent.
 
-## 17. Mistakes to avoid
+## 21. Mistakes to avoid
 
+- Do not spend more than a minute on the metric definition. Candidates failed the reported round for this reason.
 - Do not compute the standard error over trips.
 - Do not alternate on a fixed schedule and call it randomization.
 - Do not choose the block length without data on carryover.

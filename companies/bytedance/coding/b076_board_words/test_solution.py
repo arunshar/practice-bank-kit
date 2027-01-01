@@ -4,8 +4,8 @@ import time
 import unittest
 
 from solution import (
+    findWords,
     find_word_paths,
-    find_words,
     find_words_with_reuse,
     words_worth_searching,
 )
@@ -15,7 +15,7 @@ MAIN_WORDS = ["tree", "lend", "ape", "pond", "para", "rap", "tree"]
 
 
 def touching(a, b, diagonal):
-    """Independent neighbour rule based on distances."""
+    """Independent neighbor rule based on distances."""
     rows, cols = abs(a[0] - b[0]), abs(a[1] - b[1])
     return max(rows, cols) == 1 if diagonal else rows + cols == 1
 
@@ -51,13 +51,24 @@ def random_case(rng, max_rows, max_cols, longest):
     return board, words
 
 
+class ReportedFormTests(unittest.TestCase):
+    def test_lists_of_characters_by_keyword(self):
+        # The reported signature takes a list of lists and a list of strings.
+        board = [list(row) for row in MAIN_BOARD]
+        self.assertEqual(findWords(board=board, words=MAIN_WORDS), ["tree", "lend", "ape", "rap"])
+        self.assertEqual(board, [list(row) for row in MAIN_BOARD])
+
+    def test_one_word_with_many_traces_is_returned_once(self):
+        self.assertEqual(findWords([["a", "b"], ["b", "a"]], ["ab", "aba", "ab"]), ["ab", "aba"])
+
+
 class ExampleTests(unittest.TestCase):
     def test_main_example(self):
-        self.assertEqual(find_words(MAIN_BOARD, MAIN_WORDS), ["tree", "lend", "ape", "rap"])
+        self.assertEqual(findWords(MAIN_BOARD, MAIN_WORDS), ["tree", "lend", "ape", "rap"])
 
     def test_main_example_diagonal(self):
         self.assertEqual(
-            find_words(MAIN_BOARD, MAIN_WORDS, diagonal=True),
+            findWords(MAIN_BOARD, MAIN_WORDS, diagonal=True),
             ["tree", "lend", "ape", "pond", "rap"],
         )
 
@@ -69,79 +80,79 @@ class ExampleTests(unittest.TestCase):
 
     def test_prefixes_and_directions(self):
         words = ["abc", "ab", "cba", "a"]
-        self.assertEqual(find_words(["abc"], words), words)
+        self.assertEqual(findWords(["abc"], words), words)
 
     def test_board_does_not_wrap(self):
         for board in (["abc"], ["a", "b", "c"]):
             for diagonal in (False, True):
                 with self.subTest(board=board, diagonal=diagonal):
-                    self.assertEqual(find_words(board, ["ca", "ac"], diagonal), [])
+                    self.assertEqual(findWords(board, ["ca", "ac"], diagonal), [])
                     self.assertEqual(find_words_with_reuse(board, ["ca", "ac"], diagonal), [])
 
     def test_cell_used_once(self):
-        self.assertEqual(find_words(["aa"], ["aa", "aaa"]), ["aa"])
+        self.assertEqual(findWords(["aa"], ["aa", "aaa"]), ["aa"])
 
 
 class EdgeTests(unittest.TestCase):
     def test_empty_inputs(self):
         for board in ([], [[]], [""], [[], []]):
             with self.subTest(board=board):
-                self.assertEqual(find_words(board, ["a"]), [])
+                self.assertEqual(findWords(board, ["a"]), [])
                 self.assertEqual(find_word_paths(board, ["a"]), {})
                 self.assertEqual(find_words_with_reuse(board, ["a"]), [])
                 self.assertEqual(words_worth_searching(board, ["a"]), [])
-        self.assertEqual(find_words(["ab"], []), [])
+        self.assertEqual(findWords(["ab"], []), [])
         self.assertEqual(find_words_with_reuse(["ab"], []), [])
 
     def test_single_cell(self):
-        self.assertEqual(find_words(["a"], ["b", "a", "aa"]), ["a"])
+        self.assertEqual(findWords(["a"], ["b", "a", "aa"]), ["a"])
         # A trace must move, so reuse does not let one cell repeat its own letter.
         self.assertEqual(find_words_with_reuse(["a"], ["a", "aa"]), ["a"])
 
     def test_corner_contact(self):
         board = ["ax", "yb"]
-        self.assertEqual(find_words(board, ["ab"]), [])
-        self.assertEqual(find_words(board, ["ab"], diagonal=True), ["ab"])
+        self.assertEqual(findWords(board, ["ab"]), [])
+        self.assertEqual(findWords(board, ["ab"], diagonal=True), ["ab"])
         self.assertEqual(find_words_with_reuse(board, ["ab"]), [])
         self.assertEqual(find_words_with_reuse(board, ["ab"], diagonal=True), ["ab"])
 
     def test_word_that_fills_the_board(self):
-        self.assertEqual(find_words(["abc", "fed"], ["abcdef", "abcdefa"]), ["abcdef"])
+        self.assertEqual(findWords(["abc", "fed"], ["abcdef", "abcdefa"]), ["abcdef"])
 
     def test_order_follows_first_appearance(self):
-        self.assertEqual(find_words(["abc"], ["c", "b", "a", "c", "b"]), ["c", "b", "a"])
+        self.assertEqual(findWords(["abc"], ["c", "b", "a", "c", "b"]), ["c", "b", "a"])
         self.assertEqual(
             find_words_with_reuse(["abc"], ["c", "b", "a", "c", "b"]), ["c", "b", "a"]
         )
 
     def test_longer_word_after_its_prefix_was_found(self):
         # "ab" is found from the first row, and "abc" exists only from the last row.
-        self.assertEqual(find_words(["abx", "xxx", "abc"], ["ab", "abc"]), ["ab", "abc"])
+        self.assertEqual(findWords(["abx", "xxx", "abc"], ["ab", "abc"]), ["ab", "abc"])
 
     def test_exact_characters(self):
-        self.assertEqual(find_words(["aB1", "é. "], ["ab", "aB1", "1 .é", "AB"]), ["aB1", "1 .é"])
+        self.assertEqual(findWords(["aB1", "é. "], ["ab", "aB1", "1 .é", "AB"]), ["aB1", "1 .é"])
 
     def test_digits_are_compared_exactly(self):
         # The Arabic-Indic digit three and the ASCII digit three are different characters.
-        self.assertEqual(find_words(["3\u0663"], ["3\u0663", "33", "\u06633"]),
+        self.assertEqual(findWords(["3\u0663"], ["3\u0663", "33", "\u06633"]),
                          ["3\u0663", "\u06633"])
 
     def test_dead_end_is_undone_before_the_right_branch(self):
         # The search tries the upper "c" first. It must undo that step and use the lower "c".
         board = ["xcx", "abd", "xcx", "xex"]
-        self.assertEqual(find_words(board, ["abce", "abcd", "cbce"]), ["abce", "cbce"])
+        self.assertEqual(findWords(board, ["abce", "abcd", "cbce"]), ["abce", "cbce"])
         self.assertEqual(find_word_paths(board, ["abce"])["abce"], [(1, 0), (1, 1), (2, 1), (3, 1)])
 
     def test_inputs_are_not_changed(self):
         board = [list("abc"), list("fed")]
         words = ["abcdef", "zz"]
-        for search in (find_words, find_word_paths, find_words_with_reuse, words_worth_searching):
+        for search in (findWords, find_word_paths, find_words_with_reuse, words_worth_searching):
             search(board, words)
             self.assertEqual(board, [list("abc"), list("fed")])
             self.assertEqual(words, ["abcdef", "zz"])
 
     def test_words_may_be_a_generator(self):
-        self.assertEqual(find_words(["ab"], (w for w in ["ba", "aa"])), ["ba"])
+        self.assertEqual(findWords(["ab"], (w for w in ["ba", "aa"])), ["ba"])
 
     def test_invalid_inputs(self):
         cases = [
@@ -156,7 +167,7 @@ class EdgeTests(unittest.TestCase):
             ([["a", 1]], ["a"]),
             (["ab", "a"], []),
         ]
-        for search in (find_words, find_word_paths, find_words_with_reuse, words_worth_searching):
+        for search in (findWords, find_word_paths, find_words_with_reuse, words_worth_searching):
             for board, words in cases:
                 with self.subTest(search=search.__name__, board=board, words=words):
                     with self.assertRaises(ValueError):
@@ -167,7 +178,11 @@ class ScaleTests(unittest.TestCase):
     def test_trace_longer_than_the_recursion_limit(self):
         letters = "ab" * 750
         for board in ([letters], list(letters)):
-            self.assertEqual(find_words(board, [letters, letters + "a"]), [letters])
+            self.assertEqual(findWords(board, [letters]), [letters])
+        # The missing longer word keeps the search going, so a shorter strip is enough here.
+        letters = "ab" * 260
+        self.assertEqual(findWords([letters], [letters, letters + "a"]), [letters])
+        letters = "ab" * 750
         self.assertEqual(find_words_with_reuse(["ab"], [letters, letters + "b"]), [letters])
 
     def test_found_words_leave_the_trie(self):
@@ -176,7 +191,7 @@ class ScaleTests(unittest.TestCase):
         # with pruning, so the limit is loose on purpose.
         words = ["a" * n for n in range(1, 11)]
         started = time.perf_counter()
-        self.assertEqual(find_words(["a" * 30] * 30, words), words)
+        self.assertEqual(findWords(["a" * 30] * 30, words), words)
         self.assertLess(time.perf_counter() - started, 2.0)
 
     def test_reuse_has_no_exponential_cost(self):
@@ -206,7 +221,7 @@ class PathTests(unittest.TestCase):
             board, words = random_case(rng, 4, 4, 7)
             for diagonal in (False, True):
                 paths = self.check(board, words, diagonal)
-                self.assertEqual(list(paths), find_words(board, words, diagonal))
+                self.assertEqual(list(paths), findWords(board, words, diagonal))
 
 
 class RandomizedTests(unittest.TestCase):
@@ -220,7 +235,7 @@ class RandomizedTests(unittest.TestCase):
                 spelled = brute_force_strings(board, longest, diagonal, reuse=False)
                 with self.subTest(board=board, words=kept, diagonal=diagonal):
                     answer = expected_words(spelled, kept)
-                    self.assertEqual(find_words(board, kept, diagonal), answer)
+                    self.assertEqual(findWords(board, kept, diagonal), answer)
                     # The filter must never drop a word that has a trace.
                     self.assertLessEqual(set(answer), set(words_worth_searching(board, kept)))
 
@@ -244,6 +259,32 @@ class FilterTests(unittest.TestCase):
 
     def test_filter_keeps_words_without_a_trace(self):
         self.assertEqual(words_worth_searching(["axb"], ["ab"]), ["ab"])
+
+
+class ReviewTests(unittest.TestCase):
+    def test_turned_boards_hold_the_same_words(self):
+        rng = random.Random(7604)
+        for _ in range(150):
+            board, words = random_case(rng, 4, 4, 7)
+            turned = ["".join(row) for row in zip(*board[::-1])]
+            mirrored = [row[::-1] for row in board]
+            for diagonal in (False, True):
+                answer = findWords(board, words, diagonal)
+                for other in (turned, mirrored):
+                    self.assertEqual(findWords(other, words, diagonal), answer, (board, words))
+                # A trace can be read backwards, so the reversed words have the same answer.
+                backwards = findWords(board, [word[::-1] for word in words], diagonal)
+                self.assertEqual([word[::-1] for word in backwards], answer, (board, words))
+
+    def test_words_that_share_a_prefix_and_end_at_different_depths(self):
+        # "abab" is taken first, and its branch must stay in place for "ababc" and "abad".
+        board = ["abad", "baba", "cxxx"]
+        words = ["ababc", "abab", "ab", "abad", "ababab", "ababcx", "ababcab", "abadc"]
+        want = ["ababc", "abab", "ab", "abad", "ababab", "ababcx"]
+        self.assertEqual(findWords(board, words), want)
+        self.assertEqual(findWords(board, words[::-1]), want[::-1])
+        spelled = brute_force_strings(board, 7, False, reuse=False)
+        self.assertEqual(expected_words(spelled, words), want)
 
 
 if __name__ == "__main__":

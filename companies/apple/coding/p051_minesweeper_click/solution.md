@@ -55,7 +55,7 @@ The second useful detail is the early write in step 4. A cell stops being `E` wh
 - Marking a cell when it is popped lets the same cell enter the stack several times. The result can still be right, but the work and the memory grow.
 - A count that looks only at `M` is wrong next to a mine that was already hit.
 - A negative index reads from the other end of a Python list without an error, so the bounds check needs both sides.
-- The click is `(row, column)`. Swapping the two values goes unnoticed on a square board with a symmetric layout.
+- The click is `(row, column)`. Swapping the two values can go unnoticed in a test on a square board with a symmetric layout, for example when the click is on the diagonal.
 - The digit must be stored as a string, such as `"1"`. The number `1` does not match the board format.
 
 **How to say it in the interview:**

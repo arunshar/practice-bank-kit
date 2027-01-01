@@ -18,7 +18,7 @@ The key insight is that memory cleanup comes for free. A node stays alive only w
 
 An equivalent explicit version keeps one indexed deque plus one integer cursor per iterator. A dictionary counts how many cursors wait at each position. When no cursor waits at the head position, the head value is popped. Each value is pushed once and popped once, so trimming is amortized $O(1)$. This version is useful in an interview because `buffered_count()` makes the memory bound visible.
 
-**Why it is optimal:** Every value must be read from the source once and returned once per consumer, so any design needs $\Omega(1)$ time per `next` call. The shared design matches that bound. For space, the slowest consumer still needs every value between its cursor and the fastest cursor, and those values cannot be read again from a one-shot source. So any correct design must hold at least $g$ values, plus $n$ cursors. The shared design holds exactly $g$ values plus $O(n)$ cursor state, which is $\Theta(g + n)$.
+**Why it is optimal:** Every value must be read from the source once and returned once per consumer, so any design needs $\Omega(1)$ time per `next` call. The shared design matches that bound. For space, the slowest consumer still needs every value between its cursor and the fastest cursor, and those values cannot be read again from a one-shot source. So any correct design must hold at least $g$ values, plus $n$ cursors. The indexed deque holds exactly $g$ values. The linked list can also keep the last value that the slowest cursor consumed, so it holds at most $g + 1$ values. Both add $O(n)$ cursor state, so each uses $\Theta(g + n)$ space.
 
 **Complexity:**
 

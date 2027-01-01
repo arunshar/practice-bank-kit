@@ -1,0 +1,11 @@
+{
+  "id": "g135",
+  "slug": "babylon_tile_game",
+  "kind": "coding",
+  "title": "Babylon tile game for two players",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each stack as a string, list moves in O(s^2) and test the end in O(s) for s stacks, and decide best play with a cached win/lose search over sorted (height, top color) pairs."
+}

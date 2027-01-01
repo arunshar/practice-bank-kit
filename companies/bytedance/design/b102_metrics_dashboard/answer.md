@@ -70,7 +70,7 @@ POST /v1/ingest                       (agent to gateway, compressed batch)
 
 POST /v1/query
   { metric, filters, group_by, agg: "p99", from, to, max_points }
-  -> { resolution, series: [...], watermark, partial: false }
+  -> { query_id, seq, resolution, series: [...], watermark, partial: false }
 
 GET  /v1/live?query_ids=...           (SSE stream)
   -> { query_id, seq, window_start, values, final: true | false }

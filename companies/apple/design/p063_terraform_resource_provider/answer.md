@@ -146,7 +146,7 @@ I still return an error on timeout, because dependent resources must not start a
 
 *3. Duplicates after a crash:* A random token dies with the process, so it cannot help a later run. The unique name does that job. On a name conflict, the plugin looks up the existing resource by name and region.
 
-- If the token recorded on that resource equals our token, we created it, so we continue waiting.
+- If the token recorded on that resource equals the token of this run, we created it, so we continue waiting. After a crash the tokens never match, because the new process has a new token.
 - If the token differs, we stop and tell the user to import the resource by ID. Adopting it silently could take over an instance that belongs to another team.
 
 *4. Read and drift:* Read fetches by ID and maps every managed field into state. It must report the real value even when that differs from the configuration, because this is how Terraform sees drift.

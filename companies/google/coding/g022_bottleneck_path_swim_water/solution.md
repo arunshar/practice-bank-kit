@@ -49,8 +49,8 @@ For the lower bound, any correct algorithm must look at every cell in the worst 
 **Pitfalls:**
 
 - The start cell counts toward the cost, so initialize its cost to `grid[start]` and not to 0.
-- The answer is final only when the end cell is popped. Returning when it is first pushed can give a cost that is too high.
-- The stale-entry check keeps the run fast. Without it, old heap entries get expanded again, which wastes work but does not change the answer here.
+- In the safety variant, which scores edges, a node's cost is final only when the node is popped. Returning when the target is first pushed can give a cost that is too high. On the grid, the first push already gives a cell its final cost, but checking at pop time is correct in every version.
+- The stale-entry check matters in the safety variant and in Network Delay Time, where a node can be pushed again with a lower cost. Without the check, old heap entries get expanded again, which wastes work but does not change the answer. On the grid and in the mouse variant, no cell is improved after its first push, so the check never fires.
 - The safety variant should not start at 0. A real edge value can be negative, so the empty path starts at $-\infty$.
 - The threshold filter must stop a filtered edge from ever pushing a node. Applying it once while building the adjacency list is the safest way.
 - The mouse variant needs a max-heap on the running minimum, and the scores of `S` and `T` cap the answer too.

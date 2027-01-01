@@ -1,8 +1,8 @@
 # g108: Minimum total toll when driving against one-way roads
 
-**Metadata:** kind coding, topic shortest paths and grid search, roles software engineer, level not stated, round technical phone screen, reported Nov 2026, mentions 1.
+**Metadata:** kind coding, topic shortest paths and grid search, roles software engineer, level not stated for the toll problem and L4 for variant 1, round technical phone screen for the toll problem and onsite coding for variant 1, reported Nov 2026 (toll problem) and Jul 2026 (variant 1), mentions 2, frequency label single report for variant 1, difficulty medium for variant 1.
 
-**Source:** a reported Google interview (Nov 2026).
+**Source:** two reported Google interviews (Nov 2026 for the toll problem and Jul 2026 for variant 1).
 
 ## Problem
 
@@ -16,11 +16,11 @@ Given a start junction `s` and a target junction `t`, find the smallest total to
 
 **Output:** one integer.
 
-The reported page presents this as an extension of an earlier problem. That earlier problem was not shown. It may be variant 1 below, but no page confirms this.
+The reported page presents this as an extension of an earlier problem, and that earlier problem was not shown. Variant 1 below is probably that problem. Its source example uses the same four roads, the same start and the same target as example 1, without the tolls. No page states the link.
 
 ## Examples
 
-The first example comes from the source. The other two were written for this bank.
+The first example comes from the source. The other two are mine. The example for variant 1 is in the Variants section.
 
 **Example 1 (source):**
 
@@ -35,7 +35,7 @@ The first example comes from the source. The other two were written for this ban
 
 Output: `10`. The trip visits 0, 1, 2, 3, 4. It goes against two roads and pays 3 and 7.
 
-**Example 2 (added for practice):**
+**Example 2 (mine):**
 
 ```
 3 1
@@ -45,7 +45,7 @@ Output: `10`. The trip visits 0, 1, 2, 3, 4. It goes against two roads and pays 
 
 Output: `-1`. No road touches junction 2.
 
-**Example 3 (added for practice):**
+**Example 3 (mine):**
 
 ```
 3 3
@@ -66,15 +66,39 @@ The source marks these limits as assumed, so they are not confirmed.
 
 ## Variants
 
-The first variant is reported separately, as a single report with no month or round. It expects 0-1 BFS and also accepts Dijkstra. The source shows no other variants, and the other two were written for practice.
+The first variant is a reported question with its own page. I wrote the other two for practice.
 
-1. **Count the wrong-way moves (reported):** The roads have no tolls. Find the fewest moves against a road on a trip from `s` to `t`, or `-1`.
-2. **Return the trip (added for practice):** Return the smallest total toll and one list of junctions that achieves it.
-3. **Read the text format (added for practice):** Take the whole input as one string in the format above and return the answer.
+### Variant 1: count the wrong-way moves (reported)
+
+A directed graph has `n` nodes, and each edge `[u, v]` points from `u` to `v`. Edges can be crossed both ways. Going with the arrow is free, and going against it costs `1`. Return the smallest total cost of a path from `start` to `end`. The practice function is `min_wrong_way_moves(n, roads, s, t)`.
+
+**Example (source):**
+
+```text
+n = 5
+edges = [[0, 1], [2, 1], [2, 3], [4, 3]]
+start = 0
+end = 4
+```
+
+Output: `2`. The path 0, 1, 2, 3, 4 costs 0 + 1 + 0 + 1.
+
+**Required discussion (source):** Show why a search that only counts edges can give a wrong answer. Then compare your method with the standard method for graphs with any non-negative weights, in both the proof and the cost. `solution.md` names both methods.
+
+**Target (source):** Time and space should both be linear, which means `O(n + m)`.
+
+**Cases to test (source):** The list holds an `end` that cannot be reached, parallel edges, cycles, and `start` equal to `end`.
+
+The source does not say what to return when `end` cannot be reached. This bank returns `-1`, as in the toll problem. The source gives no limits on `n` and `m` for this variant.
+
+### Practice variants (mine)
+
+2. **Return the trip (mine):** Return the smallest total toll and one list of junctions that achieves it.
+3. **Read the text format (mine):** Take the whole input as one string in the format above and return the answer.
 
 ## Follow-ups
 
-The source shows no follow-ups. These were written for practice.
+The page for the toll problem shows no follow-ups. I wrote these for practice.
 
 1. Why is it not enough to count the number of roads on the trip?
 2. How large can the answer be, and what does that mean in C++ or Java?
@@ -85,7 +109,7 @@ The source shows no follow-ups. These were written for practice.
 
 ## Assumptions
 
-Each item is a choice made for this bank where the source is silent or unconfirmed.
+Each item is a choice that I made where the source is silent or unconfirmed.
 
 - Junctions are numbered `0` to `n - 1`. The source example fits this, but the source does not state it.
 - A label outside that range is an error, and the code raises `ValueError`.

@@ -1,0 +1,11 @@
+{
+  "id": "w076",
+  "slug": "sparse_matrix_two_sided_product",
+  "kind": "coding",
+  "title": "Sparse matrix times a dense vector from either side",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store compressed rows: the right product sums each row and the left product spreads each row over the output, both in O(nnz + rows + cols) time; an extra column copy removes scattered writes for about twice the memory."
+}

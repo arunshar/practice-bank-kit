@@ -1,11 +1,13 @@
-"""j027: resolve user roles over a hierarchy of accounts."""
+"""j027: resolve user roles over a hierarchy of accounts.
+
+The method names use the camelCase form of the reported interface.
+"""
 from __future__ import annotations
 
 from collections import defaultdict
 from typing import Iterable, Iterator, Mapping, Optional
 
-AccountRow = tuple[str, Optional[str]]      # (account_id, parent_id or None)
-RoleRow = tuple[str, str, str]              # (user_id, account_id, role)
+Row = Mapping[str, Optional[str]]
 
 
 def _check_name(value: object, what: str) -> str:
@@ -21,225 +23,315 @@ def _check_names(values: Iterable[str], what: str) -> set[str]:
     return {_check_name(value, what) for value in values}
 
 
-class RoleResolver:
-    """Answer questions about the roles that users hold on accounts."""
+def _field(row: Row, key: str) -> object:
+    if not isinstance(row, Mapping) or key not in row:
+        raise ValueError(f"expected a dictionary with the key {key!r}, got {row!r}")
+    return row[key]
 
-    def __init__(self, accounts: Iterable[AccountRow], assignments: Iterable[RoleRow]) -> None:
-        self._parent: dict[str, Optional[str]] = {}
-        for account_id, parent_id in accounts:
-            _check_name(account_id, "account id")
-            if account_id in self._parent:
-                raise ValueError(f"repeated account {account_id!r}")
-            self._parent[account_id] = parent_id
 
-        self._children: dict[str, set[str]] = {account: set() for account in self._parent}
-        for account_id, parent_id in self._parent.items():
-            if parent_id is not None:
-                self._check_account(parent_id)
-                self._children[parent_id].add(account_id)
-        self._check_no_cycle()
+class _Forest:
+    """Parent and child links of one hierarchy, which can hold several trees."""
 
-        # The same assignments are stored twice, once for each query direction.
-        # account -> user -> roles serves the queries that start from an account.
-        self._by_account: dict[str, dict[str, set[str]]] = {a: {} for a in self._parent}
-        # (user, role) -> accounts serves the query that starts from a user.
-        self._by_user_role: dict[tuple[str, str], set[str]] = defaultdict(set)
-        for user_id, account_id, role in assignments:
-            self._store(user_id, account_id, role)
+    def __init__(self, rows: Iterable[Row], id_key: str) -> None:
+        self.parent: dict[str, Optional[str]] = {}
+        for row in rows:
+            name = _check_name(_field(row, id_key), id_key)
+            if name in self.parent:
+                raise ValueError(f"repeated {id_key} {name!r}")
+            parent = _field(row, "parent")
+            self.parent[name] = None if parent is None else _check_name(parent, "parent")
+        self.children: dict[str, set[str]] = {name: set() for name in self.parent}
+        for name, parent in self.parent.items():
+            if parent is not None:
+                self.require(parent, "parent")
+                self.children[parent].add(name)
+        # Walk down from the tops. A name on a cycle, or below one, is never reached.
+        tops = [name for name, parent in self.parent.items() if parent is None]
+        if len(self.below(tops)) != len(self.parent):
+            raise ValueError("the hierarchy contains a cycle")
 
-    # ----- Phase 1 -----
-    def direct_roles(self, user_id: str, account_id: str) -> list[str]:
-        """Return the sorted roles assigned to the user on exactly this account."""
-        _check_name(user_id, "user id")
-        self._check_account(account_id)
-        return sorted(self._by_account[account_id].get(user_id, ()))
+    def require(self, name: object, what: str) -> None:
+        """Raise ValueError unless the name is part of the hierarchy."""
+        _check_name(name, what)
+        if name not in self.parent:
+            raise ValueError(f"unknown {what} {name!r}")
 
-    # ----- Phase 2 -----
-    def effective_roles(self, user_id: str, account_id: str) -> list[str]:
-        """Return the sorted roles the user holds on this account, direct or inherited."""
-        _check_name(user_id, "user id")
-        self._check_account(account_id)
-        roles: set[str] = set()
-        for account in self._path_up(account_id):
-            roles |= self._by_account[account].get(user_id, set())
-        return sorted(roles)
-
-    # ----- Phase 3 -----
-    def users_with_access(self, account_id: str, required_roles: Iterable[str] = ()) -> list[str]:
-        """Return the sorted users who hold a role here and hold every required role."""
-        self._check_account(account_id)
-        required = _check_names(required_roles, "required roles")
-        held: dict[str, set[str]] = defaultdict(set)
-        for account in self._path_up(account_id):
-            for user, roles in self._by_account[account].items():
-                held[user] |= roles
-        return sorted(user for user, roles in held.items() if required <= roles)
-
-    # ----- Phase 4 -----
-    def accounts_with_role(self, user_id: str, role: str) -> list[str]:
-        """Return the sorted accounts where the user holds the role, direct or inherited."""
-        _check_name(user_id, "user id")
-        _check_name(role, "role")
-        found: set[str] = set()
-        # .get does not create an empty entry in the defaultdict.
-        stack = list(self._by_user_role.get((user_id, role), ()))
-        while stack:
-            account = stack.pop()
-            if account not in found:        # a lower grant can sit inside a higher one
-                found.add(account)
-                stack.extend(self._children[account])
-        return sorted(found)
-
-    # ----- helpers -----
-    def _check_account(self, account_id: object) -> None:
-        _check_name(account_id, "account id")
-        if account_id not in self._parent:
-            raise ValueError(f"unknown account {account_id!r}")
-
-    def _path_up(self, account_id: str) -> Iterator[str]:
-        """Yield the account, its parent, and so on up to the top account."""
-        current: Optional[str] = account_id
+    def path_up(self, name: str) -> Iterator[str]:
+        """Yield the name, its parent, and so on. Yield nothing for an unknown name."""
+        current: Optional[str] = name if name in self.parent else None
         while current is not None:
             yield current
-            current = self._parent[current]
+            current = self.parent[current]
 
-    def _check_no_cycle(self) -> None:
-        # Walk down from the top accounts. An account on a cycle, or below one, is never reached.
-        stack = [account for account, parent in self._parent.items() if parent is None]
-        reached = 0
+    def below(self, starts: Iterable[str]) -> set[str]:
+        """Return the starting names and everything below them."""
+        found: set[str] = set()
+        stack = list(starts)
         while stack:
-            reached += 1
-            stack.extend(self._children[stack.pop()])
-        if reached != len(self._parent):
-            raise ValueError("the account hierarchy contains a cycle")
+            name = stack.pop()
+            if name not in found:  # one start can sit below another one
+                found.add(name)
+                stack.extend(self.children[name])
+        return found
 
-    def _store(self, user_id: str, account_id: str, role: str) -> bool:
-        _check_name(user_id, "user id")
+
+class RBACRoleResolver:
+    """Answer questions about the roles that users hold on accounts."""
+
+    def __init__(self, accounts: Iterable[Row], user_role_assignments: Iterable[Row]) -> None:
+        self._accounts = _Forest(accounts, "accountId")
+        # account -> user -> roles, and each role is stored only where it was assigned.
+        self._roles: dict[str, dict[str, set[str]]] = {a: {} for a in self._accounts.parent}
+        for row in user_role_assignments:
+            self._store(_field(row, "userId"), _field(row, "accountId"), _field(row, "role"))
+
+    def _store(self, user: object, account: object, role: object) -> bool:
+        """Add one direct assignment, and return True when it is new."""
+        _check_name(user, "userId")
         _check_name(role, "role")
-        self._check_account(account_id)
-        roles = self._by_account[account_id].setdefault(user_id, set())
+        self._accounts.require(account, "accountId")
+        roles = self._roles[account].setdefault(user, set())
         if role in roles:
             return False
         roles.add(role)
-        self._by_user_role[(user_id, role)].add(account_id)
         return True
 
+    def getDirectRoles(self, userId: str, accountId: str) -> list[str]:
+        """Part 1: Return the sorted roles assigned to the user on exactly this account."""
+        _check_name(userId, "userId")
+        _check_name(accountId, "accountId")
+        return sorted(self._roles.get(accountId, {}).get(userId, ()))
 
-class PermissionResolver(RoleResolver):
-    """Variant 1: a role resolver that also knows which permissions each role gives."""
+    def getUserRoles(self, userId: str, accountId: str) -> list[str]:
+        """Part 2: Return the sorted roles the user holds on this account, direct or inherited."""
+        _check_name(userId, "userId")
+        _check_name(accountId, "accountId")
+        held: set[str] = set()
+        for account in self._accounts.path_up(accountId):
+            held |= self._roles[account].get(userId, set())
+        return sorted(held)
 
-    def __init__(self, accounts: Iterable[AccountRow], assignments: Iterable[RoleRow],
+    def getUsersForAccount(self, accountId: str) -> list[str]:
+        """Part 3: Return the sorted users who hold at least one role on this account."""
+        return self.getUsersForAccountWithFilter(accountId, [])
+
+    def getUsersForAccountWithFilter(self, accountId: str, roleFilters: Iterable[str]) -> list[str]:
+        """Part 4: Return the sorted users who hold every listed role on this account."""
+        _check_name(accountId, "accountId")
+        required = _check_names(roleFilters, "roleFilters")
+        held: dict[str, set[str]] = defaultdict(set)
+        for account in self._accounts.path_up(accountId):  # one walk serves all users
+            for user, roles in self._roles[account].items():
+                held[user] |= roles
+        return sorted(user for user, roles in held.items() if required <= roles)
+
+
+class UserTreeRoleResolver:
+    """Variant 1: the hierarchy connects users, and the accounts are flat."""
+
+    def __init__(self, users: Iterable[Row], user_role_assignments: Iterable[Row]) -> None:
+        self._users = _Forest(users, "userId")
+        # account -> role -> users with a direct assignment
+        self._holders: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        self._roles: dict[tuple[str, str], set[str]] = defaultdict(set)  # (user, account)
+        for row in user_role_assignments:
+            user, role = _field(row, "userId"), _check_name(_field(row, "role"), "role")
+            account = _check_name(_field(row, "accountId"), "accountId")
+            self._users.require(user, "userId")
+            self._holders[account][role].add(user)
+            self._roles[(user, account)].add(role)
+
+    def getUserRoles(self, userId: str, accountId: str) -> list[str]:
+        """Return the sorted roles the user holds on this account, direct or from a parent user."""
+        _check_name(userId, "userId")
+        _check_name(accountId, "accountId")
+        held: set[str] = set()
+        for user in self._users.path_up(userId):
+            held |= self._roles.get((user, accountId), set())
+        return sorted(held)
+
+    def getUsersForAccount(self, accountId: str) -> list[str]:
+        """Return the sorted users who hold at least one role on this account."""
+        return self.getUsersForAccountWithFilter(accountId, [])
+
+    def getUsersForAccountWithFilter(self, accountId: str, roleFilters: Iterable[str]) -> list[str]:
+        """Return the sorted users who hold every listed role on this account."""
+        _check_name(accountId, "accountId")
+        required = _check_names(roleFilters, "roleFilters")
+        holders = self._holders.get(accountId, {})
+        if not required:
+            return sorted(self._users.below(u for users in holders.values() for u in users))
+        groups = [self._users.below(holders.get(role, ())) for role in required]
+        return sorted(set.intersection(*groups))
+
+
+class AccountSearchResolver(RBACRoleResolver):
+    """Variant 2: a role resolver that can also list the accounts of one user."""
+
+    def __init__(self, accounts: Iterable[Row], user_role_assignments: Iterable[Row]) -> None:
+        # (user, role) -> accounts with a direct assignment
+        self._granted_on: dict[tuple[str, str], set[str]] = defaultdict(set)
+        super().__init__(accounts, user_role_assignments)
+
+    def _store(self, user: object, account: object, role: object) -> bool:
+        if not super()._store(user, account, role):
+            return False
+        self._granted_on[(user, role)].add(account)
+        return True
+
+    def getAccountsWithRole(self, userId: str, role: str) -> list[str]:
+        """Return the sorted accounts where the user holds the role, direct or inherited."""
+        _check_name(userId, "userId")
+        _check_name(role, "role")
+        # .get does not create an empty entry in the defaultdict.
+        return sorted(self._accounts.below(self._granted_on.get((userId, role), ())))
+
+
+class CachedRoleResolver(RBACRoleResolver):
+    """Variant 3: a role resolver that remembers the answers of getUserRoles."""
+
+    def __init__(self, accounts: Iterable[Row], user_role_assignments: Iterable[Row]) -> None:
+        super().__init__(accounts, user_role_assignments)
+        self._answers: dict[tuple[str, str], tuple[str, ...]] = {}  # (user, account) -> roles
+
+    def getUserRoles(self, userId: str, accountId: str) -> list[str]:
+        """Return the sorted roles the user holds on this account, direct or inherited."""
+        _check_name(userId, "userId")
+        _check_name(accountId, "accountId")
+        if accountId not in self._accounts.parent:
+            return []  # an unknown account needs no stored answer
+        key = (userId, accountId)
+        if key not in self._answers:
+            self._answers[key] = tuple(super().getUserRoles(userId, accountId))
+        return list(self._answers[key])
+
+    def addRoleAssignment(self, userId: str, accountId: str, role: str) -> int:
+        """Return how many remembered answers were dropped because of this new assignment."""
+        if not self._store(userId, accountId, role):
+            return 0
+        dropped = 0
+        for account in self._accounts.below([accountId]):  # the role reaches exactly these
+            dropped += self._answers.pop((userId, account), None) is not None
+        return dropped
+
+
+class PermissionResolver(RBACRoleResolver):
+    """Variant 4: a role resolver that also knows which permissions each role gives."""
+
+    def __init__(self, accounts: Iterable[Row], user_role_assignments: Iterable[Row],
                  role_permissions: Mapping[str, Iterable[str]]) -> None:
-        super().__init__(accounts, assignments)
+        super().__init__(accounts, user_role_assignments)
         self._permissions_of = {
             _check_name(role, "role"): _check_names(permissions, "permissions")
             for role, permissions in role_permissions.items()
         }
 
-    def permissions(self, user_id: str, account_id: str) -> list[str]:
+    def getPermissions(self, userId: str, accountId: str) -> list[str]:
         """Return the sorted permissions the user has on this account through any held role."""
         result: set[str] = set()
-        for role in self.effective_roles(user_id, account_id):
+        for role in self.getUserRoles(userId, accountId):
             result |= self._permissions_of.get(role, set())
         return sorted(result)
 
-    def can(self, user_id: str, account_id: str, permission: str) -> bool:
+    def can(self, userId: str, accountId: str, permission: str) -> bool:
         """Return True when a role the user holds on this account gives the permission."""
         _check_name(permission, "permission")
         return any(permission in self._permissions_of.get(role, ())
-                   for role in self.effective_roles(user_id, account_id))
+                   for role in self.getUserRoles(userId, accountId))
 
 
-class BlockingRoleResolver(RoleResolver):
-    """Variant 2: a role resolver where an account can block a role for a user."""
+class BlockingRoleResolver(AccountSearchResolver):
+    """Variant 5: a role resolver where an account can block a role for a user."""
 
-    def __init__(self, accounts: Iterable[AccountRow], assignments: Iterable[RoleRow],
-                 blocks: Iterable[RoleRow]) -> None:
-        super().__init__(accounts, assignments)
-        self._blocked: dict[tuple[str, str], set[str]] = defaultdict(set)   # (account, user)
-        for user_id, account_id, role in blocks:
-            _check_name(user_id, "user id")
-            _check_name(role, "role")
-            self._check_account(account_id)
-            self._blocked[(account_id, user_id)].add(role)
+    def __init__(self, accounts: Iterable[Row], user_role_assignments: Iterable[Row],
+                 blocks: Iterable[Row]) -> None:
+        super().__init__(accounts, user_role_assignments)
+        self._blocked: dict[tuple[str, str], set[str]] = defaultdict(set)  # (account, user)
+        for row in blocks:
+            user = _check_name(_field(row, "userId"), "userId")
+            role = _check_name(_field(row, "role"), "role")
+            account = _field(row, "accountId")
+            self._accounts.require(account, "accountId")
+            self._blocked[(account, user)].add(role)
 
-    def _blocks_at(self, account_id: str, user_id: str) -> set[str]:
-        return self._blocked.get((account_id, user_id), set())
+    def _blocks_at(self, account: str, user: str) -> set[str]:
+        return self._blocked.get((account, user), set())
 
-    def _role_set(self, user_id: str, account_id: str) -> set[str]:
+    def _role_set(self, user: str, account_id: str) -> set[str]:
         held: set[str] = set()
         stopped: set[str] = set()
-        for account in self._path_up(account_id):
+        for account in self._accounts.path_up(account_id):
             # Add the blocks first, so that a block beats a grant on the same account.
             # A role found lower on the path is already in held, so a higher block cannot remove it.
-            stopped |= self._blocks_at(account, user_id)
-            held |= self._by_account[account].get(user_id, set()) - stopped
+            stopped |= self._blocks_at(account, user)
+            held |= self._roles[account].get(user, set()) - stopped
         return held
 
-    def effective_roles(self, user_id: str, account_id: str) -> list[str]:
+    def getUserRoles(self, userId: str, accountId: str) -> list[str]:
         """Return the sorted roles the user holds on this account, direct or inherited."""
-        _check_name(user_id, "user id")
-        self._check_account(account_id)
-        return sorted(self._role_set(user_id, account_id))
+        _check_name(userId, "userId")
+        _check_name(accountId, "accountId")
+        return sorted(self._role_set(userId, accountId))
 
-    def users_with_access(self, account_id: str, required_roles: Iterable[str] = ()) -> list[str]:
-        """Return the sorted users who hold a role here and hold every required role."""
-        required = _check_names(required_roles, "required roles")
+    def getUsersForAccountWithFilter(self, accountId: str, roleFilters: Iterable[str]) -> list[str]:
+        """Return the sorted users who hold at least one role and every listed role here."""
+        required = _check_names(roleFilters, "roleFilters")
         result = []
-        for user in super().users_with_access(account_id):      # blocks only remove users
-            roles = self._role_set(user, account_id)
+        for user in super().getUsersForAccountWithFilter(accountId, []):  # blocks only remove users
+            roles = self._role_set(user, accountId)
             if roles and required <= roles:
                 result.append(user)
         return result
 
-    def accounts_with_role(self, user_id: str, role: str) -> list[str]:
+    def getAccountsWithRole(self, userId: str, role: str) -> list[str]:
         """Return the sorted accounts where the user holds the role, direct or inherited."""
-        _check_name(user_id, "user id")
+        _check_name(userId, "userId")
         _check_name(role, "role")
         found: set[str] = set()
-        stack = list(self._by_user_role.get((user_id, role), ()))
+        stack = list(self._granted_on.get((userId, role), ()))
         while stack:
             account = stack.pop()
-            if account not in found and role not in self._blocks_at(account, user_id):
+            if account not in found and role not in self._blocks_at(account, userId):
                 found.add(account)
-                stack.extend(self._children[account])
+                stack.extend(self._accounts.children[account])
         return sorted(found)
 
 
-class LiveRoleResolver(RoleResolver):
-    """Variant 3: a role resolver whose assignments and hierarchy can change."""
+class LiveRoleResolver(AccountSearchResolver):
+    """Variant 6: a role resolver whose assignments and hierarchy can change."""
 
-    def assign(self, user_id: str, account_id: str, role: str) -> bool:
+    def addRoleAssignment(self, userId: str, accountId: str, role: str) -> bool:
         """Return True when the assignment is new, and False when it already existed."""
-        return self._store(user_id, account_id, role)
+        return self._store(userId, accountId, role)
 
-    def revoke(self, user_id: str, account_id: str, role: str) -> bool:
+    def removeRoleAssignment(self, userId: str, accountId: str, role: str) -> bool:
         """Return True when this direct assignment existed and was removed, else False."""
-        _check_name(user_id, "user id")
+        _check_name(userId, "userId")
         _check_name(role, "role")
-        self._check_account(account_id)
-        users = self._by_account[account_id]
-        if role not in users.get(user_id, ()):
+        self._accounts.require(accountId, "accountId")
+        users = self._roles[accountId]
+        if role not in users.get(userId, ()):
             return False
-        users[user_id].remove(role)
-        if not users[user_id]:
-            del users[user_id]              # a user without roles must not show up in Phase 3
-        holders = self._by_user_role[(user_id, role)]
-        holders.remove(account_id)
-        if not holders:
-            del self._by_user_role[(user_id, role)]     # old pairs must not pile up in memory
+        users[userId].remove(role)
+        if not users[userId]:
+            del users[userId]  # a user without roles must not show up in Part 3
+        granted_on = self._granted_on[(userId, role)]
+        granted_on.remove(accountId)
+        if not granted_on:
+            del self._granted_on[(userId, role)]  # old pairs must not pile up in memory
         return True
 
-    def move_account(self, account_id: str, new_parent_id: Optional[str]) -> None:
+    def moveAccount(self, accountId: str, newParentId: Optional[str]) -> None:
         """Move the account and everything below it. Raise ValueError if this makes a cycle."""
-        self._check_account(account_id)
-        if new_parent_id is not None:
-            self._check_account(new_parent_id)
-            if account_id in self._path_up(new_parent_id):
+        tree = self._accounts
+        tree.require(accountId, "accountId")
+        if newParentId is not None:
+            tree.require(newParentId, "parent")
+            if accountId in tree.path_up(newParentId):
                 raise ValueError("an account cannot move under itself or its descendant")
-        old_parent = self._parent[account_id]
+        old_parent = tree.parent[accountId]
         if old_parent is not None:
-            self._children[old_parent].remove(account_id)
-        if new_parent_id is not None:
-            self._children[new_parent_id].add(account_id)
-        self._parent[account_id] = new_parent_id
+            tree.children[old_parent].remove(accountId)
+        if newParentId is not None:
+            tree.children[newParentId].add(accountId)
+        tree.parent[accountId] = newParentId

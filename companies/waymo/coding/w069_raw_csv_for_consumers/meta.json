@@ -1,0 +1,11 @@
+{
+  "id": "w069",
+  "slug": "raw_csv_for_consumers",
+  "kind": "coding",
+  "title": "Turn raw CSV text into a form that other teams can use",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Separate reading, checking and shaping, and return every row with is_valid, errors, typed values and raw fields: O(T) expected time for T characters, plus the conversion of long numbers, with a streaming version that holds one row."
+}

@@ -42,7 +42,7 @@ The search keeps one prefix per state and drops the others.
 
 **Complexity:**
 
-- Stage 1 takes $O(5^n \cdot n \cdot g)$ time in the worst case and $O(n)$ extra space. It is often fast when an answer exists. It is slow when none exists. On an open map of 21 by 203 cells, my runs took 0.9 s for $n = 6$, 4.1 s for $n = 7$ and 24 s for $n = 8$. That growth suggests more than ten minutes for $n = 10$, which I did not run.
+- On a grid of $R$ rows and $C$ columns, stage 1 takes $O(5^n \cdot (n \cdot g + RC))$ time in the worst case, because each call of `drive` also checks the whole grid. It takes $O(n)$ extra space. It is often fast when an answer exists. It is slow when none exists. On an open map of 21 by 203 cells, my runs took 0.9 s for $n = 6$, 4.1 s for $n = 7$ and 24 s for $n = 8$. That growth suggests more than ten minutes for $n = 10$, which I did not run.
 - Stage 2 tries $O(n^2 \log n)$ pairs of net movement and $K$. Without useful stations, each pair has $O(n^4)$ states, because there are $O(n^2)$ cells, $O(n)$ move counts and $O(n)$ arrival counts. Looking up a cell for all cycles costs $O(K)$ once per pair.
 - Stations add the refuel history to the state, so the worst case can still grow exponentially in $n$. The open 21 by 203 map took about 0.1 s for $n = 10$. I also closed the column before the goal, so that no program works, and I placed stations at random. The slowest of these maps took about 2 s.
 

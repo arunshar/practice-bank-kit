@@ -1,0 +1,11 @@
+{
+  "id": "u141",
+  "slug": "pickup_area_driver_queue",
+  "kind": "design",
+  "title": "Live driver queue for each pickup area",
+  "topic": "Spatial structures (k-d tree, quadtree, geohash, nearest neighbor)",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two-stage stream keyed by driver and then by area, feeding one Redis sorted set per area sorted by server time of qualified entry, with a per-stay number that makes repeated and late messages harmless: O(log n) join, leave and position, O(log n + k) head read."
+}

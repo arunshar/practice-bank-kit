@@ -1,0 +1,11 @@
+{
+  "id": "w082",
+  "slug": "simulation_log_metrics",
+  "kind": "design",
+  "title": "Collect simulation logs and turn them into evaluation metrics",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Workers write full logs to object storage with the manifest last and send a 4 KB summary to a bus. A warehouse aggregates per cluster and four separate versions. Simulation and road data stay in two pipelines and meet only at the release decision, where simulation is a prior with a capped weight."
+}

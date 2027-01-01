@@ -7,10 +7,18 @@ from solution import (
     board_score,
     board_score_eight_way,
     board_score_from_rows,
+    parse_board,
     region_report,
     scores_after_placements,
 )
 
+REPORTED = [
+    ["G1", "G2", "W0", "W1", "S1"],
+    ["G2", "G3", "W0", "W1", "S1"],
+    ["S2", "S3", "S1", "G1", "S1"],
+    ["G1", "G2", "W0", "W1", "S1"],
+    ["G1", "G2", "W0", "W1", "S1"],
+]
 EXAMPLE = [["G2", "G0", "W1"], ["F0", "G1", "W0"], ["F3", "F0", "G1"]]
 
 
@@ -79,6 +87,22 @@ BOARD_FUNCTIONS = (
 
 
 class TestBase(unittest.TestCase):
+    def test_reported_board(self):
+        # The source prints this board without an answer. The value is worked out by hand.
+        self.assertEqual(board_score(REPORTED), 116)
+        self.assertEqual(
+            region_report(REPORTED),
+            [
+                ("G", 4, 8, 32),
+                ("W", 4, 2, 8),
+                ("S", 5, 5, 25),
+                ("S", 3, 6, 18),
+                ("G", 1, 1, 1),
+                ("G", 4, 6, 24),
+                ("W", 4, 2, 8),
+            ],
+        )
+
     def test_question_examples(self):
         cases = [
             (EXAMPLE, 21),
@@ -142,6 +166,28 @@ class TestAdversarial(unittest.TestCase):
         board = [["G1" if r == c else "W0" for c in range(side)] for r in range(side)]
         self.assertEqual(board_score(board), side)
         self.assertEqual(board_score_eight_way(board), side * side)
+
+    def test_two_arms_that_meet_twice_are_joined_once(self):
+        # The second row closes a loop, so a join that runs twice would count too much.
+        board = [["G1", "G2"], ["G3", "G4"]]
+        self.assertEqual(board_score(board), 40)
+        self.assertEqual(board_score_from_rows(iter(board)), 40)
+        placements = [(0, 0, "G1"), (1, 1, "G4"), (0, 1, "G2"), (1, 0, "G3")]
+        self.assertEqual(scores_after_placements(2, 2, placements), [1, 5, 21, 40])
+
+    def test_interlocked_spirals_stay_apart(self):
+        # Two regions wind around each other and touch on many sides.
+        board = [
+            ["G1", "G0", "G0", "G0", "G0"],
+            ["W1", "W0", "W0", "W0", "G0"],
+            ["W0", "G0", "G2", "W0", "G0"],
+            ["W0", "G0", "W0", "W0", "G0"],
+            ["W0", "G0", "G0", "G0", "G0"],
+        ]
+        expected = [("G", 15, 3, 45), ("W", 10, 1, 10)]
+        self.assertEqual(region_report(board), expected)
+        self.assertEqual(board_score_from_rows(iter(board)), 55)
+        self.assertEqual(parse_board("\n".join(" ".join(row) for row in board)), board)
 
     def test_one_long_row_and_one_long_column(self):
         size = 50_000
@@ -212,6 +258,75 @@ class TestReport(unittest.TestCase):
 
     def test_zero_score_region_is_listed(self):
         self.assertEqual(region_report([["G0", "G0"]]), [("G", 2, 0, 0)])
+
+
+class TestParse(unittest.TestCase):
+    def test_question_examples(self):
+        board = [["G1", "W0"], ["G2", "W3"]]
+        for text in (
+            '[["G1", "W0"], ["G2", "W3"]]',
+            "[[G1 'W0',], [\"G2\" W3]",
+            "G1 W0\nG2 W3",
+            "G1W0;G2W3",
+            "\r\n G1,\tW0 \r\n\r\nG2,,W3;\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(parse_board(text), board)
+
+    def test_reported_board_as_text(self):
+        lines = ",\n ".join(str(row).replace("'", '"') for row in REPORTED)
+        self.assertEqual(parse_board("[" + lines + "]"), REPORTED)
+
+    def test_empty_text(self):
+        for text in ("", " \n ", "[]", "[[]]", "[[], []]"):
+            with self.subTest(text=text):
+                self.assertEqual(parse_board(text), [])
+
+    def test_case_is_kept(self):
+        self.assertEqual(parse_board("g1G1"), [["g1", "G1"]])
+
+    def test_text_that_cannot_be_read(self):
+        bad = (
+            "G1 G\nG2 W3",  # a tile without its digit
+            "G1 7",
+            "G1 G12",  # two digits
+            "G12W0",
+            "1G",
+            "G1 W0\nG2",  # a short row is not filled in
+            "G2\nG1 W0",
+            "G1 ?? W0",
+            "*1",
+            "G1\u00a0W0",  # a non-breaking space
+            "G\u0662",  # an Arabic-Indic digit
+            "\u00e91",  # a letter outside A to Z
+            None,
+            ["G1"],
+        )
+        for text in bad:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                parse_board(text)
+
+    def test_error_names_the_row(self):
+        with self.assertRaisesRegex(ValueError, "row 2"):
+            parse_board("G1 W0\n\nG2 W")
+        with self.assertRaisesRegex(ValueError, "row 3"):
+            parse_board("G1 W0\nG2 W1\nG2")
+
+    def test_random_layouts(self):
+        rng = random.Random(210)
+        for _ in range(200):
+            rows, cols = rng.randint(1, 5), rng.randint(1, 5)
+            board = [
+                [rng.choice("GWfS") + str(rng.randint(0, 9)) for _ in range(cols)]
+                for _ in range(rows)
+            ]
+            text = ""
+            for row in board:
+                for tile in row:
+                    text += rng.choice(["", " ", ",", "[", "'", '"', "\t", ", "]) + tile
+                text += rng.choice(["\n", ";", "]", "],\n", "\r\n", " ;\n "])
+            with self.subTest(text=text):
+                self.assertEqual(parse_board(text), board)
 
 
 class TestEightWay(unittest.TestCase):

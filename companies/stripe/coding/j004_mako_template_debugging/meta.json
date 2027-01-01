@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Mako template engine debugging (Bug Bash)",
   "topic": "Trees, tries and linked lists",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 14,
-  "one_line": "Trace each failing test to the first wrong value, then fix three root causes: isfile in the lookup, visit_arg plus a loud generic_visit in the source generator, and a bracket-aware filter pipe. The scanner takes O(m) time and O(d) space."
+  "one_line": "Trace each failing test to the first wrong value, then fix the root causes: isfile in the lookup, visit_arg plus a loud generic_visit in the source generator, a comment pattern that matches only comment lines, and a check for a def that is never closed. The scanner takes O(m) time and O(d) bracket stack space."
 }

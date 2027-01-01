@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Nearest fire station distance on a city grid with lakes",
   "topic": "Shortest paths and grid search",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Run one multi-source BFS seeded with every station, using -1 as the unvisited mark, in O(RC) time and O(RC) space."
+  "one_line": "Run one multi-source BFS seeded with every station in O(RC) time for any number of stations, with a deque whose extra memory follows the frontier, then map each distance to a capped percentage price in O(1) per cell."
 }

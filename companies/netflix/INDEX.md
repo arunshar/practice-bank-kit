@@ -15,7 +15,7 @@ This bank holds 43 questions.
 | [x005](coding/x005_undo_commands/question.md) | Command system with undo by tag | Stacks, queues and monotonic structures | unknown | unknown | 3 | yes |
 | [x006](coding/x006_latency_tracker/question.md) | Thread-safe latency tracker with a P99 query | Two pointers and sliding window | unknown | unknown | 3 | yes |
 | [x007](coding/x007_longest_unique_run/question.md) | Longest contiguous run without repeats | Two pointers and sliding window | unknown | unknown | 3 | yes |
-| [x008](coding/x008_timed_key_value_store/question.md) | Thread-safe key-value store with expiry | Arrays, hashing and prefix sums | unknown | unknown | 3 |  |
+| [x008](coding/x008_timed_key_value_store/question.md) | Thread-safe key-value store with expiry | Arrays, hashing and prefix sums | medium | unknown | 4 |  |
 | [x009](coding/x009_versioned_file_system/question.md) | In-memory file system with versions | Trees, tries and linked lists | unknown | unknown | 3 |  |
 | [x010](coding/x010_no_shared_letters/question.md) | Count pairs of names that share no letters | Arrays, hashing and prefix sums | unknown | unknown | 2 |  |
 | [x011](coding/x011_strict_string_to_integer/question.md) | Strict string to integer parser | Arrays, hashing and prefix sums | unknown | unknown | 1 |  |
@@ -74,7 +74,7 @@ This bank holds 43 questions.
 | x005 | One stack of command ids for the whole history plus one per tag, with a shared undone flag and lazy deletion: execute is O(k + 1) and undo is O(1), both amortized, with O(n + K) memory, where K is the total number of (command, tag) pairs. |
 | x006 | Keep samples in timestamp order behind one lock, copy the window slice under the lock and run quickselect outside it: O(log n + d) per write plus amortized O(1) eviction (d = retained samples newer than a late arrival), O(log n + W) expected per query, O(n) space. |
 | x007 | Sliding window with the latest index of each item, where the left edge jumps past an earlier copy inside the window and the block is cut once at the end: O(n) expected time, O(u) space for u different items. |
-| x008 | One lock covers a dict of (value, deadline) with removal on read, and a ticketed min-heap drives cleanup: get is O(1) amortized expected, a set with a ttl is O(log n), and memory is O(n). Splitting into independently locked parts is the variant for less waiting. |
+| x008 | A dict of (value, expiry time) under one lock, where get only checks its own entry and a sidecar sweep frees expired ones: get and put are O(1) expected (put amortized), delete_expired is O(n), and space is O(n) including stale entries. One shared ttl gives an O(k + 1) sweep in write order, and independently locked parts shorten the longest lock hold. |
 | x009 | Keep one append-only list of versions per path, with a marker record for each deletion. Create, read, update and delete take expected O(L) time in the path length, and a snapshot read adds an O(log V) binary search. |
 | x010 | Turn each name into a 26-bit letter mask, group equal masks and multiply the sizes of groups whose AND is 0, in O(S + D^2) time for S total letters and D distinct masks. A sum-over-subsets table gives O(S + k*2^k) for a fixed alphabet of k letters. |
 | x011 | Scan left to right once, keep the total at or below zero, and compare it with a split limit before adding each digit: O(n) time and O(1) space, and the strict rules stop the scan after at most 12 characters. |

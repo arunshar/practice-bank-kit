@@ -1,0 +1,11 @@
+{
+  "id": "u124",
+  "slug": "round_trip_missions",
+  "kind": "coding",
+  "title": "Finish time of round trips between two timetables",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Simulate the clock with one forward-only pointer in each sorted timetable, in O(p + q) time and O(1) extra space for p departures from A and q from B, whatever the mission count is."
+}

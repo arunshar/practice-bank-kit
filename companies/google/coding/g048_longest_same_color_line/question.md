@@ -40,7 +40,7 @@ B G B R
 
 ## Assumptions
 
-- **Grid shape:** The grid is rectangular, so every row has the same length. Ragged input raises an error.
+- **Grid shape:** The grid is rectangular, so every row has the same length. The base function and the streaming version raise `ValueError` on ragged input. The other variant functions do not check for it.
 - **Colors:** A color is any value that supports equality, such as a string or an integer. The number of distinct colors does not matter.
 - **Directions:** The four directions above cover every straight line, because a line read backward is the same line. Lines do not wrap around the grid edges.
 - **Empty grid:** A grid with no rows, or with rows of length zero, returns 0.

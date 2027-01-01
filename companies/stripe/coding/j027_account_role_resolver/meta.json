@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Role resolver over an account hierarchy (RBAC)",
   "topic": "Trees, tries and linked lists",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Store each role only where it was assigned: walk up the parent links for effective roles in O(h + m), and walk down from the direct grants with a visited set for a user's accounts in O(k) before sorting, after an O(n + A) build."
+  "one_line": "Store each role only where it was assigned and walk up the parent links: O(h + m) for one user's roles, and one walk that merges all users on the path, O(h + P + q) before sorting, for the users of an account with a filter of q roles, after an O(n + A) build."
 }

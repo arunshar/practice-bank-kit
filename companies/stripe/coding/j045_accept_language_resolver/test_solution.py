@@ -1,5 +1,6 @@
 """Tests for j045. They use only the public names of the module solution."""
 
+import functools
 import random
 import unittest
 
@@ -7,15 +8,31 @@ from solution import (
     Preference,
     best_language,
     lookup_language,
-    match_exact,
-    match_prefix,
     match_quality,
-    match_wildcard,
+    parse_accept_language,
     parse_header,
 )
 
 SERVER = ["en-US", "fr-CA", "fr-FR", "de"]
-ALL_PARTS = (match_exact, match_prefix, match_wildcard, match_quality)
+PARTS = [functools.partial(parse_accept_language, part=p) for p in (1, 2, 3, 4)]
+LIST_FUNCTIONS = PARTS + [match_quality]
+
+# (first part that the example belongs to, header, server, result)
+SOURCE_EXAMPLES = [
+    (1, "en-US, fr-CA, fr-FR", ["fr-FR", "en-US"], ["en-US", "fr-FR"]),
+    (1, "fr-CA, fr-FR", ["en-US", "fr-FR"], ["fr-FR"]),
+    (1, "en-US", ["en-US", "fr-CA"], ["en-US"]),
+    (2, "en", ["en-US", "fr-CA", "fr-FR"], ["en-US"]),
+    (2, "fr", ["en-US", "fr-CA", "fr-FR"], ["fr-CA", "fr-FR"]),
+    (2, "fr-FR, fr", ["en-US", "fr-CA", "fr-FR"], ["fr-FR", "fr-CA"]),
+    (3, "en-US, *", ["en-US", "fr-CA", "fr-FR"], ["en-US", "fr-CA", "fr-FR"]),
+    (3, "fr-FR, fr, *", ["en-US", "fr-CA", "fr-FR"], ["fr-FR", "fr-CA", "en-US"]),
+    (3, "*", ["en-US", "fr-FR", "es-ES"], ["en-US", "fr-FR", "es-ES"]),
+    (4, "fr-FR;q=1, fr-CA;q=0, fr;q=0.5", ["fr-FR", "fr-CA", "fr-BG"], ["fr-FR", "fr-BG", "fr-CA"]),
+    (4, "fr-FR;q=1, fr-CA;q=0, *;q=0.5", ["fr-FR", "fr-CA", "fr-BG", "en-US"],
+     ["fr-FR", "fr-BG", "en-US", "fr-CA"]),
+    (4, "en;q=0.8, fr;q=0.9, de;q=0.7", ["en-US", "fr-FR", "de-DE"], ["fr-FR", "en-US", "de-DE"]),
+]
 
 
 class ParseHeaderTests(unittest.TestCase):
@@ -51,52 +68,136 @@ class ParseHeaderTests(unittest.TestCase):
 
 
 class PartTests(unittest.TestCase):
-    def check(self, function, cases, server=SERVER):
+    def check(self, part, cases, server=SERVER):
         for header, expected in cases:
-            with self.subTest(header=header):
-                self.assertEqual(function(header, server), expected)
+            with self.subTest(part=part, header=header):
+                self.assertEqual(parse_accept_language(header, server, part=part), expected)
+
+    def test_source_examples_hold_in_their_part_and_in_every_later_one(self):
+        for first, header, server, expected in SOURCE_EXAMPLES:
+            for part in range(first, 5):
+                with self.subTest(part=part, header=header):
+                    self.assertEqual(parse_accept_language(header, server, part=part), expected)
+            self.assertEqual(parse_accept_language(header, server), expected)
 
     def test_part_1(self):
-        self.check(match_exact, [
-            ("fr-FR, en-US", ["fr-FR", "en-US"]),
-            ("es, de", ["de"]),
+        self.check(1, [
             ("fr", []),
+            ("es, de", ["de"]),
             ("*", []),
             ("de, fr-FR, DE", ["de", "fr-FR"]),
         ])
 
     def test_part_2(self):
-        self.check(match_prefix, [
-            ("fr", ["fr-CA", "fr-FR"]),
-            ("fr-FR, fr", ["fr-FR", "fr-CA"]),
-            ("fr, fr-FR", ["fr-CA", "fr-FR"]),
+        self.check(2, [
             ("de-AT", []),
             ("e, f, fr-F", []),
             ("*", []),
+            ("de", ["de"]),
+            ("fr, fr-FR, en-US", ["fr-CA", "fr-FR", "en-US"]),
         ])
 
-    def test_part_2_keeps_an_early_general_entry_first(self):
-        # fr comes first in the header, so it places both languages in server order.
-        self.assertEqual(match_prefix("fr, fr-FR", ["fr-FR", "fr-CA"]), ["fr-FR", "fr-CA"])
+    def test_a_short_code_matches_the_plain_tag_and_its_variants(self):
+        for server in (["en", "en-US"], ["en-US", "en"]):
+            for part in (2, 3):
+                # Within one entry the exact match leads, and then the server order decides.
+                self.assertEqual(parse_accept_language("en", server, part=part), ["en", "en-US"])
+            # Part 4 breaks the tie by server order alone.
+            self.assertEqual(parse_accept_language("en", server), server)
 
-    def test_prefix_ends_at_a_hyphen(self):
+    def test_only_a_tag_without_a_hyphen_is_generic(self):
+        server = ["eng", "en-US", "zh-Hant-TW", "zh-Hans-CN", "zh-Hant"]
+        for part in (2, 3, 4):
+            self.check(part, [
+                ("en", ["en-US"]),
+                ("zh-Hant", ["zh-Hant"]),
+                ("zh-Hans", []),
+                ("zh-Hans-CN", ["zh-Hans-CN"]),
+                ("TW", []),
+            ], server)
+        self.assertEqual(parse_accept_language("zh", server), ["zh-Hant-TW", "zh-Hans-CN", "zh-Hant"])
+
+    def test_part_3(self):
+        self.check(3, [
+            ("fr-FR, *", ["fr-FR", "en-US", "fr-CA", "de"]),
+            ("*, de", ["en-US", "fr-CA", "fr-FR", "de"]),
+            ("de, *, fr-FR", ["de", "en-US", "fr-CA", "fr-FR"]),
+            ("es", []),
+        ])
+
+    def test_part_4_scores(self):
+        self.check(4, [
+            ("fr;q=0.5, en-US;q=0.8, fr-FR", ["fr-FR", "en-US", "fr-CA"]),
+            ("fr-CA;q=0.2, fr;q=0.9", ["fr-FR", "fr-CA"]),
+            ("de;q=0.7, en;q=0.7", ["de", "en-US"]),
+            ("de;q=0.099, en;q=0.1", ["en-US", "de"]),
+            ("de;q=0, *;q=0.3", ["en-US", "fr-CA", "fr-FR", "de"]),
+            ("*;q=0", SERVER),
+            ("es;q=0", []),
+        ])
+
+    def test_part_4_broad_entry_first(self):
+        server = ["fr-CA", "fr-FR", "en-US"]
+        self.check(4, [
+            ("*;q=0.5, fr-CA;q=0", ["fr-FR", "en-US", "fr-CA"]),
+            ("fr;q=0.5, fr-CA;q=0", ["fr-FR", "fr-CA"]),
+            ("*;q=0.9, fr;q=0.1, fr-FR;q=0.2", ["en-US", "fr-FR", "fr-CA"]),
+        ], server)
+
+    def test_part_4_position_is_that_of_the_most_specific_entry(self):
+        # All scores are equal, and fr-FR takes its place from its own entry at the end.
+        self.assertEqual(parse_accept_language("fr, en, fr-FR", SERVER), ["fr-CA", "en-US", "fr-FR"])
+        self.assertEqual(
+            parse_accept_language("fr, en, fr-FR", SERVER, part=3), ["fr-CA", "fr-FR", "en-US"])
+
+    def test_part_4_wildcard_before_a_short_code_with_the_same_score(self):
+        # In Part 3 the wildcard takes everything at once. In Part 4 fr keeps its own place.
+        server = ["fr-CA", "en-US"]
+        self.assertEqual(parse_accept_language("*, fr", server, part=3), ["fr-CA", "en-US"])
+        for header in ("*, fr", "*;q=0.5, fr;q=0.500", "*;q=0, fr;q=0.0"):
+            with self.subTest(header=header):
+                self.assertEqual(parse_accept_language(header, server), ["en-US", "fr-CA"])
+
+    def test_drop_refused_changes_nothing_when_no_score_is_zero(self):
+        for header in ("fr, *", "fr;q=0.001, de"):
+            self.assertEqual(
+                parse_accept_language(header, SERVER, drop_refused=True),
+                parse_accept_language(header, SERVER))
+        self.assertEqual(
+            parse_accept_language("fr", SERVER, part=2, drop_refused=True), ["fr-CA", "fr-FR"])
+
+    def test_drop_refused(self):
+        for header, expected in [
+            ("fr-FR;q=1, fr-CA;q=0, fr;q=0.5", ["fr-FR"]),
+            ("*;q=0.5, fr-CA;q=0", ["en-US", "fr-FR", "de"]),
+            ("*;q=0, fr-FR;q=0.001", ["fr-FR"]),
+            ("*;q=0", []),
+        ]:
+            with self.subTest(header=header):
+                self.assertEqual(parse_accept_language(header, SERVER, drop_refused=True), expected)
+
+    def test_bad_part(self):
+        for part in (0, 5, None, "4"):
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                parse_accept_language("en", SERVER, part=part)
+
+
+class HttpFilterTests(unittest.TestCase):
+    def check(self, function, cases, server=SERVER):
+        for header, expected in cases:
+            with self.subTest(header=header):
+                self.assertEqual(function(header, server), expected)
+
+    def test_an_entry_of_any_length_matches_longer_tags(self):
         server = ["eng", "en-US", "en", "zh-Hant-TW", "zh-Hans-CN", "zh-Ha"]
-        self.check(match_prefix, [
+        self.check(match_quality, [
             ("en", ["en-US", "en"]),
             ("zh-Hant", ["zh-Hant-TW"]),
             ("zh", ["zh-Hant-TW", "zh-Hans-CN", "zh-Ha"]),
             ("TW", []),
         ], server)
 
-    def test_part_3(self):
-        self.check(match_wildcard, [
-            ("fr-FR, *", ["fr-FR", "en-US", "fr-CA", "de"]),
-            ("*, de", ["en-US", "fr-CA", "fr-FR", "de"]),
-            ("*", SERVER),
-            ("es", []),
-        ])
-
-    def test_part_4(self):
+    def test_examples(self):
         self.check(match_quality, [
             ("fr;q=0.5, en-US;q=0.8, fr-FR", ["fr-FR", "en-US", "fr-CA"]),
             ("fr-CA;q=0.2, fr;q=0.9", ["fr-FR", "fr-CA"]),
@@ -129,14 +230,14 @@ class PartTests(unittest.TestCase):
         self.assertEqual(match_quality("de;q=0", SERVER, keep_refused=True), ["de"])
 
     def test_empty_inputs(self):
-        for function in ALL_PARTS:
-            with self.subTest(function=function.__name__):
+        for function in LIST_FUNCTIONS:
+            with self.subTest(function=str(function)):
                 self.assertEqual(function("", SERVER), [])
                 self.assertEqual(function("en", []), [])
 
     def test_server_spelling_and_repeats(self):
-        for function in ALL_PARTS:
-            with self.subTest(function=function.__name__):
+        for function in LIST_FUNCTIONS:
+            with self.subTest(function=str(function)):
                 self.assertEqual(function("EN-us", ["en-US", "EN-US", "en-us"]), ["en-US"])
 
     def test_input_is_not_changed(self):
@@ -145,16 +246,16 @@ class PartTests(unittest.TestCase):
         self.assertEqual(server, ["fr-FR", "de", "en"])
 
     def test_bad_input_raises(self):
-        for function in ALL_PARTS:
+        for function in LIST_FUNCTIONS:
             for header, server in (("en_US", SERVER), ("en", ["*"]), ("en", [""]), ("en", ["en_US"]),
                                    ("en", "en")):
-                with self.subTest(function=function.__name__, header=header, server=server):
+                with self.subTest(function=str(function), header=header, server=server):
                     with self.assertRaises(ValueError):
                         function(header, server)
 
     def test_early_parts_refuse_parameters(self):
-        for function in ALL_PARTS[:3]:
-            with self.subTest(function=function.__name__):
+        for function in PARTS[:3]:
+            with self.subTest(function=str(function)):
                 with self.assertRaises(ValueError):
                     function("en;q=0.5", SERVER)
 
@@ -193,7 +294,7 @@ class SingleChoiceTests(unittest.TestCase):
     def test_bad_configuration_raises(self):
         for function in (best_language, lookup_language):
             for server, default in ((SERVER, "es"), ([], "en"), (["en", "e_n"], "en")):
-                with self.subTest(function=function.__name__, server=server):
+                with self.subTest(function=str(function), server=server):
                     with self.assertRaises(ValueError):
                         function("en", server, default)
 
@@ -211,8 +312,46 @@ def covers(entry, tag):
     return len(wanted) <= len(have) and all(a == b for a, b in zip(wanted, have))
 
 
+def reported_walk(tags, server, part):
+    """Parts 1 to 3: walk the header, and for each entry look for the exact tag first."""
+    placed = []
+    for entry in tags:
+        found = [tag for tag in server if tag == entry]
+        if part >= 2 and entry != "*" and "-" not in entry:
+            found += [tag for tag in server if tag.split("-")[0] == entry]
+        if part >= 3 and entry == "*":
+            found += server
+        for tag in found:
+            if tag not in placed:
+                placed.append(tag)
+    return placed
+
+
+def reported_scores(entries, server, drop):
+    """Part 4: compare every language with every entry, then pick the best one repeatedly."""
+    rows = []
+    for index, tag in enumerate(server):
+        fits = []
+        for position, (entry, quality) in enumerate(entries):
+            level = 3 if entry == tag else 1 if entry == "*" else 0
+            if not level and "-" not in entry and tag.startswith(entry + "-"):
+                level = 2
+            if level:
+                fits.append((level, -position, quality))
+        if fits:
+            _, negated, quality = max(fits)
+            if quality or not drop:
+                rows.append((quality, negated, -index, tag))
+    result = []
+    while rows:
+        best = max(rows)
+        rows.remove(best)
+        result.append(best[3])
+    return result
+
+
 def slow_walk(tags, server):
-    """Parts 2 and 3: walk the header and place every language that is not placed yet."""
+    """Variant 2 without scores: place every language at the first entry that covers it."""
     placed = []
     for entry in tags:
         for tag in server:
@@ -222,7 +361,7 @@ def slow_walk(tags, server):
 
 
 def slow_quality(entries, server):
-    """Part 4: try every quality from 1000 down to 1 and walk the header for each one."""
+    """Variant 2: go through the scores from high to low and walk the header for each one."""
     kept = []
     for tag, quality in entries:
         if tag not in [t for t, _ in kept]:
@@ -251,17 +390,19 @@ class RandomTests(unittest.TestCase):
             server = rng.sample(self.TAGS, rng.randint(0, 7))
             tags = [rng.choice(self.TAGS + ["*"]) for _ in range(rng.randint(0, 6))]
             plain = ", ".join(tags)
-            exact = [t for t in dict.fromkeys(tags) if t in server]
-            self.assertEqual(match_exact(plain, server), exact, (plain, server))
-            named = [t for t in tags if t != "*"]
-            self.assertEqual(match_prefix(plain, server), slow_walk(named, server), (plain, server))
-            walked = slow_walk(tags, server)
-            self.assertEqual(match_wildcard(plain, server), walked, (plain, server))
-            self.assertEqual(match_quality(plain, server), walked, (plain, server))
+            for part in (1, 2, 3):
+                self.assertEqual(
+                    parse_accept_language(plain, server, part=part),
+                    reported_walk(tags, server, part), (part, plain, server))
+            self.assertEqual(match_quality(plain, server), slow_walk(tags, server), (plain, server))
 
             levels = [rng.choice(self.LEVELS) for _ in tags]
             header = ",".join(f"{t};q={text}" for t, (text, _) in zip(tags, levels))
             entries = [(t, value) for t, (_, value) in zip(tags, levels)]
+            for drop in (False, True):
+                self.assertEqual(
+                    parse_accept_language(header, server, drop_refused=drop),
+                    reported_scores(entries, server, drop), (header, server))
             self.assertEqual(
                 match_quality(header, server), slow_quality(entries, server), (header, server)
             )
@@ -271,9 +412,10 @@ class RandomTests(unittest.TestCase):
         server = [f"{a}{b}-{c}{d}" for a in letters for b in letters for c in letters for d in letters]
         header = ", ".join(f"{a}{b};q=0.{i % 9 + 1}" for i, (a, b) in
                            enumerate((a, b) for a in letters for b in letters))
-        ranked = match_quality(header, server)
-        self.assertEqual(len(ranked), 10000)
-        self.assertEqual(ranked[:2], ["ai-aa", "ai-ab"])
+        for function in (parse_accept_language, match_quality):
+            ranked = function(header, server)
+            self.assertEqual(len(ranked), 10000)
+            self.assertEqual(ranked[:2], ["ai-aa", "ai-ab"])
 
 
 
@@ -291,10 +433,10 @@ class AdversarialTests(unittest.TestCase):
                 self.assertEqual(best_language(header.replace("-CH", ""), server, "en"), expected)
 
     def test_wrong_types_raise_value_error(self):
-        for function in ALL_PARTS:
+        for function in LIST_FUNCTIONS:
             for header, server in ((None, SERVER), (b"en", SERVER), (5, SERVER), ("en", [None]),
                                    ("en", [5])):
-                with self.subTest(function=function.__name__, header=header, server=server):
+                with self.subTest(function=str(function), header=header, server=server):
                     with self.assertRaises(ValueError):
                         function(header, server)
         for function in (best_language, lookup_language):
@@ -311,6 +453,8 @@ class AdversarialTests(unittest.TestCase):
     def test_very_long_tag(self):
         long_tag = "-".join(["a"] * 2000)
         self.assertEqual(match_quality("a-a;q=0.5, a;q=0.1", [long_tag, "a"]), [long_tag, "a"])
+        self.assertEqual(
+            parse_accept_language("a-a;q=0.5, a;q=0.1", ["a-a", long_tag]), ["a-a", long_tag])
         self.assertEqual(lookup_language(long_tag, ["en", "a-a"], "en"), "en")
 
 

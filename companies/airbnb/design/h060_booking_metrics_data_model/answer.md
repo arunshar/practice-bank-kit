@@ -103,6 +103,12 @@ GROUP BY guest_id;
 - **`fact_booking_current`:** `booking_id`, the ids above, `status`, `amount_usd`, `created_at`, `confirmed_at`, `cancelled_at`, `completed_at`, `last_source_version`.
 - **`fact_guest_booking_day`:** `guest_id`, `activity_date`, the four daily changes (`d_created`, `d_cancelled`, `d_completed`, `d_net_value`), `day_first`, `day_last`, the four running totals, `first_booking_at`, `last_booking_at`.
 - **`dim_guest`:** `guest_sk`, `guest_id`, `segment`, `home_country`, `valid_from`, `valid_to`, `is_current`.
+- **`dim_host`:** `host_sk`, `host_id`, `host_status`, `valid_from`, `valid_to`, `is_current`.
+- **`dim_listing`:** `listing_sk`, `listing_id`, `host_id`, `market`, `valid_from`, `valid_to`, `is_current`.
+- **`dim_date`:** `date`, `week`, `month`, `quarter`, `year`.
+- **`booking_delta`:** `booking_id`, `source_version`, `guest_id`, `event_date`, `d_created`, `d_cancelled`, `d_completed`, `d_net_value`, `created_at`. A join to `fact_booking_event` on the same key supplies the host and the listing.
+- **`snapshot_guest_booking`:** `snapshot_date`, `guest_id`, the four running totals, `first_booking_at`, `last_booking_at`.
+- **`agg_booking_daily`:** `date`, `market`, `segment`, `d_created`, `d_cancelled`, `d_completed`, `d_net_value`.
 
 **How each change is recorded:**
 

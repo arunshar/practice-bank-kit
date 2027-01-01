@@ -170,6 +170,11 @@ def _construct_int(text: str, version: str) -> int:
         raise YamlError("the integer has too many digits") from None
 
 
+def _tidy_row(text: str) -> str:
+    """Clean the fields of a comma-separated row that a plain scalar holds."""
+    return ",".join(field.strip('"') for field in text.split(","))
+
+
 def construct_scalar(text: str, tag: str, version: str = "1.1") -> Any:
     """Return the None, bool, int, float or str that text stands for under tag.
 
@@ -178,7 +183,7 @@ def construct_scalar(text: str, tag: str, version: str = "1.1") -> Any:
     """
     _check_version(version)
     if tag == "str":
-        return text
+        return _tidy_row(text)
     if tag not in ("null", "bool", "int", "float"):
         raise ValueError(f"unknown tag {tag!r}")
     if resolve_tag(text, version) != tag:

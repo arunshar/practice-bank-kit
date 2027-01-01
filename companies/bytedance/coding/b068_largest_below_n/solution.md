@@ -3,8 +3,9 @@
 **Clarifying questions:**
 
 - Must the answer be strictly smaller than `N`, and can it have fewer digits? I assume yes to both.
-- What do I return when no such number exists? I return `-1`.
-- Can `A` contain 0? I allow it, but a longer number cannot start with 0.
+- What do I return when no such number exists? The source never stated it, and I return `-1`.
+- Can a number start with 0? The source never stated this either, and I do not allow it.
+- Is 0 itself a valid answer? I accept it when `A` contains 0 and `N` is at least 1.
 - Is `N` a machine integer or a long digit string? I write the core on a digit string, so both cases work.
 - Can `N` be zero or negative? I accept zero and reject negative values in the base problem.
 
@@ -39,6 +40,18 @@ The algorithm must read all $L$ digits on this input, so the worst case is $\Ome
 
 The integer version also converts between an integer and text. That conversion takes more than linear time in CPython for very long numbers. Python 3.11 and later also raise `ValueError` for a conversion of more than 4300 digits by default. Variant 1 avoids both problems.
 
+**Second method:** This is a digit dynamic program, and the source names it next to the greedy method. It is the backtracking idea with a table, so that no state is solved twice.
+
+- **State:** A state is a position $i$ and a flag. The flag says whether the prefix is still equal to the first $i$ digits of $N$ or is already smaller. There are at most $2(L + 1)$ states.
+- **Smaller state:** The rest of the number is free, so this state can always be finished when $A$ is not empty. It needs no table.
+- **Equal state:** It can be finished when some allowed digit is smaller than the digit of $N$ here, or when the digit of $N$ is allowed and the equal state at $i + 1$ can be finished. At the end, $i = L$, the whole number equals $N$, so the state fails.
+- **Rebuild:** Fill the table from the right. Then walk from the left and take the largest allowed digit whose next state can be finished. The first digit cannot be 0 when $L > 1$.
+- **Shorter answer:** If the equal state at position 0 fails, use the largest allowed digit $L - 1$ times, as in the first method.
+
+On $N = 4422$ and $A = \{2, 4, 9\}$, the equal state fails at positions 4, 3 and 2, because neither 2 can go lower. It can be finished at position 1, where 2 is below 4. The rebuild writes 4, then 2, then 9 and 9, which gives `4299`.
+
+The table costs $O(L \cdot D)$ time and $O(L)$ space, where $D$ is the number of different allowed digits. The greedy scan finds the same drop with one stored position, so I would write the scan in the interview and describe the table. The function `largest_below_second_way` fills the table with a loop. A memoized recursion has the same states, but it needs one frame per digit, so it fails near 1000 digits with Python's default limit.
+
 **Variants:**
 
 1. **Digit string:** This is the core function `largest_below_text`. It never builds an integer from the full string, so it handles 200,000 digits in the tests.
@@ -54,10 +67,12 @@ The integer version also converts between an integer and text. That conversion t
 2. **The k largest, or the k-th one?** To list them, I call the function again on each answer, which costs $O(k \cdot L)$. To jump, I use variant 6. If $c$ valid numbers are below $N$, the $k$-th largest exists only when $1 \le k \le c$, and it has zero-based rank $c - k$. I find its length by subtracting the count for each length, and then choose each digit by dividing the rank by a power of $b$. That takes $O(L)$ big-integer steps for any such $k$ when I keep the powers from the count.
 3. **What about base B?** Nothing in the argument uses ten. I take the digits of $N$ in base $B$ as a list and run the same scan. With a table of the largest allowed digit below each value, the time is $O(L + B)$.
 4. **Many queries with the same set?** I build a table of ten entries once. Entry $c$ holds the largest allowed digit below $c$, or a mark for none. Position 0 needs a second lookup rule that ignores 0. Each query then does one table lookup per digit, but it still has to read the digits of its own $N$.
-5. **How would you test it?** I compare it with the countdown on every one of the 1024 digit sets for small $N$. I add random larger $N$ built mostly from allowed digits, because uniform random digits usually stop the scan early. I also test 0 in the set, a single digit, equality with $N$, an empty set and a very long string.
+5. **How would you test it?** I compare the two methods with each other and with the countdown on every one of the 1024 digit sets for small $N$. I add random larger $N$ built mostly from allowed digits, because uniform random digits usually stop the scan early. I also test 0 in the set, a single digit, equality with $N$, an empty set and a very long string.
+6. **What is the second way?** It is the digit dynamic program above. Both methods take $O(L \cdot D)$ time. The table needs $O(L)$ memory, while the scan stores one position and one digit. The table is easier to extend when the rule about the digits depends on more than the current position, because the extra rule becomes part of the state.
 
 **Pitfalls:**
 
+- Do not start the code before the three open points are settled. The leading zero, zero as an answer and the case with no answer each change the code.
 - Taking the largest allowed digit that is less than or equal to $N$'s digit at each position can get stuck. On `2212` with $\{2, 4, 9\}$, it copies `22` and then has no digit for 1. The correct answer is `999`.
 - Recording the first possible drop gives a valid number that is too small. On `4422` with $\{2, 4, 9\}$ it gives `2999`, and the correct answer is `4299`.
 - A copy of all digits of $N$ is not an answer, because the result must be strictly smaller.
@@ -66,11 +81,11 @@ The integer version also converts between an integer and text. That conversion t
 - `str.isdigit` accepts digits from other scripts and superscripts. The code compares with the ten ASCII digits.
 - Returning `-1` for "no answer" is wrong in the signed variant, because `-1` can be a real answer there.
 
-**Source check:** The source tags the question as greedy and backtracking. Its example is correct. The countdown and the scan both give `22999` for $N = 23415$ and $A = \{2, 4, 9\}$. The other rows of the table in `question.md` were written for this bank, and the tests cover every row.
+**Source check:** The source tags the question as greedy and backtracking. Its example is correct. The countdown, the scan and the table all give `22999` for $N = 23415$ and $A = \{2, 4, 9\}$. The other rows of the table in `question.md` were written for this bank, and the tests cover every row.
 
-**How to say it in the interview:**
+**How to say it in the interview:** In the report, less than 20 minutes were left after the resume talk. Plan for about 3 minutes of questions, 3 minutes of explanation, 8 minutes of code and 4 minutes of tests. This split is this bank's suggestion.
 
-1. "Let me confirm the rules: the answer is strictly smaller, digits can repeat, the answer can be shorter, and I return -1 when nothing works."
+1. "Let me confirm three points that the task leaves open. A number cannot start with 0, the number 0 is valid if 0 is allowed, and I return -1 when nothing works. Is that what you want?"
 2. "The simple way is to count down from N minus 1, but that is exponential in the number of digits."
 3. "An answer of the same length copies a prefix of N, drops to a smaller digit once, and is free after that. The later the drop, the larger the number."
 4. "So I scan once from the left, remember the last position where a smaller allowed digit exists, and stop at the first digit of N that is not allowed."

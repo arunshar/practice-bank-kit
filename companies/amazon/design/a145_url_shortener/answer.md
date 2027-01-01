@@ -209,7 +209,7 @@ A CDN is the next step if traffic is global or if one link exceeds what the flee
 
 In the normal case, the link stops within the stream delay plus five seconds. If the updater fails, it stops after about 300 + 5 = 305 seconds. A read that was already in progress can add its own short timeout to that. State this bound to the interviewer. A stricter promise needs a shorter TTL and more database reads.
 
-**5. Expiry and code reuse:** Expiry is a rule that every redirect checks. A background job only recovers space, so a late job never keeps an expired link alive. That job must not delete the whole row, because the generator could then issue the same code again. An old printed link would lead to a new destination. The job removes `long_url` and keeps a small tombstone with the code and status. At 100 bytes each, tombstones for 18.25 billion links take about 1.8 TB.
+**5. Expiry and code reuse:** Expiry is a rule that every redirect checks. A background job only recovers space, so a late job never keeps an expired link alive. That job must not delete the whole row, because the generator could then issue the same code again. An old printed link would lead to a new destination. The job removes `long_url` and keeps a small tombstone with the code, status and expiry time. At 100 bytes each, tombstones for 18.25 billion links take about 1.8 TB.
 
 **6. Idempotent creates:** A client may time out after the row was written, and then retry. The idempotency key makes the retry return the first code. The key and the link share one transaction, so a crash cannot leave one without the other. Keys last 24 hours, and this limit belongs in the API documentation.
 

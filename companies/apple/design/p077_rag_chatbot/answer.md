@@ -166,7 +166,7 @@ ONLINE
 3. The same model rewrites the turn as a standalone question. "How do I pair it with a second phone?" becomes a question that names the headphones from two turns ago.
 4. The service looks up the standalone question in the answer cache. A hit is served only after its sources pass the version and access check.
 5. On a miss, keyword search and vector search each return 100 chunks, and both apply the access filter.
-6. The service merges the lists, and the reranker scores the top 50.
+6. The service merges the lists and checks each chunk's document in the registry. It drops a chunk if the document is deleted or is no longer open to this user. The connector must write deletions and access changes to the registry within 1 minute, ahead of normal indexing work, so this check holds even when the indexes lag. The reranker then scores the top 50.
 7. The evidence gate decides whether the best chunks can support an answer.
 8. The model writes sentences with chunk numbers, and the checker releases each sentence after it passes.
 9. The service saves the message and the full trace.

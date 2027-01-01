@@ -12,10 +12,18 @@ import numpy as np
 from solution import (
     attention,
     attention_backward,
+    attention_half,
+    attention_mask,
     attention_step,
+    attention_with_bias,
+    block_logits,
+    block_loss_and_grads,
+    init_block,
     multi_head_attention,
+    multi_head_attention_matmul,
     small_einsum,
     softmax_free_attention,
+    train_block,
 )
 
 LN3 = math.log(3.0)
@@ -303,6 +311,291 @@ class MultiHead(unittest.TestCase):
         for mask in (np.ones(2, dtype=bool), np.ones((1, 1, 2, 2), dtype=bool), np.ones((2, 2))):
             with self.subTest(mask=mask.shape), self.assertRaises(ValueError):
                 multi_head_attention(x, *good, mask)
+
+
+class Symmetry(unittest.TestCase):
+    """Adversarial checks that compare two calls, so they need no reference values."""
+
+    def setUp(self):
+        rng = np.random.default_rng(50)
+        self.x = rng.normal(size=(2, 5, 6))
+        self.weights = [rng.normal(size=s) for s in ((3, 6, 2), (3, 6, 2), (3, 6, 4), (3, 4, 5))]
+        self.joined = [np.concatenate(list(w), axis=axis) for w, axis in zip(self.weights, (1, 1, 1, 0))]
+
+    def test_reordering_all_tokens_reorders_the_rows(self):
+        order = [3, 0, 4, 1, 2]
+        moved = self.x[:, order]
+        close(multi_head_attention(moved, *self.weights), multi_head_attention(self.x, *self.weights)[:, order])
+        close(multi_head_attention_matmul(moved, *self.joined, 3),
+              multi_head_attention_matmul(self.x, *self.joined, 3)[:, order])
+
+    def test_a_causal_mask_breaks_the_symmetry(self):
+        order, causal = [3, 0, 4, 1, 2], np.tri(5, dtype=bool)
+        gap = (multi_head_attention(self.x[:, order], *self.weights, mask=causal)
+               - multi_head_attention(self.x, *self.weights, mask=causal)[:, order])
+        self.assertGreater(np.abs(gap).max(), 1e-3)
+
+    def test_reordering_heads_changes_nothing(self):
+        swapped = [w[[2, 0, 1]] for w in self.weights]
+        joined = [np.concatenate(list(w), axis=axis) for w, axis in zip(swapped, (1, 1, 1, 0))]
+        close(multi_head_attention(self.x, *swapped), multi_head_attention(self.x, *self.weights))
+        close(multi_head_attention_matmul(self.x, *joined, 3), multi_head_attention(self.x, *self.weights))
+
+
+class PaddingMask(unittest.TestCase):
+    def test_example(self):
+        got = attention_mask([2, 3], 3)
+        self.assertEqual(got.dtype, np.bool_)
+        self.assertEqual(got.astype(int).tolist(), [[[1, 1, 0]] * 3, [[1, 1, 1]] * 3])
+        got = attention_mask([2, 3], 3, causal=True)
+        self.assertEqual(got.astype(int).tolist(),
+                         [[[1, 0, 0], [1, 1, 0], [1, 1, 0]], [[1, 0, 0], [1, 1, 0], [1, 1, 1]]])
+
+    def test_empty_sequence_allows_nothing(self):
+        for causal in (False, True):
+            self.assertFalse(attention_mask([0], 2, causal).any())
+
+    def test_padded_batch_matches_single_sequences(self):
+        rng = np.random.default_rng(31)
+        w = random_weights(rng, 2, 4, 3, 2, 5)
+        for causal in (False, True):
+            lengths = [1, 4, 6, 3]
+            x = rng.normal(size=(4, 6, 4)) * 50  # the padding holds large junk
+            got = multi_head_attention(x, *w, attention_mask(lengths, 6, causal))
+            for b, n in enumerate(lengths):
+                alone = loop_multi_head(x[b : b + 1, :n], *w, np.tri(n, dtype=bool) if causal else None)
+                with self.subTest(causal=causal, length=n):
+                    close(got[b : b + 1, :n], alone)
+
+    def test_bad_input_raises(self):
+        for lengths, size in (([], 3), ([4], 3), ([-1], 3), ([1.0], 3), ([True], 3), ([[1]], 3),
+                              ([1], 0), ([1], 2.0), ([1], True)):
+            with self.subTest(lengths=lengths, size=size), self.assertRaises(ValueError):
+                attention_mask(lengths, size)
+
+
+class Bias(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(32)
+        self.q, self.k, self.v = (rng.normal(size=(2, n, 3)) for n in (4, 5, 5))
+        self.mask = rng.random((4, 5)) < 0.5
+        self.mask[:, 0] = True
+
+    def test_blocking_values_match_the_boolean_mask(self):
+        want = attention(self.q, self.k, self.v, self.mask)
+        for blocked in (-np.inf, -1e9):
+            got = attention_with_bias(self.q, self.k, self.v, np.where(self.mask, 0.0, blocked))
+            with self.subTest(blocked=blocked):
+                close(got[0], want[0])
+                close(got[1], want[1])
+
+    def test_example_fully_blocked_row(self):
+        q, k, v = [[0.0]], [[1.0], [1.0]], [[2.0], [6.0]]
+        out, weights = attention_with_bias(q, k, v, [[-np.inf, -np.inf]])
+        close(out, [[0.0]])
+        close(weights, [[0.0, 0.0]])
+        # A large finite value cancels in the softmax, so the blocked keys are used after all.
+        out, weights = attention_with_bias(q, k, v, [[-1e9, -1e9]])
+        close(out, [[4.0]])
+        close(weights, [[0.5, 0.5]])
+
+    def test_random_against_loops(self):
+        rng = np.random.default_rng(33)
+        for _ in range(40):
+            bias = rng.normal(size=(4, 5)) * 3
+            out, weights = attention_with_bias(self.q, self.k, self.v, bias)
+            for b in range(2):
+                for i in range(4):
+                    raw = [math.exp(sum(self.q[b, i] * self.k[b, j]) / math.sqrt(3) + bias[i, j])
+                           for j in range(5)]
+                    close(weights[b, i], [r / sum(raw) for r in raw])
+                    close(out[b, i], sum(r / sum(raw) * self.v[b, j] for j, r in enumerate(raw)))
+
+    def test_bad_input_raises(self):
+        for bias in (self.mask, np.full((4, 5), np.nan), np.full((4, 5), np.inf), np.zeros((4, 4)),
+                     np.zeros((4, 5)) * 1j):
+            with self.subTest(dtype=bias.dtype, shape=bias.shape), self.assertRaises(ValueError):
+                attention_with_bias(self.q, self.k, self.v, bias)
+        with self.assertRaises(ValueError):  # the sum overflows although both parts are finite
+            attention_with_bias([[1.0]], [[-1.5e308]], [[1.0]], [[-1.5e308]])
+
+
+def joined_weights(w):
+    """Turn (H, D, d) weights into (D, H * d) matrices, and (H, e, M) into (H * e, M)."""
+    w_q, w_k, w_v, w_o = (np.asarray(a) for a in w)
+    flat = [a.transpose(1, 0, 2).reshape(a.shape[1], -1) for a in (w_q, w_k, w_v)]
+    return (*flat, w_o.reshape(-1, w_o.shape[2]))
+
+
+class Matmul(unittest.TestCase):
+    def test_two_heads_example(self):
+        w = joined_weights((TWO_IN, TWO_IN, TWO_IN, TWO_OUT))
+        close(w[0], np.eye(2))
+        close(multi_head_attention_matmul([[[1.0, 0.0], [0.0, 1.0]]], *w, heads=2),
+              [[[HIGH, 0.5], [0.5, HIGH]]])
+
+    def test_random_against_per_head_loop(self):
+        rng = np.random.default_rng(34)
+        for trial in range(40):
+            batch, length, heads, width, d, e, m = (int(n) for n in rng.integers(1, 6, size=7))
+            x = rng.normal(size=(batch, length, width))
+            mask = [None, rng.random((length, length)) < 0.6,
+                    rng.random((batch, length, length)) < 0.6][trial % 3]
+            w = random_weights(rng, heads, width, d, e, m)
+            with self.subTest(trial=trial):
+                close(multi_head_attention_matmul(x, *joined_weights(w), heads, mask),
+                      loop_multi_head(x, *w, mask))
+
+    def test_reference_shapes(self):
+        rng = np.random.default_rng(35)
+        w = random_weights(rng, 8, 512, 64, 64, 512)
+        flat = joined_weights(w)
+        self.assertEqual([a.shape for a in flat], [(512, 512)] * 4)
+        x = rng.normal(size=(2, 10, 512)) / 512
+        got = multi_head_attention_matmul(x, *flat, heads=8)
+        self.assertEqual(got.shape, (2, 10, 512))
+        close(got, multi_head_attention(x, *w))
+
+    def test_bad_input_raises(self):
+        x, good = np.ones((1, 2, 4)), [np.ones((4, 6)), np.ones((4, 6)), np.ones((4, 2)), np.ones((2, 3))]
+        multi_head_attention_matmul(x, *good, heads=2)
+        for heads in (0, -1, 3, 4, True, 2.0):
+            with self.subTest(heads=heads), self.assertRaises(ValueError):
+                multi_head_attention_matmul(x, *good, heads=heads)
+        for slot, shape in ((0, (3, 6)), (1, (4, 4)), (2, (3, 2)), (2, (4, 4)), (3, (4, 3)), (3, (2, 3, 1))):
+            w = list(good)
+            w[slot] = np.ones(shape)
+            with self.subTest(slot=slot, shape=shape), self.assertRaises(ValueError):
+                multi_head_attention_matmul(x, *w, heads=2)
+        with self.assertRaises(ValueError):
+            multi_head_attention_matmul(x, *good, heads=2, mask=np.ones((2, 3), dtype=bool))
+        with self.assertRaises(ValueError):
+            multi_head_attention_matmul(x * 1e200, *good, heads=2)
+
+
+class Half(unittest.TestCase):
+    def test_random_against_float64(self):
+        rng = np.random.default_rng(36)
+        for trial in range(40):
+            lq, lk, d, e = (int(n) for n in rng.integers(1, 8, size=4))
+            q, k, v = (rng.normal(size=s).astype(np.float16) for s in ((lq, d), (lk, d), (lk, e)))
+            mask = rng.random((lq, lk)) < 0.5 if trial % 2 else None
+            out, weights = attention_half(q, k, v, mask)
+            want, want_weights = loop_attention(q, k, v, mask)
+            with self.subTest(trial=trial):
+                self.assertEqual((out.dtype, weights.dtype), (np.float16, np.float32))
+                np.testing.assert_allclose(out, want, atol=0.03)
+                np.testing.assert_allclose(weights, want_weights, atol=0.01)
+
+    def test_example_more_keys_than_the_float16_range(self):
+        # A float16 sum of 70000 equal terms is infinite, and the output would be 0.
+        n = 70_000
+        v = np.full((n, 1), 3.0, dtype=np.float16)
+        zero = np.zeros((1, 1), dtype=np.float16)
+        out, weights = attention_half(zero, np.zeros((n, 1), dtype=np.float16), v)
+        self.assertAlmostEqual(float(out[0, 0]), 3.0, places=2)
+        self.assertAlmostEqual(float(weights[0, 0]) * n, 1.0, places=5)
+
+    def test_large_scores(self):
+        q, k = np.array([[200.0]], dtype=np.float16), np.array([[200.0], [199.0]], dtype=np.float16)
+        out, _ = attention_half(q, k, np.array([[1.0], [5.0]], dtype=np.float16))
+        self.assertEqual(float(out[0, 0]), 1.0)
+
+    def test_bad_input_raises(self):
+        half, full = np.ones((1, 1), dtype=np.float16), np.ones((1, 1))
+        for arrays in ((full, half, half), (half, full, half), (half, half, full), (half * 300,) * 3,
+                       (half * np.float16(np.nan), half, half)):
+            with self.subTest(arrays=arrays), self.assertRaises(ValueError):
+                attention_half(*arrays)
+
+
+class TransformerBlock(unittest.TestCase):
+    SEQUENCE = np.array([[1, 1, 1, 2, 2, 2, 3, 3, 3]])
+
+    def test_gradients_against_finite_differences(self):
+        rng = np.random.default_rng(37)
+        params = init_block(vocab=5, size=6, width=4, heads=2, seed=1)
+        tokens = rng.integers(0, 5, size=(2, 6))
+        loss, grads = block_loss_and_grads(params, tokens)
+        self.assertEqual(set(grads), set(params))
+        step = 1e-6
+        for name, weight in params.items():
+            self.assertEqual(grads[name].shape, weight.shape)
+            for index in np.ndindex(weight.shape):
+                if rng.random() < 0.6:
+                    continue
+                kept, losses = weight[index], []
+                for sign in (1, -1):
+                    weight[index] = kept + sign * step
+                    losses.append(block_loss_and_grads(params, tokens)[0])
+                weight[index] = kept
+                with self.subTest(name=name, index=index):
+                    self.assertAlmostEqual(grads[name][index], (losses[0] - losses[1]) / (2 * step), 6)
+
+    def test_loss_matches_the_logits(self):
+        params = init_block(vocab=4, size=8, width=6, heads=3, seed=2)
+        scores = block_logits(params, self.SEQUENCE[:, :-1])
+        self.assertEqual(scores.shape, (1, 8, 4))
+        want = [math.log(sum(math.exp(x) for x in row)) - row[target]
+                for row, target in zip(scores[0], self.SEQUENCE[0, 1:])]
+        self.assertAlmostEqual(block_loss_and_grads(params, self.SEQUENCE)[0], sum(want) / 8)
+
+    def test_logits_against_plain_loops(self):
+        p = init_block(vocab=5, size=6, width=4, heads=2, seed=3)
+        inputs = np.random.default_rng(38).integers(0, 5, size=(3, 5))
+        x = p["tok"][inputs] + p["pos"][:5]
+        x = x + loop_multi_head(x, p["w_q"], p["w_k"], p["w_v"], p["w_o"], np.tri(5, dtype=bool))
+        x = x + np.maximum(x @ p["up"], 0.0) @ p["down"]
+        close(block_logits(p, inputs), x @ p["head"])
+
+    def test_sequences_in_a_batch_do_not_touch_each_other(self):
+        rng = np.random.default_rng(51)
+        params = init_block(4, 5, 6, 2, seed=3)
+        tokens = rng.integers(0, 4, (3, 6))
+        loss, grads = block_loss_and_grads(params, tokens)
+        alone = [block_loss_and_grads(params, row[None]) for row in tokens]
+        self.assertAlmostEqual(loss, sum(x for x, _ in alone) / 3, places=12)
+        for name, grad in grads.items():
+            np.testing.assert_allclose(grad, sum(g[name] for _, g in alone) / 3, atol=1e-12, err_msg=name)
+
+    def test_later_tokens_do_not_change_earlier_scores(self):
+        params = init_block(vocab=4, size=8, width=8, heads=2, seed=4)
+        inputs = self.SEQUENCE[:, :-1].copy()
+        before = block_logits(params, inputs)
+        inputs[0, 5:] = 0
+        after = block_logits(params, inputs)
+        close(after[:, :5], before[:, :5])
+        self.assertGreater(np.abs(after[:, 5:] - before[:, 5:]).max(), 1e-3)
+
+    def test_example_training_learns_one_sequence(self):
+        for seed in range(3):
+            params = init_block(vocab=4, size=8, width=16, heads=2, seed=seed)
+            losses = train_block(params, self.SEQUENCE, steps=200, learning_rate=0.1)
+            self.assertEqual(len(losses), 200)
+            self.assertLess(abs(losses[0] - math.log(4)), 0.2)
+            self.assertLess(losses[-1], 0.01)
+            best = block_logits(params, self.SEQUENCE[:, :-1]).argmax(axis=-1)
+            self.assertEqual(best.tolist(), self.SEQUENCE[:, 1:].tolist())
+
+    def test_one_step_is_plain_gradient_descent(self):
+        params = init_block(vocab=4, size=8, width=4, heads=1, seed=5)
+        before = {name: weight.copy() for name, weight in params.items()}
+        loss, grads = block_loss_and_grads(params, self.SEQUENCE)
+        self.assertEqual(train_block(params, self.SEQUENCE, steps=1, learning_rate=0.5), [loss])
+        for name in before:
+            close(params[name], before[name] - 0.5 * grads[name])
+
+    def test_bad_input_raises(self):
+        params = init_block(vocab=4, size=3, width=4, heads=2, seed=0)
+        block_loss_and_grads(params, [[0, 1, 2, 3]])
+        for tokens in ([[0]], [[0, 4]], [[0, -1]], [0, 1], [[0.0, 1.0]], [[0, 1, 2, 3, 0]], np.zeros((0, 2), int)):
+            with self.subTest(tokens=tokens), self.assertRaises(ValueError):
+                block_loss_and_grads(params, tokens)
+        with self.assertRaises(ValueError):
+            block_logits(params, [[0, 1, 2, 3]])
+        for sizes in ((0, 3, 4, 2), (4, 0, 4, 2), (4, 3, 5, 2), (4, 3, 4, 0), (4, 3, 4.0, 2), (True, 3, 4, 2)):
+            with self.subTest(sizes=sizes), self.assertRaises(ValueError):
+                init_block(*sizes, seed=0)
 
 
 class Step(unittest.TestCase):

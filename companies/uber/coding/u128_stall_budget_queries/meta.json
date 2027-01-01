@@ -1,0 +1,11 @@
+{
+  "id": "u128",
+  "slug": "stall_budget_queries",
+  "kind": "coding",
+  "title": "Most items a budget can buy from a starting stall",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Running totals plus a binary search for the last stall that still fits the budget: O(n + q log n) time, O(n) extra space; prices in any order use an offline sweep with Fenwick trees in O((n + q) log n)."
+}

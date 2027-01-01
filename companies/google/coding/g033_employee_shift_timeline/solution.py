@@ -1,12 +1,13 @@
 """g033: Employee shift coverage timeline table.
 
-Each shift is a half-open interval [start, end) for one employee. The base task
+Each shift is a half-open interval [start, end) for one employee. Version A
 splits the timeline at every start and end time and reports, for each covered
 piece, its bounds, the number of employees on duty and the sorted roster.
+Version B (roster_timeline) also reports the pieces where nobody is on shift.
 
 Notation used in the complexity comments:
   m = number of shift records
-  S = output size, the sum of roster lengths over all printed segments
+  S = output size, the sum of roster lengths over all reported segments
 """
 
 from __future__ import annotations
@@ -71,7 +72,7 @@ def _step(
 
 
 # ---------------------------------------------------------------------------
-# Base problem: sweep over grouped events. O(m log m + S) time, O(m) extra space.
+# Version A: sweep over grouped events. O(m log m + S) time, O(m) extra space.
 # ---------------------------------------------------------------------------
 def coverage_timeline(
     shifts: Iterable[Shift], id_key: IdKey = default_id_key
@@ -95,7 +96,36 @@ def coverage_timeline(
 
 
 # ---------------------------------------------------------------------------
-# Same output, built with a min-heap of end times (the candidate's approach).
+# Version B: [name, start, end] rows in, every segment out, gaps included.
+# O(m log m + S) time, O(m) extra space.
+# ---------------------------------------------------------------------------
+def roster_timeline(roster: Iterable[Sequence]) -> List[list]:
+    """Return one [left, right, names] row per segment of the whole timeline.
+
+    Names are in start order, and equal starts keep their input order. Segments
+    with nobody on shift are reported with an empty list.
+    """
+    joins: Dict[int, List[Tuple[str, int]]] = defaultdict(list)
+    boundaries = set()
+    for name, start, end in roster:
+        if not start < end:
+            raise ValueError(f"shift for {name} has start >= end: [{start}, {end})")
+        joins[start].append((name, end))
+        boundaries.update((start, end))
+    times = sorted(boundaries)
+
+    on_shift: List[Tuple[str, int]] = []  # (name, end), always in start order
+    timeline: List[list] = []
+    for left, right in zip(times, times[1:]):
+        # Whoever ends at left is gone before whoever starts at left joins.
+        on_shift = [(name, end) for name, end in on_shift if end > left]
+        on_shift += joins.get(left, [])
+        timeline.append([left, right, [name for name, _end in on_shift]])
+    return timeline
+
+
+# ---------------------------------------------------------------------------
+# Version A again, built with a min-heap of end times (one candidate's approach).
 # O(m log m + S) time, O(m) space. Each shift is pushed once and popped once.
 # ---------------------------------------------------------------------------
 def coverage_timeline_heap(

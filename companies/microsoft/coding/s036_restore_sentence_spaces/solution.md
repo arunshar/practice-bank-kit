@@ -58,7 +58,7 @@ For a lower bound in $n$, take a text of $n$ letters `a` and the word list `["a"
 - A greedy choice fails. Longest first breaks `"abcd"` with `["abc", "ab", "cd"]`, and shortest first breaks it with `["ab", "abc", "d"]`.
 - Returning `True` or a list of words misses the contract. The result is one string or `None`.
 - Testing the result with `if not sentence` confuses `""` with `None`. Use `is None`.
-- Plain recursion without a memo is exponential on many `a` letters followed by one `b`.
+- With the words `a` and `aa`, plain recursion without a memo is exponential on many `a` letters followed by one `b`.
 - The table needs $n + 1$ entries, because position $n$ is a real state.
 - An empty word matches everywhere and never moves forward.
 - Building a sentence string for every suffix copies up to $O(n^2)$ characters. Storing one end per position avoids that.

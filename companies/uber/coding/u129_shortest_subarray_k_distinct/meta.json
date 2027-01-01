@@ -1,0 +1,11 @@
+{
+  "id": "u129",
+  "slug": "shortest_subarray_k_distinct",
+  "kind": "coding",
+  "title": "Shortest subarray with at least k different values",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Sliding window with a count map that records its length and shrinks while it holds at least k different values: O(n) expected time, O(min(n, k)) space."
+}

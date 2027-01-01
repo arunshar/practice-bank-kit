@@ -1,0 +1,11 @@
+{
+  "id": "p121",
+  "slug": "recolor_connected_pixels",
+  "kind": "coding",
+  "title": "Recolor the connected area around one pixel",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run a depth-first search with an explicit stack in which recoloring a pixel marks it visited, and return early when the colors match: O(m + k) time and O(k) space for m rows and an area of k pixels."
+}

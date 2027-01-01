@@ -10,10 +10,12 @@ from solution import (
     can_merge,
     find_order,
     find_order_levels,
+    has_unique_merge,
     is_valid_order,
     merge_order,
     min_damaged_path,
     path_avoiding_damage,
+    smallest_merge,
     unusable_nodes,
     usable_order,
 )
@@ -58,6 +60,16 @@ def brute_can_merge(a, b):
         if is_subsequence(a, perm) and is_subsequence(b, perm):
             return True
     return False
+
+
+def brute_all_merges(sequences):
+    """Every order of the distinct values that keeps each input's order, smallest first."""
+    values = sorted({x for seq in sequences for x in seq})
+    return [
+        list(perm)
+        for perm in itertools.permutations(values)
+        if all(is_subsequence(seq, perm) for seq in sequences)
+    ]
 
 
 def brute_reachable_bad(n, edges, damaged):
@@ -140,8 +152,12 @@ class TestFindOrder(unittest.TestCase):
         self.assertEqual(find_order(2, pre), [0, 1])
 
     def test_bad_label(self):
-        with self.assertRaises(ValueError):
-            find_order(2, [(5, 0)])
+        for n, pairs in [(2, [(5, 0)]), (2, [(0, -1)]), (0, [(0, 0)])]:
+            with self.subTest(n=n, pairs=pairs):
+                with self.assertRaises(ValueError):
+                    find_order(n, pairs)
+                with self.assertRaises(ValueError):
+                    find_order_levels(n, pairs)
 
     def test_checker_rejects_bad_orders(self):
         pre = [(1, 0)]
@@ -306,6 +322,109 @@ class TestMerge(unittest.TestCase):
             if expect:
                 out = merge_order(a, b)
                 self.assertTrue(is_subsequence(a, out) and is_subsequence(b, out))
+
+
+class TestUniqueAndSmallestMerge(unittest.TestCase):
+    INTERN = ([1, 2, 15, 8], [2, 4, 7, 8])
+
+    def test_intern_example(self):
+        out = merge_order(*self.INTERN)
+        self.assertEqual(sorted(out), [1, 2, 4, 7, 8, 15])
+        for seq in self.INTERN:
+            self.assertTrue(is_subsequence(seq, out))
+        self.assertFalse(has_unique_merge(*self.INTERN))
+        self.assertEqual(smallest_merge(*self.INTERN), [1, 2, 4, 7, 15, 8])
+
+    def test_same_sequence_twice(self):
+        # The pair 1, 2 appears twice and must not block value 2.
+        self.assertEqual(merge_order([1, 2], [1, 2]), [1, 2])
+        self.assertTrue(has_unique_merge([1, 2], [1, 2]))
+        self.assertEqual(smallest_merge([1, 2], [1, 2]), [1, 2])
+
+    def test_unique(self):
+        self.assertTrue(has_unique_merge([1, 2, 3], [2, 3]))
+        self.assertTrue(has_unique_merge([1, 3], [1, 2, 3]))
+        self.assertTrue(has_unique_merge([7]))
+
+    def test_not_unique(self):
+        self.assertFalse(has_unique_merge([1], [2]))  # two choices at the start
+        self.assertFalse(has_unique_merge([1, 2], [1, 3]))  # two choices at the end
+        self.assertFalse(has_unique_merge([1, 2, 4], [1, 3, 4]))  # two in the middle
+
+    def test_conflict_is_not_unique_and_has_no_smallest(self):
+        for seqs in ([[1, 6, 4], [4, 1]], [[1, 1]], [[1, 2, 1]], [[0, 1, 2], [2, 1]]):
+            with self.subTest(seqs=seqs):
+                self.assertIsNone(merge_order(*seqs))
+                self.assertFalse(has_unique_merge(*seqs))
+                self.assertIsNone(smallest_merge(*seqs))
+
+    def test_empty(self):
+        # The empty sequence is the one and only merge.
+        for seqs in ([], [[]], [[], []]):
+            with self.subTest(seqs=seqs):
+                self.assertTrue(has_unique_merge(*seqs))
+                self.assertEqual(smallest_merge(*seqs), [])
+
+    def test_smallest_uses_values_and_not_input_order(self):
+        self.assertEqual(smallest_merge([9, 1], [5, 2]), [5, 2, 9, 1])
+        self.assertEqual(smallest_merge([10], [9], [-3]), [-3, 9, 10])
+
+    def test_text_labels(self):
+        self.assertTrue(has_unique_merge("abd", "bcd"))
+        self.assertFalse(has_unique_merge("abd", "acd"))
+        self.assertEqual(merge_order("abd", "bcd"), list("abcd"))
+
+    def test_same_pair_in_many_sequences(self):
+        # The rule 2 before 1 is given 50,000 times, and 0 becomes free only after 1.
+        copies = [[2, 1]] * 50_000
+        self.assertTrue(has_unique_merge(*copies, [1, 0]))
+        self.assertEqual(smallest_merge(*copies, [1, 0], [3]), [2, 1, 0, 3])
+        self.assertIsNone(smallest_merge(*copies, [1, 2]))
+
+    def test_random_against_brute(self):
+        rng = random.Random(1115)
+        for _ in range(500):
+            top = rng.randint(1, 6)
+            seqs = [
+                rng.sample(range(top), rng.randint(0, top)) for _ in range(rng.randint(1, 4))
+            ]
+            if rng.random() < 0.1:
+                seqs.append([rng.randrange(top) for _ in range(rng.randint(2, 3))])
+            merges = brute_all_merges(seqs)
+            self.assertEqual(has_unique_merge(*seqs), len(merges) == 1, seqs)
+            self.assertEqual(smallest_merge(*seqs), merges[0] if merges else None, seqs)
+            self.assertEqual(merge_order(*seqs) is not None, bool(merges), seqs)
+
+    def test_large_inputs(self):
+        n = 100_000
+        seq = list(range(n))
+        self.assertTrue(has_unique_merge(seq, seq[::2]))
+        self.assertFalse(has_unique_merge(seq[::2], seq[1::2]))
+        self.assertEqual(smallest_merge(seq[1::2], seq[::2]), seq)
+
+
+class CountedLabel(int):
+    """An integer label that counts how often it is compared for equality."""
+
+    checks = 0
+
+    def __eq__(self, other):
+        CountedLabel.checks += 1
+        return int.__eq__(self, other)
+
+    __hash__ = int.__hash__
+
+
+class TestUsableOrderWork(unittest.TestCase):
+    def test_label_checks_stay_linear(self):
+        # A chain of n nodes where only the last one is damaged.
+        n = 600
+        edges = [(CountedLabel(i), CountedLabel(i + 1)) for i in range(n - 1)]
+        CountedLabel.checks = 0
+        order = usable_order(n, edges, [n - 1])
+        checks = CountedLabel.checks
+        self.assertEqual(order, list(range(n - 1)))
+        self.assertLess(checks, 50 * n, "the work per edge grows with the graph")
 
 
 class TestAdversarialReview(unittest.TestCase):

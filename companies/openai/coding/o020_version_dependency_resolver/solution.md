@@ -1,6 +1,6 @@
 # o020: Version dependency resolver, solution
 
-The source gives only a summary, so this answer solves the four parts that question.md defines.
+The source does not know the full rules, so this answer solves the four parts that question.md defines. It recommends two pieces: a topological sort with a count of open requirements, and a small backtracking search over the allowed versions. Both are below.
 
 **Clarifying questions:**
 
@@ -8,7 +8,8 @@ The source gives only a summary, so this answer solves the four parts that quest
 - Which operators can appear, and can one package have several rules?
 - May two versions of one package be installed together? The answer here is no.
 - Which valid result do you want: any, the newest, or the closest to what is installed?
-- Can requirements form a circle, and can they name a package that does not exist?
+- Can requirements form a circle, and is a circle a conflict? The source treats it as the signal for a conflict. Here `resolve` accepts a circle, and only `install_order` rejects it.
+- Can a requirement name a package that does not exist?
 - What should a failure report?
 
 **Brute force:** Give each of the $P$ packages either no version or one of its $V$ versions. Check every combination against the rules, and keep the best valid one. That is $(V+1)^P$ combinations, and each check reads up to $R$ rules, so the time is $O((V+1)^P \cdot R)$. The tests use this method on small inputs.
@@ -64,6 +65,8 @@ The method here is therefore a search with good pruning. It has an exponential w
 - Recursion over a chain of 5,001 packages passes Python's default recursion limit of 1000, so the code uses its own stack.
 - `str.isdigit` and `\d` accept non-ASCII digits, so the patterns use `[0-9]`.
 - A circle is fine for `resolve`. Only the install order needs a graph without circles.
+
+**Order of work in 75 minutes:** The source says that finished code matters more than speed. I write the parser and the registry first, then the queries, then a plain backtracking resolver, and then the install order. The jump, the locks, the conflict report and the clauses come only after all four parts pass their tests. In the plain version, a failed package returns to the choice before it. When two rules leave no version of a package, such as `B >= 2.0` and `B < 1.5`, the candidate list of `B` is empty and the search goes back.
 
 **How to say it in the interview:**
 

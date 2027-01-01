@@ -1,0 +1,11 @@
+{
+  "id": "p138",
+  "slug": "product_of_other_values",
+  "kind": "coding",
+  "title": "Product of all the other values at each position",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One forward pass stores left products in the output and one backward pass multiplies in a running right product: O(n) time without division and O(1) extra memory besides the output."
+}

@@ -82,6 +82,6 @@ The source leaves all of these points open. Each choice below is ours.
 7. **Latency:** The ads request has 200 ms at p95. The user model may use 30 ms of it, and the scoring of candidates has its own budget.
 8. **Freshness:** A new action changes the next request within 5 seconds. A hide takes effect on the next request.
 9. **Candidates:** Ranking scores 500 ads per request after retrieval and an early ranking step.
-10. **Pin encoder:** A Pin embedding from i044 exists. It has 64 dimensions and is stored as int8, which takes 64 bytes.
+10. **Pin encoder:** A Pin tower like the one in i044 exists. Here its embedding has 64 dimensions, while i044 uses 256. It is stored as int8, which takes 64 bytes.
 11. **Conversions:** Conversion data from outside the product is used only where the user's choices and the law allow it.
 12. **Round length:** The plan fits 45 minutes and can stretch to 60, because reports of Pinterest rounds mention both.

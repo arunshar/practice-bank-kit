@@ -53,7 +53,7 @@ The full stdin form of the first row is `9`, then the nine `left right` lines ab
 2. **Many queries:** the tree is fixed and many target sets arrive, so preprocessing is allowed.
 3. **Very large target sets:** $M$ is close to $K$, and the cost per query should depend on $M$, not on $K$.
 4. **General org chart:** each employee can have any number of reports, and the input gives a `parent` array.
-5. **K-th manager:** return the manager $k$ levels above an employee (a natural binary-lifting side query).
+5. **K-th manager:** return the manager $k$ levels above an employee.
 
 The report linked this question to two known problems, Lowest Common Ancestor of a Binary Tree (LC 236) and its set version (LC 1676).
 

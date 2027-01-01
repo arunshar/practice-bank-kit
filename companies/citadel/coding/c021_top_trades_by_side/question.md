@@ -124,6 +124,6 @@ Follow-ups 1, 2 and 6 come from the source material. It warns against floats, it
 - **Bad lines:** The first bad line stops the parse with an error. Nothing is skipped silently.
 - **Repeated ids:** `parse_trades` rejects them. `top_trades` and `TopTradeTracker` trust that ids are unique. `combine_top_trades` rejects an id that appears in two parts.
 - **Partial fills:** The time of an order is its earliest fill. Fills of one id must agree on symbol and side, or `ValueError` is raised.
-- **Direct construction:** `Trade(...)` applies the same rules to its values. It refuses a float or an integer as the price, because the type must be `Decimal`.
+- **Direct construction:** `Trade(...)` applies the same rules to its values, with one exception. It requires `trade_id` and `symbol` to be non-empty strings, but it does not check them for whitespace. It refuses a float or an integer as the price, because the type must be `Decimal`.
 - **Extreme lengths:** An amount that needs more than 1000 significant digits raises `decimal.Inexact` in this bank's code. No amount is rounded silently.
 - **One currency, one thread:** All prices use one currency, and one thread uses each object.

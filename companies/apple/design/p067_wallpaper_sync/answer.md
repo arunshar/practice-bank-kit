@@ -60,13 +60,13 @@ The metadata load is small. The bytes are large, but they are immutable files th
 
 | Call | Purpose |
 |---|---|
-| `POST /v1/assets` with hash, size and kind | Returns "already stored" or a resumable upload session |
+| `POST /v1/assets` with hash, chunk hashes, size and kind | Returns "already stored" or a resumable upload session |
 | `PUT /v1/uploads/{id}/chunks/{n}` | Uploads one chunk, and a repeat is harmless |
 | `POST /v1/uploads/{id}/complete` | Checks the full hash and makes the asset readable |
 | `PUT /v1/profiles/{p}/slots/{s}` | Publishes a choice |
-| `GET /v1/profiles/{p}/slots?since={revision}` | Returns the slots that changed after a known revision |
+| `GET /v1/profiles/{p}/slots?since={revision}` | Returns the slots that changed after a known revision, with the chunk hashes of each image |
 | `GET /v1/assets/{id}/versions/{v}` | Returns bytes, with `Range`, `If-Range` and a strong `ETag` |
-| `GET /v1/catalog/hints` | Returns catalog images worth prefetching |
+| `GET /v1/catalog/hints` | Returns catalog images worth prefetching, with their chunk hashes |
 
 The publish call carries this body:
 
@@ -90,7 +90,7 @@ Server tables:
 slot_state    (user_id, profile_id, slot) -> asset_id, version, content_hash,
               byte_size, revision, hlc, display_config, selected_at
 change_log    (user_id, change_id) -> outcome, revision, created_at   kept 30 days
-assets        (asset_id, version) -> owner, content_hash, size, etag, blob_key
+assets        (asset_id, version) -> owner, content_hash, chunk_hashes, size, etag, blob_key
 ```
 
 The server gives each profile one rising revision number. A slot stores the revision of its last change, so a single cursor covers both slots.

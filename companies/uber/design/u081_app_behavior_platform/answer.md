@@ -363,7 +363,7 @@ I keep the stream path small. It serves the live funnel, a few features and the 
 | Order of steps | Share of orders with no earlier cart event | Alert above the usual level |
 | Completeness | Share of `seq` numbers that arrived | Warn below 99.5% |
 | Lateness | Share of events more than 1 hour late | Warn when it doubles |
-| Reconciliation | Orders and refunds against the order and payment systems | Block the publish above 0.1% |
+| Reconciliation | Orders and refunds against the order and payment systems | Block the certified publish on any missing or different row that has no recorded reason |
 
 One accounting rule covers every run of the cleaning job. The rows read equal the new rows, plus the duplicates, plus the quarantined rows. Any other result means that data disappeared without a trace.
 

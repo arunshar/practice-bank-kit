@@ -1,8 +1,8 @@
 # o066 answer: Mine novel data from a large unlabeled corpus
 
-The report states only the core task and gives no expected answer. This page is an original design. Speeds, costs and thresholds are planning assumptions unless a line shows how they were computed.
+The report states only the core task and a medical variant, and it gives no expected answer. This page is an original design. Speeds, costs and thresholds are planning assumptions unless a line shows how they were computed.
 
-**Answer in one minute:** I embed every image once, and both jobs share those vectors. For novelty, I remove copies, compare each image with the data we already own, and reject junk. I then choose a varied set. For objects, I use a funnel. A cheap search over image regions finds candidates, a detector checks them, and people label a small, well-chosen part. Those labels train a small classifier, and I repeat the loop. I keep separate random samples to measure precision and recall, because the labels from the loop are biased.
+**Answer in one minute:** I first write down what "novel" and "useful" mean, and I agree on that with you. An image is novel when it is valid, unlike what we own, and supported by similar images from other sources. A small reviewed lane holds single finds. It is useful when adding it improves the model that we care about. Every filter below comes from one of these conditions. I embed every image once, and both jobs share those vectors. For novelty, I remove copies, compare each image with the data we already own, and reject junk. I then choose a varied set. For objects, I use a funnel. A cheap search over image regions finds candidates, a detector checks them, and people label a small, well-chosen part. Those labels train a small classifier, and I repeat the loop. I keep separate random samples to measure precision and recall, because the labels from the loop are biased.
 
 ## **Clarify:**
 
@@ -15,6 +15,16 @@ The report states only the core task and gives no expected answer. This page is 
 | Does precision or recall matter more? | Precision must reach 95%. Then I raise recall. |
 | How small can an object be? | It covers at least 32 x 32 pixels in an image 1,024 pixels wide. |
 | How many labels and GPUs do we have? | We have 10,000 judgments per object and 200 GPUs. |
+
+**From definition to pipeline:** The source says that this step is what the round tests, so show the link openly.
+
+| Part of the definition | Filter or retrieval step | How I check it |
+|---|---|---|
+| Valid | Decode check and junk filter | Share of junk in a random audit |
+| Unlike what we own | Distance to the owned set and missing topics | Novelty judgments beside the 5 nearest owned images |
+| Supported by other sources | Support rule, with a reviewed lane of at most 5% for single finds | Number of separate sources per topic |
+| Not repeated in the output | Copy groups and varied selection | Copy rate inside the output |
+| Useful | The choice of output size and topics | Training test against random data |
 
 **The central point:** The two jobs pull in opposite directions. Novelty looks for images that are far from known data. Object search looks for images that are close to a known query. They can share ingestion, vectors, labeling and audits, but they need different scores and different metrics.
 
@@ -269,7 +279,7 @@ I report three figures so that nobody trusts one weak number:
 
 ## **Follow-ups:**
 
-The source reports none. These answer the practice probes in `question.md`.
+The source reports no follow-up questions. These answer the practice probes in `question.md`.
 
 1. **Novel or broken?** A broken image has poor quality and no similar images from other sources. A new topic usually has several. The unsupported lane catches the exceptions, and people check it.
 2. **First positives at 1 in 100,000?** Random sampling finds 0.1 positives in 10,000 labels. I start from text, captions and example images, and then let the loop widen the search.
@@ -281,6 +291,48 @@ The source reports none. These answer the practice probes in `question.md`.
 8. **Daily growth?** Encoding needs about 17 GPU-hours per day. The fresh index makes new images searchable, and saved classifiers score only the new vectors.
 9. **Only 500 labels?** I use 100 first labels, 2 rounds of 100 and 200 audit labels from one person each. Precision at 95% then has a margin of about 3 points if all 200 audits check accepted images. I would promise precision and make no strong recall claim.
 10. **Training the miner on its own output?** It would find more of what it already finds. I train only on human labels, keep the random sample, and store why each image was shown.
+11. **Hard or wrong, in the medical variant?** Both look surprising to the current model. A hard example becomes easy for a model that was trained on trusted medical data, and a wrong one does not. I use that gap as the score, and clinicians check a sample. The medical variant below gives the details.
+
+### Reported variant: high-signal examples from a medical corpus
+
+**The same skeleton, a new definition:** The source frames the same task on medical data, so I start again with the definition. I ask which model the data is for, which tasks it must do and which records we may use. My default is a language model that answers clinical questions, and a corpus of notes, reports and articles.
+
+An example is high-signal when it meets all of these conditions:
+
+1. **Allowed:** We have the right to use it, and no patient can be identified.
+2. **Correct:** It agrees with trusted sources for its date.
+3. **Relevant:** It carries clinical reasoning or facts, and it is more than a template or a billing line.
+4. **Not known yet:** The current model does poorly on it.
+5. **Not repeated:** It adds a case that the chosen set lacks, such as a rare disease or a patient group with little data.
+
+**Scale, with my own numbers:**
+
+| Step | Assumed speed per GPU | Documents | GPU-hours |
+|---|---|---|---|
+| Remove identifiers | 1,000 per second | 200 million | 56 |
+| Vectors, after half are removed as copies | 1,000 per second | 100 million | 28 |
+| Large-model score on everything | 5 per second | 100 million | 5,556 |
+| Large-model score on the best 5 million | 5 per second | 5 million | 278 |
+
+Clinician time is the scarce resource. A budget of 2,000 judgments at 60 seconds each is about 33 hours of expert work.
+
+**What changes in the pipeline:**
+
+- **Privacy comes first:** Remove names, addresses and record numbers, and keep only the year of each date, before any other step stores the text. Replace the patient number with a random key, because later steps must group records by patient. Audit a random sample by hand, because an automatic tool misses some identifiers. Keep the raw data in a separate, restricted store, and log each access.
+- **Copies:** Clinical notes often repeat earlier notes of the same patient. Group records by patient and keep the parts that are new in each visit.
+- **Weak labels:** Diagnosis and procedure codes, and matches to a medical vocabulary, give cheap topic labels. Codes are written for billing, so treat them as hints.
+- **Negation:** "No sign of pneumonia" is not a pneumonia case. A keyword search gets this wrong, so the filter must read the sentence.
+- **Correctness check:** Retrieve trusted guidelines for each claim, and ask a model whether the text agrees, conflicts or cannot be judged. Keep the date of the guideline, because advice changes.
+- **Hard against wrong:** High loss under the current model marks both hard and broken text. I also score the text with a copy of the model that was trained on a small trusted set. The useful examples are hard for the first model and easier for the second.
+- **Balance:** Common conditions would fill the output. Set a cap for each condition, age group, sex, language and hospital, and report what is still missing.
+
+**Measurement:** Split the data by patient and by hospital, so that no patient is on both sides. Train on equal amounts of mined and random text, and compare on clinical test sets that clinicians wrote. Report rare conditions and patient groups apart from the average. Also test whether the model repeats text from a record, because that would leak private data.
+
+**Safety:** The mined set can teach wrong care with great confidence. Clinicians approve the definition and the audit, and the trained model gets its own clinical safety review before any use with patients.
+
+**If the corpus is medical images:** Keep the image design above. Use an encoder trained on medical images, split by patient, and watch for scanner marks or hospital labels that the model could learn in place of the disease.
+
+### Practice variants
 
 **Variant, text corpus:** Remove copies with shingles and MinHash. Split documents into short claims, retrieve similar claims from the owned set, and ask a model whether the new claim is already stated, conflicts or is new. New does not mean true, so keep the source and check important claims.
 
@@ -294,15 +346,16 @@ The source reports none. These answer the practice probes in `question.md`.
 
 The source has no level tag. This guide is my own judgment.
 
-- **Mid-level:** The candidate defines novelty, removes copies, builds an embedding index and adds a human check. The candidate names precision and recall.
+- **Mid-level:** The candidate defines novelty before drawing boxes, removes copies, builds an embedding index and adds a human check. The candidate names precision and recall.
 - **Senior:** The candidate separates the two jobs and shares the vectors. The candidate shows why random labeling fails, handles small objects with regions, runs a label loop with hard negatives, and keeps the audit apart from training.
 - **Staff:** The candidate asks what the data is for and proves its value against random data. The candidate explains the limits of recall estimates, does the funnel cost arithmetic, notices that a full linear scan is cheap, and plans for encoder changes, removal requests and harmful content.
 
 **Mistakes to avoid:**
 
+- Do not draw the pipeline before you have a written definition of "novel" or "useful".
 - Do not equate "far away" with "useful".
 - Do not report precision on the labels that the loop selected.
 - Do not run the largest model on every image without showing the cost.
 - Do not spend the round on vector database brands.
 
-**A 60-minute plan:** The report gives no length, so confirm it. Use 8 minutes for the definitions, 5 for scale, 10 for the diagram, 12 for novelty, 15 for the object loop and 10 for measurement and safety.
+**A 60-minute plan:** The report calls this an onsite system design round and gives no length, so confirm it. Use 8 minutes for the definitions, 5 for scale, 10 for the diagram, 12 for novelty, 15 for the object loop and 10 for measurement and safety.

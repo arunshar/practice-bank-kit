@@ -193,7 +193,7 @@ For $|A| = 1$ TiB, $|B| = 100$ MiB and $E = 50$, broadcast moves about 5 GiB in 
 
 **Next follow-up:** "When is it wrong to aggregate before the join?"
 
-**Answer:** It is wrong when the join changes which rows count or how often they count. Take $\sum v$ from $A$ after an inner join on $k$. Each $A$ row repeats $n_B(k)$ times, so the right total is $\sum_k n_B(k) \sum_{i \in A_k} v_i$. Aggregating $A$ by $k$ first gives the same total, because the grouped row repeats the same number of times. A row count breaks, though, unless I carry the count as a column and sum it. An average needs its sum and count carried in the same way.
+**Answer:** It is wrong when the join or a later step needs a column that the aggregation removed, or when the final result cannot be built from partial results. A join that repeats rows needs care. Take $\sum v$ from $A$ after an inner join on $k$. Each $A$ row repeats $n_B(k)$ times, so the right total is $\sum_k n_B(k) \sum_{i \in A_k} v_i$. Aggregating $A$ by $k$ first gives the same total, because the grouped row repeats the same number of times. A row count breaks, though, unless I carry the count as a column and sum it. An average needs its sum and count carried in the same way.
 
 ## Concept 8: Skew-join handling and salting
 
@@ -250,7 +250,7 @@ joined = big_s.join(other_s, ["k", "salt"], "inner").drop("salt")
 
 **Second follow-up:** "When does salting not help?"
 
-**Answer:** It does not help if the hot key is hot on both sides. The output still has $a \times b$ rows for that key, and salting only spreads that work. I ask whether the key is a placeholder value, whether duplicates should be removed, or whether one side should be aggregated first. Outer joins add one limit. I must never copy rows from the preserved side, because a copy that finds no match in its salt would appear as a false unmatched row.
+**Answer:** It helps less if the hot key is hot on both sides. Salting spreads the work over more tasks, but the output still has $a \times b$ rows for that key, and the other side's hot rows are copied $S$ times. I ask whether the key is a placeholder value, whether duplicates should be removed, or whether one side should be aggregated first. Outer joins add one limit. I must never copy rows from the preserved side, because a copy that finds no match in its salt would appear as a false unmatched row.
 
 ## Concept 9: Faster reads
 

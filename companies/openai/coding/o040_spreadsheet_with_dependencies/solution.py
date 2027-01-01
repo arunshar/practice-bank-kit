@@ -1,19 +1,21 @@
-"""o040: OpenSheet, a spreadsheet with values, formulas and cell dependencies.
+"""o040: OpenSheet, a spreadsheet whose cells hold numbers and formulas.
 
-OpenSheet, ReadHeavySheet and WriteHeavySheet share one interface: set_cell,
-set_formula and get_cell. evaluate_sheet returns the results of a whole sheet.
+Spreadsheet, OptimizedSpreadsheet and WriteHeavySheet share one interface: setCell(key,
+value) takes a string, and getCell(key) returns a float. HistorySpreadsheet adds undo,
+redo and saving. evaluate_sheet returns the results of a whole sheet.
 """
 # Every graph walk and the formula parser are iterative, so a chain of 20,000 cells or
 # 20,000 nested parentheses does not reach Python's recursion limit.
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import deque
-from typing import Iterator, Mapping, Union
+from typing import Iterator, Mapping, Optional, Union
 
 
-class CycleError(Exception):
+class CycleError(ValueError):
     """A formula depends on its own cell, directly or through other cells."""
 
 
@@ -26,20 +28,20 @@ _COLUMN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _NAME = re.compile(r"[A-Z]+[1-9][0-9]*")  # a column label, then a row number from 1
 
 
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+
+
 def _check_name(name: str) -> None:
     if not isinstance(name, str) or not _NAME.fullmatch(name):
         raise ValueError(f"bad cell name: {name!r}")
 
 
-def _check_number(value: float) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"a cell value must be an int or a float, got {value!r}")
-    try:
-        number = float(value)
-    except OverflowError:
-        raise ValueError("the value is too large for a float") from None
+def _to_number(text: str) -> float:
+    if not _NUMBER.fullmatch(text):  # float() alone would accept "nan", "1e3" and "1_000"
+        raise ValueError(f"bad number: {text!r}")
+    number = float(text)
     if not math.isfinite(number):
-        raise ValueError("a cell value must be finite")
+        raise ValueError("the number is too large for a float")
     return number
 
 
@@ -48,6 +50,14 @@ def _check_number(value: float) -> float:
 _NEGATE = "neg"
 _KEEP_SIGN = "pos"
 _PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2, _NEGATE: 3, _KEEP_SIGN: 3}
+
+# Brackets on the operator stack. _SUM_MORE means that a running total of the earlier
+# arguments already waits among the postfix steps.
+_SUM_FIRST = "SUM("
+_SUM_MORE = "SUM+("
+_OPEN = {"(", _SUM_FIRST, _SUM_MORE}
+
+MAX_RANGE_CELLS = 100_000
 
 # A cell's result is a number, or the arithmetic error that a read must raise.
 _Outcome = Union[float, ArithmeticError]
@@ -65,63 +75,128 @@ class _Formula:
             str(payload) for kind, payload in self.steps if kind == "cell"))
 
 
+def _column_number(letters: str) -> int:
+    number = 0
+    for letter in letters:
+        number = number * 26 + _COLUMN_LETTERS.index(letter) + 1
+    return number
+
+
+def _column_label(number: int) -> str:
+    letters = []
+    while number:
+        number, rest = divmod(number - 1, 26)
+        letters.append(_COLUMN_LETTERS[rest])
+    return "".join(reversed(letters))
+
+
+def _range_cells(first: str, last: str) -> list[str]:
+    """Every cell of the rectangle between two corners, row by row from the left."""
+    corners = []
+    for name in (first, last):
+        letters = name.rstrip(_DIGITS)
+        corners.append((_column_number(letters), int(name[len(letters):])))
+    (c1, r1), (c2, r2) = corners
+    c1, c2, r1, r2 = min(c1, c2), max(c1, c2), min(r1, r2), max(r1, r2)
+    if (c2 - c1 + 1) * (r2 - r1 + 1) > MAX_RANGE_CELLS:
+        raise ValueError(f"a range may cover at most {MAX_RANGE_CELLS} cells")
+    labels = [_column_label(column) for column in range(c1, c2 + 1)]
+    return [f"{label}{row}" for row in range(r1, r2 + 1) for label in labels]
+
+
 def _tokens(text: str) -> Iterator[tuple[str, object]]:
-    """Yield ("num", float), ("cell", name) and ("sym", character) tokens."""
-    i = 0
+    """Yield ("num", float), ("cell", name), ("range", names), ("sum", "SUM(") and ("sym", character)."""
+
+    def after_spaces(at: int) -> int:
+        while at < len(text) and text[at].isspace():
+            at += 1
+        return at
+
+    def word_end(at: int) -> int:
+        while at < len(text) and (text[at] in _COLUMN_LETTERS or text[at] in _DIGITS):
+            at += 1
+        return at
+
+    i = after_spaces(0)
     while i < len(text):
         char = text[i]
-        if char.isspace():
-            i += 1
-            continue
         start = i
         if char in _DIGITS or char == ".":
             while i < len(text) and (text[i] in _DIGITS or text[i] == "."):
                 i += 1
-            literal = text[start:i]
-            if literal.count(".") > 1 or literal == ".":
-                raise ValueError(f"bad number: {literal!r}")
-            yield "num", _check_number(float(literal))
+            yield "num", _to_number(text[start:i])
         elif char in _COLUMN_LETTERS:
-            while i < len(text) and (text[i] in _COLUMN_LETTERS or text[i] in _DIGITS):
+            # Reading the whole word keeps A1 apart from the start of A10.
+            i = word_end(i)
+            word = text[start:i]
+            i = after_spaces(i)
+            if word == "SUM" and text[i:i + 1] == "(":
                 i += 1
-            _check_name(text[start:i])
-            yield "cell", text[start:i]
-        elif char in "+-*/()":
+                yield "sum", _SUM_FIRST
+            else:
+                _check_name(word)
+                if text[i:i + 1] == ":":
+                    start = after_spaces(i + 1)
+                    i = word_end(start)
+                    _check_name(text[start:i])
+                    yield "range", _range_cells(word, text[start:i])
+                else:
+                    yield "cell", word
+        elif char in "+-*/(),":
             i += 1
             yield "sym", char
         else:
             raise ValueError(f"unexpected character {char!r} in the formula")
+        i = after_spaces(i)
 
 
 def _to_postfix(text: str) -> list[tuple[str, object]]:
     """Turn infix text into postfix steps with an operator stack (shunting-yard)."""
-    if not isinstance(text, str):
-        raise ValueError("a formula must be a string")
-    text = text.strip()
-    if text.startswith("="):
-        text = text[1:]
-
     steps: list[tuple[str, object]] = []
     operators: list[str] = []
-    want_operand = True  # True where a number, a cell, a sign or "(" may come next
+    want_operand = True  # True where a number, a cell, a sign or a bracket may come next
+    after_range = False
+
+    def pop_to_bracket() -> None:
+        while operators and operators[-1] not in _OPEN:
+            steps.append(("op", operators.pop()))
+
     for kind, payload in _tokens(text):
-        if kind != "sym":
+        if after_range and payload not in (",", ")"):
+            raise ValueError("a range must be a whole argument of SUM")
+        after_range = False
+        if kind != "sym" or payload == "(":
             if not want_operand:
                 raise ValueError("an operator is missing between two operands")
-            steps.append((kind, payload))
-            want_operand = False
-        elif payload == "(":
-            if not want_operand:
-                raise ValueError("an operator is missing before '('")
-            operators.append("(")
-        elif payload == ")":
+            if kind == "range":
+                if not operators or operators[-1] not in (_SUM_FIRST, _SUM_MORE):
+                    raise ValueError("a range must be a whole argument of SUM")
+                # A range is the sum of its cells, so it needs no step of its own.
+                for index, name in enumerate(payload):  # type: ignore[arg-type]
+                    steps.append(("cell", name))
+                    if index:
+                        steps.append(("op", "+"))
+                after_range = True
+                want_operand = False
+            elif kind in ("num", "cell"):
+                steps.append((kind, payload))
+                want_operand = False
+            else:
+                operators.append(str(payload))
+        elif payload in (")", ","):
             if want_operand:
-                raise ValueError("an operand is missing before ')'")
-            while operators and operators[-1] != "(":
-                steps.append(("op", operators.pop()))
+                raise ValueError(f"an operand is missing before {payload!r}")
+            pop_to_bracket()
             if not operators:
-                raise ValueError("')' has no matching '('")
-            operators.pop()
+                raise ValueError(f"{payload!r} has no matching opening bracket")
+            bracket = operators.pop()
+            if payload == "," and bracket == "(":
+                raise ValueError("',' is only allowed between arguments of SUM")
+            if bracket == _SUM_MORE:
+                steps.append(("op", "+"))  # add this argument to the running total
+            if payload == ",":
+                operators.append(_SUM_MORE)
+                want_operand = True
         elif want_operand:
             if payload not in ("+", "-"):
                 raise ValueError(f"an operand is missing before {payload!r}")
@@ -130,22 +205,28 @@ def _to_postfix(text: str) -> list[tuple[str, object]]:
         else:
             symbol = str(payload)
             # ">=" makes equal precedence group from the left: 8 - 3 - 2 is 3.
-            while (operators and operators[-1] != "("
+            while (operators and operators[-1] not in _OPEN
                    and _PRECEDENCE[operators[-1]] >= _PRECEDENCE[symbol]):
                 steps.append(("op", operators.pop()))
             operators.append(symbol)
             want_operand = True
     if want_operand:
         raise ValueError("the formula is empty or ends too early")
-    while operators:
-        symbol = operators.pop()
-        if symbol == "(":
-            raise ValueError("'(' has no matching ')'")
-        steps.append(("op", symbol))
+    pop_to_bracket()
+    if operators:
+        raise ValueError("an opening bracket has no matching ')'")
     return steps
 
 
 _Cell = Union[float, _Formula]
+
+
+def _parse(value: str) -> _Cell:
+    """A number, or a formula when the text starts with "="."""
+    if not isinstance(value, str):
+        raise ValueError(f"a cell value must be a string, got {value!r}")
+    text = value.strip()
+    return _Formula(text[1:]) if text.startswith("=") else _to_number(text)
 
 
 def _known(name: str, cells: dict[str, _Cell], outcomes: dict[str, _Outcome]) -> _Outcome:
@@ -208,7 +289,7 @@ def _settle(start: str, cells: dict[str, _Cell], outcomes: dict[str, _Outcome]) 
         name, pending = stack[-1]
         for ref in pending:  # the iterator resumes where the last visit stopped
             if ref in on_path:
-                raise CycleError(f"circular reference through {ref!r}")
+                raise CycleError(f"Circular dependency through cell {ref!r}")
             content = cells.get(ref)
             if isinstance(content, _Formula) and ref not in outcomes:
                 stack.append((ref, iter(content.refs)))
@@ -220,10 +301,10 @@ def _settle(start: str, cells: dict[str, _Cell], outcomes: dict[str, _Outcome]) 
             on_path.remove(name)
 
 
-# ---------------------------------------------------------------- base problem
+# ---------------------------------------------------------------- parts 1 and 2
 
-class OpenSheet:
-    """Base problem: Return current values. A circular formula is accepted, and reading it raises CycleError."""
+class Spreadsheet:
+    """Part 1: Return current values. A circular formula is accepted, and reading it raises CycleError."""
 
     # Design: compute on get, and store nothing between reads.
 
@@ -236,29 +317,22 @@ class OpenSheet:
         """Return how many formula evaluations this sheet has done since it was created."""
         return self._evaluations
 
-    def set_cell(self, name: str, value: float) -> None:
-        """Return nothing, and make the cell hold this number."""
-        _check_name(name)
-        self._cells[name] = _check_number(value)
+    def setCell(self, key: str, value: str) -> None:
+        """Return nothing, and make the cell hold this number or formula."""
+        _check_name(key)
+        self._cells[key] = _parse(value)  # a parse error leaves the old content
 
-    def set_formula(self, name: str, formula: str) -> None:
-        """Return nothing, and make the cell hold this formula."""
-        _check_name(name)
-        self._cells[name] = _Formula(formula)  # a parse error leaves the old content
-
-    def get_cell(self, name: str) -> float:
+    def getCell(self, key: str) -> float:
         """Return the current value of the cell as a float."""
-        _check_name(name)
+        _check_name(key)
         outcomes: dict[str, _Outcome] = {}  # shared work inside this one read only
-        if isinstance(self._cells.get(name), _Formula):
+        if isinstance(self._cells.get(key), _Formula):
             try:
-                _settle(name, self._cells, outcomes)
+                _settle(key, self._cells, outcomes)
             finally:  # formulas that ran before a CycleError count too
                 self._evaluations += len(outcomes)
-        return _deliver(_known(name, self._cells, outcomes))
+        return _deliver(_known(key, self._cells, outcomes))
 
-
-# ---------------------------------------------------------------- variants
 
 class _Links:
     """The dependency graph in both directions."""
@@ -285,7 +359,7 @@ class _Links:
         """The cell and all of its dependents, each one after everything it needs.
 
         The reverse of a depth-first finishing order is a topological order. The stored
-        graph has no cycle, because both variants refuse to store one.
+        graph has no cycle, because no sheet that uses this class stores one.
         """
         finished: list[str] = []
         seen = {name}
@@ -304,14 +378,18 @@ class _Links:
         return finished
 
 
-def _refuse_cycle(name: str, formula: _Formula, affected: list[str]) -> None:
+def _refs_of(content: Optional[_Cell]) -> tuple[str, ...]:
+    return content.refs if isinstance(content, _Formula) else ()
+
+
+def _refuse_cycle(name: str, content: _Cell, affected: list[str]) -> None:
     """A new formula closes a cycle exactly when it reads the cell or a dependent of it."""
-    if not set(affected).isdisjoint(formula.refs):
-        raise CycleError(f"this formula would make {name!r} depend on itself")
+    if not set(affected).isdisjoint(_refs_of(content)):
+        raise CycleError(f"Circular dependency: this formula would make {name!r} depend on itself")
 
 
-class ReadHeavySheet:
-    """Variant 1: Return current values with no formula evaluation in a read. A circular formula is refused."""
+class OptimizedSpreadsheet:
+    """Part 2: Return current values with no formula evaluation in getCell. A circular formula is refused."""
 
     # Design: compute on set, for the written cell and all of its dependents.
 
@@ -326,39 +404,136 @@ class ReadHeavySheet:
         """Return how many formula evaluations this sheet has done since it was created."""
         return self._evaluations
 
-    def set_cell(self, name: str, value: float) -> None:
-        """Return nothing, and make the cell hold this number."""
-        _check_name(name)
-        number = _check_number(value)
-        self._store(name, number, (), self._links.affected_by(name))
+    def setCell(self, key: str, value: str) -> None:
+        """Return nothing, and make the cell hold this number or formula."""
+        _check_name(key)
+        content = _parse(value)
+        affected = self._links.affected_by(key)
+        _refuse_cycle(key, content, affected)  # nothing has changed yet
+        self._store(key, content, affected)
 
-    def set_formula(self, name: str, formula: str) -> None:
-        """Return nothing, and make the cell hold this formula."""
-        _check_name(name)
-        parsed = _Formula(formula)
-        affected = self._links.affected_by(name)
-        _refuse_cycle(name, parsed, affected)  # nothing has changed yet
-        self._store(name, parsed, parsed.refs, affected)
-
-    def get_cell(self, name: str) -> float:
+    def getCell(self, key: str) -> float:
         """Return the current value of the cell as a float."""
-        _check_name(name)
-        return _deliver(_known(name, self._cells, self._outcomes))
+        _check_name(key)
+        return _deliver(_known(key, self._cells, self._outcomes))
 
-    def _store(self, name: str, content: _Cell, refs: tuple[str, ...],
-               affected: list[str]) -> None:
-        self._links.replace(name, refs)
-        self._cells[name] = content
-        self._outcomes.pop(name, None)
+    def _store(self, key: str, content: Optional[_Cell], affected: list[str]) -> None:
+        """Replace the content, where None empties the cell, and work out every affected cell."""
+        self._links.replace(key, _refs_of(content))
+        self._outcomes.pop(key, None)
+        if content is None:
+            self._cells.pop(key, None)
+        else:
+            self._cells[key] = content
         for cell in affected:
-            formula = self._cells[cell]
-            if isinstance(formula, _Formula):  # only the written cell can be a number
+            formula = self._cells.get(cell)
+            if isinstance(formula, _Formula):  # only the written cell can be something else
                 self._outcomes[cell] = _evaluate(formula, self._cells, self._outcomes)
                 self._evaluations += 1
 
 
+# ---------------------------------------------------------------- follow-ups and variants
+
+def _formulas_in_order(cells: dict[str, _Cell]) -> list[str]:
+    """The formula cells, each after every formula that it needs (Kahn's algorithm).
+
+    Cells on a circle, and cells that depend on a circle, are left out.
+    """
+    waiting: dict[str, int] = {}  # how many formula cells a cell still needs
+    readers: dict[str, list[str]] = {}
+    for name, content in cells.items():
+        if isinstance(content, _Formula):
+            needed = [ref for ref in content.refs if isinstance(cells.get(ref), _Formula)]
+            waiting[name] = len(needed)
+            for ref in needed:
+                readers.setdefault(ref, []).append(name)
+    order: list[str] = []
+    ready = deque(name for name, count in waiting.items() if count == 0)
+    while ready:
+        name = ready.popleft()
+        order.append(name)
+        for reader in readers.get(name, ()):
+            waiting[reader] -= 1
+            if waiting[reader] == 0:
+                ready.append(reader)
+    return order
+
+
+class HistorySpreadsheet(OptimizedSpreadsheet):
+    """Follow-up: Return current values, with undo, redo and a text form for saving."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._texts: dict[str, str] = {}
+        self._undo: list[tuple[str, Optional[str], str]] = []  # (key, old text, new text)
+        self._redo: list[tuple[str, Optional[str], str]] = []
+
+    def setCell(self, key: str, value: str) -> None:
+        """Return nothing, and make the cell hold this number or formula."""
+        super().setCell(key, value)  # a refused call stops here and leaves no history
+        self._undo.append((key, self._texts.get(key), value))
+        self._redo.clear()
+        self._texts[key] = value
+
+    def undo(self) -> bool:
+        """Return True after taking back the newest change, or False when none is left."""
+        if not self._undo:
+            return False
+        change = self._undo.pop()
+        self._redo.append(change)
+        self._put(change[0], change[1])
+        return True
+
+    def redo(self) -> bool:
+        """Return True after repeating the change that was taken back last, or False when none is left."""
+        if not self._redo:
+            return False
+        change = self._redo.pop()
+        self._undo.append(change)
+        self._put(change[0], change[2])
+        return True
+
+    def _put(self, key: str, text: Optional[str]) -> None:
+        # The sheet as a whole returns to an earlier state, so no cycle can appear.
+        if text is None:
+            del self._texts[key]
+            self._store(key, None, self._links.affected_by(key))
+        else:
+            self._texts[key] = text
+            self._store(key, _parse(text), self._links.affected_by(key))
+
+    def to_json(self) -> str:
+        """Return the sheet as JSON text. The history is not part of it."""
+        return json.dumps({"version": 1, "cells": self._texts}, sort_keys=True)
+
+    @classmethod
+    def from_json(cls, text: str) -> "HistorySpreadsheet":
+        """Return a new sheet with the saved cells and an empty history."""
+        try:
+            saved = json.loads(text)
+        except RecursionError:
+            raise ValueError("the text is nested too deeply") from None
+        # The comparison with the text "1" also refuses true and 1.0, which equal 1 in Python.
+        if (not isinstance(saved, dict) or repr(saved.get("version")) != "1"
+                or not isinstance(saved.get("cells"), dict)):
+            raise ValueError("the text is not a saved sheet of version 1")
+        cells: dict[str, _Cell] = {}
+        for key, value in saved["cells"].items():
+            _check_name(key)
+            cells[key] = _parse(value)
+        formulas = _formulas_in_order(cells)
+        numbers = [key for key, content in cells.items() if not isinstance(content, _Formula)]
+        if len(numbers) + len(formulas) < len(cells):
+            raise CycleError("Circular dependency in the saved sheet")
+        sheet = cls()
+        sheet._texts = dict(saved["cells"])
+        for key in numbers + formulas:  # inputs first, so each formula runs once
+            sheet._store(key, cells[key], [key])
+        return sheet
+
+
 class WriteHeavySheet:
-    """Variant 2: Return current values with no formula evaluation in a write. A circular formula is refused."""
+    """Variant: Return current values with no formula evaluation in setCell. A circular formula is refused."""
 
     # Design: mark dependents stale on set, and recompute stale formulas on get.
     # Invariant: a formula with a stored outcome is fresh, and so is everything it needs.
@@ -375,37 +550,30 @@ class WriteHeavySheet:
         """Return how many formula evaluations this sheet has done since it was created."""
         return self._evaluations
 
-    def set_cell(self, name: str, value: float) -> None:
-        """Return nothing, and make the cell hold this number."""
-        _check_name(name)
-        self._store(name, _check_number(value), ())  # a number cannot close a cycle
-
-    def set_formula(self, name: str, formula: str) -> None:
-        """Return nothing, and make the cell hold this formula."""
-        _check_name(name)
-        parsed = _Formula(formula)
-        _refuse_cycle(name, parsed, self._links.affected_by(name))
-        self._store(name, parsed, parsed.refs)
-
-    def get_cell(self, name: str) -> float:
-        """Return the current value of the cell as a float."""
-        _check_name(name)
-        if isinstance(self._cells.get(name), _Formula) and name not in self._outcomes:
-            before = len(self._outcomes)
-            _settle(name, self._cells, self._outcomes)
-            self._evaluations += len(self._outcomes) - before
-        return _deliver(_known(name, self._cells, self._outcomes))
-
-    def _store(self, name: str, content: _Cell, refs: tuple[str, ...]) -> None:
-        self._links.replace(name, refs)
-        self._cells[name] = content
-        self._outcomes.pop(name, None)
-        stack = [name]
+    def setCell(self, key: str, value: str) -> None:
+        """Return nothing, and make the cell hold this number or formula."""
+        _check_name(key)
+        content = _parse(value)
+        if isinstance(content, _Formula):  # a number cannot close a cycle
+            _refuse_cycle(key, content, self._links.affected_by(key))
+        self._links.replace(key, _refs_of(content))
+        self._cells[key] = content
+        self._outcomes.pop(key, None)
+        stack = [key]
         while stack:
             for dependent in self._links.dependents(stack.pop()):
                 if dependent in self._outcomes:  # a stale cell needs no second visit
                     del self._outcomes[dependent]
                     stack.append(dependent)
+
+    def getCell(self, key: str) -> float:
+        """Return the current value of the cell as a float."""
+        _check_name(key)
+        if isinstance(self._cells.get(key), _Formula) and key not in self._outcomes:
+            before = len(self._outcomes)
+            _settle(key, self._cells, self._outcomes)
+            self._evaluations += len(self._outcomes) - before
+        return _deliver(_known(key, self._cells, self._outcomes))
 
 
 CYCLE_TEXT = "#CYCLE!"
@@ -413,41 +581,24 @@ DIVISION_TEXT = "#DIV/0!"
 OVERFLOW_TEXT = "#NUM!"
 
 
-def evaluate_sheet(contents: Mapping[str, Union[float, str]]) -> dict[str, Union[float, str]]:
-    """Variant 3: Return the result of every listed cell, in the order of the input.
+def evaluate_sheet(contents: Mapping[str, str]) -> dict[str, Union[float, str]]:
+    """Variant: Return the result of every listed cell, in the order of the input.
 
-    A content is a number or the text of a formula. A result is a float, or one of the
+    A content is the text of a number or a formula. A result is a float, or one of the
     three texts CYCLE_TEXT, DIVISION_TEXT and OVERFLOW_TEXT.
     """
     cells: dict[str, _Cell] = {}
     for name, content in contents.items():
         _check_name(name)
-        cells[name] = _Formula(content) if isinstance(content, str) else _check_number(content)
-
-    # Kahn's algorithm. waiting[x] counts the formula cells that x still needs.
-    waiting: dict[str, int] = {}
-    readers: dict[str, list[str]] = {}
-    for name, content in cells.items():
-        if isinstance(content, _Formula):
-            needed = [ref for ref in content.refs if isinstance(cells.get(ref), _Formula)]
-            waiting[name] = len(needed)
-            for ref in needed:
-                readers.setdefault(ref, []).append(name)
-
+        cells[name] = _parse(content)
     outcomes: dict[str, _Outcome] = {}
-    ready = deque(name for name, count in waiting.items() if count == 0)
-    while ready:
-        name = ready.popleft()
+    for name in _formulas_in_order(cells):
         outcomes[name] = _evaluate(cells[name], cells, outcomes)  # type: ignore[arg-type]
-        for reader in readers.get(name, ()):
-            waiting[reader] -= 1
-            if waiting[reader] == 0:
-                ready.append(reader)
 
     results: dict[str, Union[float, str]] = {}
     for name, content in cells.items():
         if isinstance(content, _Formula) and name not in outcomes:
-            results[name] = CYCLE_TEXT  # never became ready: on a circle or behind one
+            results[name] = CYCLE_TEXT  # on a circle, or behind one
             continue
         outcome = _known(name, cells, outcomes)
         if isinstance(outcome, ZeroDivisionError):
@@ -460,9 +611,8 @@ def evaluate_sheet(contents: Mapping[str, Union[float, str]]) -> dict[str, Union
 
 
 if __name__ == "__main__":
-    sheet = OpenSheet()
-    sheet.set_cell("A1", 10)
-    sheet.set_cell("B1", 4)
-    sheet.set_formula("C1", "A1 + B1 * 2")
-    sheet.set_formula("D1", "C1 / B1 - A1")
-    print(sheet.get_cell("C1"), sheet.get_cell("D1"))
+    sheet = Spreadsheet()
+    for cell, content in (("A1", "1"), ("A2", "2"), ("A3", "=A1 + A2"),
+                          ("A4", "=A3 + A2"), ("A5", "=A3 + A4")):
+        sheet.setCell(cell, content)
+    print(sheet.getCell("A3"), sheet.getCell("A4"), sheet.getCell("A5"))

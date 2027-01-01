@@ -168,6 +168,7 @@ CREATE UNIQUE INDEX one_live_attempt ON payment_attempt (instruction_id)
 | Table | Main columns | Why it exists |
 |---|---|---|
 | `pay_schedule` | frequency, anchor date, time zone, holiday rule | It produces the pay dates. |
+| `pay_period` | schedule_id, period_start, period_end, pay_date | It holds future periods before a run exists. Its unique key is (schedule_id, period_end). |
 | `paycheck_line` | paycheck_id, code, jurisdiction, base, amount, rule_id | It explains every number on a payslip. |
 | `ytd_total` | legal_entity_id, employment_id, tax_year, code, amount | It holds yearly totals for tax limits. |
 | `ytd_version` | legal_entity_id, employment_id, tax_year, version | It is one row to lock for each person and year. |
@@ -237,7 +238,7 @@ This timeline spreads the load over a week. On the pay date itself, almost all t
 | Every two weeks | Anchor date plus 14 days times n | Yearly salary / 26 |
 | Weekly | Anchor date plus 7 days times n | Yearly salary / 52 |
 
-- **Generate ahead:** A daily job creates the next 12 months of periods. The unique key on schedule, period end and batch makes the job safe to repeat.
+- **Generate ahead:** A daily job creates the next 12 months of periods in the `pay_period` table. Its unique key on schedule and period end makes the job safe to repeat. The `pay_run` row is created later, when the calendar opens the run.
 - **Compute from the anchor:** The next date is always `anchor + 14 * n`. If I added 14 days to a date that a holiday had moved, the whole schedule would drift.
 - **Extra pay date:** Some years hold 27 pay dates for pay every two weeks, or 53 for weekly pay. The employer chooses in advance whether to pay 27 full amounts or divide the salary by 27. Rounding also leaves a few cents, because 26 checks of 2,307.69 add up to 59,999.94. The last check of the year can add the 0.06.
 - **Joining or leaving mid-period:** Pay is a fraction of the period. The fraction rule (workdays or calendar days) is a setting for each country.
@@ -293,7 +294,7 @@ def capped_tax(gross, ytd, cap, rate):
 
 1. Lock the `pay_run` row, and check that the state is `ready`, the revision matches and no paycheck has an open error.
 2. Lock the `ytd_version` rows in employee order, which avoids deadlocks. Stop with `409` if any version differs from the one that the paycheck used.
-3. Insert `paid_range`, the ledger rows and the payment instructions. Update the yearly totals and raise their versions.
+3. Insert the ledger rows and the payment instructions. Update the yearly totals and raise their versions. Insert `paid_range` only for a paycheck that pays workdays. A bonus, or a correction that pays only a difference, inserts none.
 4. Set the run to `approved`, and write an outbox event.
 
 A second click finds the state `approved` and returns the saved answer. For a run of 10,000 people this writes roughly 100,000 rows, so I would split a larger employer into batches of 10,000 and measure the lock time. Each batch is its own `pay_run` row with its own `batch_no`, and it is approved in its own transaction. An employer can then have some batches approved and others waiting, so the screen must show each one.

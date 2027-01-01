@@ -3,9 +3,9 @@
   "slug": "model_playground_architecture",
   "kind": "design",
   "title": "GPT-3 playground full-stack architecture",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Immutable runs that copy prompt and parameters, a playground backend relaying numbered SSE events with explicit cancel and resume, Postgres for presets, runs and a token ledger, and frontend state split into document, form, live run and server cache; about 231 runs/s and 1,270 open streams at peak on stated assumptions."
+  "one_line": "State the problem first, then use one backend that relays numbered SSE events from the GPT-3 API, with immutable runs that copy prompt and parameters, Postgres for presets and usage, and frontend state split into document, form, live run and server cache; about 231 runs/s and 1,270 open streams at peak on stated assumptions."
 }

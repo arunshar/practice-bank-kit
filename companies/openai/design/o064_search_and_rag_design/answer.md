@@ -175,15 +175,50 @@ I ship BM25 with the judged query set first. Each later model must beat the prev
 
 **Structure:** Two towers share one transformer. One pass encodes the query and another encodes the chunk, each with its own short prefix. I average the token outputs and scale the vector to unit length, so the dot product equals cosine similarity. Documents can be encoded offline because the towers never see each other's text.
 
-**Loss:** For query i with positive chunk d_i, the InfoNCE loss is a softmax over candidates.
+**Loss:** For query i with positive chunk d_i, the InfoNCE loss is a softmax over candidates. This is the formula to write on the whiteboard.
 
 ```text
 L_i = -log( exp(s(q_i, d_i) / t) / sum over j of exp(s(q_i, d_j) / t) )
 ```
 
-The sum covers the positive, the positives of the other queries in the batch, and the mined hard negatives. In plain words, the model must pick the right chunk out of the batch. I can add the same loss in the other direction, from chunk to query.
+Here s is the cosine similarity of the two unit vectors, and t is the temperature. The sum covers the positive, the positives of the other queries in the batch, and the mined hard negatives. In plain words, the model must pick the right chunk out of the batch. I can add the same loss in the other direction, from chunk to query.
 
-**Temperature:** The value t controls how strongly the loss focuses on the hardest negatives. Take a positive with score 0.8 and two negatives with scores 0.6 and 0.3.
+**Which term changes:** In both cases the numerator stays the same, and only the sum in the denominator grows.
+
+| Change | Effect on the denominator | Extra encoding |
+|---|---|---|
+| Batch size from B to 2B | The in-batch negatives of each query grow from B - 1 to 2B - 1. Most of the new terms are easy and small. | None per pair, because the other chunks are encoded anyway |
+| One mined hard negative for each query | Each query gets one more term that is close to the positive. If the batch shares the mined chunks, it gets B more terms. | One more chunk per query |
+
+Here is a small example with t = 0.1, a positive at 0.8, easy negatives at 0.3 and a hard negative at 0.7.
+
+| Batch | Negatives | Probability of the positive | Loss |
+|---|---|---|---|
+| B = 4 | 3 easy | 0.980 | 0.020 |
+| B = 8 | 7 easy | 0.955 | 0.046 |
+| B = 4 | 3 easy and 1 hard | 0.720 | 0.328 |
+
+One hard negative raises the loss more than doubling the batch does. In the last row it also receives about 95% of the gradient on the negatives.
+
+**How many negatives:** I would start with 4,096 queries in a batch across all GPUs. Each query brings one positive and one mined negative, and the batch shares all chunks. Each query then sees 8,192 candidates, which are 1 positive and 8,191 negatives. I would test two to four mined negatives per query afterward, because each one adds encoding cost and a risk of false negatives.
+
+**Where positive pairs come from:** The choice depends on the labels.
+
+- **No labels:** Run one sentence through the encoder two times, with a new dropout mask each time. The results differ a little, and they form a positive pair. The other sentences in the batch are the negatives. SimCSE made this method well known.
+- **Inference labels:** Data sets for natural language inference mark sentence pairs as entailment, neutral or contradiction. An entailment pair is a positive, and a contradiction pair is a hard negative. Neutral pairs get no special role and appear only as in-batch negatives.
+- **Search data:** Real queries with relevant chunks are the best match for this product. The data table below lists them in order of quality.
+
+The dropout method teaches similarity between sentences. Search needs a short question to match a long chunk, so I would use it only to warm up the encoder on our text.
+
+**Triplet loss as an alternative:** It uses one positive and one negative at a time.
+
+```text
+L = max(0, margin + s(q, d_neg) - s(q, d_pos))
+```
+
+The gradient is zero once the positive leads by the margin, so most random triplets teach nothing and mining matters a lot. InfoNCE compares the positive with all negatives at once and weights the hard ones by itself. With a single negative, InfoNCE is a smooth form of the triplet loss with margin 0. I choose InfoNCE because it uses the whole batch.
+
+**Temperature:** Common values lie between 0.05 and 0.1. The value t controls how strongly the loss focuses on the hardest negatives. Take a positive with score 0.8 and two negatives with scores 0.6 and 0.3.
 
 | t | Probability of the positive | Loss | Share of the negative gradient on the 0.6 negative |
 |---|---|---|---|
@@ -191,9 +226,9 @@ The sum covers the positive, the positives of the other queries in the batch, an
 | 0.1 | 0.876 | 0.133 | 95% |
 | 0.05 | 0.982 | 0.018 | 99.8% |
 
-The gradient on a negative is its softmax probability divided by t. A low t therefore pushes almost only on the closest negative. That helps fine distinctions, but it also gives false negatives more weight. I start near 0.05, and I tune it on validation recall or learn it with a lower limit.
+The gradient on a negative is its softmax probability divided by t. A low t therefore pushes almost only on the closest negative. That helps fine distinctions, but it also gives false negatives more weight. When t is too low, easy examples have almost no loss left, and the model stops learning from them. When t is too high, all negatives count almost the same, and the model does not learn to separate near copies. I start near 0.05, and I tune it on validation recall or learn it with a lower limit.
 
-**Batch size:** In-batch negatives are free, because the other chunks are already encoded. A larger batch is more likely to hold a difficult one. I gather vectors from all GPUs before the loss. If memory is short, I use gradient caching. It encodes in small pieces without gradients, computes the loss gradient on the vectors, and then encodes again to backpropagate. Plain gradient accumulation does not help, because each small piece sees only its own negatives.
+**Batch size:** In-batch negatives are free, because the other chunks are already encoded. With batch size B, each query gets B - 1 of them. A larger batch is more likely to hold a difficult one. I gather vectors from all GPUs before the loss. If memory is short, I use gradient caching. It encodes in small pieces without gradients, computes the loss gradient on the vectors, and then encodes again to backpropagate. Plain gradient accumulation does not help, because each small piece sees only its own negatives.
 
 **Sampling bias:** A popular chunk appears as an in-batch negative more often than a rare one, so the model learns to push popular chunks down. I subtract log Q(d) from each scaled score during training, where Q(d) is the chance that chunk d is in the batch.
 
@@ -220,10 +255,16 @@ The gradient on a negative is its softmax probability divided by t. A low t ther
 
 **Training checks:**
 
-- The first loss of a model that cannot tell candidates apart should be near ln(number of candidates). With 8,192 candidates, that is 9.01.
+- The first loss of a model that cannot tell candidates apart should be near ln(number of candidates). With 8,192 candidates, that is 9.01. Doubling the candidates adds ln 2, or about 0.69, so losses from different batch sizes are not comparable.
 - The model must overfit one small batch. If it cannot, the code has a bug.
 - Accuracy inside the batch is not recall over the corpus. I track recall@200 against a fixed sample of several million chunks and all hard negatives.
 - I watch the average similarity of random pairs. If it rises toward 1, the vectors are collapsing into one direction.
+
+**Reading list from the page:** Check the details in the papers before you quote them.
+
+- **SimCSE:** It trains sentence vectors with InfoNCE at a temperature of 0.05. It has the dropout version and the inference-label version described above.
+- **DPR:** It trains separate question and passage encoders with the dot product. Its best setting uses the positives of the other questions in the batch plus one BM25 hard negative per question.
+- **ColBERT:** It keeps one vector per token and scores with the best match for each query token. The first version trains on triples of a query, a positive and a negative with a softmax over the two scores.
 
 ### 2. Retrieval flow and the approximate index
 
@@ -362,16 +403,28 @@ I run a fixed set of judged queries against production each hour. I split every 
 
 **Follow-ups:**
 
-1. **Loss and temperature:** The loss is a softmax that must pick the true chunk among negatives. A lower temperature puts more of the gradient on the closest negatives.
-2. **Hard negatives:** They come from BM25 and from the current encoder's own mistakes. Unlabeled relevant chunks give wrong gradients, so a cross-encoder filters them.
-3. **Batch size:** A larger batch holds more difficult negatives. Gathering vectors across GPUs and gradient caching both enlarge it.
-4. **Weak model or weak index:** Compare with exact search over the same vectors.
-5. **Why keep keywords:** Exact names and new terms need them. RRF merges the lists by rank, and the cheap ranker then learns the weights.
-6. **Why not cross-encode everything:** One query over 1 billion chunks at 4,000 pairs a second would take 250,000 s on one GPU, or about 2.9 days.
-7. **Clicks:** Estimate how often each position is seen from small random swaps, weight clicks by the inverse, and check the result against expert grades.
-8. **Wrong answer:** Place the correct chunks in the prompt. The change in the answer shows which half failed.
-9. **Encoder replacement:** Build a second index, write to both, shift traffic slowly and keep the old pair for rollback.
-10. **Long context:** It can replace retrieval for a small, stable corpus. It does not replace search over a large or access-controlled one.
+*Reported questions:*
+
+- **How do you train the embedding model?** I take a pretrained encoder and fine-tune it as two towers with a contrastive loss. The data goes from large noisy pairs to real queries and then to expert pairs.
+- **Which loss?** I use InfoNCE, which is a softmax that must pick the true chunk among the negatives. Triplet loss is the older alternative with one negative at a time.
+- **Which positives and negatives, and how many?** Positives are relevant chunks from logs, labels or generated questions. Each query has one positive, one mined hard negative and thousands of in-batch negatives.
+- **What changes in the formula?** The numerator stays the same. A doubled batch adds many mostly easy terms to the denominator for free. A mined negative adds one large term and costs one more encoding.
+- **Retrieval flow, hybrid search and ranking?** One billion chunks become at most 400 candidates from keyword and vector search. Rank fusion merges them, boosted trees keep 50, and a cross-encoder orders those.
+
+*This bank's questions:*
+
+1. **Temperature:** A lower value puts more of the gradient on the closest negatives. When it is too low, easy examples stop teaching and false negatives do more harm. When it is too high, near copies stay mixed.
+2. **No labels:** Encode each sentence twice with different dropout masks, or let a language model write a question for each chunk.
+3. **Triplet loss:** It sees one negative at a time, and it gives no gradient once the margin holds. InfoNCE uses the whole batch.
+4. **Hard negatives:** They come from BM25 and from the current encoder's own mistakes. Unlabeled relevant chunks give wrong gradients, so a cross-encoder filters them.
+5. **Batch size:** A larger batch holds more difficult negatives. Gathering vectors across GPUs and gradient caching both enlarge it.
+6. **Weak model or weak index:** Compare with exact search over the same vectors.
+7. **Why keep keywords:** Exact names and new terms need them. RRF merges the lists by rank, and the cheap ranker then learns the weights.
+8. **Why not cross-encode everything:** One query over 1 billion chunks at 4,000 pairs a second would take 250,000 s on one GPU, or about 2.9 days.
+9. **Clicks:** Estimate how often each position is seen from small random swaps, weight clicks by the inverse, and check the result against expert grades.
+10. **Wrong answer:** Place the correct chunks in the prompt. The change in the answer shows which half failed.
+11. **Encoder replacement:** Build a second index, write to both, shift traffic slowly and keep the old pair for rollback.
+12. **Long context:** It can replace retrieval for a small, stable corpus. It does not replace search over a large or access-controlled one.
 
 **What a strong answer shows at each level:**
 

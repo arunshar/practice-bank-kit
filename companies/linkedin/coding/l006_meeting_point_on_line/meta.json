@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Meeting point on a line with the smallest total distance",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 4,
-  "one_line": "Return the lower median, proved optimal by pairing the smallest with the largest positions, in expected O(n) time with quickselect or O(n log n) with sorting."
+  "one_line": "Return the lower median, proved optimal by a small shift that compares the people on each side, in expected O(n) time with three-way quickselect or O(n log n) with sorting."
 }

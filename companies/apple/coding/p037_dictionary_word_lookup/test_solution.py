@@ -3,8 +3,15 @@
 import copy
 import random
 import unittest
+from itertools import product
 
-from solution import ANY_CHARACTER, WordDictionary, find_words_in_grid, word_in_grid
+from solution import (
+    ANY_CHARACTER,
+    PrefixTree,
+    WordDictionary,
+    find_words_in_grid,
+    word_in_grid,
+)
 
 WORDS = ["car", "card", "care", "cat", "dog", "do"]
 GRID = ["cats", "xroe", "dogm"]
@@ -35,6 +42,102 @@ def brute_match(word, pattern):
     return len(word) == len(pattern) and all(
         p in (ANY_CHARACTER, w) for w, p in zip(word, pattern)
     )
+
+
+class PrefixTreeTests(unittest.TestCase):
+    def test_source_example(self):
+        # The source gives one flat list of names and arguments, and these results.
+        calls = ["insert", "dog", "search", "dog", "search", "do", "startsWith", "do",
+                 "insert", "do", "search", "do"]
+        tree = PrefixTree()
+        results = [getattr(tree, name)(text) for name, text in zip(calls[::2], calls[1::2])]
+        self.assertEqual(results, [None, True, False, True, None, True])
+        for result in (results[1], results[2], results[3], results[5]):
+            self.assertIsInstance(result, bool)
+
+    def test_new_tree_is_empty(self):
+        tree = PrefixTree()
+        for text in ("", "a", "dog"):
+            with self.subTest(text=text):
+                self.assertIs(tree.search(text), False)
+                self.assertIs(tree.startsWith(text), False)
+
+    def test_word_is_its_own_prefix_and_longer_text_is_not(self):
+        tree = PrefixTree()
+        tree.insert("dog")
+        for text, whole, begins in [("dog", True, True), ("dogs", False, False),
+                                    ("d", False, True), ("og", False, False),
+                                    ("g", False, False), ("", False, True)]:
+            with self.subTest(text=text):
+                self.assertIs(tree.search(text), whole)
+                self.assertIs(tree.startsWith(text), begins)
+
+    def test_second_insert_changes_nothing(self):
+        tree = PrefixTree()
+        self.assertIsNone(tree.insert("do"))
+        self.assertIsNone(tree.insert("dog"))
+        self.assertIsNone(tree.insert("do"))
+        self.assertIs(tree.search("do"), True)
+        self.assertIs(tree.search("dog"), True)
+        self.assertIs(tree.search("d"), False)
+
+    def test_trees_are_independent(self):
+        first, second = PrefixTree(), PrefixTree()
+        first.insert("dog")
+        self.assertIs(second.search("dog"), False)
+        self.assertIs(second.startsWith("d"), False)
+
+    def test_source_length_limit_and_beyond(self):
+        for length in (1, 1000, 10_000):
+            with self.subTest(length=length):
+                word = "ab" * (length // 2) or "a"
+                tree = PrefixTree()
+                tree.insert(word)
+                self.assertIs(tree.search(word), True)
+                self.assertIs(tree.startsWith(word), True)
+                self.assertIs(tree.search(word[:-1]), False)
+                self.assertIs(tree.startsWith(word[:-1]), True)
+                self.assertIs(tree.startsWith(word + "a"), False)
+
+    def test_every_insert_order_gives_the_same_answers(self):
+        texts = ["".join(t) for n in range(4) for t in product("ab", repeat=n)]
+        for words in product(["a", "b", "ab", "ba", "aba", "abb"], repeat=3):
+            tree = PrefixTree()
+            for word in words:
+                tree.insert(word)
+            with self.subTest(words=words):
+                self.assertEqual([tree.search(t) for t in texts], [t in words for t in texts])
+                self.assertEqual([tree.startsWith(t) for t in texts],
+                                 [any(w.startswith(t) for w in words) for t in texts])
+
+    def test_other_characters_are_accepted(self):
+        tree = PrefixTree()
+        tree.insert("Naïve 1")
+        self.assertIs(tree.search("Naïve 1"), True)
+        self.assertIs(tree.search("naïve 1"), False)
+        self.assertIs(tree.startsWith("Naï"), True)
+
+    def test_bad_input(self):
+        tree = PrefixTree()
+        for bad in ("", None, 3, ["a"], b"a"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                tree.insert(bad)
+        self.assertIs(tree.startsWith(""), False)
+        for method in (tree.search, tree.startsWith):
+            with self.subTest(method=method.__name__), self.assertRaises(ValueError):
+                method(None)
+
+    def test_random_against_a_plain_set(self):
+        rng = random.Random(208)
+        for _ in range(80):
+            tree, model = PrefixTree(), set()
+            for _ in range(60):
+                text = "".join(rng.choice("abc") for _ in range(rng.randint(0, 5)))
+                if text and rng.random() < 0.3:
+                    tree.insert(text)
+                    model.add(text)
+                self.assertIs(tree.search(text), text in model)
+                self.assertIs(tree.startsWith(text), any(w.startswith(text) for w in model))
 
 
 class DictionaryExamples(unittest.TestCase):
@@ -284,6 +387,22 @@ class GridTests(unittest.TestCase):
         self.assertLess(len(found), len(words))
         for word in rng.sample(words, 60):
             self.assertIs(word in found, brute_word(grid, word, False))
+
+    def test_letter_counts_at_the_limit(self):
+        # Four equal letters fit in four equal cells, and five do not.
+        self.assertEqual(find_words_in_grid(["aa", "aa"], ["aaaaa", "aaaa"]), ["aaaa"])
+        # The counts allow the first word, but its letters are in the wrong places.
+        self.assertEqual(find_words_in_grid(["aab"], ["aba", "aab", "abb"]), ["aab"])
+
+    def test_every_small_grid_with_every_short_word(self):
+        words = ["".join(t) for n in range(1, 5) for t in product("ab", repeat=n)]
+        for cells in product("ab", repeat=6):
+            text = "".join(cells)
+            for grid in ([text[:3], text[3:]], [text[:2], text[2:4], text[4:]]):
+                for diagonal in (False, True):
+                    expected = [w for w in words if brute_word(grid, w, diagonal)]
+                    with self.subTest(grid=grid, diagonal=diagonal):
+                        self.assertEqual(find_words_in_grid(grid, words, diagonal), expected)
 
     def test_random_against_brute_force(self):
         rng = random.Random(212)

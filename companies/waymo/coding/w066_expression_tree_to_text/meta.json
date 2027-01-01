@@ -1,0 +1,11 @@
+{
+  "id": "w066",
+  "slug": "expression_tree_to_text",
+  "kind": "coding",
+  "title": "Write an arithmetic expression tree as text with the fewest parentheses",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk the tree once with an explicit stack and wrap a child only when it binds more loosely than its parent, or equally on the right of - or /: O(N + L) time and space for N nodes and total name length L."
+}

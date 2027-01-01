@@ -69,7 +69,7 @@ Any shortest string that rescues every start is accepted. The shortest length is
 
 3. How large can the search space get, and how do you keep the search fast enough in Python?
 
-4. The maze grows to 200 non-wall cells, so $2^{200}$ belief states is far too many. What do you do?
+4. The maze grows to 200 non-wall cells, and an exact shortest answer can be too expensive to compute. What do you do?
 
 5. Can you decide whether an answer exists without the exponential search?
 
@@ -83,10 +83,10 @@ Any shortest string that rescues every start is accepted. The shortest length is
 
 **Passing through the exit:** A walker who reaches `E` stops there, so it never matters what the later commands would do from `E`.
 
-**Several shortest answers:** Any one of them is correct. The reference code returns the first one BFS finds, trying moves in the order U, D, L, R.
+**Several shortest answers:** Any one of them is correct. The reference code returns the first shortest string it finds, and it tries moves in the order U, D, L, R.
 
 **The `-1` case:** The constraints say a path exists, but the code still returns `-1` when some `.` cell is cut off from `E`, because that is the only way the answer can fail to exist.
 
 **Example size:** Example 1 has 26 non-wall cells, which is above the stated limit of 20. The code handles it in milliseconds, so the record keeps it as a valid example.
 
-**Cut-off report:** The report text ends after the idea of shrinking the belief set until it is empty. The rest of this entry fills in the standard belief-state BFS, which matches that idea.
+**Cut-off report:** The report text ends before the discussion does. The rest of this entry fills in the missing part.

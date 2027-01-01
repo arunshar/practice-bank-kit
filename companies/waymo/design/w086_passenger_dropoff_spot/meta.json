@@ -1,0 +1,11 @@
+{
+  "id": "w086",
+  "slug": "passenger_dropoff_spot",
+  "kind": "design",
+  "title": "Choose where the car stops to drop off a passenger",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The system samples poses every 0.5 m, removes illegal and unsafe ones with hard filters, and orders the rest with calibrated tree models combined into a cost in seconds; about 600 poses fall to 60, and a 2 s replan can use only poses at least 18.3 m ahead."
+}

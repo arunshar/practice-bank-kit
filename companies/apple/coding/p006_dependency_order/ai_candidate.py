@@ -186,3 +186,23 @@ def smallest_labels_earliest(n: int, edges: Sequence[Edge]) -> list[int]:
             if outdegree[u] == 0:
                 heapq.heappush(ready, -u)
     return backwards[::-1] if len(backwards) == n else []
+
+
+def can_finish(num_courses: int, prerequisites: Sequence[Edge]) -> bool:
+    """Return True if all the courses 0..num_courses-1 can be finished.
+
+    A pair (a, b) means that course b must be finished before course a. Raise
+    ValueError if num_courses or a pair is invalid.
+    """
+    _build(num_courses, prerequisites)
+    unlocks, waiting_for = _build(num_courses, [(b, a) for a, b in prerequisites])
+    ready = [course for course in range(num_courses) if waiting_for[course] == 0]
+    finished = 0
+    while ready:
+        course = ready.pop()
+        finished += 1
+        for later in unlocks[course]:
+            waiting_for[later] -= 1
+            if waiting_for[later] == 0:
+                ready.append(later)
+    return finished == num_courses

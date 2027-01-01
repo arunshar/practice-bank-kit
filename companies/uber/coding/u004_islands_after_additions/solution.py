@@ -6,7 +6,7 @@ from collections.abc import Iterable, Sequence
 
 LAND = "1"
 WATER = "0"
-EMPTY, HEALTHY, INFECTED = 0, 1, 2
+EMPTY, FRESH, ROTTEN = 0, 1, 2
 
 _STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -181,36 +181,36 @@ def num_islands(grid: Sequence[Sequence[str]]) -> int:
     return island_map.count()
 
 
-def rounds_to_infect(grid: Sequence[Sequence[int]]) -> int:
-    """Return how many rounds pass until no healthy cell is left, or -1 if some stay.
+def minutes_until_all_rotten(grid: Sequence[Sequence[int]]) -> int:
+    """Return how many minutes pass until no orange is fresh, or -1 if some stay fresh.
 
-    In each round, every INFECTED cell infects the HEALTHY cells directly above, below,
-    left and right of it. EMPTY cells never change. The grid is not modified. The
-    answer is 0 when no cell is HEALTHY at the start. Raise ValueError for rows of
-    different lengths or for a value that is not EMPTY, HEALTHY or INFECTED.
+    In each minute, every FRESH cell that has a ROTTEN cell directly above, below, left
+    or right of it becomes ROTTEN. EMPTY cells never change. The grid is not modified.
+    The answer is 0 when no cell is FRESH at the start. Raise ValueError for rows of
+    different lengths or for a value that is not the integer EMPTY, FRESH or ROTTEN.
     """
-    healthy: set[tuple[int, int]] = set()
+    fresh: set[tuple[int, int]] = set()
     frontier: list[tuple[int, int]] = []
     for r, row in enumerate(grid):
         if len(row) != len(grid[0]):
             raise ValueError("all rows must have the same length")
         for c, cell in enumerate(row):
-            if not _is_int(cell) or cell not in (EMPTY, HEALTHY, INFECTED):
+            if not _is_int(cell) or cell not in (EMPTY, FRESH, ROTTEN):
                 raise ValueError(f"unknown cell {cell!r}")
-            if cell == HEALTHY:
-                healthy.add((r, c))
-            elif cell == INFECTED:
+            if cell == FRESH:
+                fresh.add((r, c))
+            elif cell == ROTTEN:
                 frontier.append((r, c))
-    rounds = 0
-    while healthy and frontier:
-        # One pass of this loop is one breadth-first layer, which is one round.
+    minutes = 0
+    while fresh and frontier:
+        # One pass of this loop is one breadth-first layer, which is one minute.
         reached = []
         for r, c in frontier:
             for dr, dc in _STEPS:
                 cell = (r + dr, c + dc)
-                if cell in healthy:
-                    healthy.remove(cell)
+                if cell in fresh:
+                    fresh.remove(cell)
                     reached.append(cell)
         frontier = reached
-        rounds += 1  # a round that infects nobody leaves healthy cells, so the result is -1
-    return -1 if healthy else rounds
+        minutes += 1  # a minute that changes nothing leaves fresh cells, so the result is -1
+    return -1 if fresh else minutes

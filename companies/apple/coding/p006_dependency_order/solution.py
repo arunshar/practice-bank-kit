@@ -77,6 +77,28 @@ def topological_order_json(text: str) -> str:
     return json.dumps(topological_order(data["n"], data["edges"]), separators=(",", ":"))
 
 
+def can_finish(num_courses: int, prerequisites: Sequence[Edge]) -> bool:
+    """Return True if all the courses 0..num_courses-1 can be finished.
+
+    A pair (a, b) means that course b must be finished before course a, which
+    is the opposite of an edge in topological_order. Return False if some
+    course can never be taken, and True if there are no courses. Raise
+    ValueError if num_courses or a pair is invalid.
+    """
+    _build(num_courses, prerequisites)  # validate before the pairs are reversed
+    unlocks, waiting_for = _build(num_courses, [(b, a) for a, b in prerequisites])
+    ready = [course for course in range(num_courses) if waiting_for[course] == 0]
+    finished = 0
+    while ready:
+        course = ready.pop()  # any ready course will do, so no heap is needed
+        finished += 1
+        for later in unlocks[course]:
+            waiting_for[later] -= 1
+            if waiting_for[later] == 0:
+                ready.append(later)
+    return finished == num_courses
+
+
 def any_topological_order(n: int, edges: Sequence[Edge]) -> list[int]:
     """Return any valid ordering of 0..n-1, or [] if there is a directed cycle.
 

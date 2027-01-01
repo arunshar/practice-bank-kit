@@ -1,8 +1,16 @@
 # o020: Version dependency resolver
 
-**Metadata:** kind coding, topic graph traversal, topological order and union-find, roles SWE and RE, level untagged, round untagged (75 minutes), difficulty medium, frequency label medium, reported month not shown, mentions 5 linked discussions, source a reported OpenAI interview (month not shown).
+**Metadata:** kind coding, topic graph traversal, topological order and union-find, roles SWE and RE, level untagged, round phone screen (75 minutes), difficulty medium, frequency label medium, reported month May 2026, mentions 5 linked discussions, source a reported OpenAI interview (May 2026).
 
-**Note on the source:** Only a two-sentence summary was available. It says that packages carry version requirements, such as version 1 of A needing B at 2.0 or later. It names parsing and queries, and it guesses that a SAT-like resolver follows. It also says that there are four sub-parts and a large amount of code. It does not list the four parts. The split into parts, the interface, every example, every variant and every follow-up below were written for this bank.
+**Note on the source:** The source says that the full rules of this question are not known. It states that packages carry version requirements, such as version 1 of A needing B at 2.0 or later. It names parsing, queries and a resolver, and it says that there are four parts. The split into parts, the interface, every example, every variant and every follow-up below were written for this bank.
+
+**What the source says about the round:**
+
+- The amount of code is very large, and even 75 minutes are short. Candidates advise you to keep writing code and not to optimize.
+- The question appears beside the transformer bug hunt (o005) and the NumPy puzzle (o007).
+- One candidate described Part 4 as three binary classifiers that are written one by one. The source gives no more detail, so this entry does not guess at them.
+- A small resolver is enough, and nobody expects the strength of a real SAT solver.
+- Another rotation uses the same slot for a different question, which has no dependencies at all. It is o079 in this bank, so prepare both.
 
 ## Problem
 
@@ -92,7 +100,7 @@ The source reports no follow-ups. These were written for this bank.
 
 ## Assumptions
 
-- **Four parts:** The source does not list them. This entry uses parsing, queries, resolving and install order.
+- **Four parts:** The source does not list them, apart from the remark about Part 4 above. This entry uses parsing, queries, resolving and install order.
 - **Version text:** A version is one or more groups of ASCII digits joined by dots, with an optional lowercase `v` in front. Leading zeros in a group are accepted, so `1.01` equals `1.1`.
 - **Equal versions:** Trailing zeros do not matter, so `2`, `2.0` and `v2` are the same version. Publishing the same version twice raises `ValueError`.
 - **Boundaries:** `>=` and `<=` include the named version, and `>` and `<` exclude it.

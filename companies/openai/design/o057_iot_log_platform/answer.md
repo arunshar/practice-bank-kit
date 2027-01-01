@@ -207,7 +207,7 @@ Automatic scaling helps with a long storm. It is too slow for the first minute, 
 - The hourly job reads a fixed slice of the late table and uses the slice id as `run_id`. Running it twice writes the same rows.
 - The report API adds the base count and the corrections. A nightly job folds them together.
 
-**How a reader knows that a number may change:** Every bucket carries a completeness value. It is the share of expected devices whose `covered_through` is past the end of the bucket. A single fleet-wide watermark would fail here, because one device in a drawer could hold it back forever. The dashboard marks a bucket as provisional until completeness reaches a target such as 99%.
+**How a reader knows that a number may change:** Every bucket carries a completeness value. It is the share of expected devices whose `covered_through` is past the end of the bucket. The processor accepts a new `covered_through` only after it has processed every earlier log from that device or seen it declared dropped. A live batch that overtakes the backlog lane therefore cannot raise completeness early. A single fleet-wide watermark would fail here, because one device in a drawer could hold it back forever. The dashboard marks a bucket as provisional until completeness reaches a target such as 99%.
 
 **Bias to mention:** Offline devices are not a random sample. A failing device may be offline because it is failing, so an early success rate can look too good. Completeness makes this visible.
 

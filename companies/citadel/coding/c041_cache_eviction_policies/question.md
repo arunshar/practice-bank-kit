@@ -84,7 +84,7 @@ The source states no limits. This bank uses the following ones.
 
 The source shows no variants. This one is an addition.
 
-1. **Score per key:** Calling a function on every stored entry is slow when the cache is large. Write `ScoredCache(capacity, score)`, where `score(entry)` returns a number for one entry. The key with the lowest score leaves, and a tie goes to the key whose latest use is oldest. The score depends only on the entry, so it changes only when that key is used. With `score(entry) = entry.value`, the calls of example 4 give the same stored keys (example 5).
+1. **Score per key:** Calling a function on every stored entry is slow when the cache is large. Write `ScoredCache(capacity, score)`, where `score(entry)` returns a number for one entry. The key with the lowest score leaves, and a tie goes to the key whose latest use is oldest. The score depends only on the entry, so it changes only when that key is used. With `score(entry) = entry.value`, the calls of example 4 give the same stored keys.
 
 ## Follow-ups
 

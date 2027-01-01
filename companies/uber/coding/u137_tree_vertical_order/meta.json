@@ -1,0 +1,11 @@
+{
+  "id": "u137",
+  "slug": "tree_vertical_order",
+  "kind": "coding",
+  "title": "Binary tree nodes listed column by column",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Collect one (column, row, value) triple per node with an iterative walk, sort and group by column, in O(n log n) time and O(n) space; with left-to-right ties, a breadth-first walk that appends to each column needs no sort and takes O(n) expected time."
+}

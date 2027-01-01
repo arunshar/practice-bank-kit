@@ -36,7 +36,7 @@
 | Embeddings | 2.1B x 512 dimensions x 1 byte | 1.1 TB per day, 32 TB for 30 days |
 | Decision log | 2.1B x 1 KB | 2.1 TB per day |
 
-The 7 streaming checks are one after 20 tokens and six more, about 50 tokens apart. The final check reads the 1,000 input tokens and 300 output tokens together, which needs 6 windows.
+The 7 streaming checks are one after 20 tokens and six more, about 50 tokens apart. Each streaming check reads one window that holds only the latest part of the prompt and of the answer. The final check reads all 1,000 input tokens and 300 output tokens together, which needs 6 windows.
 
 **GPU plan:** The rates per GPU are planning guesses, so I would measure them first. Real-time pools run at 50% use to protect latency, and the others run at 70%. Video work can wait, so I size it for the daily average.
 

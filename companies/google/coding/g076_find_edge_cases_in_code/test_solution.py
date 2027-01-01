@@ -40,7 +40,7 @@ def brute_range_sum(nums, left, right):
 
 
 class TestQuestionExamples(unittest.TestCase):
-    """Every row of the examples table in question.md."""
+    """Every row of the failing inputs table in solution.md."""
 
     def test_boundary_r_equals_prefix(self):
         self.assertEqual(buggy_pick([1, 3], 1), 0)

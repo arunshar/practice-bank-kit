@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Small in-memory SQL database",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Check the filter once into a three-valued row test, then scan: O(n*p + m*k) per select. An optional hash index cuts the scan to the matching bucket for equality filters."
+  "one_line": "Check a predicate tree (Eq, Gt, And, Or) once, then scan dictionary rows with three-valued logic: O(n*p + m*k) per select. Hash and ordered indexes cut the scan, and copy-on-write tables give snapshot transactions."
 }

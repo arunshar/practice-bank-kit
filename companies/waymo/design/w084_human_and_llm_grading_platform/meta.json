@@ -1,0 +1,11 @@
+{
+  "id": "w084",
+  "slug": "human_and_llm_grading_platform",
+  "kind": "design",
+  "title": "Evaluation platform that combines human raters and LLM judges",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Run cheap judge calls on every item, route doubtful items to one person and critical items to three, calibrate per rubric every week on reference items plus a random blind check of the easy items, and keep all raw ratings so that results can be rebuilt."
+}

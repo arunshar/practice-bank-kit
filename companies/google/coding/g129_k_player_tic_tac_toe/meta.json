@@ -1,0 +1,11 @@
+{
+  "id": "g129",
+  "slug": "k_player_tic_tac_toe",
+  "kind": "coding",
+  "title": "Tic-tac-toe for K players where three marks in a row win",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Only the newest mark can win, so count both ways along four directions through it. This is O(1) expected time per move for three in a row and O(t) for a winning length t, with O(moves) space in a dictionary of played cells."
+}

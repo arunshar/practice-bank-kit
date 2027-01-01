@@ -313,7 +313,7 @@ More messages from the same recruiter add little, so the test needs more recruit
 | Prompting or fine-tuning | Prompting first | Facts change daily and there are few labels at launch | Clean edits accumulate and cost dominates |
 | Draft on click or in advance | On click, with cached fact cards and style profiles | It avoids unused drafts and stale privacy decisions | A shortlist shows a high chance of use |
 | Stream tokens or checked sentences | Checked sentences | The recruiter never sees an unsupported claim | The checks become too slow |
-| Large or small model | Large at launch, then test a tuned small one | Quality comes first, and the estimate shows a 5x cost gap | The small model matches it on the golden set |
+| Large or small model | Large at launch, then test a tuned small one | Quality comes first, but a large model that costs five times as much would need about 390 GPUs instead of 78 | The small model matches it on the golden set |
 | More personal detail or restraint | Two or three professional facts | Too much detail can feel like surveillance | Candidate surveys show otherwise |
 
 **A second architecture to compare:** One end-to-end tuned model could take the raw inputs and write the message in one step. It has fewer parts and a shorter prompt. It gives no evidence per sentence, needs many clean labels, and must be retrained when policy changes. I prefer the pipeline because the no-invention rule needs a checkable link from each claim to its source.

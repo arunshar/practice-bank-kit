@@ -139,6 +139,17 @@ class StagedLimitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             largest_subset_size_v2(strs + ["0"], 10, 12)
 
+    def test_v2_limit_from_a_deep_caller(self):
+        # The longest allowed list must fit when the caller is 100 calls deep.
+        strs = ["01"] * MAX_V2_STRINGS
+
+        def call_from_depth(depth):
+            if depth == 0:
+                return largest_subset_size_v2(strs, 100, 100)
+            return call_from_depth(depth - 1)
+
+        self.assertEqual(call_from_depth(100), 100)
+
 
 class SelectionTests(unittest.TestCase):
     def check_selection(self, strs, m, n, expected_size):

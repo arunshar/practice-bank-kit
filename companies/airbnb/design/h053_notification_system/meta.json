@@ -3,9 +3,9 @@
   "slug": "notification_system",
   "kind": "design",
   "title": "Design a notification system for events and batches",
-  "topic": "system design",
-  "difficulty": "unknown",
+  "topic": "ML system design",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Two front halves (outbox-driven events and snapshot-and-chunk campaigns) feed shared channel workers with separate queues and quota shares, at-least-once with keyed deduplication; 17.4k/s event peak plus 13.9k/s paced bulk."
+  "one_line": "Two front halves (outbox-driven events and a scheduled snapshot-and-chunk batch path) feed shared channel workers with separate queues, a token bucket per provider account and keyed deduplication; 5.2k/s event peak plus 2.8k/s for a 10M-row batch paced over an hour."
 }

@@ -60,7 +60,7 @@ The source gives these limits:
 
 ## Follow-ups
 
-1. Explain the property of the tournament tree that lets you skip most of the nodes. Why must the second smallest value be among the values that met the overall minimum directly? (source)
+1. Explain the property of the tournament tree that lets you skip most of the nodes. Why is your method certain to find the second smallest value? (source, reworded so that it does not name the method)
 2. Does your argument still hold when values repeat? (mine)
 3. Can the second distinct value also be found in $O(\log L)$ time? (mine)
 4. What changes when the leaves are at different depths? (mine)

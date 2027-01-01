@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Regression from scratch",
   "topic": "ML coding from scratch",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Center the data and solve the d by d normal equations in O(nd^2 + d^3), or run gradient descent in O(nd) per step with one loop that serves both linear and logistic regression."
+  "one_line": "LinearRegressionGD and LogisticRegressionGD share one NumPy gradient loop (full or mini-batch, optional L2 and loss-change stop) in O(nd) per epoch, and the normal equations give the direct linear fit in O(nd^2 + d^3)."
 }

@@ -1,0 +1,11 @@
+{
+  "id": "p127",
+  "slug": "kth_largest_value",
+  "kind": "coding",
+  "title": "Kth largest value in an unsorted array",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Quickselect with a random pivot and a three-way partition: O(n) expected and O(n^2) worst time, with O(n) space for the copy or O(1) in place."
+}

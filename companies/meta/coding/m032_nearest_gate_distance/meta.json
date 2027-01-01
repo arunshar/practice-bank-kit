@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "One breadth-first search that starts from all gates at once, with O(mn) time and O(mn) worst-case queue memory."
+  "one_line": "One breadth-first search that starts from all gates at once, with O(mn) time and O(mn) worst-case queue memory; the same search solves nearest zero and rotting oranges."
 }

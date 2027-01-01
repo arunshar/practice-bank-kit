@@ -1,0 +1,11 @@
+{
+  "id": "g144",
+  "slug": "gold_chain_equal_halves",
+  "kind": "coding",
+  "title": "Remove one link from a gold chain, then cut the rest into two pieces of equal weight",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For each removed link r, let T = (S - a[r]) / 2 and look up T for a cut before or at the gap, or T + a[r] for a cut after it, in a hash map of prefix sums. This takes O(n) expected time and O(n) space for both the yes/no answer and all pairs."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "u143",
+  "slug": "restaurant_recommendation_feed",
+  "kind": "design",
+  "title": "Restaurant recommendation and feed ranking for a delivery app",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "H3 cell lookup cuts 1M restaurants to about 3,000 in reach, five sources pick about 300, and boosted trees score orders and cancellations into a value formula within 100 ms p99; 100K requests per second means 30M scores per second, or about 375 cores at 40% use."
+}

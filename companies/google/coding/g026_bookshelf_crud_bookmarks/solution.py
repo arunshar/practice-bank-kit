@@ -119,7 +119,10 @@ class Bookshelf:
         author: Optional[str] = None,
         pages: Optional[int] = None,
     ) -> Book:
-        """Change any subset of fields. Shrinking clamps bookmarks. O(1 + m)."""
+        """Change any subset of fields. Shrinking clamps bookmarks.
+
+        The cost is O(1), or O(m log m) when the book shrinks.
+        """
         rec = self._get(book_id)
         new_title = rec.title if title is None else title
         new_author = rec.author if author is None else author

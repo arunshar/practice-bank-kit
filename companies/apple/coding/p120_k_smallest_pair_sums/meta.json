@@ -1,0 +1,11 @@
+{
+  "id": "p120",
+  "slug": "k_smallest_pair_sums",
+  "kind": "coding",
+  "title": "K pairs with the smallest sums from two sorted arrays",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Merge the sorted rows of the sum table with a min-heap and open the next row only after the current row's first entry leaves: O(k log min(k, m)) time and O(min(k, m)) extra space, where m is the length of nums1."
+}

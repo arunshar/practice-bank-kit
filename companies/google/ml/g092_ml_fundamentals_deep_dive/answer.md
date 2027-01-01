@@ -46,7 +46,7 @@ $$
 
 The boundary is the set where $\hat{y} = 0.5$, which is the hyperplane $w^\top x + b = 0$.
 
-**Optimization:** The loss is convex, so gradient descent, Newton's method or IRLS (iteratively reweighted least squares) reach the global minimum. The Hessian is $X^\top S X$ with $S = \mathrm{diag}(\hat{y}_i(1-\hat{y}_i))$.
+**Optimization:** The loss is convex, so gradient descent, Newton's method or IRLS (iteratively reweighted least squares) reach the global minimum. The Hessian is $\frac{1}{N} X^\top S X$ with $S = \mathrm{diag}(\hat{y}_i(1-\hat{y}_i))$.
 
 **Intuition:** The model is a linear score passed through a squashing function, so the log-odds are linear in $x$. Each weight is the change in log-odds per unit change in its feature.
 
@@ -93,7 +93,7 @@ $$
 \frac{\partial L}{\partial z_i} = -\sum_k \frac{y_k}{\hat{y}_k}\,\hat{y}_k(\delta_{ki} - \hat{y}_i) = -y_i + \hat{y}_i \sum_k y_k = \hat{y}_i - y_i
 $$
 
-**Why it beats MSE:** With a sigmoid output and MSE, the gradient is $(\hat{y} - y)\,\sigma'(z)$. When the model is confidently wrong, $\sigma'(z)$ is near 0, so learning nearly stops. Cross-entropy cancels that factor and gives $\hat{y} - y$. Cross-entropy is also convex in the logits for logistic regression, while MSE through a sigmoid is not. It matches the Bernoulli or categorical likelihood, so it yields calibrated probabilities.
+**Why it beats MSE:** With a sigmoid output and MSE, the gradient is $(\hat{y} - y)\,\sigma'(z)$. When the model is confidently wrong, $\sigma'(z)$ is near 0, so learning nearly stops. Cross-entropy cancels that factor and gives $\hat{y} - y$. Cross-entropy is also convex in the logits for logistic regression, while MSE through a sigmoid is not. It matches the Bernoulli or categorical likelihood and is a proper scoring rule, so its expected value is lowest at the true probabilities. Large networks can still be overconfident in practice, so check calibration on held-out data.
 
 **Intuition:** Cross-entropy charges a very large price for putting low probability on the right answer, and MSE caps that price at 1.
 
@@ -341,7 +341,7 @@ Here $\mu$ is the logging policy. IPS is unbiased if $\mu$ gives every action po
 
 **One breath:** CNNs build in locality and translation equivariance, so they learn well from less data, while ViTs have weaker built-in assumptions and need large data or strong augmentation but scale better and capture global context from the first layer.
 
-**When each wins:** CNNs win on small or medium datasets, on edge devices and on dense tasks that need high resolution with modest compute. ViTs win with large-scale pretraining, multimodal setups and transfer. Hybrids such as ConvNeXt or Swin narrow the gap.
+**When each wins:** CNNs win on small or medium datasets, on edge devices and on dense tasks that need high resolution with modest compute. ViTs win with large-scale pretraining, multimodal setups and transfer. The two families have borrowed from each other. ConvNeXt is a CNN with Transformer-style design choices, and Swin is a Transformer with local attention windows.
 
 **Follow-up:** "What does patch size trade off?" **Answer:** Smaller patches give more tokens and finer detail, but attention cost grows with the square of the token count.
 
@@ -357,7 +357,7 @@ Here $\mu$ is the logging policy. IPS is unbiased if $\mu$ gives every action po
 
 **One breath:** Quantization stores weights and activations in fewer bits (INT8, INT4, FP8) to save memory and bandwidth, and pruning removes weights or whole structures to cut compute.
 
-**Details:** Post-training quantization is cheap and calibrates scales on a small dataset. Quantization-aware training simulates rounding during training and recovers more accuracy. For LLMs, GPTQ and AWQ quantize weights to 4 bits while protecting the channels that matter most. Unstructured pruning gives high sparsity but needs sparse kernels to run faster. Structured pruning (channels, heads, layers) speeds up standard hardware directly.
+**Details:** Post-training quantization is cheap and calibrates scales on a small dataset. Quantization-aware training simulates rounding during training and recovers more accuracy. For LLMs, GPTQ and AWQ can quantize weights to 4 bits. GPTQ uses second-order information to compensate for rounding error, and AWQ protects the salient weight channels. Unstructured pruning gives high sparsity but needs sparse kernels to run faster. Structured pruning (channels, heads, layers) speeds up standard hardware directly.
 
 **Follow-up:** "Why are activations harder to quantize than weights in LLMs?" **Answer:** LLM activations contain outlier channels with very large values, and those outliers stretch the quantization range. SmoothQuant moves that scale into the weights to fix it.
 

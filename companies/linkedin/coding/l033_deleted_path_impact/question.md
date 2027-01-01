@@ -132,7 +132,7 @@ The source's only escalation is the three parts above. All of these follow-ups w
 - **Touching:** a path is at or below itself, so an exact match counts in every part.
 - **Whole names only:** paths are compared part by part, so `/data/log` is not above `/data/logs`. Case matters.
 - **Path form:** a path starts with `/`. One trailing slash is ignored, so `/a/` equals `/a`. The path `/` is the root and contains everything. An empty part, `.` or `..` raises `ValueError`.
-- **Unknown deleted path:** a deleted path that no service lists is legal and may affect nobody. `tree_view` does not show it.
+- **Unknown deleted path:** a deleted path that no service lists is legal and may affect nobody. Apart from the root, `tree_view` shows such a path only when a listed path lies below it.
 - **Empty input:** an empty manifest or an empty deleted list gives an empty answer. `tree_view` still returns the root line.
 - **Missing and unknown keys:** a missing `read_from` or `write_to` means an empty list. Any other key raises `ValueError`, because a misspelled key would hide a dependency.
 - **Bad shapes:** an empty service name, a value that is neither a string nor a list, and a repeated key in the JSON text all raise `ValueError`. So does JSON that is nested too deeply for the parser.

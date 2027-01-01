@@ -9,7 +9,7 @@
 | Question | Answer | Reason |
 |---|---|---|
 | Q1 | B | A higher threshold flags a subset of the same items, so TP cannot grow. The FPR cannot rise either. Precision and accuracy can move both ways, and precision has no value once nothing is flagged. |
-| Q2 | A | Precision is $80/200 = 0.40$, and recall is $80/100 = 0.80$. Option C puts accuracy in the place of precision. |
+| Q2 | A | Precision is $90/300 = 0.30$, and recall is $90/120 = 0.75$. Option C puts accuracy in the place of precision. |
 | Q3 | A and C | Option B describes bagging. Option D is false, because weak members can pull a strong one down. |
 | Q4 | A | LDA gives at most $\min(C-1, d) = \min(9, 50) = 9$ directions. |
 | Q5 | B | PCA ignores labels, so it would keep the useless feature. LDA looks for separation between class means. |

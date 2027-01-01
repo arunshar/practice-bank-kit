@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Neural network with two labels on tabular data",
   "topic": "ML coding from scratch",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "One shared ReLU layer feeds two logit outputs, and a single backward pass that adds both signals at the shared layer gives the full gradient in O(nP) time for n rows and P parameters, against O(nP^2) for finite differences."
+  "one_line": "Split first, fit all cleaning on the training rows, scale the numeric target, and train one shared ReLU layer with a squared-error head and a cross-entropy head whose signals add at the shared layer, so the full gradient costs O(nP) against O(nP^2) for finite differences."
 }

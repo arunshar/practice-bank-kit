@@ -22,7 +22,7 @@
 - **Equal non-unit weights:** If every copy weighs `k`, exactly $\lfloor W / k \rfloor$ copies fit, so call the base solution with that capacity.
 - **Many capacity queries:** Sort the positive types once, build prefix sums of copies and of value, and answer each query with one binary search. The build costs $O(n \log n)$, and each query costs $O(\log n)$. This beats rerunning quickselect once the number of queries exceeds about $\log n$.
 - **Exactly W copies:** Keep negative and zero values, since you may be forced to take them. Return `None` when fewer than `W` copies exist. Otherwise the answer is still the sum of the top `W` copies, and the same quickselect applies.
-- **General weights:** Greedy by value or by value per weight fails. For example, one copy of value 10 and weight 2 loses to two copies of value 6 and weight 1 when `W = 2`. Use the bounded knapsack DP with binary splitting in $O(W \cdot \sum_i \log c_i)$, or a monotone-queue DP in $O(n \cdot W)$.
+- **General weights:** Greedy by value fails, because one copy of value 10 and weight 2 loses to two copies of value 6 and weight 1 when `W = 2`. Greedy by value per weight also fails. With `W = 4`, it takes one copy of value 7 and weight 3, and then neither of two copies of value 4 and weight 2 fits, although those two copies together are worth 8. Use the bounded knapsack DP with binary splitting in $O(W \cdot \sum_i \log c_i)$, or a monotone-queue DP in $O(n \cdot W)$.
 
 **Follow-ups:**
 

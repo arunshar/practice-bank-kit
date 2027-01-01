@@ -246,7 +246,7 @@ Sequential log appends absorb a burst well. Up to three memtables give 3 GB of b
 
 Answers to the practice variants:
 
-- **Index does not fit, or 2 GB:** See deep dive 8. At 2 GB, filters and the block index take 1.8 GB. Drop the filter on the largest level and load block index pages on demand.
+- **Index does not fit, or 2 GB:** See deep dive 8. At 2 GB, filters and the block index take 1.8 GB. Drop the filter on the largest level and load block index pages on demand. The memtables must also shrink from 1 GB each to tens of megabytes each, because three full-size memtables would need 3 GB.
 - **Memory first:** Still write each put to the log before returning. Evicting a cold value then drops a cached copy, once its memtable has been flushed.
 - **Small values (100 bytes):** The data is about 100 GB, and the full index is more than half that size. I would use sorted segments with a sparse index and Bloom filters, and cache whole blocks.
 - **Strict durability:** Call `fsync` before returning, and batch callers for about 1 ms (group commit). At 5,000 puts per second this is at most 1,000 `fsync` calls a second.

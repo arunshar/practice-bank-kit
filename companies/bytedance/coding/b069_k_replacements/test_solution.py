@@ -1,8 +1,9 @@
 """Tests for b069. Every expected value comes from a literal or a brute force."""
 
 import random
+import tracemalloc
 import unittest
-from itertools import combinations, groupby
+from itertools import combinations, cycle, groupby, islice
 
 from solution import (
     RunStream,
@@ -64,6 +65,20 @@ def random_text(rng, longest, alphabet="ABCD"):
 
 
 class BaseTests(unittest.TestCase):
+    def test_source_examples(self):
+        self.assertEqual(longest_run_after_replacements("ABAB", 2), 4)
+        self.assertEqual(longest_run_after_replacements("AABABBA", 1), 4)
+
+    def test_source_checklist(self):
+        # No budget, identical letters, alternating letters, budget above the length.
+        cases = [("AABABBA", 0, 2), ("QQQQQ", 0, 5), ("QQQQQ", 2, 5),
+                 ("ABABAB", 0, 1), ("ABABAB", 1, 3), ("ABABAB", 2, 5), ("ABABAB", 3, 6),
+                 ("AABABBA", 7, 7), ("AABABBA", 8, 7), ("AABABBA", 1000, 7)]
+        for s, k, want in cases:
+            with self.subTest(s=s, k=k):
+                self.assertEqual(longest_run_after_replacements(s, k), want)
+                self.assertEqual(brute_window(s, k)[1], want)
+
     def test_examples(self):
         cases = [("BAABAC", 1, 4), ("BAABAC", 2, 5), ("AABBB", 0, 3),
                  ("PQRST", 2, 3), ("XY", 5, 2), ("", 3, 0)]
@@ -254,12 +269,19 @@ class StreamTests(unittest.TestCase):
         self.assertEqual(stream.push("A"), 2)
 
     def test_memory_does_not_grow_with_the_text(self):
-        stream = RunStream(3)
-        for char in "ABC" * 2000:
-            best = stream.push(char)
+        # Measure the memory that stays allocated after a short and a long prefix.
+        stream, best, sizes = RunStream(3), 0, []
+        tracemalloc.start()
+        try:
+            for end in (999, 30_000):  # multiples of 3, so the text stays ABCABC...
+                for char in islice(cycle("ABC"), end):
+                    best = stream.push(char)
+                sizes.append(tracemalloc.get_traced_memory()[0])
+        finally:
+            tracemalloc.stop()
         self.assertEqual(best, longest_run_after_replacements("ABC" * 2000, 3))
-        kept = sum(len(positions) for positions in stream._others.values())
-        self.assertLessEqual(kept, 3 * (3 + 1))
+        # Storing the 30,000 extra characters would need at least 30,000 bytes.
+        self.assertLess(sizes[1] - sizes[0], 15_000)
 
     def test_random_prefixes(self):
         rng = random.Random(6)
@@ -268,6 +290,34 @@ class StreamTests(unittest.TestCase):
             stream = RunStream(k)
             for end, char in enumerate(s, 1):
                 self.assertEqual(stream.push(char), brute_window(s[:end], k)[1], (s, k))
+
+
+class ReviewTests(unittest.TestCase):
+    def test_all_versions_agree_on_long_strings(self):
+        rng = random.Random(7)
+        for _ in range(60):
+            s = "".join(rng.choice("AAABBC") for _ in range(rng.randint(50, 300)))
+            k = rng.randint(0, 40)
+            want = longest_run_after_replacements(s, k)
+            with self.subTest(s=s, k=k):
+                self.assertEqual(longest_run_after_replacements(s[::-1], k), want)
+                self.assertEqual(max(longest_run_of_letter(s, c, k) for c in "ABC"), want)
+                self.assertEqual(longest_run_with_costs(s, [1] * len(s), k), want)
+                # A block of this length needs at most k changes, and one letter more needs more.
+                self.assertLessEqual(min_replacements(s, want), k)
+                if want < len(s):
+                    self.assertGreater(min_replacements(s, want + 1), k)
+
+    def test_the_final_window_is_not_a_valid_block(self):
+        # The best block is at the start. The last window has the same length but needs 6 changes,
+        # so an answer that is sliced from the final edges is wrong.
+        s = "AAAAABC" + "DEFGHIJ"
+        self.assertEqual(longest_run_after_replacements(s, 2), 7)
+        self.assertEqual(longest_run_window(s, 2), (0, 7, "A"))
+        self.assertEqual(min_replacements(s[-7:], 7), 6)
+        self.assertEqual(longest_run_after_deletions(s, 2), 5)
+        stream = RunStream(2)
+        self.assertEqual([stream.push(c) for c in s][-8:], [7] * 8)
 
 
 if __name__ == "__main__":

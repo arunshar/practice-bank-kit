@@ -50,7 +50,7 @@ Deadlines need no daily job. Every timed call first runs `_advance(today)`, whic
 | `renew` | $O(\log D)$ |
 | `overdue_loans` with $k$ results | $O(k \log k)$ |
 | `hold_position` | $O(W)$ while waiting, $O(1)$ when reserved |
-| `search` | One pass over all titles |
+| `search` | One pass over all titles, then $O(k \log k)$ to sort $k$ matches |
 
 The timed rows also pay for the deadlines that passed since the last call. Each heap entry is pushed once and popped once, so that work is $O(\log C + \log D)$ per entry when it is spread over the calls that created the entries. The space is linear in the titles, copies, members and holds, plus the heap entries whose deadline has not passed and the notices that nobody has read.
 
@@ -65,7 +65,7 @@ The timed rows also pay for the deadlines that passed since the last call. Each 
 
 **Follow-ups:**
 
-1. **A new requirement in the round:** I first say which class owns the change. A new fine rule or loan length is a new `LoanPolicy`. A lost copy is one new `CopyState`, new rows in the move table and one new catalog method. A priority line for teachers changes only the waiting structure inside `_Shelf`. If a change touches many classes, I say so and explain the trade.
+1. **A new requirement in the round:** I first say which class owns the change. A new fine rule or loan length is a new `LoanPolicy`. A lost copy is one new `CopyState`, new rows in the move table and one new catalog method. A priority line for teachers needs a stored role for each member and a different waiting structure inside `_Shelf`, and the catalog lines that use that structure change with it. If a change touches many classes, I say so and explain the trade.
 2. **System design:** The boundaries already match likely services. Title and search become a read-heavy catalog service with a search index. Copies, loans and holds stay together in one lending service, because one transaction must cover a return and the next reservation. Fines and notifications become consumers of lending events. I partition lending data by title, so the line and the copies of a title live together. The limit per member then crosses partitions, so I keep a member record with a conditional counter and accept the extra step.
 3. **Two checkouts of the last copy:** In one process, one lock around each public method is correct and simple. A lock per title is faster, but the member limit then needs a member lock and a fixed lock order. In a database, I run `UPDATE copies SET state = 'on_loan' WHERE copy_id = ? AND state = 'available'` and check that one row changed. A partial unique index on active loans by `copy_id` is a second guard.
 4. **A retried checkout:** The client sends a request id. The service stores that id with the result in the same transaction as the loan, and a repeated id returns the stored result. Without it, the retry here is refused because the member already has the title. That is safe, but it is confusing for the client.

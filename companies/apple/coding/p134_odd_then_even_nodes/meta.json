@@ -1,0 +1,11 @@
+{
+  "id": "p134",
+  "slug": "odd_then_even_nodes",
+  "kind": "coding",
+  "title": "Move odd-position list nodes ahead of even-position nodes",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Grow the odd and even groups together by relinking nodes, then join the odd tail to the saved even head: O(n) time and O(1) extra memory."
+}

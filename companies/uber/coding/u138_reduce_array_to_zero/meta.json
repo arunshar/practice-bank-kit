@@ -1,0 +1,11 @@
+{
+  "id": "u138",
+  "slug": "reduce_array_to_zero",
+  "kind": "coding",
+  "title": "Can range queries reduce an array to zeros",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "A difference array gives the total query value covering each index, and the answer is True when no index has less than its number, in O(n + q) time and O(n) space; the fewest leading queries come from binary search with the same check or from one O(n + q) sweep."
+}

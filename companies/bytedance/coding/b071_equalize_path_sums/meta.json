@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Work from the leaves up, raise each child to its largest sibling's downward sum, and add the gaps: O(n) time and O(n) space with an explicit stack."
+  "one_line": "If any node may be raised, work from the leaves up, raise each child to its largest sibling's downward sum and add the gaps; if only leaves may be raised, add each leaf's gap to the largest path sum. Both take O(n) time and O(n) space with an explicit stack."
 }

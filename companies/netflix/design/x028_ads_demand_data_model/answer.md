@@ -577,7 +577,7 @@ DRAFT -> IN_REVIEW -> APPROVED -> activated (a row in ad_group_activation)
 ```
 
 - One version holds the bid, the modifiers, the targeting, the dayparts and the placements. They go live together, so no request sees a new bid with old targeting.
-- An approved version is never edited. A trigger blocks updates and deletes on it and on its child rows.
+- An approved version is never edited. Two triggers enforce this from the moment a version leaves DRAFT. One blocks deletes of the version row and every update except a move to the next review state. The other blocks inserts, updates and deletes on its child rows, so nobody can add a rule after the review has started.
 - Going live closes the open activation row and inserts a new one in a single transaction. The unique index guarantees at most one live version. A foreign key cannot check the state, so the same transaction confirms that the version is APPROVED.
 - Rollback is another activation row that points at an older approved version. It needs no copying, and the history stays complete.
 - Before a rollback, the service validates the old version again. An audience may have expired or a policy may have changed since then.

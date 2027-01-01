@@ -76,8 +76,8 @@ A reader of the report also asked two useful questions. They are not reported in
 
 The candidate's own report holds only the short exchange above. The eight-part brief in the Problem section is the source page's expanded write-up, so an interviewer may ask for much less. This entry settles the open points as follows.
 
-1. **Forecast target:** ML forecasts three things for pacing. They are the eligible traffic, the bid landscape, and the expected spend that follows from both. ML also predicts CTR and CVR for the value of an impression.
-2. **Controller:** The controller stays a small optimization step with explicit limits. Its inputs come from ML.
+1. **Forecast target:** This point stays open on purpose. Choosing what the models forecast, and explaining why, is part of the task.
+2. **Controller:** This point also stays open. Choosing how the control step works is part of the task.
 3. **Auction:** The platform runs its own auction, and the winner pays the lowest price that would still have won. The platform also bids on behalf of the advertiser.
 4. **Billing:** Advertisers pay per click. Campaigns that want conversions let the platform choose the bid.
 5. **Budget:** Each campaign has a daily budget with a hard cap. Pacing works within one day in the advertiser's time zone.

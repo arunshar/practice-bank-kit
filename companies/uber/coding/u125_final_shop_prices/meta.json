@@ -1,0 +1,11 @@
+{
+  "id": "u125",
+  "slug": "final_shop_prices",
+  "kind": "coding",
+  "title": "Final prices with a discount from the next lower or equal price",
+  "topic": "Stacks, queues and monotonic structures",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep the items that still wait for a discount on a stack with strictly increasing prices and pop while the top price is at least the new price, in O(n) time and O(n) space plus the length of the index string."
+}

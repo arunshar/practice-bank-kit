@@ -100,7 +100,7 @@ service, host, level
 message       text
 trace_id      optional
 attrs         map of string to string
-agent_id, epoch, seq      identity, set once by the agent before the first send
+agent_id, epoch, seq      identity together with service, set once by the agent before the first send
 ```
 
 Rows in a segment are sorted by `(service, ts)`. Each block has about 8,000 rows. A block stores the minimum and maximum time, and Bloom filters over message words, `trace_id` and `attrs` values. A Bloom filter can say "this word is certainly not here", so the query skips the block.
@@ -191,7 +191,7 @@ CREATE TABLE service_policy  (service, team, retention_class, daily_quota_gb, sa
 3. It sends work to the query nodes that hold those segments, newest first.
 4. Each node finds the service in the sort order, checks the Bloom filters and scans only the blocks that remain.
 5. The API merges results by time and stops as soon as it has 100 events and no unread segment can hold a newer one.
-6. The cursor holds the catalog version and the last `(ts, agent_id, epoch, seq)`. The next page therefore sees the same data, even while new logs arrive.
+6. The cursor holds the catalog version and the last `(ts, agent_id, service, epoch, seq)`. The next page therefore sees the same data, even while new logs arrive.
 
 **Freshness budget:** The agent takes 1 s, the gateway and Kafka 0.1 s, the segment interval 5 s, the upload 1 s and the catalog refresh 1 s. The sum is about 8 s, which is inside the 10 s target.
 

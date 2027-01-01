@@ -81,7 +81,7 @@ Every call after `Lease` carries the fencing token. A `stale` reply tells the wo
 
 - A **pool** is one `model_version` plus one `gpu_type`. A single global queue would let a job for one GPU type block workers of another type.
 - The queue index is `(pool, tier, tenant_id, created_at) WHERE status = 'queued'`. A requeued job keeps its old `created_at`, so it returns to the front of its tenant's line.
-- The live progress value lives in Redis. Losing it costs one update, and the next one arrives in 3 seconds.
+- The live progress value lives in Redis. Losing it costs one update, and the next one arrives in 3 seconds. The report says that workers send progress every 5 s. I use 3 s, because a 5 s interval plus delivery time cannot keep progress under 5 s old.
 
 Job states:
 

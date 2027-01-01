@@ -78,7 +78,7 @@ The step rewards of the prompt are 3, 3, 1 and 1. Their mean is 2 and their stan
 The source gives no limits. These are the bank's choices.
 
 - NumPy is allowed, and the answer should use array operations where they fit.
-- `B` and `T` may be 0. `G` is at least 1.
+- `B` and `T` may be 0. `G` is at least 1. The loss in variant 4 is the exception, because it needs at least one prompt and raises `ValueError` when `B` is 0.
 - `epsilon` is positive, and `gamma` is between 0 and 1.
 - Rewards, scores and potentials are finite at every position that is used, and their size stays below $10^{150}$ so that squares fit in a double. A padded position may hold any value, even `NaN`.
 - Bad shapes, bad masks and out-of-range settings raise `ValueError`.

@@ -1,6 +1,6 @@
 # m031 AI review card
 
-**Task:** Given an unsorted list of integers, find how many members the longest group of consecutive integers has. The members may sit anywhere in the list. The module also covers three variants: a function that returns the first and last value of the longest run, a class that reports the longest length as values arrive, and a function for runs whose members must appear from left to right. Read `question.md` for the full statement, the assumptions and the error rules.
+**Task:** Given an unsorted list of integers, find how many members the longest group of consecutive integers has. The members may sit anywhere in the list. The module also covers the variants: two functions that return the longest run, as its first and last value or as a list of members, a class that reports the longest length as values arrive, and a function for runs whose members must appear from left to right. Read `question.md` for the full statement, the assumptions and the error rules.
 
 **The code:** An AI assistant produced `ai_candidate.py`. It has the same public functions and class as the exercise. Its docstrings state what the assistant claims about results and complexity.
 
@@ -10,7 +10,7 @@
 2. Find the problems. Check correctness, edge cases and the stated complexity.
 3. Prove each problem with a failing input, the output that the code gives and the output that you expected.
 4. Fix each problem with the smallest change that you can defend.
-5. Say which tests were missing or too weak, and write at least one of them.
+5. For each problem, name the test that fails, and write one more test that would catch it from a different input.
 
 Talk while you work, as you would with an interviewer. Read the code and form your own list before you run the tests. A passing test suite does not prove that the code is right.
 

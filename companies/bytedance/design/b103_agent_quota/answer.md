@@ -121,7 +121,7 @@ The path of one model call has six steps:
 2. It sends `Reserve` to the shard that owns the tenant.
 3. The shard checks every limit at every level. If all pass, it raises `reserved` everywhere. If any fails, it changes nothing.
 4. The shard writes the command to its replicated log, waits for a majority, and answers.
-5. The gateway calls the provider with `max_tokens` set to the granted amount, and it streams the reply.
+5. The gateway calls the provider and streams the reply. In strict mode it sets `max_tokens` to the granted amount. In elastic mode it sets `max_tokens` to the full output cap from step 1, because the cap of a running call cannot be raised later.
 6. The gateway sends `Settle`. The shard closes the reservation, adds the real usage, returns the rest and writes the ledger entry in one log record.
 
 **Latency budget for step 2 to 4:** I plan about 3 ms for the network each way, 2 ms waiting for a batch, and 5 ms for the majority write. The sum is about 13 ms, which leaves about 7 ms of the 20 ms target. These are planning figures, so a load test must confirm them.

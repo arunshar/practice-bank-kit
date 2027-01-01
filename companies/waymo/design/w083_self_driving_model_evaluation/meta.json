@@ -1,0 +1,11 @@
+{
+  "id": "w083",
+  "slug": "self_driving_model_evaluation",
+  "kind": "design",
+  "title": "Evaluate a self-driving model from replay to simulation",
+  "topic": "ML system design",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Test in steps from log replay to cheap simulation, full simulation, track, silent mode and supervised release. Compare candidate and current model in pairs per scenario group, keep a representative set apart from a stress set, and test the simulator itself with canaries and a gap score."
+}

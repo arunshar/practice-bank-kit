@@ -1,6 +1,7 @@
 """j043: currency exchange rate converter in four phases.
 
-A record (from, to, rate) says that 1 unit of `from` buys `rate` units of `to`.
+The text "USD:EUR:0.85" says that 1 unit of USD buys 0.85 units of EUR. The same
+fact as a record is ("USD", "EUR", 0.85).
 """
 
 from __future__ import annotations
@@ -10,11 +11,11 @@ import re
 from collections import deque
 from decimal import Decimal
 from fractions import Fraction
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 Record = Tuple[str, str, float]
 
-# best_rate supports at least this many currencies when some loop gains.
+# Phases 3 and 4 support at least this many currencies when some loop gains.
 MAX_CURRENCIES_WITH_GAIN = 15
 
 # An improvement in log space must exceed _EPS + _REL_EPS * |cost|, so rounding
@@ -169,21 +170,28 @@ def _cheapest_simple_path(edges: List[_Edge], s: int, t: int) -> List[int]:
 
 # ---------------------------------------------------------------- the converter
 class CurrencyConverter:
-    """Answers conversion questions about a set of exchange records.
+    """Answers questions about a set of exchange rates.
 
-    Every rate method returns None when no allowed exchange exists, and 1.0
-    when source equals target unless its docstring says otherwise.
-    allow_inverse says whether one_stop_rate, best_rate and the variants may
-    use a record backward at 1 / rate.
+    The rates are text such as "USD:EUR:0.85,EUR:GBP:0.88", or a list of records.
+    phase selects the rules of getRate, from 1 to 4. allow_inverse says whether a
+    record may be used backward at 1 / rate. Bad input raises ValueError.
     """
 
-    def __init__(self, records: Iterable[Sequence] = (), allow_inverse: bool = True) -> None:
+    def __init__(
+        self,
+        rates: Union[str, Iterable[Sequence]] = "",
+        phase: int = 4,
+        allow_inverse: bool = True,
+    ) -> None:
+        if type(phase) is not int or not 1 <= phase <= 4:
+            raise ValueError(f"phase must be 1, 2, 3 or 4: {phase!r}")
+        self._phase = phase
         self._allow_inverse = bool(allow_inverse)
         self._recorded: Dict[str, Dict[str, float]] = {}  # from -> to -> rate
         # from -> currencies one exchange away. The inner dict is an ordered set,
         # so the results do not depend on string hashing.
         self._linked: Dict[str, Dict[str, None]] = {}
-        for record in records:
+        for record in parse_rates(rates) if isinstance(rates, str) else rates:
             if not isinstance(record, (tuple, list)) or len(record) != 3:
                 raise ValueError(f"a record needs (from, to, rate): {record!r}")
             self.set_rate(*record)
@@ -202,54 +210,44 @@ class CurrencyConverter:
         if self._allow_inverse:
             self._linked[target][source] = None
 
-    # ---- phase 1
-    def direct_rate(self, source: str, target: str) -> Optional[float]:
-        """Return the recorded rate from source to target, in that direction only."""
-        _check_code(source)
-        _check_code(target)
-        if source == target:
-            return 1.0
-        return self._recorded.get(source, {}).get(target)
-
-    # ---- phase 2
-    def two_way_rate(self, source: str, target: str) -> Optional[float]:
-        """Return the recorded rate, or 1 / rate of the opposite record if only that exists."""
-        rate = self.direct_rate(source, target)
-        if rate is None:
-            opposite = self.direct_rate(target, source)
+    def _quote(self, source: str, target: str) -> Optional[float]:
+        """Return the rate of one exchange between two different currencies, or None."""
+        rate = self._recorded.get(source, {}).get(target)
+        if rate is None and self._allow_inverse:
+            opposite = self._recorded.get(target, {}).get(source)
             if opposite is not None:
                 rate = 1.0 / opposite
         return rate
 
-    def _quote(self, source: str, target: str) -> Optional[float]:
-        """The rate of one exchange under the allow_inverse setting."""
-        if self._allow_inverse:
-            return self.two_way_rate(source, target)
-        return self.direct_rate(source, target)
+    # ---- phases 1 to 4
+    def getRate(self, source: str, target: str) -> Optional[float]:
+        """Return the rate from source to target under the rules of the phase, or None.
 
-    # ---- phase 3
-    def one_stop_rate(self, source: str, target: str) -> Optional[float]:
-        """Return the best rate that passes through at most one other currency."""
-        best = self._quote(source, target)
+        The rate from a currency to itself is 1.0. Phases 3 and 4 raise ValueError
+        when some loop gains and more than MAX_CURRENCIES_WITH_GAIN currencies can
+        lie between source and target.
+        """
+        _check_code(source)
+        _check_code(target)
         if source == target:
-            return best
-        for middle in self._linked.get(source, ()):
-            if middle == target:
-                continue
-            second = self._quote(middle, target)
-            if second is not None:
-                rate = _product((self._quote(source, middle), second))
-                if best is None or rate > best:
-                    best = rate
-        return best
-
-    # ---- phase 4
-    def best_rate(self, source: str, target: str) -> Optional[float]:
-        """Return the best rate over chains of any length that repeat no currency."""
-        return self.best_route(source, target)[0]
+            return 1.0
+        if self._phase >= 3:
+            return self.best_route(source, target)[0]
+        rate = self._quote(source, target)
+        if rate is None and self._phase == 2:
+            # Phase 2 looks for a middle currency only when there is no direct rate.
+            for middle in self._linked.get(source, ()):
+                second = self._quote(middle, target)
+                if second is not None:
+                    total = _product((self._quote(source, middle), second))
+                    if rate is None or total > rate:
+                        rate = total
+        return rate
 
     def best_route(self, source: str, target: str) -> Tuple[Optional[float], List[str]]:
-        """Return (best_rate, currencies visited in order), or (None, []).
+        """Return (best rate, currencies visited in order), or (None, []).
+
+        The chain may have any length and repeats no currency.
 
         Raises ValueError when some loop gains and more than
         MAX_CURRENCIES_WITH_GAIN currencies can lie between source and target.
@@ -423,5 +421,5 @@ def convert_minor_units(amount: int, rate: Decimal, source_digits: int, target_d
 
 
 if __name__ == "__main__":
-    demo = CurrencyConverter(parse_rates("USD:EUR:0.9,EUR:GBP:0.8,GBP:CHF:1.1"))
-    print(demo.best_route("USD", "CHF"), demo.convert(100, "USD", "CHF"))
+    demo = CurrencyConverter("USD:EUR:0.85,EUR:GBP:0.88,GBP:JPY:150,JPY:AUD:0.012")
+    print(demo.getRate("USD", "AUD"), demo.best_route("USD", "AUD"))

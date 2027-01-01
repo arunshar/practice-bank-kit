@@ -34,9 +34,9 @@ Assumed load: 50,000 new requests per second at peak, 500 output tokens per requ
 2. **Concurrent streams:** 50,000 requests per second × 10 seconds = 500,000 open streams.
 3. **Output rate:** 50,000 × 500 = 25,000,000 tokens per second across the fleet.
 4. **Per-token checks are too expensive:** one store call per token would be 25 million calls per second, so the design must batch.
-5. **Lease chunks of 256 tokens:** an average request needs its initial lease plus about one extension (500 / 256 ≈ 2 leases). Store calls are then about 50,000 admissions + 50,000 extensions + 50,000 settlements = 150,000 calls per second.
-6. **Store sizing:** one Redis shard can run roughly 50,000 small Lua scripts per second, so 3 shards is the floor. I would deploy 16 primary shards with replicas, which gives about 10,000 calls per second per shard and room for hot keys and failover.
-7. **Memory:** 10 million quota records × about 150 bytes = 1.5 GB. Open reservations are 500,000 × about 200 bytes = 100 MB. Both fit easily.
+5. **Lease chunks of 256 tokens:** an average request needs its initial lease plus about two extensions, because prefetch at 75% fires once at token 192 and again at token 384. Store calls are then about 50,000 admissions + 100,000 extensions + 50,000 settlements = 200,000 calls per second.
+6. **Store sizing:** one Redis shard can run roughly 50,000 small Lua scripts per second, so 4 shards is the floor. I would deploy 16 primary shards with replicas, which gives about 12,500 calls per second per shard and room for hot keys and failover.
+7. **Memory:** 10 million quota records × about 150 bytes = 1.5 GB. Open reservations are 500,000 × about 200 bytes = 100 MB. Settled records are the largest set. With a 10-minute TTL at the peak rate there are about 50,000 × 600 = 30 million of them, which is about 3 GB at 100 bytes each. All three fit easily. A 24-hour TTL at that rate would keep 4.32 billion records, or about 430 GB.
 8. **Usage ledger:** 50,000 settlement events per second × 200 bytes = 10 MB per second, or about 864 GB per day before compression.
 9. **Refill example:** a limit of 10,000 tokens per minute refills at 10,000 / 60 ≈ 167 tokens per second. A key with an empty bucket that needs one 256-token lease waits 256 / 167 ≈ 1.5 seconds.
 
@@ -53,7 +53,7 @@ Success: 200, Server-Sent Events stream
   response headers:
     X-RateLimit-Limit-Tokens: 10000
     X-RateLimit-Remaining-Tokens: 6400      (after the initial hold)
-    X-RateLimit-Reset-Tokens: 2.1s
+    X-RateLimit-Reset-Tokens: 21.6s
   events: token deltas ..., then a final event:
     { finish_reason: "stop" | "length" | "quota_exhausted" | "cancelled",
       usage: { output_tokens: 412 }, quota: { remaining: 6188 } }
@@ -80,9 +80,9 @@ All records for one organization share a Redis hash tag such as `{org:42}`. That
 | `bucket:{org:42}:key:abc` | tokens (float), last_refill_ts, capacity, refill_rate | One per level. Refill is computed lazily on each call. |
 | `daily:{org:42}:key:abc:2026-12-11` | used | Fixed-window hard cap with a 48-hour TTL. |
 | `lease:{org:42}:<request_id>` | held, used_reported, state, owner_chain, expires_at | TTL of 30 seconds, refreshed on every Extend. |
-| `settled:{org:42}:<request_id>` | final_tokens | Idempotency record with a 24-hour TTL. |
+| `settled:{org:42}:<request_id>` | final_tokens | Idempotency record with a 10-minute TTL, which covers normal client retries. The ledger keeps the permanent record. |
 
-The durable usage ledger is an append-only log (for example Pub/Sub into Spanner or BigQuery). Each row holds request_id, owner chain, model, output tokens, and timestamps. It is keyed by request_id, so duplicate writes collapse.
+The durable usage ledger is an append-only log (for example Pub/Sub into Spanner or BigQuery). Each row holds request_id, attempt number, owner chain, model, output tokens, and timestamps. It is keyed by request_id and attempt number, so duplicate writes of one attempt collapse.
 
 ## Architecture
 
@@ -150,8 +150,11 @@ if exists(settled:<request_id>) or exists(lease:<request_id>):
     return the existing result              # idempotent reserve
 avail = min over levels of tokens (and daily cap - daily used)
 need = min(initial_tokens, avail)           # partial grant is allowed
-if need < MIN_LEASE:                        # for example 64 tokens
-    return {granted: false, retry_after: max over levels of (MIN_LEASE - tokens) / rate}
+floor = min(MIN_LEASE, initial_tokens)      # MIN_LEASE is for example 64 tokens
+if need < floor:
+    if daily cap - daily used < floor:      # the daily cap does not refill
+        return {granted: false, retry_after: time to the next UTC day}
+    return {granted: false, retry_after: max over levels of (floor - tokens) / rate}
 for each level: tokens -= need
 daily.used += need
 create lease:<request_id> with held = need, TTL 30 s
@@ -161,17 +164,17 @@ return {granted: true, remaining: min over levels of tokens}
 **Why this prevents the two failure types:**
 
 1. **Overspend:** the check and the decrement happen inside one script, so two concurrent requests can never both see the same balance.
-2. **Double charging:** Reserve is keyed by request_id, so a retried Reserve returns the same lease. Settle checks the settled record first, so a retried Settle refunds nothing extra. The ledger is keyed by request_id, so a duplicate event collapses.
+2. **Double charging:** Reserve is keyed by request_id, so a retried Reserve returns the same lease. Settle checks the settled record first, so a retried Settle refunds nothing extra. The ledger is keyed by request_id and attempt number, so a duplicate event collapses.
 
 **Options I rejected:** a central counter service with consensus on every call adds too much latency. Per-instance local buckets that split the limit by N instances waste quota when traffic is uneven across instances. Approximate counters such as a sliding-window log in a database cannot give a hard overspend bound.
 
-**Hot keys:** one very large customer can saturate one shard. The fix is to split that key into K sub-buckets on K hash tags, each holding capacity / K. A request picks a sub-bucket by hashing its request_id and borrows from a sibling only when its own sub-bucket is empty. Larger lease chunks (1,024 tokens) for that customer also cut the call rate by four.
+**Hot keys:** one very large customer can saturate one shard. The fix is to split every level of that customer's chain (org, project, and key) into K sub-buckets that each hold capacity / K. Sub-bucket i of every level shares the hash tag `{org:42:i}`, so one script still updates all levels together. A request picks a sub-bucket by hashing its request_id and borrows from a sibling only when its own sub-bucket is empty. Larger lease chunks (1,024 tokens) for that customer also remove the Extend calls for a 500-token answer, which cuts the calls per request from four to two.
 
 ### Deep dive 3: failures and leaked holds
 
 1. **Client cancels:** the gateway sees the disconnect, tells the model server to stop at the next decode step, and settles with the tokens generated so far. A few tokens that were decoded but not delivered are still charged, which matches the compute spent.
 2. **Generation server crashes:** the lease has a 30-second TTL that every Extend refreshes. If the gateway dies, the lease expires. A keyspace-expiry listener plus a periodic sweeper treats an expired lease as fully consumed (no refund), because the limiter cannot know how much was generated. This choice keeps overspend at zero. The ledger later corrects the customer's usage record from the model server's own token log if one survived.
-3. **Client retries after a crash:** the retry carries the same Idempotency-Key. If a settled record exists, the gateway returns the cached result. If the crashed attempt's lease is still live, Reserve returns that lease and the new attempt adopts it, so the hold is never taken twice. The ledger records each attempt under the same request id with an attempt number, so it can show both attempts. I would not charge the customer for a server-side crash, and the reconciliation job issues the credit.
+3. **Client retries after a crash:** the retry carries the same Idempotency-Key. If a settled record exists, the limiter does not charge again. That record holds only the token count, so the gateway can replay the earlier answer only if it also keeps a short-lived response cache. If the crashed attempt's lease is still live, Reserve returns that lease and the new attempt adopts it, so the hold is never taken twice. The ledger records each attempt under the same request id with an attempt number, so it can show both attempts. I would not charge the customer for a server-side crash, and the reconciliation job issues the credit.
 4. **Rate-limit store outage:** see the failure section below.
 
 ## Trade-offs
@@ -179,7 +182,7 @@ return {granted: true, remaining: min over levels of tokens}
 1. **Lease size:** small chunks give a tight overspend bound and fair sharing, but they cost more store calls. Large chunks are cheaper but hold quota that other concurrent streams cannot use. I size chunks at 256 by default and adapt them per key by its rate.
 2. **Truncation versus overspend:** the bounded overdraft accepts a small, capped overspend to avoid ugly mid-word cutoffs.
 3. **Expired lease charged in full:** this is conservative and may overcharge in a crash, which the ledger reconciliation repairs. The alternative risks unlimited overspend from crash loops.
-4. **Home-region counters:** cross-region requests pay one extra round trip (about 50 to 80 ms) at admission only, because extensions are prefetched. Splitting the quota across regions avoids that latency but wastes quota when traffic shifts between regions.
+4. **Home-region counters:** cross-region requests pay one extra round trip (about 50 to 80 ms) at admission only, because extensions are prefetched. Splitting the quota across regions avoids that latency but wastes quota when traffic shifts between regions. The extra round trip breaks the 5 ms admission target, so that target holds only for traffic served in the key's home region. I would route each key's traffic there when possible.
 5. **Fail-open on store outage:** this protects availability at the cost of a short, bounded window of loose limits.
 
 ## Failure modes and monitoring
@@ -189,7 +192,7 @@ return {granted: true, remaining: min over levels of tokens}
 | Redis shard primary fails | Replica promotion within seconds. Gateways retry Reserve once against the new primary. | Limiter error rate, failover events |
 | Whole store unavailable | Fail open with a local per-instance bucket at capacity / N for up to 5 minutes. After that, free-tier and suspicious keys fail closed, and paid keys stay on the local bucket. Usage keeps flowing to the ledger, and reconciliation recharges afterward. | Fail-open minutes, local-bucket rejections |
 | Leases leaking | TTL plus sweeper | Count of open leases versus open streams (should match within 1%) |
-| Extend latency spike | Prefetch at 75% hides up to one chunk of decode time (256 / 50 ≈ 5 seconds) | Extend p99, count of streams that paused |
+| Extend latency spike | Prefetch at 75% of the first 256-token chunk leaves 64 tokens, so it hides about 1.3 seconds of store latency (64 / 50) | Extend p99, count of streams that paused |
 | Drift between limiter and ledger | Hourly reconciliation per key | Absolute drift in tokens per key, alert above 1% |
 | Clock skew between limiter nodes | Refill uses the Redis server clock (TIME inside the script) | Not applicable once server time is used |
 
@@ -199,7 +202,7 @@ return {granted: true, remaining: min over levels of tokens}
 
 Topic ML system design is ML system design, and one ML component improves this limiter. The size of the first lease matters. A lease that is too small causes extra Extend calls and more mid-stream shortfalls. A lease that is too large holds quota that concurrent requests could have used.
 
-**Problem framing:** predict the 90th percentile of output tokens for a request before generation starts. Use the prediction as the initial lease, capped by max_tokens and the remaining quota.
+**Problem framing:** predict the 90th percentile of output tokens for a request before generation starts. Use the prediction as the initial lease, capped by max_tokens, the chunk size (256 tokens by default), and the remaining quota.
 
 **Labels:** actual output tokens from the usage ledger. Responses that stopped for "length" or "quota_exhausted" are right-censored, because the true length was longer. I would train with a censored loss or drop those rows and measure the bias.
 
@@ -223,16 +226,16 @@ Topic ML system design is ML system design, and one ML component improves this l
 2. **How the client learns about it:** a rejection is a 429 with Retry-After and a JSON body that shows the minimum lease and the remaining tokens. Every success carries X-RateLimit headers. An early stop is a final SSE event with finish_reason "quota_exhausted", usage, and time until refill. I would not pause a live stream by default because it ties up GPU memory, but a client can choose to queue with a short server-side wait (for example up to 2 seconds) when Retry-After is small.
 3. **Two instances and two concurrent requests:** both call the same Lua script on the shard that owns the org hash tag, so check and decrement are atomic. Request ids make Reserve and Settle idempotent, so retries never double charge. Overspend is bounded by concurrent streams × overdraft.
 4. **Client cancels halfway:** stop decoding at the next step and settle the tokens generated. The unused hold is refunded at once, so the customer's other requests can use it.
-5. **Generation server crashes:** the lease expires after 30 seconds without an Extend and is treated as consumed. The retry uses the same request id, so no second charge appears in the ledger, and reconciliation credits the customer for a server-side failure.
+5. **Generation server crashes:** the lease expires after 30 seconds without an Extend and is treated as consumed. The retry uses the same request id with a new attempt number, so the ledger shows both attempts, and reconciliation credits the customer for the one that failed on the server side.
 6. **Store outage:** fail open with a conservative local bucket for a few minutes, keep writing usage to the ledger, and recharge through reconciliation. After that window, free-tier and suspicious keys fail closed, because abuse risk is higher there.
-7. **Exact billing (g079):** the limiter stays approximate and conservative. Billing reads the ledger, which records the model server's exact token count with exactly-once semantics through request-id deduplication. Billing never reads Redis counters.
-8. **Hot key:** split the key into K sub-buckets on K hash tags, raise its chunk size, and allow sibling borrowing. Report the key's total by summing sub-buckets.
+7. **Exact billing (g079):** the limiter stays approximate and conservative. Billing reads the ledger, which records the model server's exact token count with exactly-once semantics through deduplication on request id and attempt number. Billing never reads Redis counters.
+8. **Hot key:** split the customer's org, project, and key buckets into K sub-buckets on K hash tags, raise the chunk size, and allow sibling borrowing. Report the key's total by summing sub-buckets.
 
 ## What a strong L4/L5 answer shows
 
 1. It names the central problem early: output length is unknown at admission, so the design needs reserve, extend, and settle.
 2. It picks a clear policy for the short final request, explains the alternatives, and gives the client an explicit signal.
-3. It shows the arithmetic for why per-token checks fail and how chunking cuts the store load from 25 million to about 150,000 calls per second.
+3. It shows the arithmetic for why per-token checks fail and how chunking cuts the store load from 25 million to about 200,000 calls per second.
 4. It uses atomic per-owner scripts and idempotency keys, and it states a numeric overspend bound.
 5. It covers cancellation, crashes, and store outages with concrete TTLs and a reconciliation path.
 6. It separates the approximate limiter from the exact billing ledger. An L5 answer also brings up hierarchical quotas, hot keys, and multi-region placement without being asked.

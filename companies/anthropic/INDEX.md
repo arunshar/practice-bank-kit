@@ -23,12 +23,12 @@ This bank holds 36 questions.
 | [n013](coding/n013_task_manager/question.md) | Four-level task manager with TTL, quotas and look-back | Arrays, hashing and prefix sums | medium | unknown | 3 |  |
 | [n014](coding/n014_bootloader_simulator/question.md) | Run a small instruction list, find its loop and repair it | Graph traversal, topological order and union-find | medium | unknown | 3 |  |
 | [n015](coding/n015_employee_time_tracking/question.md) | Four-level employee time tracking with promotions and double pay | Heaps, top-k, intervals and sweep line | medium | unknown | 3 |  |
-| [n016](coding/n016_prompt_evaluation_colab/question.md) | Design prompts for a task and write the evaluation code around them | Evaluation and experiment design | unknown | unknown | 3 |  |
+| [n016](coding/n016_prompt_evaluation_colab/question.md) | Design prompts for a task and write the evaluation code around them | Evaluation and experiment design | medium | unknown | 3 |  |
 | [n017](coding/n017_fair_coin_estimation/question.md) | Fair coin from a biased coin, then Monte Carlo estimation | Probability and statistics | medium | unknown | 2 |  |
 | [n018](coding/n018_dns_resolver/question.md) | Simplified DNS resolver built in steps | Graph traversal, topological order and union-find | medium | unknown | 2 |  |
 | [n019](coding/n019_cloud_storage_quotas/question.md) | Four-level file storage with user quotas and compression | Arrays, hashing and prefix sums | medium | unknown | 2 |  |
 | [n020](coding/n020_grpo_training_debug/question.md) | Debug a GRPO training script and defend its math | ML coding from scratch | unknown | unknown | 2 |  |
-| [n021](coding/n021_scaled_dot_product_attention/question.md) | Query, key and value attention with einsum | Attention and Transformers | unknown | unknown | 2 |  |
+| [n021](coding/n021_scaled_dot_product_attention/question.md) | Query, key and value attention with einsum | Attention and Transformers | hard | unknown | 2 |  |
 | [n022](coding/n022_pull_request_review/question.md) | Review and improve pull requests with an AI coding tool | AI-usage and collaboration probes | unknown | unknown | 1 |  |
 | [n023](coding/n023_possible_recipes/question.md) | Find every recipe that can be made from the given supplies | Graph traversal, topological order and union-find | unknown | unknown | 1 |  |
 | [n024](coding/n024_nested_transaction_store/question.md) | Key-value store with nested transactions and value counts | Stacks, queues and monotonic structures | unknown | unknown | 1 |  |
@@ -47,13 +47,13 @@ This bank holds 36 questions.
 | [n031](design/n031_telemetry_metric_names/question.md) | Design a telemetry system whose clients name the same metric differently | system design | unknown | unknown | 1 |  |
 | [n032](design/n032_llm_inference_api/question.md) | Design an LLM inference API with batched GPU serving | ML system design | hard | unknown | 22 |  |
 | [n033](design/n033_gpu_matmul_cost_model/question.md) | Model the cost of matrix multiplications on one GPU, then across layers | ML system design | hard | unknown | 3 |  |
-| [n034](design/n034_ml_configuration_system/question.md) | Design and partly build an ML configuration system | ML system design | unknown | unknown | 3 |  |
+| [n034](design/n034_ml_configuration_system/question.md) | Design and partly build an ML configuration system | ML system design | medium | unknown | 3 |  |
 
 ## Machine learning (1)
 
 | Id | Question | Topic | Difficulty | Minutes | Mentions | Review drill |
 |---|---|---|---|---|---|---|
-| [n035](ml/n035_sample_wise_double_descent/question.md) | Show, explain and fix sample-wise double descent | Classical ML and the bias-variance trade-off | unknown | unknown | 1 |  |
+| [n035](ml/n035_sample_wise_double_descent/question.md) | Show, explain and fix sample-wise double descent | Classical ML and the bias-variance trade-off | hard | unknown | 1 |  |
 
 <details>
 <summary>Approaches. Open this only after an attempt.</summary>
@@ -75,12 +75,12 @@ This bank holds 36 questions.
 | n013 | Shape A stores each task as an interval [start, end) plus timed edits, so a look-back costs O(G + k log v). Shape B keeps a sorted active list and an overdue list per user, so user calls cost O(active + newly expired). |
 | n014 | Simulate with a program counter and a visited set, flip the closing jump or next once, and find every valid single swap in O(n) time and space (plus a sort of the repairs) by testing only executed lines against memoized totals to the end. |
 | n015 | Store one rate per finished session, apply a waiting promotion only at an accepted clock_in, and merge double-pay windows with prefix lengths. calculate_pay takes O(log n + m log G) for m sessions in the window and G merged windows. |
-| n016 | Score several prompt designs with a strict tag parser on a dev set, test only the winner, and compare prompts with a paired exact sign test, using n calls per prompt (t*n_dev + n_test for selection). |
+| n016 | Score several prompt designs with a strict tag parser on a dev set, test only the winner, and compare prompts with a paired exact sign test, using n calls per prompt (t*n_dev + n_test for selection); debug a silent cell by reading prompts and raw replies. |
 | n017 | Flip in pairs and drop equal pairs (1/(p(1-p)) coin calls on average), draw 1 to n from ceil(log2 n) fair bits and redraw out-of-range values (under 2*ceil(log2 n) fair flips on average), then average T trials in O(T) work with one coin and one subtotal per worker. |
 | n018 | Walk the alias chain in a loop with a per-call visited set, over a per-name TTL cache and one shared Future per name: k+1 name fetches for k aliases on a cold cache, which meets the lower bound, and at most (k+1)s calls with s fallback sources. |
 | n019 | Two dictionaries (file to size and owner, user to capacity, used space and names) changed only by a store and a drop helper: O(1) expected per command, O(F + M log M) for FIND_FILE, O(K log K) when UPDATE_CAPACITY deletes files. |
 | n020 | Check one known fact per stage (mask, per-prompt advantages, clip gradient, frozen old log probabilities, KL penalty) and confirm with numeric gradients; one training step costs O(E(BTV + PV^2)). |
-| n021 | Write each equation as an einsum contraction with a stable masked softmax over keys: O(BLD^2 + BL^2 D) time and O(BHL^2) score memory for the common head widths. |
+| n021 | Write each equation as an einsum contraction with a stable masked softmax over keys: O(BLD^2 + BL^2 D) time and O(BHL^2) score memory for the common head widths; the reported bug hunt is solved with an update check, finite differences and a causality test. |
 | n022 | Review all four pull requests worst finding first, prove each serious claim with a failing test, then fix the most harmful one (tool approval) and verify it; reading is O(L) for L changed lines, and the main fixes are O(n). |
 | n023 | Map each item to the recipes that need it, count the missing items per recipe, and spread new items through a queue (Kahn's algorithm) in O(R + S + E) expected time and space. |
 | n024 | Keep one live dict, a value-to-count dict, and one first-touch undo log per open transaction: O(1) get/set/delete/count/begin, O(k) rollback, and O(min(k, p)) nested commit by merging the smaller log. |
@@ -94,7 +94,7 @@ This bank holds 36 questions.
 | n031 | Stamp each point with a source_id (family, version, raw name, type, unit), keep rollups per source, and merge at query time through a versioned, owner-approved mapping registry; one metric-day reads about 720,000 rollup rows, and undoing a wrong merge moves no data. |
 | n032 | Full service: continuous batching, paged KV cache, chunked prefill and load-aware prefix routing, with 36 four-GPU replicas at peak and 54 to survive a zone loss. Fixed-batch service: one shared batcher that closes at 100 requests or 50 ms, with a floor of 10 GPUs, 14 planned and 21 across three zones. Eight-GPU variant: atomic reservation with drain and aging. |
 | n033 | Compare each shape's intensity, (2/s)/(1/m+1/k+1/n), with the A100 balance of about 201 FLOPs/byte, take max(compute, memory) per layer, sum over the 72 layers, then add collectives on the critical path; the arithmetic is O(1) per row and O(layers) per plan. |
-| n034 | Typed dataclass schemas plus a pure loader that applies each ancestor file once, merges overrides with origins, reports all errors and hashes the resolved config into an immutable run record; the merge is O(F x N^2) worst case for F files of N fields. |
-| n035 | Sweep n at fixed d in minimum-norm linear regression, show that the variance sigma^2 * sum(1/s_i^2) peaks at n = d, and remove the peak with ridge at lambda = d*sigma^2/\|\|beta\|\|^2 or tuned by leave-one-out (one SVD per dataset, O(nd*min(n,d))). |
+| n034 | Typed dataclass schemas plus a pure loader that applies each ancestor file once, merges overrides with origins, reports all errors and hashes the resolved config into an immutable record that also pins code, image, data and weights; the merge is O(F x N^2) worst case for F files of N fields. |
+| n035 | Sweep n at fixed d in minimum-norm linear regression, explain the peak at n = d with the exact variance sigma^2 * sum(1/s_i^2) and the Marchenko-Pastur limit in d/n, and remove it with ridge at lambda = d*sigma^2/\|\|beta\|\|^2 or tuned by leave-one-out (one SVD per dataset, O(nd*min(n,d))). |
 
 </details>

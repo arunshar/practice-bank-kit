@@ -32,7 +32,7 @@ An exact deterministic algorithm must therefore read all $T$ votes in the worst 
 | Merging the votes | $O(NT)$ expected, because of hashing | $O(NT)$ for the table |
 | Training one tree here | $O(D\,d\,n \log n)$ | $O(n)$ |
 | Bagged training | $O(T\,D\,d\,n \log n)$ | $O(Tn)$ for the trees and the out-of-bag sets |
-| Prediction | $O(NTD)$ plus the vote | $O(NT)$ |
+| Prediction | $O(NT(D + d))$ plus the vote, because each tree here also checks all $d$ features of each row | $O(NT)$ |
 
 The depth $D$ is near $\log n$ for balanced trees, but it can grow in proportion to $n$. One test builds a tree deeper than 1,000 levels, so `fit` uses an explicit stack.
 

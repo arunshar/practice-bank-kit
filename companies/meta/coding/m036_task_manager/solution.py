@@ -1,4 +1,4 @@
-"""Task manager: list the open, unassigned tasks in priority order."""
+"""Task manager: list the open, unassigned tasks in priority order, flat or with parents and children."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ class TaskManager:
         A line is "Task ID: <id>, Description: <description>". A task with a parent also gets
         ", parent: <parent description>". Nothing is printed when no task qualifies.
         """
-        for line in self._report_lines():
+        for line in self._report_lines(self.prioritized_tasks()):
             print(line)
 
     def top_prioritized_tasks(self, count: int) -> list[Task]:
@@ -105,7 +105,50 @@ class TaskManager:
             raise ValueError("count must be an integer of 0 or more")
         return heapq.nsmallest(count, self._kept_tasks(), key=self._priority_key)
 
-    # ----- part 2: several levels ------------------------------------------
+    # ----- part 2: parents and children ------------------------------------
+
+    def hierarchical_tasks(self) -> list[Task]:
+        """Return the tasks of prioritized_tasks() in the order that part 2 prints them.
+
+        A listed child belongs to its parent when that parent is listed too. Otherwise the
+        child stands at the top level. Everything below a child stays together with it. The
+        group of a child comes before the parent when the child has a due date and the parent
+        has none or a later one, and it comes after the parent in every other case. Siblings
+        and top-level tasks follow the order of prioritized_tasks().
+        """
+        flat = self.prioritized_tasks()
+        listed = {task.task_id for task in flat}
+        # Going through the sorted list leaves every list of siblings sorted as well.
+        children: dict[Optional[int], list[Task]] = {}
+        for task in flat:
+            parent = task.parent_id if task.parent_id in listed else None
+            children.setdefault(parent, []).append(task)
+        # An entry (task, True) prints the task, and (task, False) opens its whole group.
+        # The last entry of the list is handled first, so each group is pushed in reverse.
+        stack = [(task, False) for task in reversed(children.get(None, []))]
+        result: list[Task] = []
+        while stack:
+            task, ready = stack.pop()
+            if ready:
+                result.append(task)
+                continue
+            below = children.get(task.task_id, [])
+            early = [child for child in below if self._is_due_earlier(child, task)]
+            late = [child for child in below if not self._is_due_earlier(child, task)]
+            stack.extend((child, False) for child in reversed(late))
+            stack.append((task, True))
+            stack.extend((child, False) for child in reversed(early))
+        return result
+
+    def print_hierarchical_tasks(self) -> None:
+        """Print one line per task of hierarchical_tasks(), in that order.
+
+        The lines have the format of print_prioritized_tasks().
+        """
+        for line in self._report_lines(self.hierarchical_tasks()):
+            print(line)
+
+    # ----- extra variants: other readings of several levels ----------------
 
     def task_tree(self) -> list[tuple[int, Task]]:
         """Return (depth, task) pairs with each task directly before everything below it.
@@ -206,9 +249,9 @@ class TaskManager:
             placed.update(chain)
         return order
 
-    def _report_lines(self) -> list[str]:
+    def _report_lines(self, tasks: list[Task]) -> list[str]:
         lines = []
-        for task in self.prioritized_tasks():
+        for task in tasks:
             line = f"Task ID: {task.task_id}, Description: {task.description}"
             if task.parent_id is not None:  # 0 is a valid id, so do not test truthiness
                 line += f", parent: {self._tasks[task.parent_id].description}"
@@ -237,6 +280,13 @@ class TaskManager:
                 seen.add(identity)
                 kept.append(task)
         return kept
+
+    @staticmethod
+    def _is_due_earlier(child: Task, parent: Task) -> bool:
+        """An undated child is never earlier, and equal dates are not earlier either."""
+        if child.due_date is None:
+            return False
+        return parent.due_date is None or child.due_date < parent.due_date
 
     def _priority_key(self, task: Task) -> tuple:
         """Smaller is more urgent. False sorts before True, and the sequence makes keys unique."""
@@ -347,4 +397,4 @@ def report_from_text(text: str) -> str:
     Every line ends with a newline, and the result is empty when no task qualifies.
     """
     manager = TaskManager(parse_tasks(text))
-    return "".join(f"{line}\n" for line in manager._report_lines())
+    return "".join(f"{line}\n" for line in manager._report_lines(manager.prioritized_tasks()))

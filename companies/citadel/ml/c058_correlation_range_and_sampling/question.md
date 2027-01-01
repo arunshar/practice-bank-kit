@@ -40,7 +40,7 @@ Part B:
 | $u=0.5$ | Exponential with rate 1 | 0.6931 |
 | $u_1=0.5,\ u_2=0.125$ | Two independent standard normals | 0.8326, 0.8326 |
 
-The second row uses $u_1$ for the radius and $u_2$ for the angle.
+The second row is one worked check, and a different correct method can give other numbers.
 
 ## Constraints
 

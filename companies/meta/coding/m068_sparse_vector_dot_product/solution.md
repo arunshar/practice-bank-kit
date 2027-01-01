@@ -36,7 +36,7 @@ For the source example, the maps are `{0: 1, 3: 2, 4: 3}` and `{1: 3, 3: 4}`. I 
 | `TupleVector(length, pairs)` with $p$ pairs | $O(p \log p)$ | $O(p)$ |
 | `TupleVector.from_dense` | $O(n)$ | $O(k)$ stored |
 | `TupleVector.dot_product` | $O(\min(k_1 + k_2,\ k_1 \log k_2))$ for $k_2 \ge 2$ | $O(1)$ |
-| `multiply_matrices` | $O(mr + rn + mn + F)$ | $O(\text{nonzeros of } b)$ plus the output |
+| `multiply_matrices` | $O(mr + rn + mn + F)$ | $O(r + \text{nonzeros of } b)$ plus the output |
 
 The word "expected" assumes that hash lookups take constant time on average. `from_dense` stays linear because Python's sort takes linear time on input that is already in order. In the last row, $a$ is $m \times r$ and $b$ is $r \times n$. $F$ is the number of nonzero products $a_{ik} b_{kj}$.
 

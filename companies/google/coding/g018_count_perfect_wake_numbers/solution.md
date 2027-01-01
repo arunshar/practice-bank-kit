@@ -34,12 +34,12 @@ $$\text{count}(k) = \binom{9}{k} \cdot 2^{k-1}, \qquad \sum_{k=1}^{9} \binom{9}{
 
 **Why it is optimal:**
 
-The input has $d = \lfloor \log_{10} n \rfloor + 1$ digits, and any correct method must read them, so $\Omega(d)$ is a lower bound. The DP state space is bounded by a constant: at most 9 useful positions, $2^9$ masks and $10 \times 10$ pairs of last digits. So the DP runs in $O(d)$ time for fixed base 10, which matches the lower bound up to a constant. When $n \ge 987654321$, the answer is the constant 9841, and the code reaches it without extra work because no tenth distinct digit exists.
+The input has $d = \lfloor \log_{10} n \rfloor + 1$ digits, and any correct method must read them, so $\Omega(d)$ is a lower bound. The number of DP states at each position is bounded by a constant, because there are at most $2^9$ masks, $10 \times 10$ pairs of last digits and two values for each flag. So the DP runs in $O(d)$ time for fixed base 10, which matches the lower bound up to a constant. When $n \ge 987654321$, the answer is the constant 9841, because no tenth distinct digit exists. The code has no special case for this, so it still runs the DP over every position of $n$.
 
 **Complexity:**
 
 - Time: $O(d \cdot 2^9 \cdot 10^2 \cdot 9)$ in the worst case, which is $O(d)$ for base 10. In practice only reachable states are visited, so it runs in a few milliseconds.
-- Space: $O(d \cdot 2^9 \cdot 10^2)$ for the memo, which is also a constant bound for base 10.
+- Space: $O(d \cdot 2^9 \cdot 10^2)$ for the memo, which is $O(d)$ for base 10.
 - Part 1 checker: $O(d)$ time and $O(1)$ space.
 
 **Variants:**
@@ -73,5 +73,5 @@ The input has $d = \lfloor \log_{10} n \rfloor + 1$ digits, and any correct meth
 2. "Part 1 is a single pass with a 9-bit mask for repeats and a check on each interior triple. It runs in O(d) time."
 3. "Brute force over 1 to n costs O(n log n), which is fine for 9999 but not for large n. So I will count with a digit DP."
 4. "The rule only looks at three consecutive digits, so my state is the position, the used-digit mask, the last two digits, a tight flag and a started flag."
-5. "When I place a digit, I skip it if it is used, or if it makes the previous digit a valley. The state space is constant for base 10, so the DP is O(d)."
+5. "When I place a digit, I skip it if it is used, or if it makes the previous digit a valley. The number of states per position is constant for base 10, so the DP is O(d)."
 6. "I can check it two ways. A backtracking generator should give the same count, and the full-length count should equal C(9, k) times 2 to the k minus 1, because a valid number rises to one peak and then falls."

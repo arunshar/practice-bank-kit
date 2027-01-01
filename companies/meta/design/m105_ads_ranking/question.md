@@ -61,7 +61,7 @@ Practice follow-ups added for this bank:
 
 ## Assumptions
 
-- **Value formula:** The reported formula multiplies the bid, the click probability and the conversion probability. That form is correct only when the advertiser bids per conversion. I use the bid times P(click) for click bids, and I use the bid itself for impression bids.
+- **Value formula:** The reported formula multiplies the bid, the click probability and the conversion probability. Decide which bid types that formula fits, and state how you score the other bid types.
 - **Units:** I convert every bid to expected dollars per 1,000 impressions, which is called eCPM. This needs a factor of 1,000 for click and conversion bids.
 - **User experience:** I add a quality term in the same dollar unit, and I also apply hard limits such as frequency caps.
 - **Scale:** I assume 2B daily users, 20 ad requests per user per day, 3 ads shown per request and 10M active ads.

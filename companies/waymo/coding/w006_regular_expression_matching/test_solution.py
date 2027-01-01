@@ -1,6 +1,7 @@
 """Tests for w006. The slow reference matchers below are independent of the solution."""
 import random
 import re
+import time
 import unittest
 
 from solution import contains_match, is_full_match, is_full_match_extended, is_glob_match
@@ -58,6 +59,18 @@ class TestFullMatch(unittest.TestCase):
             ("lane", ".*", True),
             ("lane", ".*x", False),
             ("", "a*b*", True),
+        ])
+
+    def test_source_examples(self):
+        self.check([("aa", "a", False), ("aa", "a*", True), ("ab", ".*", True)])
+
+    def test_preparation_drills(self):
+        self.check([
+            ("", "", True), ("a", "", False), ("", ".", False),              # empty strings
+            ("b", "a*b", True), ("go", "gx*o", True), ("a", "aa*", True),    # zero copies
+            ("aaa", "a*a*", True), ("aba", "a*b*a*", True), ("abab", "a*b*a*", False),  # repeated stars
+            ("aab", "a*", False), ("stops", "st.p", False),                  # prefix only
+            ("a", "ab*", True), ("a", "ab*c", False),                        # the text ends first
         ])
 
     def test_empty_inputs(self):
@@ -141,9 +154,19 @@ class TestExtended(unittest.TestCase):
 
     def test_bad_marks_raise(self):
         for pattern in ("+", "?a", "*a", "a+?", "a*+", "a??", "b.**"):
-            with self.subTest(pattern=pattern):
-                with self.assertRaises(ValueError):
-                    is_full_match_extended("a", pattern)
+            for text in ("a", "", pattern):  # the text never excuses a misplaced mark
+                with self.subTest(text=text, pattern=pattern):
+                    with self.assertRaises(ValueError):
+                        is_full_match_extended(text, pattern)
+
+    def test_text_symbols_case_and_newline(self):
+        cases = [
+            (".", "a+", False), ("a+", "a+", False), ("?", "a?", False), ("+?*", ".+", True), ("a+", "a.?", True),
+            ("\n", ".+", True), ("a\nb", "a.?b", True), ("A", "a+", False), ("aA", "a+", False),
+        ]
+        for text, pattern, expected in cases:
+            with self.subTest(text=text, pattern=pattern):
+                self.assertIs(is_full_match_extended(text, pattern), expected)
 
     def test_random_against_two_references(self):
         rng = random.Random(61)
@@ -168,8 +191,19 @@ class TestContains(unittest.TestCase):
 
     def test_bad_star_raises(self):
         for pattern in ("*", "a**", "a***"):
-            with self.assertRaises(ValueError):
-                contains_match("aaa", pattern)
+            for text in ("aaa", "", pattern):
+                with self.subTest(text=text, pattern=pattern):
+                    with self.assertRaises(ValueError):
+                        contains_match(text, pattern)
+
+    def test_text_symbols_case_and_newline(self):
+        cases = [
+            ("x.x", "a", False), ("b*", "ab*", False), ("x*x", "x.x", True), ("x\ny", "x.y", True),
+            ("xAx", "a", False), ("x\n\ny", "x.*y", True),
+        ]
+        for text, pattern, expected in cases:
+            with self.subTest(text=text, pattern=pattern):
+                self.assertIs(contains_match(text, pattern), expected)
 
     def test_overlapping_starts_and_long_input(self):
         # The successful piece starts while an earlier attempt is still open.
@@ -177,6 +211,11 @@ class TestContains(unittest.TestCase):
         self.assertIs(contains_match("abababc", "ababc"), True)
         self.assertIs(contains_match("a" * 20000 + "b", "ab"), True)
         self.assertIs(contains_match("a" * 20000, "ab"), False)
+
+    def test_starred_front_on_a_long_text_finishes_quickly(self):
+        start = time.perf_counter()
+        self.assertIs(contains_match("a" * 3000, "a*b"), False)
+        self.assertLess(time.perf_counter() - start, 1.0)
 
     def test_random_against_all_pieces(self):
         rng = random.Random(62)
@@ -195,6 +234,15 @@ class TestGlob(unittest.TestCase):
             ("a", "", False), ("abc", "a**c", True), ("abcbc", "*bc", True), ("aab", "a", False),
             ("a.b", "a.b", True), ("axb", "a.b", False), ("*a", "*", True), ("*xb", "*b", True),
             ("abab", "*a?a*", True), ("abba", "*a?a*", False), ("abaca", "*a?a", True),
+        ]
+        for text, pattern, expected in cases:
+            with self.subTest(text=text, pattern=pattern):
+                self.assertIs(is_glob_match(text, pattern), expected)
+
+    def test_text_symbols_case_and_newline(self):
+        cases = [
+            ("a\nb", "a?b", True), ("a\n\nb", "a*b", True), ("a*b", "a?b", True), ("a?b", "axb", False),
+            (".", "a", False), ("Run.log", "run.*", False), ("\n", "?", True),
         ]
         for text, pattern, expected in cases:
             with self.subTest(text=text, pattern=pattern):

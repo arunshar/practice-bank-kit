@@ -7,5 +7,5 @@
   "difficulty": "hard",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Build precedence edges from the first difference of each neighboring word pair, then run Kahn's topological sort, in O(C + n) time for C total characters and n words."
+  "one_line": "Build precedence edges from the first difference of each neighboring word pair, then run Kahn's topological sort in O(C + n) time for C total characters and n words; a depth-first version has the same bound, and listing all K orders over U letters by backtracking costs O(C + n + K*U^2 log U)."
 }

@@ -1,4 +1,4 @@
-"""SQL-style joins over tables given as lists of comma-separated strings."""
+"""Joins over files given as lists of comma-separated strings, with the header first."""
 from __future__ import annotations
 
 import csv
@@ -9,7 +9,7 @@ _Row = list[str]
 
 # ---------------------------------------------------------------- reading and writing rows
 
-def _split(line: str, quoted: bool) -> _Row:
+def _split(line: str, quoted: bool = False) -> _Row:
     """Cut one line into fields."""
     if not quoted:
         if "\n" in line or "\r" in line:
@@ -37,8 +37,10 @@ def _join_fields(fields: _Row, quoted: bool) -> str:
     return ",".join(fields)
 
 
-def _open_table(lines: Iterable[str], name: str, quoted: bool) -> tuple[_Row, Iterator[_Row]]:
-    """Return the checked header and an iterator over the checked rows."""
+def _open_table(
+    lines: Iterable[str], name: str, quoted: bool = False
+) -> tuple[_Row, Iterator[_Row]]:
+    """Return the header and an iterator over the rows, which checks their shape."""
     if isinstance(lines, str):
         raise ValueError(f"the {name} table must be a list of strings, not one string")
     source = iter(lines)
@@ -46,8 +48,6 @@ def _open_table(lines: Iterable[str], name: str, quoted: bool) -> tuple[_Row, It
     if first is None:
         raise ValueError(f"the {name} table has no header")
     header = _split(first, quoted)
-    if "" in header or len(set(header)) != len(header):
-        raise ValueError(f"the {name} header has an empty or repeated column name")
 
     def rows() -> Iterator[_Row]:
         for number, line in enumerate(source, start=1):
@@ -61,14 +61,53 @@ def _open_table(lines: Iterable[str], name: str, quoted: bool) -> tuple[_Row, It
     return header, rows()
 
 
-def _positions(header: _Row, keys: Sequence[str], name: str) -> list[int]:
-    """Return the index of each key column."""
-    place = {column: position for position, column in enumerate(header)}
-    for key in keys:
-        if key not in place:
-            raise ValueError(f"the {name} table has no column {key!r}")
-    return [place[key] for key in keys]
+def _positions(header: _Row, columns: Sequence[str], name: str) -> list[int]:
+    """Return the index of each column, which is the first one when a name repeats."""
+    place: dict[str, int] = {}
+    for position, column in enumerate(header):
+        place.setdefault(column, position)
+    for column in columns:
+        if column not in place:
+            raise ValueError(f"the {name} table has no column {column!r}")
+    return [place[column] for column in columns]
 
+
+# ---------------------------------------------------------------- parts 1 to 4
+
+def join_data_set(
+    field_name: str,
+    customer_file: list[str],
+    processor_file: list[str],
+    skip_unmatched: bool = False,
+) -> list[str]:
+    """Return the combined header and one row per matching pair of rows.
+
+    A customer row without a match appears once with empty processor fields, or is
+    left out when skip_unmatched is true. Raise ValueError for a file without a
+    header, a header without field_name, or a row with the wrong number of fields.
+    """
+    customer_header, customer_rows = _open_table(customer_file, "customer")
+    processor_header, processor_rows = _open_table(processor_file, "processor")
+    # The join column may stand at a different place in each file.
+    customer_at = _positions(customer_header, [field_name], "customer")[0]
+    processor_at = _positions(processor_header, [field_name], "processor")[0]
+
+    by_key: dict[str, list[_Row]] = {}  # key value -> its processor rows, in file order
+    for row in processor_rows:
+        by_key.setdefault(row[processor_at], []).append(row)
+
+    output = [",".join(customer_header + processor_header)]
+    blank = [""] * len(processor_header)
+    for row in customer_rows:
+        matches = by_key.get(row[customer_at], [])
+        for other in matches:
+            output.append(",".join(row + other))
+        if not matches and not skip_unmatched:
+            output.append(",".join(row + blank))
+    return output
+
+
+# ---------------------------------------------------------------- variant 1: general join
 
 def _output_header(left_header: _Row, right_names: _Row) -> _Row:
     """Left names, then the right names that are not keys, renamed when they clash."""
@@ -79,44 +118,54 @@ def _output_header(left_header: _Row, right_names: _Row) -> _Row:
     return header
 
 
-# ---------------------------------------------------------------- the join itself
-
-def _join(
-    left: Iterable[str],
-    right: Iterable[str],
+def join_tables(
+    left: list[str],
+    right: list[str],
     left_keys: Sequence[str],
-    right_keys: Sequence[str],
-    keep_left: bool,
-    keep_right: bool,
+    right_keys: Sequence[str] | None = None,
+    how: str = "inner",
     quoted: bool = False,
-    unique_right: bool = False,
 ) -> list[str]:
-    """Join the tables. Every public list-based function is a thin wrapper around this."""
+    """Variant 1. Return the join on one or more key columns, as a header and rows.
+
+    right_keys defaults to left_keys. how is "inner", "left", "right" or "full". Only the
+    left key columns appear in the output, and an empty key matches nothing. Unmatched
+    right rows come last. With quoted=True, fields may be wrapped in double quotes.
+    Raise ValueError for malformed tables or arguments.
+    """
+    if right_keys is None:
+        right_keys = left_keys
+    for keys in (left_keys, right_keys):
+        if isinstance(keys, str) or not keys or len(set(keys)) != len(keys):
+            raise ValueError("keys must be a non-empty list of different column names")
+    if len(left_keys) != len(right_keys):
+        raise ValueError("left_keys and right_keys must have the same length")
+    if how not in ("inner", "left", "right", "full"):
+        raise ValueError(f"unknown join type {how!r}")
+    keep_left, keep_right = how in ("left", "full"), how in ("right", "full")
+
     left_header, left_rows = _open_table(left, "left", quoted)
     right_header, right_rows_iter = _open_table(right, "right", quoted)
+    for name, header in (("left", left_header), ("right", right_header)):
+        if "" in header or len(set(header)) != len(header):
+            raise ValueError(f"the {name} header has an empty or repeated column name")
     left_at = _positions(left_header, left_keys, "left")
     right_at = _positions(right_header, right_keys, "right")
-    key_positions = set(right_at)
-    extra_at = [i for i in range(len(right_header)) if i not in key_positions]
+    key_at = set(right_at)
+    extra_at = [i for i in range(len(right_header)) if i not in key_at]
     header = _output_header(left_header, [right_header[i] for i in extra_at])
 
-    # Index the right table: key value -> positions of its rows, in input order.
     right_rows = list(right_rows_iter)
-    index: dict[tuple[str, ...], list[int]] = {}
+    index: dict[tuple[str, ...], list[int]] = {}  # key -> positions of its right rows
     for position, row in enumerate(right_rows):
         key = tuple(row[i] for i in right_at)
-        if "" in key:
-            continue  # an empty key never matches, so it stays out of the index
-        if unique_right and key in index:
-            raise ValueError(f"key {key} appears more than once in the right table")
-        index.setdefault(key, []).append(position)
+        if "" not in key:  # an empty key never matches, so it stays out of the index
+            index.setdefault(key, []).append(position)
 
     output = [_join_fields(header, quoted)]
     blank = [""] * len(extra_at)
     matched = [False] * len(right_rows)
-
     for row in left_rows:
-        # A left key with an empty part is never in the index, so it finds no match.
         matches = index.get(tuple(row[i] for i in left_at), [])
         for position in matches:
             matched[position] = True
@@ -135,66 +184,6 @@ def _join(
     return output
 
 
-def inner_join(left: list[str], right: list[str], key: str) -> list[str]:
-    """Part 1. Return the output header and one combined row per left row that has a match.
-
-    Raise ValueError when a non-empty key value appears twice in the right table.
-    """
-    return _join(left, right, [key], [key], False, False, unique_right=True)
-
-
-def left_join(left: list[str], right: list[str], key: str) -> list[str]:
-    """Part 2. Return the output header and one row per left row, with empty fields for the
-    right columns when there is no match.
-
-    Raise ValueError when a non-empty key value appears twice in the right table.
-    """
-    return _join(left, right, [key], [key], True, False, unique_right=True)
-
-
-def join_data_set(
-    left: list[str], right: list[str], key: str, skip_unmatched: bool = False
-) -> list[str]:
-    """Parts 3 and 4. Return the output header and one row per matching pair.
-
-    A left row with no match appears once with empty right fields, or is left out when
-    skip_unmatched is true.
-    """
-    return _join(left, right, [key], [key], not skip_unmatched, False)
-
-
-# ---------------------------------------------------------------- variant 1: general join
-
-def join_tables(
-    left: list[str],
-    right: list[str],
-    left_keys: Sequence[str],
-    right_keys: Sequence[str] | None = None,
-    how: str = "inner",
-    quoted: bool = False,
-) -> list[str]:
-    """Return the join on one or more key columns, as a header and rows.
-
-    right_keys defaults to left_keys. how is "inner", "left", "right" or "full". Unmatched
-    right rows come last. With quoted=True, fields may be wrapped in double quotes.
-    """
-    if right_keys is None:
-        right_keys = left_keys
-    for keys in (left_keys, right_keys):
-        if isinstance(keys, str) or not keys or len(set(keys)) != len(keys):
-            raise ValueError("keys must be a non-empty list of different column names")
-    if len(left_keys) != len(right_keys):
-        raise ValueError("left_keys and right_keys must have the same length")
-    if how not in ("inner", "left", "right", "full"):
-        raise ValueError(f"unknown join type {how!r}")
-    return _join(
-        left, right, left_keys, right_keys,
-        keep_left=how in ("left", "full"),
-        keep_right=how in ("right", "full"),
-        quoted=quoted,
-    )
-
-
 # ---------------------------------------------------------------- variant 2: sorted streams
 
 def _sorted_rows(rows: Iterator[_Row], at: int, name: str) -> Iterator[_Row]:
@@ -208,42 +197,43 @@ def _sorted_rows(rows: Iterator[_Row], at: int, name: str) -> Iterator[_Row]:
 
 
 def join_sorted_streams(
-    left: Iterable[str], right: Iterable[str], key: str, skip_unmatched: bool = False
+    field_name: str,
+    customer_file: Iterable[str],
+    processor_file: Iterable[str],
+    skip_unmatched: bool = False,
 ) -> Iterator[str]:
-    """Yield the same strings as join_data_set for two inputs that are sorted by the key.
+    """Variant 2. Yield the strings of join_data_set for two inputs sorted by the key.
 
-    Neither input is held in memory as a whole. Raise ValueError when a key decreases.
-    Errors appear while the result is being read.
+    Neither input is held in memory as a whole. Raise ValueError where join_data_set
+    does, and when a key decreases. Errors appear while the result is being read.
     """
-    left_header, left_rows = _open_table(left, "left", False)
-    right_header, right_rows = _open_table(right, "right", False)
-    left_at = _positions(left_header, [key], "left")[0]
-    right_at = _positions(right_header, [key], "right")[0]
-    extra_names = [n for n in right_header if n != key]
-    yield ",".join(_output_header(left_header, extra_names))
+    customer_header, customer_rows = _open_table(customer_file, "customer")
+    processor_header, processor_rows = _open_table(processor_file, "processor")
+    customer_at = _positions(customer_header, [field_name], "customer")[0]
+    processor_at = _positions(processor_header, [field_name], "processor")[0]
+    yield ",".join(customer_header + processor_header)
 
-    left_rows = _sorted_rows(left_rows, left_at, "left")
-    right_rows = _sorted_rows(right_rows, right_at, "right")
-    blank = [""] * len(extra_names)
-    group_key = ""         # the key of the right rows held in group
-    group: list[_Row] = []  # right fields without the key, for group_key only
-    ahead = next(right_rows, None)  # the first right row that is not yet used
+    customer_rows = _sorted_rows(customer_rows, customer_at, "customer")
+    processor_rows = _sorted_rows(processor_rows, processor_at, "processor")
+    blank = [""] * len(processor_header)
+    group_key: str | None = None  # the key of the processor rows held in group
+    group: list[_Row] = []
+    ahead = next(processor_rows, None)  # the first processor row that is not yet used
 
-    for row in left_rows:
-        wanted = row[left_at]
+    for row in customer_rows:
+        wanted = row[customer_at]
         if wanted != group_key:
-            # Left keys never decrease, so smaller right keys are finished with.
+            # Customer keys never decrease, so smaller processor keys are finished with.
             group_key, group = wanted, []
-            while ahead is not None and ahead[right_at] < wanted:
-                ahead = next(right_rows, None)
-            while ahead is not None and ahead[right_at] == wanted:
-                group.append(ahead[:right_at] + ahead[right_at + 1:])
-                ahead = next(right_rows, None)
-        # An empty key equals the starting group_key, so its group is always empty.
-        for extra in group:
-            yield ",".join(row + extra)
+            while ahead is not None and ahead[processor_at] < wanted:
+                ahead = next(processor_rows, None)
+            while ahead is not None and ahead[processor_at] == wanted:
+                group.append(ahead)
+                ahead = next(processor_rows, None)
+        for other in group:
+            yield ",".join(row + other)
         if not group and not skip_unmatched:
             yield ",".join(row + blank)
 
-    for _ in right_rows:  # check the rest of the right table
+    for _ in processor_rows:  # check the rest of the processor file
         pass

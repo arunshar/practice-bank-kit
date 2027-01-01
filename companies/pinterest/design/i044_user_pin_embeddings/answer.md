@@ -253,7 +253,7 @@ A release follows these steps:
 
 - **Eligibility:** Targeting, budget and dates remove many ads. If 10 percent of ads pass and we want 500, we must search for about 5,000. When the pass rate is very low, we search the eligible list exactly, because it is short.
 - **Value:** The auction needs a probability, and a cosine is not one. We fit a small calibration model that maps the score, the surface and the ad type to a click or conversion rate. Early ranking then orders by bid times calibrated rate, plus a quality term.
-- **Privacy:** Users who opted out get a vector built without off-site events. We do not use sensitive traits as inputs.
+- **Privacy:** A user who opted out of ad personalization gets an ads query built only from the current request, such as the surface, the search text, the country and the language. The user's history and stored vector do not enter that query. We do not use sensitive traits as inputs.
 
 ### 8. Offline evaluation
 

@@ -1,0 +1,11 @@
+{
+  "id": "u115",
+  "slug": "bst_kth_smallest",
+  "kind": "coding",
+  "title": "Kth smallest value in a binary search tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk the tree in sorted order with an explicit stack and stop at visit k, in O(h + k) time and O(h) space, or use Morris traversal for O(1) extra space and O(n) time."
+}

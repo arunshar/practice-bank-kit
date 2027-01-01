@@ -97,5 +97,5 @@ All of these were added for this bank.
 - **Examined entries:** The next filtered call starts after the last entry examined, so a full walk tests each entry once.
 - **No ids:** Old entries may be removed from the front in whole timestamp groups. A removal that cuts into the group at the cursor breaks the count, so the client can miss entries of that group. It still gets every entry with a later timestamp.
 - **Bad limit:** A limit or budget that is not an integer of at least 1 raises `ValueError`. A boolean also raises it.
-- **Bad cursor:** Text that the service could not have issued raises `ValueError`, also on an empty log. The empty string is such a text. A cursor from the version without ids is not valid in the versions with ids, and the reverse holds too.
+- **Bad cursor:** Text that the service could not have issued raises `ValueError`, also on an empty log. The one exception is `get_page_from_shards` with an empty list of shards, which returns an empty page without checking the cursor. The empty string is such a text. A cursor from the version without ids is not valid in the versions with ids, and the reverse holds too.
 - **Input:** The functions do not change the log.

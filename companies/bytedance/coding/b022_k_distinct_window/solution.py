@@ -1,7 +1,7 @@
 """b022: longest substring with at most K distinct characters, plus variants."""
 
 from collections import OrderedDict, defaultdict
-from typing import DefaultDict, Iterator, Tuple
+from typing import DefaultDict, Iterator, Optional, Tuple
 
 
 def _check_k(k: int) -> None:
@@ -28,8 +28,8 @@ def _windows(s: str, k: int) -> Iterator[Tuple[int, int, int]]:
         yield left, right, len(counts)
 
 
-def longest_at_most_k(s: str, k: int) -> int:
-    """Base problem: length of the longest substring with <= k distinct characters."""
+def lengthOfLongestSubstringKDistinct(s: str, k: int) -> int:
+    """Base problem: Return the length of the longest substring with at most k different characters."""
     _check_k(k)
     best = 0
     for left, right, _ in _windows(s, k):
@@ -37,8 +37,25 @@ def longest_at_most_k(s: str, k: int) -> int:
     return best
 
 
+def longest_at_most_two(s: str) -> int:
+    """Variant 1: Return the length of the longest substring with at most two different characters."""
+    newest: Optional[str] = None  # the character at the right edge
+    other: Optional[str] = None  # the second character of the window, if any
+    left = 0
+    run_start = 0  # where the unbroken run of newest at the right edge begins
+    best = 0
+    for right, char in enumerate(s):
+        if char != newest:
+            if char != other:
+                left = run_start  # only the run of newest can stay beside char
+            newest, other = char, newest
+            run_start = right
+        best = max(best, right - left + 1)
+    return best
+
+
 def longest_at_most_k_text(s: str, k: int) -> str:
-    """Variant 1: the leftmost longest substring with <= k distinct characters."""
+    """Variant 2: Return the leftmost longest substring with at most k different characters."""
     _check_k(k)
     best_start, best_length = 0, 0
     for left, right, _ in _windows(s, k):
@@ -49,7 +66,7 @@ def longest_at_most_k_text(s: str, k: int) -> str:
 
 
 def longest_exactly_k(s: str, k: int) -> int:
-    """Variant 2: longest length with exactly k distinct characters, or 0."""
+    """Variant 3: Return the longest length with exactly k different characters, or 0 if none exists."""
     _check_k(k)
     best = 0
     for left, right, distinct in _windows(s, k):
@@ -59,14 +76,14 @@ def longest_exactly_k(s: str, k: int) -> int:
 
 
 def count_at_most_k(s: str, k: int) -> int:
-    """Variant 3a: number of non-empty substrings with <= k distinct characters."""
+    """Variant 4: Return the number of non-empty substrings with at most k different characters."""
     _check_k(k)
     # Every start from left to right gives one valid substring ending at right.
     return sum(right - left + 1 for left, right, _ in _windows(s, k))
 
 
 def count_exactly_k(s: str, k: int) -> int:
-    """Variant 3b: number of non-empty substrings with exactly k distinct characters."""
+    """Variant 4: Return the number of non-empty substrings with exactly k different characters."""
     _check_k(k)
     if k == 0:
         return 0
@@ -74,19 +91,20 @@ def count_exactly_k(s: str, k: int) -> int:
 
 
 class KDistinctStream:
-    """Variant 4: best length so far, storing at most k + 1 characters."""
+    """Variant 5: Return the best length so far after each character that arrives."""
 
     def __init__(self, k: int) -> None:
         _check_k(k)
         self._k = k
         # Character -> index of its latest use, ordered from oldest use to newest.
+        # It holds at most k + 1 entries, whatever the length of the stream.
         self._last_seen: "OrderedDict[str, int]" = OrderedDict()
         self._left = 0
         self._next_index = 0
         self._best = 0
 
     def push(self, char: str) -> int:
-        """Add one character and return the best length so far."""
+        """Return the best length so far, after adding one character."""
         if len(char) != 1:
             raise ValueError("push takes exactly one character")
         self._last_seen[char] = self._next_index

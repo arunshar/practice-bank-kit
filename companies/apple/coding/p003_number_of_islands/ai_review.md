@@ -1,6 +1,6 @@
 # p003 AI review card
 
-**Task:** The map is a grid of the strings `'1'` (land) and `'0'` (water). Land cells that touch up, down, left or right form one island. The code must count the islands with a graph search, count them again with only a union-find class, and report the count after each step when land appears one cell at a time. The full statement, with the variants and assumptions, is in `question.md`.
+**Task:** The map is a grid of the strings `'1'` (land) and `'0'` (water). Land cells that touch up, down, left or right form one island. The code must count the islands of a fixed map with a graph search, and count them again with only a union-find class. For the second problem, it must report the count after each step when land appears one cell at a time. The full statement, with the variants and assumptions, is in `question.md`.
 
 **The code:** An AI assistant produced `ai_candidate.py`. It has the same public functions and class as the task asks for. Nobody has reviewed it yet.
 
@@ -9,8 +9,8 @@
 1. Read the code before you run anything, and say what each part should guarantee.
 2. Find the problems.
 3. Prove each one with a small failing input, the output you get and the output you expect.
-4. Fix each one with the smallest change that is correct, and run the tests again.
-5. Say which tests were missing, and write them.
+4. Write your own test for each one before you open `test_solution.py`.
+5. Fix each one with the smallest change that is correct, and run the tests.
 
 **Commands:** Run these from the root of the bank.
 

@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Walk the path components with a stack in O(L) time and space for the relative, absolute and ~ parts. For symbolic links, put each link's target in front of the waiting components, with a 40-link limit, in O(C*D) average time."
+  "one_line": "Walk the path components with a stack in O(L) time and space for the relative, absolute and ~ parts. For symbolic links, put each link's target in front of the waiting components and mark open links to find true loops, in O(S + C*D) average time."
 }

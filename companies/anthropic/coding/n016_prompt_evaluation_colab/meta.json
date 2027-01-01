@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Design prompts for a task and write the evaluation code around them",
   "topic": "Evaluation and experiment design",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 3,
-  "one_line": "Score several prompt designs with a strict tag parser on a dev set, test only the winner, and compare prompts with a paired exact sign test, using n calls per prompt (t*n_dev + n_test for selection)."
+  "one_line": "Score several prompt designs with a strict tag parser on a dev set, test only the winner, and compare prompts with a paired exact sign test, using n calls per prompt (t*n_dev + n_test for selection); debug a silent cell by reading prompts and raw replies."
 }

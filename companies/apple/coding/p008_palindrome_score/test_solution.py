@@ -1,6 +1,8 @@
 """Tests for p008. They import only from the module solution."""
 
 import random
+import string
+import sys
 import unittest
 from fractions import Fraction
 from itertools import product
@@ -10,6 +12,7 @@ from solution import (
     MAX_REPORTED_MISMATCHES,
     answer_for_line,
     clean_text,
+    is_clean_palindrome,
     is_palindrome,
     length_normalized_blend,
     longest_palindromic_block,
@@ -63,6 +66,32 @@ def brute_score(t, pair_weight=70):
     return rounded
 
 
+def brute_clean(s):
+    """Build the kept characters by looking each one up, then reverse them."""
+    table = dict(zip(string.ascii_uppercase, string.ascii_lowercase))
+    table.update((ch, ch) for ch in string.ascii_lowercase + string.digits)
+    kept = [table[ch] for ch in s if ch in table]
+    return kept == list(reversed(kept))
+
+
+def lines_run(function, *args):
+    """Call function and return (its result, the number of Python lines it ran)."""
+    count = 0
+
+    def tracer(frame, event, arg):
+        nonlocal count
+        count += event == "line"
+        return tracer
+
+    previous = sys.gettrace()
+    sys.settrace(tracer)
+    try:
+        result = function(*args)
+    finally:
+        sys.settrace(previous)
+    return result, count
+
+
 def brute_block(t):
     best = (0, 0)
     for i in range(len(t)):
@@ -103,6 +132,89 @@ class ExactCheckTest(unittest.TestCase):
         for _ in range(2000):
             s = "".join(rng.choice("aA ") for _ in range(rng.randrange(9)))
             self.assertEqual(is_palindrome(s), s == s[::-1], s)
+
+
+class CleanCheckTest(unittest.TestCase):
+    def test_source_examples(self):
+        self.assertIs(is_clean_palindrome("Was it a car or a cat I saw?"), True)
+        self.assertIs(is_clean_palindrome("tab a cat"), False)
+
+    def test_own_examples(self):
+        self.assertIs(is_clean_palindrome("RaceCar"), True)
+        self.assertIs(is_clean_palindrome("0P"), False)
+        self.assertIs(is_clean_palindrome("?!"), True)
+        self.assertIs(is_clean_palindrome("1a2!"), False)
+
+    def test_short_strings(self):
+        for s in ["", " ", "a", "?", "a.", ".a", ",a.", "aA", "a  A", "..a.a", "a.a.."]:
+            self.assertTrue(is_clean_palindrome(s), s)
+        for s in ["ab", "a.b", ".ab", "ab.", "a1", "1 2", "aab"]:
+            self.assertFalse(is_clean_palindrome(s), s)
+
+    def test_neighbors_of_the_letter_and_digit_ranges_are_skipped(self):
+        for ch in "/:@[`{_ ~":
+            self.assertTrue(is_clean_palindrome("ab" + ch + "ba"), ch)
+            self.assertTrue(is_clean_palindrome(ch + "aba"), ch)
+            self.assertTrue(is_clean_palindrome("aba" + ch), ch)
+        for ch in "09azAZ":
+            self.assertTrue(is_clean_palindrome(ch + "." + ch.swapcase()), ch)
+            self.assertFalse(is_clean_palindrome(ch + "m"), ch)
+            self.assertFalse(is_clean_palindrome("m" + ch), ch)
+
+    def test_characters_outside_ascii_are_skipped(self):
+        # An accented e, an Arabic-Indic digit, and the Kelvin sign, which
+        # lower() would turn into a plain k.
+        for ch in "\u00e9\u0661\u212a":
+            self.assertTrue(is_clean_palindrome(ch + "aba"), ascii(ch))
+        self.assertTrue(is_clean_palindrome("k\u212aok"))
+
+    def test_every_pair_of_printable_characters(self):
+        # This covers pairs such as "0P", whose codes differ by 32 although
+        # they are not two cases of one letter.
+        printable = [chr(code) for code in range(32, 127)]
+        for a, b in product(printable, repeat=2):
+            self.assertIs(is_clean_palindrome(a + b), brute_clean(a + b), a + b)
+
+    def test_skipped_characters_on_one_side_only(self):
+        self.assertTrue(is_clean_palindrome("a" + "!" * 994 + "bCcBA"))
+        self.assertTrue(is_clean_palindrome("AbCcB" + "!" * 994 + "a"))
+        self.assertFalse(is_clean_palindrome("a" + "!" * 994 + "bCdBA"))
+        self.assertFalse(is_clean_palindrome("AbCdB" + "!" * 994 + "a"))
+        # One letter in the middle of the skipped part has no partner to match.
+        self.assertTrue(is_clean_palindrome("?" * 300 + "z" + "?" * 699))
+        self.assertFalse(is_clean_palindrome("?" * 300 + "zy" + "?" * 698))
+
+    def test_lengths_of_the_source(self):
+        half = "aB3, " * 100
+        self.assertTrue(is_clean_palindrome(half + half[::-1].swapcase()))
+        self.assertFalse(is_clean_palindrome("a" * 499 + "bc" + "A" * 499))
+        self.assertTrue(is_clean_palindrome("." * 1000))
+        self.assertTrue(is_clean_palindrome("." * 998 + "a" + "A"))
+        self.assertFalse(is_clean_palindrome("b" + "." * 998 + "a"))
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(125)
+        answers = set()
+        for _ in range(3000):
+            s = "".join(rng.choice("aAbB1., ") for _ in range(rng.randrange(10)))
+            expected = brute_clean(s)
+            answers.add(expected)
+            self.assertIs(is_clean_palindrome(s), expected, s)
+        for _ in range(500):
+            half = "".join(chr(rng.randrange(32, 127)) for _ in range(rng.randrange(12)))
+            s = half + rng.choice(["", "x", "?"]) + half[::-1].swapcase()
+            self.assertIs(is_clean_palindrome(s), True, s)
+            spot = rng.randrange(len(s) + 1)
+            s = s[:spot] + chr(rng.randrange(32, 127)) + s[spot + 1:]
+            self.assertIs(is_clean_palindrome(s), brute_clean(s), s)
+        self.assertEqual(answers, {True, False})
+
+    def test_agrees_with_the_cleanup_of_the_score_on_ascii(self):
+        rng = random.Random(1250)
+        for _ in range(500):
+            s = "".join(rng.choice("aAbB1.,") for _ in range(rng.randrange(8)))
+            self.assertEqual(is_clean_palindrome(s), is_palindrome(clean_text(s)[0]), s)
+            self.assertEqual(is_clean_palindrome(s), score_palindrome(s).score == 100, s)
 
 
 class CleanTest(unittest.TestCase):
@@ -293,6 +405,11 @@ class VariantTest(unittest.TestCase):
         self.assertEqual(length_normalized_blend(""), 100)
         self.assertEqual(length_normalized_blend("z!"), 100)
 
+    def test_half_rounds_up_in_both_variants(self):
+        # The exact values are 22.5 and 62.5. Rounding to even would lower both.
+        self.assertEqual(length_normalized_blend("abab"), 23)
+        self.assertEqual(palindromic_content_percent("aaaaabaa"), 63)
+
     def test_blocks(self):
         cases = {
             "": (0, 0), "a": (0, 1), "ab": (0, 1), "abba": (0, 4), "xabcba": (1, 5),
@@ -306,6 +423,12 @@ class VariantTest(unittest.TestCase):
         for _ in range(1500):
             t = "".join(rng.choice("ab|") for _ in range(rng.randrange(14)))
             self.assertEqual(longest_palindromic_block(t), brute_block(t), t)
+
+    def test_block_work_grows_in_step_with_the_length(self):
+        small, small_lines = lines_run(longest_palindromic_block, "a" * 200)
+        large, large_lines = lines_run(longest_palindromic_block, "a" * 800)
+        self.assertEqual((small, large), ((0, 200), (0, 800)))
+        self.assertLess(large_lines / small_lines, 6)  # four times the length
 
     def test_content_percent(self):
         cases = {"": 100, "..": 100, "Race car": 100, "abcdef": 17, "xabcba": 83, "abca": 25}

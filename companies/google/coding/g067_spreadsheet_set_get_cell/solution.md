@@ -33,7 +33,7 @@ The key insight is that a write only changes the cells downstream of it. Topolog
 
 ## Why it is optimal
 
-**Why it is optimal:** A read in Part 3 is a single hash lookup, and no read can beat $O(1)$. For a write, any correct algorithm must at least update every affected cell whose value changes, which in the worst case is all $A$ downstream cells. It must also look at each edge among them to know the new values, which is $E_A$. So $\Omega(A + E_A)$ is a lower bound for a write in the worst case, and Kahn's algorithm matches it. The cycle check costs time proportional to the cells reachable from the new dependencies. That is the region where a cycle could close, so a general graph gives no cheaper exact test without extra index structures.
+**Why it is optimal:** A read in Part 3 is a single hash lookup, and no read can beat $O(1)$. For a write, any correct algorithm must at least update every affected cell whose value changes, which in the worst case is all $A$ downstream cells. So $\Omega(A)$ is a lower bound for a write in the worst case. Kahn's algorithm costs $O(A + E_A)$ because it recomputes each affected cell from all of its references. A version that applies only the changes along edges between affected cells can read fewer references. The cycle check costs time proportional to the cells reachable from the new dependencies. That is the region where a cycle could close, so a general graph gives no cheaper exact test without extra index structures.
 
 In Part 2, the memo makes each read $O(V_r + E_r)$ over the reachable subgraph. Every reachable cell can affect the answer, so a lazy read cannot skip any of them without a cache.
 
@@ -47,7 +47,7 @@ In Part 2, the memo makes each read $O(V_r + E_r)$ over the reachable subgraph. 
 | LazySheet | $O(F)$ to parse | $O(V_r + E_r)$ | $O(N + E)$ |
 | EagerSheet | $O(F + R + A + E_A)$ | $O(1)$ | $O(N + E)$ |
 
-Here $N$ is the number of set cells and $E$ is the number of references. $F$ is the formula length, and $R$ is the size of the cycle-check search. $A$ is the number of affected cells, and $E_A$ counts the references held by those cells.
+Here $N$ is the number of set cells and $E$ is the number of references. $F$ is the formula length after every range is expanded into its cells, and $R$ is the size of the cycle-check search. The cost of removing old references is charged to the write that added them. $A$ is the number of affected cells, and $E_A$ counts the references held by those cells.
 
 ## Variants
 
@@ -89,7 +89,7 @@ Here $N$ is the number of set cells and $E$ is the number of references. $F$ is 
 2. "Part 1 is a hash map from normalized cell name to integer, so both calls are $O(1)$." Write it and dry-run the example in one minute.
 3. "Formulas make this a dependency graph. I will store parsed formulas and evaluate with DFS plus a memo, and a cell still on the stack means a cycle."
 4. "If reads dominate, I will cache values and keep reverse edges. A write checks for a cycle first, then recomputes only the downstream cells in topological order with Kahn's algorithm."
-5. "Writes cost $O(A + E_A)$ over the affected cells, which is the minimum because each of them may change, and reads cost $O(1)$."
+5. "A write costs $O(F + R + A + E_A)$ for parsing, the cycle check and the recompute, and a read costs $O(1)$."
 6. Close with the edge cases: overwriting removes old edges, a rejected write leaves the sheet unchanged, and `=A1+A1` counts twice.
 
 ## Note on the source examples

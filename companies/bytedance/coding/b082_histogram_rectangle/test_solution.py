@@ -19,6 +19,8 @@ EXAMPLES = [
     ([2, 2, 2], 6),
     ([4, 0, 4], 4),
     ([], 0),
+    ([2, 1, 2], 3),  # source input with a stated result
+    ([2, 1, 5, 6, 2, 3], 10),  # source input, and the brute force gives the result
 ]
 
 
@@ -233,7 +235,8 @@ class MatrixVariantTests(unittest.TestCase):
         self.assertEqual(largest_rectangle_in_matrix([[1], [1], [0], [1]]), 2)
 
     def test_bad_input_raises(self):
-        for matrix in ([[1, 1], [1]], [[], [1]], [[2]], [[1], [-1]], [["1"]]):
+        for matrix in ([[1, 1], [1]], [[], [1]], [[2]], [[1], [-1]], [["1"]], [[True]], [[1.0]],
+                       [[0, None]]):
             with self.subTest(matrix=matrix):
                 with self.assertRaises(ValueError):
                     largest_rectangle_in_matrix(matrix)
@@ -284,6 +287,34 @@ class AdversarialTests(unittest.TestCase):
             for heights in itertools.product(range(4), repeat=size):
                 self.assertEqual(largest_rectangle_area(heights), reference_area(heights), heights)
                 self.assertEqual(largest_rectangle_bounds(heights), reference_bounds(heights), heights)
+
+
+class ReviewTests(unittest.TestCase):
+    def test_reading_from_the_other_side(self):
+        # The pop rule treats equal bars differently from left to right, so a mirrored input
+        # must still give the same area. The matrix gives the same area after a transpose.
+        rng = random.Random(86)
+        for _ in range(500):
+            heights = [rng.choice((0, 1, 2, 2, 3)) for _ in range(rng.randint(1, 30))]
+            widths = [rng.randint(1, 4) for _ in heights]
+            self.assertEqual(
+                largest_rectangle_area(heights[::-1]), largest_rectangle_area(heights), heights)
+            self.assertEqual(
+                largest_rectangle_weighted(heights[::-1], widths[::-1]),
+                largest_rectangle_weighted(heights, widths), (heights, widths))
+            # The histogram drawn as a matrix of zeros and ones holds the same rectangle.
+            rows = [[int(height > level) for height in heights] for level in (2, 1, 0)]
+            self.assertEqual(largest_rectangle_in_matrix(rows), largest_rectangle_area(heights))
+            columns = [list(column) for column in zip(*rows)]
+            self.assertEqual(largest_rectangle_in_matrix(columns), largest_rectangle_area(heights))
+
+    def test_width_counts_bars_that_were_popped_long_before(self):
+        # The bar of height 1 spans all 2001 bars, although every other bar left the stack first.
+        heights = [2] * 1000 + [1] + [2] * 1000
+        for solve in AREA_VERSIONS:
+            self.assertEqual(solve(heights), 2001)
+            self.assertEqual(solve([5, 1, 5, 1, 5, 1, 5]), 7)
+        self.assertEqual(largest_rectangle_bounds([1, 2] * 4 + [1]), (9, 0, 9, 1))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+{
+  "id": "p110",
+  "slug": "text_similarity_search",
+  "kind": "coding",
+  "title": "Rank a small text corpus against a query using word counts",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Tokenize, build a sorted vocabulary, make count vectors and rank by cosine with a heap: O(C + V log V + D*V + D log k). A stored inverted index answers a query in O(q + M + D_q log k + k)."
+}

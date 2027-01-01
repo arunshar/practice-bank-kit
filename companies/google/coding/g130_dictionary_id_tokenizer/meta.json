@@ -1,0 +1,11 @@
+{
+  "id": "g130",
+  "slug": "dictionary_id_tokenizer",
+  "kind": "coding",
+  "title": "Tokenize text with dictionary ids, taking the longest matching key and keeping unmatched characters",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Walk a trie from each position and read the stored winning key at the last node, in O(nL) expected time after an O(S) build. Stored exits make a stream O(n), a rule change only recomputes the winners, and merged chains need at most 2V nodes for V keys."
+}

@@ -250,7 +250,7 @@ The resolver is a pure function of the observations, the overrides and the polic
 
 ### 7. Follower history
 
-The current count sits in the profile for fast reads. Every accepted count also goes to the history store. I keep raw points for 90 days and daily rollups after that. A chart query reads one merchant and one platform, so the store sorts by those two keys and then by time.
+The current count sits in the profile for fast reads. Every accepted change of a count also goes to the history store. A chart carries the last value forward across fetches that found no change, so the history storage figures above are upper bounds. I keep raw points for 90 days and daily rollups after that. A chart query reads one merchant and one platform, so the store sorts by those two keys and then by time.
 
 ### 8. Telling other systems
 

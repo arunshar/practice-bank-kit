@@ -1,19 +1,28 @@
-"""Tests for u004. The 3 by 3 example comes from the source, and the rest are our own."""
+"""Tests for u004.
+
+SOURCE, the two grids in ORANGE_SOURCE and the first grid in FinishedGridTests come from
+the sources. All other cases are our own.
+"""
 import itertools
 import random
+import time
 import tracemalloc
 import unittest
 
 from solution import (
     IslandMap,
     largest_island_sizes,
+    minutes_until_all_rotten,
     num_islands,
     num_islands2,
-    rounds_to_infect,
     solve_text,
 )
 
 SOURCE = [[0, 0], [0, 1], [1, 2], [2, 1]]
+ORANGE_SOURCE = (
+    ([[2, 1, 1], [1, 1, 0], [0, 1, 1]], 4),
+    ([[2, 1, 1], [0, 1, 1], [1, 0, 1]], -1),
+)
 RING = [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0)]
 
 
@@ -43,9 +52,9 @@ def brute(positions):
     return counts, largest
 
 
-def brute_rounds(grid):
-    """Replay every round on a full copy of the grid."""
-    now, rounds = [list(row) for row in grid], 0
+def brute_minutes(grid):
+    """Replay every minute on a full copy of the grid."""
+    now, minutes = [list(row) for row in grid], 0
     while True:
         nxt = [row[:] for row in now]
         for r, row in enumerate(now):
@@ -55,8 +64,8 @@ def brute_rounds(grid):
                 if cell == 1 and 2 in near:
                     nxt[r][c] = 2
         if nxt == now:
-            return -1 if any(1 in row for row in now) else rounds
-        now, rounds = nxt, rounds + 1
+            return -1 if any(1 in row for row in now) else minutes
+        now, minutes = nxt, minutes + 1
 
 
 class CountTests(unittest.TestCase):
@@ -112,6 +121,22 @@ class CountTests(unittest.TestCase):
         counts, sizes = [1] * n + [2] * n + [1], list(range(1, n + 1)) + [n] * n + [2 * n + 1]
         self.check(3, n, top + low + [(1, n - 1)], counts, sizes)
 
+    def test_comb_joins_old_islands_and_repeats_change_nothing(self):
+        # Every second column holds a tooth of 3 cells. The top row then joins the teeth
+        # one by one, and each new joint is repeated at once.
+        teeth = 60
+        positions, counts, largest = [], [], []
+        for t in range(teeth):
+            for r in (3, 1, 2):  # the middle cell comes last and joins the two others
+                positions.append((r, 2 * t))
+            counts += [t + 1, t + 2, t + 1]
+            largest += [1, 1, 3] if t == 0 else [3, 3, 3]
+        for c in range(2 * teeth - 1):
+            positions += [(0, c), (0, c), (3, 0)]
+            counts += [teeth - c // 2] * 3
+            largest += [3 * (c // 2 + 1) + c + 1] * 3
+        self.check(4, 2 * teeth - 1, positions, counts, largest)
+
     def test_older_island_can_stay_the_largest(self):
         self.check(1, 7, [(0, 0), (0, 1), (0, 2), (0, 4), (0, 5)], [1, 1, 1, 2, 2], [1, 2, 3, 3, 3])
 
@@ -160,6 +185,13 @@ class LimitTests(unittest.TestCase):
         half = k // 2
         expected = list(range(1, half + 1)) + list(range(half - 1, 0, -1)) + [1]
         self.assertEqual(num_islands2(1, k, order), expected)
+
+    def test_largest_stays_fast_with_many_islands(self):
+        k = 30_000
+        positions = [(0, 2 * i) for i in range(k)]
+        start = time.process_time()
+        self.assertEqual(largest_island_sizes(1, 2 * k, positions), [1] * k)
+        self.assertLess(time.process_time() - start, 1.0)
 
 
 class BadInputTests(unittest.TestCase):
@@ -246,35 +278,68 @@ class FinishedGridTests(unittest.TestCase):
             self.assertEqual(grid, before)
 
 
-class SpreadTests(unittest.TestCase):
-    def test_examples(self):
-        for grid, expected in (
-            ([[2, 1, 1], [0, 1, 0], [0, 1, 1]], 4),
-            ([[2, 1, 1, 1, 2]], 2),
-            ([[2, 0, 1]], -1),
-            ([[2, 0], [0, 1]], -1),
-            ([[1]], -1),
-            ([[2]], 0),
-            ([[0, 0]], 0),
-            ([], 0),
-            ([[]], 0),
-        ):
+class RottenTests(unittest.TestCase):
+    def check(self, cases):
+        for grid, expected in cases:
             with self.subTest(grid=grid):
-                self.assertEqual(rounds_to_infect(grid), expected)
+                self.assertEqual(minutes_until_all_rotten(grid), expected)
+
+    def test_source_examples(self):
+        self.check(ORANGE_SOURCE)
+
+    def test_nothing_fresh(self):
+        self.check((grid, 0) for grid in ([[0, 2]], [[2]], [[2, 2]], [[0, 0]], [[0]], [[]], []))
+
+    def test_fresh_but_nothing_rotten(self):
+        self.check((grid, -1) for grid in ([[1]], [[1, 1]], [[0, 1], [1, 0]]))
+
+    def test_own_examples(self):
+        self.check((
+            ([[2, 1, 1], [0, 1, 0], [0, 1, 1]], 4),
+            ([[2, 1, 1, 1, 2]], 2),  # the middle orange has two rotten neighbors at once
+            ([[2, 1], [1, 1]], 2),
+            ([[2, 0, 1]], -1),
+            ([[1, 0, 2]], -1),  # opposite borders do not touch
+            ([[1], [0], [2]], -1),
+            ([[2, 0], [0, 1]], -1),  # a corner touch does not spread
+        ))
+
+    def test_walls_and_separate_groups(self):
+        self.check((
+            ([[2, 0, 1], [1, 0, 1], [1, 1, 1]], 6),  # the walk goes around the wall
+            ([[2, 1, 0, 2, 1, 1, 1]], 3),  # the slower group decides
+            ([[2, 1, 1, 0, 1]], -1),  # one group rots, and the other has no rotten orange
+            ([[1, 1, 1, 1, 2, 1]], 4),  # the rot also moves left
+            ([[1, 1], [1, 1], [1, 2]], 3),  # the rot also moves up
+        ))
+
+    def test_largest_source_size(self):
+        corner = [[1] * 10 for _ in range(10)]
+        corner[0][0] = 2
+        # One lane of 55 oranges winds through the grid, and only its first one is rotten.
+        lane = [[1] * 10 if r % 2 == 0 else [0] * 10 for r in range(10)]
+        for r in range(1, 10, 2):
+            lane[r][9 if r % 4 == 1 else 0] = 1
+        lane[0][0] = 2
+        self.check(((corner, 18), (lane, 54)))
+
+    def test_longer_than_the_source_size(self):
+        self.check((([[2] + [1] * 5000], 5000), ([[1]] * 3000 + [[2]], 3000)))
 
     def test_bad_grids(self):
-        for grid in ([[1, 2], [1]], [[3]], [[-1]], [["1"]], [[True]], [[1.0]]):
+        for grid in ([[1, 2], [1]], [[1], [1, 2]], [[3]], [[-1]], [["1"]], [[True]], [[1.0]], [[None]]):
             with self.subTest(grid=grid):
                 with self.assertRaises(ValueError):
-                    rounds_to_infect(grid)
+                    minutes_until_all_rotten(grid)
 
     def test_random(self):
         rng = random.Random(994)
         for _ in range(500):
-            m, n = rng.randint(1, 6), rng.randint(1, 6)
-            grid = [[rng.choice((0, 1, 1, 1, 2)) for _ in range(n)] for _ in range(m)]
+            m, n = rng.randint(1, 10), rng.randint(1, 10)
+            values = rng.choice(((0, 1, 1, 1, 1, 1, 2), (0, 1, 2), (0, 0, 0, 1)))
+            grid = [[rng.choice(values) for _ in range(n)] for _ in range(m)]
             before = [row[:] for row in grid]
-            self.assertEqual(rounds_to_infect(grid), brute_rounds(grid), grid)
+            self.assertEqual(minutes_until_all_rotten(grid), brute_minutes(grid), grid)
             self.assertEqual(grid, before)
 
 

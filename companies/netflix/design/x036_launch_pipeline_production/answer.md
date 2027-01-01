@@ -376,7 +376,7 @@ with DAG("launch_metrics_hourly", schedule="@hourly", catchup=False,
 
 `max_active_runs=1` prevents two hourly runs from merging at the same time. A pool limits single tasks, so it does not protect a whole run by itself. The lock around the run is a row in a small lock table with an expiry time. Hourly and nightly runs take it before they create a branch, and a backfill takes it before it publishes. Compaction belongs to the nightly run.
 
-Retries are for temporary errors. A failed quality check does not retry, because the same data fails again. The one exception is the comparison with ingest counts, where missing rows may still arrive.
+Retries are for temporary errors. A failed quality check does not retry, because the same data fails again. The check task raises `AirflowFailException`, which fails the task at once and skips the retries that are left. The one exception is the comparison with ingest counts, where missing rows may still arrive.
 
 **Release plan:**
 

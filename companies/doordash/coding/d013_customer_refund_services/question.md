@@ -134,6 +134,6 @@ The first one comes from the report. The others are mine, and they follow the so
 14. **Risk rules:** They run in this sequence, and the first match is the `decision`.
     - `RISK_HIGH_AMOUNT` applies when the approved amount is larger than `review_amount`. An equal amount passes.
     - `RISK_TOO_MANY_REQUESTS` applies when the customer already has `max_requests` earlier requests in the window. A request exactly `window_seconds` old no longer counts. Repeats and requests that did not fit the balance never count.
-    - `RISK_REPEATED_ITEM` applies when a named item already has a refund that is paid or still open.
+    - `RISK_REPEATED_ITEM` applies when an item in the new refund's `allocations` already has a refund that is paid or still open. A named item that gets 0 is not in `allocations`, so it does not count.
 15. **Decisions:** Other values are `AUTO_APPROVED`, `EXCEEDS_BALANCE`, `APPROVED_BY <reviewer>` and `DENIED_BY <reviewer>`.
 16. **Storage:** Memory stands in for each service's database. The clock does not run backward.

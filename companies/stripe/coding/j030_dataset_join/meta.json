@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "Read the right table once into a dictionary from key to a list of its rows, then walk the left rows in order and emit one row per match (or a filled or skipped row): O(L + R + output) expected time, O(R) extra space."
+  "one_line": "Read the processor file once into a dictionary from key to a list of its rows, then walk the customer rows in order and emit one row per match, or one row of empty fields, or nothing when skipUnmatched is true: O(L + R + output) expected time and O(R) extra space."
 }

@@ -1,0 +1,11 @@
+{
+  "id": "p130",
+  "slug": "longest_distinct_substring",
+  "kind": "coding",
+  "title": "Longest substring with no repeated character",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a window with no repeat and a map of latest indexes, and jump the left edge past the old copy with max: O(n) expected time and O(min(n, alphabet)) space."
+}

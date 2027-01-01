@@ -1,0 +1,11 @@
+{
+  "id": "u127",
+  "slug": "balanced_permutation",
+  "kind": "coding",
+  "title": "Which prefixes 1 to k sit together in a permutation",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 3,
+  "one_line": "Keep the running minimum and maximum position of the values 1 to k and compare the span length with k: O(n) time, O(n) space (O(1) extra with a window grown from the value 1)."
+}

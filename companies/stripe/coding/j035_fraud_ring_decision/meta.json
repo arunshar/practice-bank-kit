@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Union-find joins each user to the first user of each (kind, identifier) key, then an exact sum >= threshold * count check over untrusted members decides the block, in O(n alpha(n)) expected time and O(n) space."
+  "one_line": "Union-find joins each user to the first user of each (column, identifier) key, score-0 users stay as bridges, and the exact check total > 75 * count over the other members decides the block, in O(n alpha(n)) expected time and O(n) space."
 }

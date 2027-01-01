@@ -1,4 +1,4 @@
-"""Two-label neural network on tabular data, using only the standard library."""
+"""Two-target neural network on tabular data, using only the standard library."""
 
 import math
 import random
@@ -7,7 +7,8 @@ from fractions import Fraction
 from operator import mul
 from typing import Any, Optional, Sequence, Union
 
-Label = Optional[int]
+Target = Union[str, int]  # "number", "binary", or the number of classes
+Label = Optional[Union[int, float]]
 LabelPair = Sequence[Label]
 Prediction = Union[float, list[float]]
 
@@ -16,7 +17,13 @@ _MISSING_WORDS = {"", "na", "n/a", "nan", "null", "none"}
 _NUMBER = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?", re.ASCII)
 
 
-# ---------------------------------------------------------------- Part 1
+# ------------------------------- Parts 2 and 3: columns, encoder, target scaler
+
+
+def _cell(row: dict[str, Any], column: str) -> Any:
+    if column not in row:
+        raise ValueError(f"column {column!r} is absent from a row")
+    return row[column]
 
 
 def _parse_number(value: Any) -> Optional[float]:
@@ -44,6 +51,14 @@ def _parse_number(value: Any) -> Optional[float]:
     return number
 
 
+def _known_number(value: Any) -> float:
+    """Return a finite number as a float. Text, booleans and NaN raise ValueError."""
+    number = None if isinstance(value, str) else _parse_number(value)
+    if number is None:
+        raise ValueError(f"not a finite number: {value!r}")
+    return number
+
+
 def _parse_category(value: Any) -> Optional[str]:
     """Return trimmed text, or None when the cell is missing."""
     if value is None or (isinstance(value, float) and math.isnan(value)):
@@ -59,6 +74,60 @@ def _median(values: list[float]) -> float:
     return (ordered[middle - 1] + ordered[middle]) / 2
 
 
+def _center_and_spread(values: Sequence[float]) -> tuple[float, float]:
+    """Return the mean and the population deviation. A constant list gives a spread of 1."""
+    # A constant list has no spread. Compare the values themselves, because
+    # rounding in the mean can leave a tiny false spread.
+    if min(values) == max(values):
+        return values[0], 1.0
+    mean = math.fsum(values) / len(values)
+    # hypot is the root of the sum of squares, without overflow in the squares.
+    size = math.hypot(*(x - mean for x in values))
+    return mean, size / math.sqrt(len(values)) if size else 1.0
+
+
+def _correlation(left: Sequence[float], right: Sequence[float]) -> float:
+    """Return the Pearson correlation, or 0.0 when a list is constant."""
+    parts = []
+    for values in (left, right):
+        if min(values) == max(values):
+            return 0.0
+        mean = math.fsum(values) / len(values)
+        shifted = [x - mean for x in values]
+        top = max(map(abs, shifted))  # dividing by it keeps the squares small
+        parts.append([x / top for x in shifted])
+    a, b = parts
+    return _dot(a, b) / math.sqrt(_dot(a, a) * _dot(b, b))
+
+
+def select_numeric(
+    rows: Sequence[dict[str, Any]], columns: Sequence[str], max_correlation: float = 0.95
+) -> list[str]:
+    """Return the numeric columns that are neither constant nor near copies.
+
+    A column goes when all its known values are equal. It also goes when the size
+    of its correlation with an earlier kept column is above max_correlation.
+    """
+    if not 0 <= max_correlation <= 1:
+        raise ValueError("max_correlation must lie between 0 and 1")
+    if not rows:
+        raise ValueError("select_numeric needs at least one row")
+    cells = {c: [_parse_number(_cell(row, c)) for row in rows] for c in columns}
+    kept: list[str] = []
+    for column in columns:
+        if len({x for x in cells[column] if x is not None}) < 2:
+            continue
+        for other in kept:
+            pairs = [(x, y) for x, y in zip(cells[column], cells[other])
+                     if x is not None and y is not None]
+            # Two shared rows always lie on a line, so they prove nothing.
+            if len(pairs) >= 3 and abs(_correlation(*zip(*pairs))) > max_correlation:
+                break
+        else:
+            kept.append(column)
+    return kept
+
+
 class TableEncoder:
     """Turn raw table rows into lists of floats, using only the fitted rows."""
 
@@ -71,35 +140,20 @@ class TableEncoder:
         self._categories: dict[str, list[str]] = {}
         self._fitted = False
 
-    @staticmethod
-    def _cell(row: dict[str, Any], column: str) -> Any:
-        if column not in row:
-            raise ValueError(f"column {column!r} is absent from a row")
-        return row[column]
-
     def fit(self, rows: Sequence[dict[str, Any]]) -> "TableEncoder":
         """Learn the column values from the training rows and return self."""
         if not rows:
             raise ValueError("fit needs at least one row")
         names: list[str] = []
         for column in self.numeric:
-            cells = [_parse_number(self._cell(row, column)) for row in rows]
+            cells = [_parse_number(_cell(row, column)) for row in rows]
             known = [cell for cell in cells if cell is not None]
             fill = _median(known) if known else 0.0
             filled = [fill if cell is None else cell for cell in cells]
-            mean = math.fsum(filled) / len(filled)
-            # A constant column has no spread. Compare the values themselves,
-            # because rounding in the mean can leave a tiny false spread.
-            constant = min(filled) == max(filled)
-            if constant:
-                mean = filled[0]
-            # hypot is the root of the sum of squares, without overflow in the squares.
-            size = math.hypot(*(x - mean for x in filled))
-            spread = 1.0 if constant or size == 0 else size / math.sqrt(len(filled))
-            self._numeric_stats[column] = (fill, mean, spread)
+            self._numeric_stats[column] = (fill, *_center_and_spread(filled))
             names += [column, f"{column}_missing"]
         for column in self.categorical:
-            cells = {_parse_category(self._cell(row, column)) for row in rows}
+            cells = {_parse_category(_cell(row, column)) for row in rows}
             values = sorted(cell for cell in cells if cell is not None)
             self._categories[column] = values
             names += [f"{column}={value}" for value in values]
@@ -121,13 +175,13 @@ class TableEncoder:
             features: list[float] = []
             for column in self.numeric:
                 fill, mean, spread = self._numeric_stats[column]
-                cell = _parse_number(self._cell(row, column))
+                cell = _parse_number(_cell(row, column))
                 value = fill if cell is None else cell
                 features += [(value - mean) / spread, float(cell is None)]
             for column in self.categorical:
                 slot = slots[column]
                 block = [0.0] * (len(slot) + 1)
-                category = _parse_category(self._cell(row, column))
+                category = _parse_category(_cell(row, column))
                 # The last position takes both missing and unseen values.
                 block[slot.get(category, len(slot))] = 1.0
                 features += block
@@ -135,43 +189,73 @@ class TableEncoder:
         return result
 
 
-# ---------------------------------------------------------------- Part 2
+class TargetScaler:
+    """Bring a numeric target to mean 0 and deviation 1, and back."""
+
+    def __init__(self) -> None:
+        self.mean = 0.0
+        self.spread = 1.0
+
+    def fit(self, values: Sequence[Optional[float]]) -> "TargetScaler":
+        """Learn the mean and the deviation of the known training values, and return self."""
+        known = [_known_number(value) for value in values if value is not None]
+        if not known:
+            raise ValueError("fit needs at least one known value")
+        self.mean, self.spread = _center_and_spread(known)
+        return self
+
+    def transform(self, values: Sequence[Optional[float]]) -> list[Optional[float]]:
+        """Return the scaled values. None stays None."""
+        return [None if v is None else (_known_number(v) - self.mean) / self.spread
+                for v in values]
+
+    def restore(self, values: Sequence[float]) -> list[float]:
+        """Return scaled values, such as predictions, in the original unit."""
+        return [value * self.spread + self.mean for value in values]
+
+
+# --------------------------------------------------------- Part 1: split the rows
+
+
+def _is_group_key(key: Any) -> bool:
+    if isinstance(key, tuple):
+        return all(map(_is_group_key, key))
+    return key is None or isinstance(key, (int, str))
 
 
 def split_rows(
-    labels: Sequence[LabelPair], valid_fraction: float, seed: int
+    groups: Sequence[Any], test_fraction: float = 0.2, seed: int = 0
 ) -> tuple[list[int], list[int]]:
-    """Return sorted training indices and sorted validation indices.
+    """Return sorted training indices and sorted test indices.
 
-    Each combination of the two labels keeps about the same share on both sides.
+    groups holds one key per row, and each key keeps about the same share on both
+    sides. A key is None, an integer, text or a tuple of those.
     """
-    if not 0 < valid_fraction < 1:
-        raise ValueError("valid_fraction must lie strictly between 0 and 1")
-    groups: dict[tuple[Label, ...], list[int]] = {}
-    for index, pair in enumerate(labels):
-        if len(pair) != 2:
-            raise ValueError("each row needs exactly two labels")
-        for label in pair:
-            if label is not None and (not isinstance(label, int) or label < 0):
-                raise ValueError(f"bad label: {label!r}")
-        groups.setdefault(tuple(pair), []).append(index)
+    if not 0 < test_fraction < 1:
+        raise ValueError("test_fraction must lie strictly between 0 and 1")
+    members_of: dict[Any, list[int]] = {}
+    for index, key in enumerate(groups):
+        # A float key is almost surely a numeric target, where every row is its own group.
+        if not _is_group_key(key):
+            raise ValueError(f"bad group key: {key!r}")
+        members_of.setdefault(key, []).append(index)
     rng = random.Random(seed)
     # Read the fraction as it is written, because 50 * 0.29 is below 14.5 in floats.
-    share = Fraction(str(valid_fraction))
+    share = Fraction(str(test_fraction))
     train: list[int] = []
-    valid: list[int] = []
-    for members in groups.values():
+    test: list[int] = []
+    for members in members_of.values():
         rng.shuffle(members)
         size = len(members)
         take = math.floor(size * share + Fraction(1, 2))
         # Keep one row on each side when the group is large enough for that.
         take = 0 if size == 1 else min(max(take, 1), size - 1)
-        valid += members[:take]
+        test += members[:take]
         train += members[take:]
-    return sorted(train), sorted(valid)
+    return sorted(train), sorted(test)
 
 
-# ---------------------------------------------------------------- Part 3
+# ------------------------------------------------------------ Part 4: the network
 
 
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
@@ -205,27 +289,35 @@ class TwoLabelNetwork:
         n_features: int,
         hidden: int,
         seed: int = 0,
-        head_sizes: Sequence[int] = (1, 1),
+        targets: Sequence[Target] = ("number", "binary"),
         loss_weights: Sequence[float] = (1.0, 1.0),
         positive_weights: Sequence[float] = (1.0, 1.0),
     ) -> None:
-        """Create the parameters from the seed and store the loss settings."""
+        """Create the parameters from the seed and store the loss settings.
+
+        Each target is "number", "binary", or an integer k of at least 2 for a
+        label with the classes 0 to k-1.
+        """
         if n_features < 1 or hidden < 1:
             raise ValueError("n_features and hidden must be at least 1")
-        if not len(head_sizes) == len(loss_weights) == len(positive_weights) == 2:
+        if not len(targets) == len(loss_weights) == len(positive_weights) == 2:
             raise ValueError("each setting needs exactly two values")
-        if min(head_sizes) < 1:
-            raise ValueError("a head size must be at least 1")
+        for target in targets:
+            is_class_count = type(target) is int and target >= 2
+            if target not in ("number", "binary") and not is_class_count:
+                raise ValueError(f"unknown target type: {target!r}")
         if any(not math.isfinite(w) or w < 0 for w in loss_weights):
             raise ValueError("loss weights must be finite and not negative")
-        for size, weight in zip(head_sizes, positive_weights):
+        for target, weight in zip(targets, positive_weights):
             if not math.isfinite(weight) or weight <= 0:
                 raise ValueError("positive weights must be finite and above 0")
-            if size > 1 and weight != 1.0:
+            if target != "binary" and weight != 1.0:
                 raise ValueError("positive weights apply only to yes/no labels")
         self.n_features = n_features
         self.hidden = hidden
-        self.head_sizes = tuple(head_sizes)
+        self.targets = tuple(targets)
+        # A numeric or yes/no target needs one output, and k classes need k outputs.
+        self._head_sizes = tuple(t if isinstance(t, int) else 1 for t in self.targets)
         self.loss_weights = tuple(loss_weights)
         self.positive_weights = tuple(positive_weights)
 
@@ -239,7 +331,7 @@ class TwoLabelNetwork:
             for _ in range(hidden * n_features)
         ]
         values += [0.0] * hidden
-        for size in self.head_sizes:
+        for size in self._head_sizes:
             values += [
                 rng.uniform(-head_limit, head_limit) for _ in range(size * hidden)
             ]
@@ -268,7 +360,7 @@ class TwoLabelNetwork:
         biases = values[position : position + h]
         position += h
         heads = []
-        for size in self.head_sizes:
+        for size in self._head_sizes:
             weights = [
                 values[position + c * h : position + (c + 1) * h] for c in range(size)
             ]
@@ -293,11 +385,15 @@ class TwoLabelNetwork:
         for pair in labels:
             if len(pair) != 2:
                 raise ValueError("each row needs exactly two labels")
-            for label, size in zip(pair, self.head_sizes):
+            for label, target in zip(pair, self.targets):
                 if label is None:
                     continue
+                if target == "number":
+                    _known_number(label)
+                    continue
+                classes = 2 if target == "binary" else target
                 # Check the range here. Label -1 would otherwise index from the end.
-                if not isinstance(label, int) or not 0 <= label < max(size, 2):
+                if not isinstance(label, int) or not 0 <= label < classes:
                     raise ValueError(f"bad label: {label!r}")
 
     # ---- forward and backward
@@ -314,50 +410,61 @@ class TwoLabelNetwork:
         ]
         return active, logits
 
-    def _label_loss(self, head: int, logits: list[float], label: int) -> float:
-        """Return the cross-entropy of one known label, computed from logits."""
-        if self.head_sizes[head] > 1:
+    def _label_loss(self, head: int, logits: list[float], label: Any) -> float:
+        """Return the loss of one known label, computed from the raw outputs."""
+        target = self.targets[head]
+        if isinstance(target, int):
             return -_log_softmax(logits)[label]
         z = logits[0]
+        if target == "number":
+            return (z - label) * (z - label)
         if label == 1:
             return self.positive_weights[head] * _softplus(-z)
         return _softplus(z)
 
-    def _logit_slope(self, head: int, logits: list[float], label: int) -> list[float]:
-        """Return the derivative of _label_loss for each logit."""
-        if self.head_sizes[head] > 1:
+    def _logit_slope(self, head: int, logits: list[float], label: Any) -> list[float]:
+        """Return the derivative of _label_loss for each raw output."""
+        target = self.targets[head]
+        if isinstance(target, int):
             slope = [math.exp(value) for value in _log_softmax(logits)]
             slope[label] -= 1.0
             return slope
         z = logits[0]
+        if target == "number":
+            return [2.0 * (z - label)]
         if label == 1:
             return [-self.positive_weights[head] * _sigmoid(-z)]
         return [_sigmoid(z)]
+
+    @staticmethod
+    def _output(target: Target, logits: list[float]) -> Prediction:
+        if target == "number":
+            return logits[0]
+        if target == "binary":
+            return _sigmoid(logits[0])
+        return [math.exp(value) for value in _log_softmax(logits)]
 
     def predict(
         self, features: Sequence[Sequence[float]]
     ) -> list[tuple[Prediction, Prediction]]:
         """Return the two predictions of each row.
 
-        A yes/no label gives the probability of 1. A label with several classes
-        gives one probability per class.
+        A numeric target gives the number itself. A yes/no label gives the
+        probability of 1. A label with several classes gives one probability per class.
         """
         self._check_features(features)
         parts = self._unpack()
         result = []
         for x in features:
             _, logits = self._forward(parts, x)
-            pair = [
-                _sigmoid(z[0]) if len(z) == 1 else [math.exp(v) for v in _log_softmax(z)]
-                for z in logits
-            ]
-            result.append((pair[0], pair[1]))
+            first, second = map(self._output, self.targets, logits)
+            result.append((first, second))
         return result
 
     def loss(
         self, features: Sequence[Sequence[float]], labels: Sequence[LabelPair]
     ) -> float:
-        """Return the weighted sum of the two average label losses."""
+        """Return the weighted sum of the two average losses."""
         self._check_batch(features, labels)
         return self._loss(features, labels)
 
@@ -395,7 +502,7 @@ class TwoLabelNetwork:
         bias_grad = [0.0] * h
         head_grad = [
             ([[0.0] * h for _ in range(size)], [0.0] * size)
-            for size in self.head_sizes
+            for size in self._head_sizes
         ]
         for x, pair in zip(features, labels):
             active, logits = self._forward(parts, x)
@@ -427,7 +534,7 @@ class TwoLabelNetwork:
             flat += output_bias_grad
         return flat
 
-    # ------------------------------------------------------------ Part 4
+    # ------------------------------------------------- Part 5: train and evaluate
 
     def fit(
         self,
@@ -472,6 +579,39 @@ class TwoLabelNetwork:
                     )
             history.append(self._loss(features, labels))
         return history
+
+
+def regression_scores(
+    targets: Sequence[float], predictions: Sequence[float]
+) -> tuple[float, float]:
+    """Return (mean squared error, R squared)."""
+    truth = [_known_number(value) for value in targets]
+    guesses = [_known_number(value) for value in predictions]
+    if len(truth) != len(guesses):
+        raise ValueError("targets and predictions need the same length")
+    if len(set(truth)) < 2:
+        raise ValueError("R squared needs at least two different targets")
+    mean = math.fsum(truth) / len(truth)
+    error = math.fsum((y - p) * (y - p) for y, p in zip(truth, guesses))
+    total = math.fsum((y - mean) * (y - mean) for y in truth)
+    return error / len(truth), 1.0 - error / total
+
+
+def classification_scores(
+    labels: Sequence[int], probabilities: Sequence[float], threshold: float = 0.5
+) -> tuple[float, float]:
+    """Return (accuracy, F1). A probability above the threshold predicts 1."""
+    if not labels or len(labels) != len(probabilities):
+        raise ValueError("labels and probabilities need the same length, at least 1")
+    if any(not isinstance(y, int) or y not in (0, 1) for y in labels):
+        raise ValueError("labels must be 0 or 1")
+    if any(math.isnan(p) for p in probabilities):
+        raise ValueError("probabilities must not be NaN")
+    chosen = [p > threshold for p in probabilities]
+    correct = sum(y == c for y, c in zip(labels, chosen))
+    hits = sum(1 for y, c in zip(labels, chosen) if y and c)
+    marked = sum(labels) + sum(chosen)  # 2 * hits + false alarms + misses
+    return correct / len(labels), 2 * hits / marked if marked else 0.0
 
 
 def average_precision(labels: Sequence[int], scores: Sequence[float]) -> float:

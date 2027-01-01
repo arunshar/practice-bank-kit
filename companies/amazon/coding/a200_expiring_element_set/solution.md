@@ -26,7 +26,7 @@ The key insight is that the dictionary holds the truth. The heap only says which
 
 - `add`, `contains`, `remove` and `size` cost amortized $O(\log q)$ time. Each pair is pushed once and leaves the heap once.
 - A rebuild costs time linear in the heap size. It happens only when more than half of the pairs are stale, so the stale pairs that it discards pay for it. A second copy of a current pair also counts as stale here.
-- Space is $O(n + 1)$, where $n$ is the number of live elements, because the heap never exceeds $2n + 8$ pairs after a call.
+- The number of stored entries is $O(n + 1)$, where $n$ is the number of live elements, because the heap never exceeds $2n + 8$ pairs after a call. The bytes in use can be higher in CPython. Deleting keys does not shrink a dictionary's table, so the table can stay at its largest size until later inserts make Python rebuild it. Copying the live entries into a new dictionary after a large expiry releases that space sooner.
 - The whole run costs $O(q \log q)$ time.
 
 **Variants:**
@@ -64,5 +64,5 @@ The key insight is that the dictionary holds the truth. The heap only says which
 2. "A dictionary from element to expiry answers every query. Expired entries would stay in memory, though."
 3. "I will add a min-heap ordered by expiry, and pop what is due before each command."
 4. "Overwrites leave stale pairs, so I compare each popped pair with the dictionary. I rebuild when stale pairs dominate."
-5. "Each command is amortized $O(\log q)$, and space is proportional to the live elements."
+5. "Each command is amortized $O(\log q)$, and the number of stored entries is proportional to the live elements, plus a small constant."
 6. "To test it, I control the time from the test. I check the exact boundary, overwrites, removes, and a randomized comparison with a simple model."

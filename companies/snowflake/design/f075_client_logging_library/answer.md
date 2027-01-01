@@ -37,7 +37,7 @@ All inputs are assumptions from question.md.
 | 64 KB (128 events) | 1 Mbps | 328 ms | 390 | No |
 | 256 KB (512 events) | 1 Mbps | 712 ms | 719 | No |
 
-This table is the center of the answer. A bigger batch spreads the round trip over more events, so it helps on the fast link. On the slow link the wire itself carries at most 1,000 events per second. No batch size can beat that limit, so the library must reduce its input. A buffer only delays the problem. In the first row, a 1 MB buffer holds 2,000 events and grows by about 400 per second, so it is full in about 5 seconds.
+This table is the center of the answer. A bigger batch spreads the round trip over more events, so it helps on the fast link. On the slow link the wire itself carries at most 1,000 events per second. No batch size can beat that limit, so the library must reduce its input. A buffer only delays the problem. In the first row, the backlog grows by about 400 events per second. The background task moves events from memory to disk, so the backlog collects in the disk queue. The 5 MB queue on mobile holds about 40,000 compressed events, so it is full in about 100 seconds if the library drops nothing.
 
 **API:**
 

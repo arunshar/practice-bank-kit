@@ -62,7 +62,20 @@ The corrected pick is $O(n)$ to build and $O(\log n)$ per query. Any comparison-
 - Claiming a bug without a concrete input. Every claim needs an input, the actual output and the expected output.
 - In the range sum variant, missing that Python negative indexing turns a crash into a silent wrong answer.
 
-**Source check:** I checked every example in `question.md` by running the snippet. My first draft said `[2, 0, 0, 3]` with `r = 2` returns 1, but the snippet returns 0, and the table now shows 0. The report itself gave no snippet, so no reference example from the source needed correction.
+**Failing inputs:**
+
+| Input | Snippet returns | Contract requires | Why |
+| --- | --- | --- | --- |
+| weights `[1, 3]`, r `1` | 0 | 1 | `r` equals a prefix sum, and the comparison `<` should be `<=` |
+| weights `[0, 5]`, r `0` | 0 | 1 | a zero weight index gets picked |
+| weights `[2, 0, 0, 3]`, r `2` | 0 | 3 | the boundary bug sends `r` left past both zero weight indexes to index 0 |
+| weights `[]`, any r | 0 | error | there is no valid index to return |
+| weights `[0, 0]`, r `0` | 0 | error | total is zero, so no index can be chosen fairly |
+| weights `[3, -1, 2]`, r `2` | 0 | error | a negative weight breaks the sorted order of the prefix sums |
+| weights `[4]`, r `4` | 0 | error | `r` is out of range, and `pick_random` produces it because `randint` is inclusive |
+| weights `[1, 1]` through `pick_random` | index 0 with probability 2/3 | 1/2 each | the inclusive upper bound and the boundary bug skew the distribution |
+
+**Source check:** I checked every failing input above by running the snippet. The report itself gave no snippet, so no reference example from the source needed correction.
 
 **How to say it in the interview:**
 

@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Best profit from one stock trade (LC 121)",
   "topic": "Dynamic programming on 1-D arrays and grids",
-  "difficulty": "unknown",
+  "difficulty": "easy",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Fix the sell day and keep the lowest earlier price in one pass, which takes O(n) time and O(1) space."
+  "mentions": 3,
+  "one_line": "One trade: fix the sell day and keep the lowest earlier price. Any number of trades (LC 122): add every daily rise. Both take O(n) time and O(1) space."
 }

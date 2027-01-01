@@ -1,16 +1,19 @@
 """Cheapest way to buy a set of foods from a menu of bundles.
 
-Both functions run a dynamic program over what has been collected so far. The base
-problem uses a bitmask of wanted foods. The portions variant uses a tuple of counts.
+Every function runs a dynamic program. The two base functions use a bitmask of wanted
+foods. The portions variant uses a tuple of counts.
 """
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
 
-# One menu line: (price in cents, food names in the bundle).
-MenuItem = tuple[int, Sequence[str]]
-# An answer: (total price in cents, positions of the bought bundles, ascending).
+# One menu line: (food names in the bundle, whole-number price).
+MenuItem = tuple[Sequence[str], int]
+# An answer: (total price, positions of the bought bundles, ascending).
 Order = tuple[int, list[int]]
+
+# cheapest_order_any_tie builds a table with one entry for each set of wanted foods.
+MOST_FOODS = 20
 
 
 def _is_count(value: object) -> bool:
@@ -29,7 +32,7 @@ def _validate_foods(foods: Collection[str]) -> None:
 
 def _validate_menu(menu: Sequence[MenuItem]) -> None:
     """Raise ValueError if any bundle has a bad price or a bad food name."""
-    for position, (price, foods) in enumerate(menu):
+    for position, (foods, price) in enumerate(menu):
         if not _is_count(price):
             raise ValueError(f"invalid price at position {position}: {price!r}")
         _validate_foods(foods)
@@ -49,7 +52,7 @@ def cheapest_order(menu: Sequence[MenuItem], wanted: Collection[str]) -> Order |
 
     # Keep one bundle for each distinct set of wanted foods.
     offers: dict[int, tuple[int, int]] = {}
-    for position, (price, foods) in enumerate(menu):
+    for position, (foods, price) in enumerate(menu):
         mask = 0
         for food in foods:
             mask |= bit_of.get(food, 0)
@@ -73,13 +76,53 @@ def cheapest_order(menu: Sequence[MenuItem], wanted: Collection[str]) -> Order |
     return total, list(picks)
 
 
+def cheapest_order_any_tie(menu: Sequence[MenuItem], wanted: Collection[str]) -> Order | None:
+    """Return (total, positions) for any one cheapest order that covers every wanted food.
+
+    Return None when some wanted food is not sold. Raise ValueError for bad input or
+    for more than MOST_FOODS distinct wanted foods.
+    """
+    _validate_menu(menu)
+    _validate_foods(wanted)
+
+    bit_of = {food: 1 << i for i, food in enumerate(dict.fromkeys(wanted))}
+    if len(bit_of) > MOST_FOODS:
+        raise ValueError(f"expected at most {MOST_FOODS} distinct foods, got {len(bit_of)}")
+    masks = [sum(bit_of.get(food, 0) for food in set(foods)) for foods, _ in menu]
+
+    # cost[missing] is the lowest price of the foods in missing, or None when they
+    # cannot all be bought. last[missing] is the bundle that was chosen for it.
+    cost: list[int | None] = [0] + [None] * ((1 << len(bit_of)) - 1)
+    last = [-1] * len(cost)
+    for missing in range(1, len(cost)):
+        for position, (_, price) in enumerate(menu):
+            if not missing & masks[position]:
+                continue
+            rest = cost[missing & ~masks[position]]
+            if rest is None:
+                continue
+            if cost[missing] is None or rest + price < cost[missing]:
+                cost[missing] = rest + price
+                last[missing] = position
+
+    if cost[-1] is None:
+        return None
+    picks = []
+    missing = len(cost) - 1
+    while missing:
+        picks.append(last[missing])
+        missing &= ~masks[last[missing]]
+    return cost[-1], sorted(picks)
+
+
 def cheapest_order_with_counts(
-    menu: Sequence[MenuItem], wanted_counts: Mapping[str, int]
+    menu: Sequence[MenuItem], wanted_counts: Mapping[str, int], each_once: bool = False
 ) -> Order | None:
     """Return (total, positions) for the best order that supplies enough portions.
 
-    A position is repeated once for each time its bundle is bought. Return None when
-    the portions cannot be supplied. Raise ValueError for bad input.
+    A position is repeated once for each time its bundle is bought, and each_once=True
+    allows every bundle only once. Return None when the portions cannot be supplied.
+    Raise ValueError for bad input.
     """
     _validate_foods(wanted_counts)
     for food, portions in wanted_counts.items():
@@ -97,7 +140,7 @@ def cheapest_order_with_counts(
     # best[state] = (total price, bundle count, positions), where a state holds the
     # portions collected for each food, capped at the goal.
     best: dict[tuple[int, ...], tuple[int, int, tuple[int, ...]]] = {start: (0, 0, ())}
-    for position, (price, foods) in enumerate(menu):
+    for position, (foods, price) in enumerate(menu):
         supply = tuple(1 if food in foods else 0 for food in needed)
         if not any(supply):
             continue
@@ -113,6 +156,8 @@ def cheapest_order_with_counts(
                 total, count, picks = total + price, count + 1, picks + (position,)
                 if new_state not in best or (total, count, picks) < best[new_state]:
                     best[new_state] = (total, count, picks)
+                if each_once:
+                    break
                 state = new_state
 
     if goal not in best:

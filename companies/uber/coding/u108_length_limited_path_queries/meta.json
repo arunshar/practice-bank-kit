@@ -1,0 +1,11 @@
+{
+  "id": "u108",
+  "slug": "length_limited_path_queries",
+  "kind": "coding",
+  "title": "Path queries that allow only edges below a length limit",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sort edges by length and queries by limit, merge edges below each limit with union-find and compare roots: O(n + E log E + Q log Q + (E + Q) alpha(n)) time and O(n + E + Q) space."
+}

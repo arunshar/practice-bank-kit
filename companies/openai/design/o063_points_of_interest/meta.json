@@ -3,9 +3,9 @@
   "slug": "points_of_interest",
   "kind": "design",
   "title": "Points of interest search (Yelp-like)",
-  "topic": "system design",
+  "topic": "ML system design",
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Geohash cell cover plus exact distance check over load-split geographic buckets held in memory, with per-cell sorted lists and an upper-bound heap for early-stopping top-k (about 1.2 buckets per search, and work grows with entries examined instead of all places in the radius)."
+  "one_line": "Start with a SQL table indexed on geohash and category, reading the user's cell and its 8 neighbors plus an exact distance check. Then move to load-split geohash buckets in memory with upper-bound early stopping, or a best-first quadtree search for the exact nearest N, planned at 80 ms of a 100 ms p99 target."
 }

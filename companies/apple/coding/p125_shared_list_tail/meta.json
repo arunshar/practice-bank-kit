@@ -1,0 +1,11 @@
+{
+  "id": "p125",
+  "slug": "shared_list_tail",
+  "kind": "coding",
+  "title": "First shared node of two linked lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two pointers each walk their own list and then the other one, so they meet at the first shared node or at None after at most m + n + 1 steps: O(m + n) time and O(1) space."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g126",
+  "slug": "running_median_stream",
+  "kind": "coding",
+  "title": "Median of a number stream, with small-range and k-th smallest follow-ups",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Two heaps hold the lower and upper halves, for O(log n) adds, O(1) median queries and O(n) space. A small range of U values uses counters with O(1) adds and O(U) queries, and any k uses a size-augmented treap in O(log n) expected time or a Fenwick tree in O(log U)."
+}

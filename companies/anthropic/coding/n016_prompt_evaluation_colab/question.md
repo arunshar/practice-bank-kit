@@ -1,8 +1,19 @@
 # n016: Design prompts for a task and write the evaluation code around them
 
-**Kind:** coding | **Topic:** evaluation and experiment design | **Roles:** RE, RS, MLE | **Level:** not stated | **Round:** research-track option, 55 minutes, in Colab | **Reported:** month not stated (2026) | **Mentions:** 3 | **Difficulty:** untagged
+**Kind:** coding | **Topic:** evaluation and experiment design | **Roles:** RE, RS, MLE | **Level:** not stated | **Round:** phone or technical screen on the research track, 55 minutes, in Colab over Google Meet with a shared screen | **Reported:** Jan 2026 (last asked) | **Mentions:** 3 | **Frequency label:** low | **Difficulty:** medium
 
-**Source:** a reported Anthropic interview (2026). Only a short summary was available. It says that you design prompts for a defined task in Colab, that you write the evaluation and scaffolding code around them, and that this round differs from the agent round (n005). The task, the data, the scoring rule and the function names below are a practice version that I wrote. A related page adds that MLE candidates may take an online assessment before this live screen.
+**Source:** a reported Anthropic interview (Jan 2026). The source describes the shape of the round and says that the specific task is not documented. Check for newer reports shortly before your interview. The source also says that MLE candidates may take an online assessment before this live screen.
+
+**What the source reports:**
+
+- The notebook describes a task. You design prompts for it, test them and improve them.
+- Some versions have a debugging part. A Colab cell runs but gives wrong outputs, and you find out why.
+- The engineering pieces are evaluation code, the handling of prompt templates, structured outputs, and possibly several model calls in a chain.
+- The recruiter's note says that the round does not test knowledge of language models, and that the interviewers supply the background that the task needs.
+- Documentation is allowed. AI assistants are usually not.
+- **How to recognize the round:** The note for the agent round (n005) speaks of agents and of using tools. The note for this round does not.
+
+The task, the data, the scoring rule and the function names below are a practice version that I wrote.
 
 ## Problem
 
@@ -105,9 +116,22 @@ t11  other    Thanks for the quick help yesterday!
 t12  other    Are you hiring this summer?
 ```
 
+**Eight more messages, for a run with 20 inputs:**
+
+```text
+t13  billing  My invoice shows the wrong tax rate.
+t14  billing  Can I pay once a year?
+t15  bug      Search returns nothing since the update.
+t16  bug      The page stays blank on my phone.
+t17  account  Remove my old phone number, please.
+t18  account  I am locked out after five tries.
+t19  other    Where can I read your blog?
+t20  other    I love the new design.
+```
+
 ## Constraints
 
-- The source gives only the time limit and the Colab setting.
+- The source gives the time limit, the Colab setting and the rules on documentation and AI assistants. It gives no limits for the task.
 - Use the standard library. The practice model is a stub, so no network call is needed.
 - Labels must be a non-empty list. Each one is non-empty, has no outer spaces and has none of `&`, `<` or `>`. Two labels may not differ only in letter case.
 - Example ids are unique inside a set. Message texts are not blank. Two texts in one set may not be equal after case is ignored and runs of white space become one space. Every example label must be in the label list, spelled the same way.
@@ -119,16 +143,67 @@ t12  other    Are you hiring this summer?
 
 ## Variants
 
-The source shows no variants. These four are mine.
+The source names the topics of variants 1 and 2, and it recommends variant 3 as practice. The code and the rules in them are mine. Variants 4 to 7 are mine.
 
-1. **Slow model:** Calls take seconds. Let `evaluate` use `max_workers` threads and keep the output order.
-2. **Several samples for each message:** Write `majority_vote(predictions) -> str | None`. `None` entries do not vote. When labels tie, the one that appears first wins. The result is `None` when nobody votes, and an empty list raises `ValueError`.
-3. **Free-text answers with a model as the judge:** Write `judge_pair(judge, task, answer_a, answer_b) -> str | None`. The judge prompt shows the task in `<task>`, then the answers in `<answer_1>` and `<answer_2>`, all escaped as above. The judge replies with `<label>1</label>`, `<label>2</label>` or `<label>tie</label>`. Ask twice, first with A as answer 1 and then with B as answer 1. Return `"A"` or `"B"` only when both calls prefer the same answer. Return `None` when either reply is not a string or cannot be read, and return `"tie"` in every other case.
-4. **Can the judge be trusted:** Write `cohen_kappa(first, second) -> float` for two equally long, non-empty lists of labels. Return 1.0 when both lists hold the same single label everywhere.
+1. **The cell that gives wrong outputs (reported):** The cell below compares prompts. It runs without an error, and every prompt gets the same low score. Find the three planted bugs. The cell is also in `broken_cell.py`, with a small demo.
+   - `run_cell(templates, examples, labels, model)` returns a dictionary from each template name to its list of predictions, in example order.
+   - `templates` maps a name to a text that holds `{text}` where the message goes. The message is escaped as in Part 1.
+   - The answer is read by the rule of `parse_label`.
+   - The same prompt text is never sent to the model twice.
+   - To practice, copy `run_cell` and its imports to the end of `exercise.py` and repair it there. The test class is `TestCell`.
+
+```python
+import html
+import re
+
+def run_cell(templates, examples, labels, model):
+    """Return the predictions of each template, in example order.
+
+    Each template holds {text} where the escaped message goes. The same prompt text is
+    never sent to the model twice.
+    """
+    known = {label.casefold(): label for label in labels}
+    replies = {}
+    predictions = {}
+    for name, template in templates.items():
+        predictions[name] = []
+        prompt = template
+        for example in examples:
+            prompt = prompt.replace("{text}", html.escape(example.text, quote=False))
+            if example.id not in replies:
+                replies[example.id] = model(prompt)
+            answer = re.search(r"<label>(.*?)</label>", replies[example.id], re.DOTALL)
+            predictions[name].append(known.get(answer.group(1).strip().casefold()) if answer else None)
+    return predictions
+```
+
+   The demo prints 0.25 for both prompts. After the repair, it prints 0.75 for `short` and 1.0 for `careful`.
+
+2. **Structured output and chained calls (named by the source):** One call reads fields from the message, and code passes them to a second call that drafts a reply.
+   - `Ticket(label, order_id, urgent)` holds the fields, and `Outcome(ticket, reply, calls)` holds the result. Both are frozen dataclasses.
+   - `parse_ticket(output, labels) -> Ticket | None` reads the last complete `<json>...</json>` pair, chosen as in `parse_label`. The JSON must be an object with exactly the keys `label`, `order_id` and `urgent`. The label must be in the list with the same spelling. The order id is a string that is not blank, or `null`. The field `urgent` is `true` or `false`. Anything else gives `None`.
+   - `handle_message(text, labels, policies, model) -> Outcome` runs the chain. `policies` maps some labels to a rule for the reply.
+   - The first prompt names every label and ends with `<message>TEXT</message>`, escaped as above. When the ticket cannot be read, ask one more time. The second prompt repeats the first and adds the old output inside `<previous>`, escaped. The old output is empty when the call failed.
+   - When there is a ticket and its label has a policy, ask for a reply. That prompt holds the policy in `<policy>`, the ticket as JSON in `<ticket>` and the message in `<message>`, all escaped. The reply is the last complete `<reply>...</reply>` pair without outer spaces.
+   - A reply of `None` means that a person takes over. This happens when no ticket can be read, when the label has no policy, and when the reply is missing or blank.
+   - A call that raises an exception or returns something other than a string counts as a call without an answer. `calls` counts every call.
+   - Blank text, a bad label list and a policy for an unknown label raise `ValueError` before the first call.
+
+   ```text
+   parse_ticket('<json>{"label": "bug", "order_id": "A-17", "urgent": true}</json>', labels) -> Ticket("bug", "A-17", True)
+   parse_ticket('<json>{"label": "bug", "order_id": "A-17", "urgent": 1}</json>', labels)    -> None
+   parse_ticket('{"label": "bug", "order_id": "A-17", "urgent": true}', labels)              -> None
+   ```
+
+3. **Show where two prompts differ (recommended by the source):** Run two prompts on 20 inputs, score them, and list the examples where the predictions differ. Write `disagreements(a, b) -> list[Disagreement]` for two record lists. `Disagreement(example_id, gold, prediction_a, prediction_b, kind)` has the kind `"fixed"` when only `b` is right, `"broken"` when only `a` is right, and `"both wrong"` otherwise. The order is the order of `a`. The input rules are those of `compare_records`.
+4. **Slow model:** Calls take seconds. Let `evaluate` use `max_workers` threads and keep the output order.
+5. **Several samples for each message:** Write `majority_vote(predictions) -> str | None`. `None` entries do not vote. When labels tie, the one that appears first wins. The result is `None` when nobody votes, and an empty list raises `ValueError`.
+6. **Free-text answers with a model as the judge:** Write `judge_pair(judge, task, answer_a, answer_b) -> str | None`. The judge prompt shows the task in `<task>`, then the answers in `<answer_1>` and `<answer_2>`, all escaped as above. The judge replies with `<label>1</label>`, `<label>2</label>` or `<label>tie</label>`. Ask twice, first with A as answer 1 and then with B as answer 1. Return `"A"` or `"B"` only when both calls prefer the same answer. Return `None` when either reply is not a string or cannot be read, and return `"tie"` in every other case.
+7. **Can the judge be trusted:** Write `cohen_kappa(first, second) -> float` for two equally long, non-empty lists of labels. Return 1.0 when both lists hold the same single label everywhere.
 
 ## Follow-ups
 
-The source shows no follow-ups. These are the ones that I would ask.
+The source shows no follow-ups. These are the ones that I would ask. Questions 9 to 11 come from the topics that the source names.
 
 1. Prompt B beats prompt A by three points on 100 examples. Do you ship it?
 2. You tried 30 prompts on the dev set. What is wrong with reporting the best dev score?
@@ -138,6 +213,9 @@ The source shows no follow-ups. These are the ones that I would ask.
 6. When do you use a model as a judge, and what can go wrong?
 7. How do you make a run cheap and repeatable?
 8. Accuracy is 95 percent, but 90 percent of the messages are "other". What do you report?
+9. A cell runs and gives wrong outputs. How do you look for the cause?
+10. What can go wrong when you chain several calls, and how do you evaluate the chain?
+11. How do you manage many versions of a prompt?
 
 ## Assumptions
 
@@ -155,3 +233,5 @@ The source shows no follow-ups. These are the ones that I would ask.
 12. **Sign test:** With $n$ = `only_a + only_b` and $k$ the smaller count, the value is $\min(1, 2\sum_{i=0}^{k}\binom{n}{i}/2^n)$. It is 1.0 when $n = 0$.
 13. **Tags:** Tags are lowercase and must match exactly, so `<Label>` is not a tag.
 14. **Interval:** The ends are clamped to the range 0 to 1.
+15. **Exceptions in `run_cell`:** An exception from the model stops the cell, because the cell has no retry. The model always returns a string there.
+16. **Repeated keys in JSON:** The Python parser keeps the last value of a repeated key, and `parse_ticket` accepts that.

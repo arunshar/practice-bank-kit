@@ -31,7 +31,7 @@ The problem is NP-hard when capacities can be large. The best total equals $G$ e
 | `best_combination` | $O(2^n)$ steps in the worst case, plus $O(n \log n)$ for sorting | $O(n)$ |
 | `best_combination_long_list` | $O(n \cdot G)$ | $O(n \cdot G)$ in the worst case |
 | `all_best_combinations` | $O(n \cdot G)$ for the best key, $O(n \cdot T \cdot k)$ for the table, and $O(n)$ steps plus a sort of $k$ positions per answer | $O(n \cdot T \cdot k)$ |
-| `fewest_properties_combination` | $O(n \log n + n \cdot k \cdot G)$ | $O(n \cdot k \cdot G)$ in the worst case |
+| `fewest_properties_combination` | $O(n \log n + n \cdot k \cdot G)$ | $O(n + k \cdot G)$ in the worst case |
 
 Here $T$ is the total and $k$ is the count of the best set for that function. The stack in the base search holds at most one waiting state per level, so it stays at $O(n)$.
 

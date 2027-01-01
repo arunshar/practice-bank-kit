@@ -46,7 +46,7 @@ It visits each data node at most once, so the base problem is already fast. It h
 
 - Every new rule makes one function longer.
 - A typo in the schema shows up only when data reaches it.
-- Data nested about 1,000 levels deep hits Python's recursion limit.
+- Data nested about 500 levels deep hits Python's default recursion limit of 1,000, because each level of data uses two frames.
 - With `any_of` and self-reference added, it can take exponential time. If two branches both follow the same `next` field, each level doubles the work, so a chain of depth $d$ can cost $O(2^d)$.
 
 **Optimal approach:**
@@ -63,7 +63,7 @@ A rule's verdict depends only on the rule and the value, and it does not depend 
 
 **What to write in the room:**
 
-The engine in `solution.py` handles deep data and unions, and it is too long for most rounds. The report asks for a clean class design, so I would write this smaller version first. It covers objects, arrays, primitives, nullability, pointer paths and references. It uses recursion, so say that data deeper than about 1,000 levels needs an explicit stack.
+The engine in `solution.py` handles deep data and unions, and it is too long for most rounds. The report asks for a clean class design, so I would write this smaller version first. It covers objects, arrays, primitives, nullability, pointer paths and references. It uses recursion with two frames for each level of data, and a `$ref` at each level adds two more. Say that data deeper than about 500 levels, or about 250 levels through `$ref`, needs an explicit stack.
 
 ```python
 from abc import ABC, abstractmethod

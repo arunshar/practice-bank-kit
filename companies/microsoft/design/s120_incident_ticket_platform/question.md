@@ -58,7 +58,7 @@ The report lists only this follow-up. The answer file adds likely extra probes a
 3. **Status source:** Monitoring tools already exist and send health summaries and alerts. This platform stores and queries them, and it does not probe the systems.
 4. **Open incidents:** A ticket may have no end time yet. The platform then uses the current time as the end and marks the result as provisional.
 5. **Window rule:** The window includes its start and excludes its end. All times are stored in UTC.
-6. **State at the start:** The view also shows the last known status before the window begins, because a system may already be down at that moment.
+6. **Coverage:** The view must describe the state of each affected system for the whole window.
 7. **Consistency:** Ticket writes are strongly consistent, and a user sees their own write at once. Search results and status data may lag by a few seconds.
 8. **Unknown systems:** A user may open a ticket without knowing the affected system. Support staff or a suggestion job can add the system later.
 9. **Retention:** Raw health data stays for 30 days, five-minute summaries for 400 days and alerts for two years. Tickets stay for seven years.

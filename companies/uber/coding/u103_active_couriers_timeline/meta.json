@@ -1,0 +1,11 @@
+{
+  "id": "u103",
+  "slug": "active_couriers_timeline",
+  "kind": "coding",
+  "title": "Timeline of how many couriers are active",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Sum the net change at each start and end time, walk the sorted times, skip a net change of 0 and close a segment only while the count is positive: O(n log n) time and O(n) space."
+}

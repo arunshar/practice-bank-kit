@@ -21,10 +21,142 @@ def _require_int(name: str, value: object, minimum: int) -> None:
         raise ValueError(f"{name} must be an integer of at least {minimum}, got {value!r}")
 
 
-def _require_key(client_key: object) -> None:
-    if not isinstance(client_key, str) or not client_key:
-        raise ValueError(f"client_key must be a nonempty string, got {client_key!r}")
+def _require_key(key: object) -> None:
+    if not isinstance(key, str) or not key:
+        raise ValueError(f"the key must be a nonempty string, got {key!r}")
 
+
+def _require_call(key: object, timestamp: object) -> None:
+    _require_key(key)
+    _require_int("timestamp", timestamp, 0)
+
+
+# ---------------------------------------------------------------- parts 1 to 3
+
+class RateLimiter:
+    """Part 1: Tracks requests per key and says whether a key is under its limit."""
+
+    # Each key owns a sorted deque of hit times. Only the newest max_requests times are
+    # stored, because more of them can never change an answer.
+
+    def __init__(self, max_requests: int, window_seconds: int) -> None:
+        _require_int("max_requests", max_requests, 0)
+        _require_int("window_seconds", window_seconds, 1)
+        self._limit = max_requests
+        self._window = window_seconds
+        self._hits: dict[str, deque[int]] = {}
+
+    def _count(self, key: str, timestamp: int) -> int:
+        """Drop the key's expired hits for good, and return how many stored hits are left."""
+        times = self._hits.get(key)
+        if times is None:
+            return 0
+        cutoff = timestamp - self._window
+        while times and times[0] <= cutoff:
+            times.popleft()
+        if not times:
+            del self._hits[key]  # an idle key must not keep an empty deque
+        return len(times)
+
+    def _record(self, key: str, timestamp: int) -> None:
+        if self._limit == 0:
+            return
+        # Look the key up here, after the cleanup, because the cleanup may have deleted it.
+        times = self._hits.get(key)
+        if times is None:
+            times = self._hits[key] = deque(maxlen=self._limit)
+        newer: list[int] = []
+        while times and times[-1] > timestamp:  # only a late hit enters this loop
+            newer.append(times.pop())
+        times.append(timestamp)  # a full deque drops its oldest entry by itself
+        times.extend(reversed(newer))
+
+    def hit(self, key: str, timestamp: int) -> None:
+        """Record one request of this key, even when the key is over its limit."""
+        _require_call(key, timestamp)
+        self._count(key, timestamp)
+        self._record(key, timestamp)
+
+    def allowed(self, key: str, timestamp: int) -> bool:
+        """Return True when the key has fewer than max_requests hits that still count."""
+        _require_call(key, timestamp)
+        return self._count(key, timestamp) < self._limit
+
+    def check_and_hit(self, key: str, timestamp: int) -> bool:
+        """Return True and record the request when it is allowed. Otherwise return False."""
+        _require_call(key, timestamp)
+        if self._count(key, timestamp) >= self._limit:
+            return False
+        self._record(key, timestamp)
+        return True
+
+    def remove_idle(self, now: int) -> int:
+        """Return how many keys were removed because their newest hit no longer counts at now."""
+        _require_int("now", now, 0)
+        cutoff = now - self._window
+        idle = [key for key, times in self._hits.items() if times[-1] <= cutoff]
+        for key in idle:
+            del self._hits[key]
+        return len(idle)
+
+    def tracked_keys(self) -> int:
+        """Return the number of keys with stored hits."""
+        return len(self._hits)
+
+
+# ---------------------------------------------------------------- part 4
+
+class ThreadSafeRateLimiter:
+    """Part 4: The same answers as RateLimiter, for calls from many threads."""
+
+    # Lock striping: a key always maps to the same shard, and each shard has one lock.
+    _SHARD_COUNT = 16
+
+    def __init__(self, max_requests: int, window_seconds: int) -> None:
+        self._shards = [(threading.Lock(), RateLimiter(max_requests, window_seconds))
+                        for _ in range(self._SHARD_COUNT)]
+
+    def _shard(self, key: str) -> tuple[threading.Lock, RateLimiter]:
+        _require_key(key)
+        return self._shards[hash(key) % self._SHARD_COUNT]
+
+    def hit(self, key: str, timestamp: int) -> None:
+        """Record one request of this key, even when the key is over its limit."""
+        lock, limiter = self._shard(key)
+        with lock:
+            limiter.hit(key, timestamp)
+
+    def allowed(self, key: str, timestamp: int) -> bool:
+        """Return True when the key has fewer than max_requests hits that still count."""
+        lock, limiter = self._shard(key)
+        with lock:
+            return limiter.allowed(key, timestamp)
+
+    def check_and_hit(self, key: str, timestamp: int) -> bool:
+        """Return True and record the request when it is allowed. Otherwise return False."""
+        lock, limiter = self._shard(key)
+        with lock:  # the check and the record are one step for every other thread
+            return limiter.check_and_hit(key, timestamp)
+
+    def remove_idle(self, now: int) -> int:
+        """Return how many keys were removed because their newest hit no longer counts at now."""
+        removed = 0
+        for lock, limiter in self._shards:  # one shard at a time, so most calls go on
+            with lock:
+                removed += limiter.remove_idle(now)
+        return removed
+
+    def tracked_keys(self) -> int:
+        """Return the number of keys with stored hits."""
+        total = 0
+        for lock, limiter in self._shards:
+            with lock:
+                total += limiter.tracked_keys()
+        return total
+
+
+# ================================================================ practice versions
+# This bank wrote everything below. One call decides and records at the same time.
 
 class _Clock:
     """The latest timestamp seen by one limiter, over all keys. It never goes back."""
@@ -45,14 +177,13 @@ class _Clock:
         self.advance(timestamp)
 
 
-# ---------------------------------------------------------------- step 1: exact rule
 
-class RateLimiter:
-    """At most `limit` accepted requests per key in (t - window, t]."""
+class OneCallRateLimiter:
+    """Variant 1: At most `limit` accepted requests per key in (t - window, t]."""
 
     # Sliding window log: a deque of accepted timestamps for each key.
 
-    def __init__(self, window: int, limit: int) -> None:
+    def __init__(self, limit: int, window: int) -> None:
         self._clock = _Clock()
         _require_int("window", window, 1)
         _require_int("limit", limit, 0)
@@ -95,10 +226,10 @@ class RateLimiter:
 
 
 def decide_requests(
-    window: int, limit: int, requests: Sequence[Sequence[object]]
+    limit: int, window: int, requests: Sequence[Sequence[object]]
 ) -> list[bool]:
-    """Return one decision per [timestamp, client_key] pair."""
-    limiter = RateLimiter(window, limit)
+    """Variant 1: Return one decision per [timestamp, client_key] pair."""
+    limiter = OneCallRateLimiter(limit, window)
     decisions: list[bool] = []
     for request in requests:
         if not isinstance(request, (list, tuple)) or len(request) != 2:
@@ -108,14 +239,12 @@ def decide_requests(
     return decisions
 
 
-# ---------------------------------------------------------------- step 2: memory
-
 class SelfCleaningRateLimiter:
-    """The same decisions as RateLimiter, with no separate cleanup call."""
+    """Variant 2: The same decisions as OneCallRateLimiter, with no separate cleanup call."""
 
     # One shared expiry queue covers all keys, so every call removes stale keys.
 
-    def __init__(self, window: int, limit: int) -> None:
+    def __init__(self, limit: int, window: int) -> None:
         self._clock = _Clock()
         _require_int("window", window, 1)
         _require_int("limit", limit, 0)
@@ -152,14 +281,12 @@ class SelfCleaningRateLimiter:
         return len(self._accepted)
 
 
-# ---------------------------------------------------------------- step 3: late requests
-
 class LateRateLimiter:
-    """Judges late requests by their own timestamps, up to `max_delay` behind the latest one."""
+    """Variant 3: Judges late requests by their own timestamps, up to `max_delay` behind the latest one."""
 
     # One sorted list of accepted timestamps per key.
 
-    def __init__(self, window: int, limit: int, max_delay: int) -> None:
+    def __init__(self, limit: int, window: int, max_delay: int) -> None:
         _require_int("window", window, 1)
         _require_int("limit", limit, 0)
         _require_int("max_delay", max_delay, 0)
@@ -217,10 +344,10 @@ class LateRateLimiter:
 
 
 class ArrivalOrderRateLimiter:
-    """Treats a late request as if it were made at the latest timestamp seen so far."""
+    """Variant 3: Treats a late request as if it were made at the latest timestamp seen so far."""
 
-    def __init__(self, window: int, limit: int) -> None:
-        self._limiter = RateLimiter(window, limit)
+    def __init__(self, limit: int, window: int) -> None:
+        self._limiter = OneCallRateLimiter(limit, window)
         self._latest = 0
 
     def allow(self, client_key: str, timestamp: int) -> bool:
@@ -231,10 +358,8 @@ class ArrivalOrderRateLimiter:
         return self._limiter.allow(client_key, self._latest)
 
 
-# ---------------------------------------------------------------- other limiting rules
-
 class BurstRateLimiter:
-    """Variant 2. A set burst per key with a steady refill."""
+    """Variant 4: A set burst per key with a steady refill."""
 
     # Token bucket. Credit is counted in units of 1 / interval of a token.
 
@@ -264,11 +389,11 @@ class BurstRateLimiter:
 
 
 class CalendarRateLimiter:
-    """Variant 3. At most `limit` accepted requests per key in each aligned block."""
+    """Variant 5: At most `limit` accepted requests per key in each aligned block."""
 
     # Fixed window counter: one block number and one count per key.
 
-    def __init__(self, window: int, limit: int) -> None:
+    def __init__(self, limit: int, window: int) -> None:
         self._clock = _Clock()
         _require_int("window", window, 1)
         _require_int("limit", limit, 0)
@@ -296,21 +421,21 @@ class CalendarRateLimiter:
 
 
 class MultiRuleRateLimiter:
-    """Variant 4. A request must satisfy every (window, limit) rule at once."""
+    """Variant 6: A request must satisfy every (limit, window) rule at once."""
 
     # One log per rule. All logs of a key receive the same accepted timestamps.
 
     def __init__(self, rules: Sequence[tuple[int, int]]) -> None:
         self._clock = _Clock()
         if not isinstance(rules, (list, tuple)) or not rules:
-            raise ValueError("rules must be a nonempty list of (window, limit) pairs")
+            raise ValueError("rules must be a nonempty list of (limit, window) pairs")
         for rule in rules:
             if not isinstance(rule, (list, tuple)) or len(rule) != 2:
-                raise ValueError(f"a rule must be a (window, limit) pair, got {rule!r}")
-            _require_int("window", rule[0], 1)
-            _require_int("limit", rule[1], 0)
-        self._rules = [(window, limit) for window, limit in rules]
-        self._blocked = any(limit == 0 for _, limit in self._rules)
+                raise ValueError(f"a rule must be a (limit, window) pair, got {rule!r}")
+            _require_int("limit", rule[0], 0)
+            _require_int("window", rule[1], 1)
+        self._rules = [(limit, window) for limit, window in rules]
+        self._blocked = any(limit == 0 for limit, _ in self._rules)
         self._accepted: dict[str, list[deque[int]]] = {}
 
     def allow(self, client_key: str, timestamp: int) -> bool:
@@ -324,7 +449,7 @@ class MultiRuleRateLimiter:
             return RateLimitResult(False, 0, None)
         logs = self._accepted.setdefault(client_key, [deque() for _ in self._rules])
         wait = 0
-        for (window, limit), times in zip(self._rules, logs):
+        for (limit, window), times in zip(self._rules, logs):
             while times and times[0] <= timestamp - window:
                 times.popleft()
             if len(times) >= limit:
@@ -333,11 +458,9 @@ class MultiRuleRateLimiter:
             return RateLimitResult(False, 0, wait)  # no rule is charged
         for times in logs:
             times.append(timestamp)
-        spare = min(limit - len(times) for (_, limit), times in zip(self._rules, logs))
+        spare = min(limit - len(times) for (limit, _), times in zip(self._rules, logs))
         return RateLimitResult(True, spare, 0)
 
-
-# ---------------------------------------------------------------- single-node design
 
 class Limiter(Protocol):
     """Any class that has the check method."""
@@ -346,7 +469,7 @@ class Limiter(Protocol):
 
 
 class RequestGate:
-    """Variant 5. Serves many threads with any limiting rule."""
+    """Variant 7: Serves many threads with any limiting rule."""
 
     # Lock striping: each shard owns one lock and one limiter.
     _SHARD_COUNT = 16

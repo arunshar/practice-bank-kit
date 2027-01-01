@@ -63,7 +63,7 @@ Many answers can be valid. Any arrangement that meets the three rules is accepte
 ## Follow-ups
 
 1. Why is "no number appears more times than there are rows" not enough when rows have different lengths?
-2. Prove that the greedy placement never fails when a valid answer exists.
+2. Prove that your method never reports failure when a valid answer exists.
 3. Can you avoid sorting each row at the end?
 4. Keep as many houses as possible in their original neighborhood. How does the approach change?
 5. The input is huge and the number of rows is small. What is the cost, and what dominates it?

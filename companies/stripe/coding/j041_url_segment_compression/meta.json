@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Split on \"/\" then \".\", join the minor segments past the cap, and shorten each piece to first character, inner count and last character, in O(n) time and O(n) space."
+  "one_line": "Split on \"/\" then \".\", join the original text of the minor parts from index m-1 onward, and write first character, inner count and last character for each part, in O(n) time and space, or as a stream with constant state."
 }

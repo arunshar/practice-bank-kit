@@ -35,7 +35,7 @@ transfers. Tiling with $T = \sqrt{S/3}$ has about $MKN / T^3$ steps, and each st
 
 **Variants:**
 
-- **Thread-block model (`run_block_kernel`):** Each thread is a Python generator, and each `yield` is a block-wide barrier. The model runs one thread to its barrier before it starts the next one. A missing barrier therefore gives a wrong answer or an error every time, while real hardware may hide the bug. Simulating it takes $O(T^2 \lceil M/T \rceil \lceil N/T \rceil \, T \lceil K/T \rceil)$ time.
+- **Thread-block model (`run_block_kernel`):** Each thread is a Python generator, and each `yield` is a block-wide barrier. The model runs one thread to its barrier before it starts the next one. The order is fixed, so an input that exposes a missing barrier fails in the same way on every run, while real hardware may hide the bug. A missing barrier can matter only when a block has more than one thread, and the second barrier also needs more than one reduction tile. Simulating it takes $O(T^2 \lceil M/T \rceil \lceil N/T \rceil \, T \lceil K/T \rceil)$ time.
 - **Load count:** `A` is read once by each block column and `B` once by each block row. The total is $MK\lceil N/T \rceil + KN\lceil M/T \rceil$. For Example 1 with $T = 2$, that is $6 \cdot 1 + 6 \cdot 1 = 12$. With $T = 1$ it becomes $2MKN = 24$, which is the count for a kernel without shared memory.
 - **Coalescing model (`coalesced_requests`):** It counts the different aligned segments that one warp touches. This is a simple model of the hardware rule. Real GPUs also split a line into sectors and have caches, which the model ignores.
 

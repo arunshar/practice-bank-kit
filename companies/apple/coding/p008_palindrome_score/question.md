@@ -1,10 +1,15 @@
 # p008: Palindrome check and a 0 to 100 closeness score
 
-**Metadata:** kind coding | topic two pointers and sliding window | role Software QA Engineer (Accessories) | level not tagged | round: onsite team round with two team members | reported Sep 2026 | mentions 2
+**Metadata:** kind coding | topic two pointers and sliding window | roles Software QA Engineer (Accessories) for Parts 1 and 2, and Software Engineer for the clean check | level not tagged | rounds: onsite team round with two team members (Parts 1 and 2), and phone screen (clean check) | difficulty easy for the clean check, and not tagged for Parts 1 and 2 | frequency single report for the clean check | reported Apr and Sep 2026 | mentions 3
 
-**Source:** Two reported Apple interviews (Sep 2026). Both reports also carry a "2026 (Jan - Mar)" tag, so the interviews may have taken place earlier in the year. They may describe the same opening.
+**Source:** Three reported Apple interviews.
+
+- **Parts 1 and 2 (two reports, Sep 2026):** Both reports also carry a "2026 (Jan - Mar)" tag, so the interviews may have taken place earlier in the year. They may describe the same opening.
+- **Clean check (one report, Apr 2026):** This question was asked in a software engineer phone screen, outside the Accessories QA loop. The source gives the full statement, two examples and the limits. It has no scoring part.
 
 ## Problem
+
+The Accessories QA question has two parts. The clean check is a separate question.
 
 **Part 1, exact check:** You read one string `s` from one line of input. Print `true` when the string reads the same from left to right and from right to left. Print `false` otherwise. Upper and lower case are different characters here, and spaces and punctuation count like any other character.
 
@@ -23,6 +28,10 @@ You must also defend the design. Cover these points:
 5. Show how a QA team can read the score, set a pass threshold on it, and compare it between two software versions.
 6. Give the time and space cost, and explain your choices for strings of millions of characters.
 7. Show the scores of at least three strings of different types.
+
+**Clean check (software engineer phone screen):** You receive a string `s`, and you decide whether it is a palindrome under a looser rule than Part 1. Only letters (A to Z and a to z) and digits (0 to 9) count here. Skip every other character, and treat an upper case letter as equal to its lower case form. The answer is `true` or `false`.
+
+The source gives no function name, so this bank uses `is_clean_palindrome(s)`.
 
 ## Examples
 
@@ -54,22 +63,35 @@ You must also defend the design. Cover these points:
 | (empty string) | 100 |
 | `?!` | 100 |
 
+**Clean check:** The first two rows come from the source, and the others were written for this bank.
+
+| Input | Output | Reason |
+|---|---|---|
+| `Was it a car or a cat I saw?` | `true` | The letters that count are `wasitacaroracatisaw`. |
+| `tab a cat` | `false` | The letters are `tabacat`, and `b` does not match `c`. |
+| `RaceCar` | `true` | Case does not count. |
+| `0P` | `false` | Both characters count, and they differ. |
+| `1a2!` | `false` | The characters that count are `1a2`. |
+| `?!` | `true` | Nothing is left to compare. |
+
 ## Constraints
 
 - In Part 1, the length of `s` is from 0 to 100,000, and all characters are printable ASCII.
 - In Part 2, the string is arbitrary, and it can hold millions of characters.
 - The Part 2 score must stay between 0 and 100, and a person must be able to explain it.
+- In the clean check, the length of `s` is from 1 to 1000, and all characters are printable ASCII. These limits come from the source.
 
 ## Variants
 
-1. **Clean first:** The source labels Part 1 with the name of the classic valid palindrome problem, which ignores case and skips punctuation. The statement in the source does neither. Be ready for both versions.
-2. **Percentage of palindromic content:** One report describes the task as grading a string by the percentage of it that is palindromic. Under this reading, return the share of the cleaned text that lies inside its longest contiguous palindromic block.
-3. **Edits divided by length:** The source suggests a blend of 70 percent mirrored pair score and 30 percent edit score. Its edit score is $100 \cdot (1 - \text{edits} / \max(1, n))$ for a cleaned text of length $n$. Compute this blend and check it against the `abcdef` example.
-4. **Insertions and deletions only:** Count edits without allowing a replacement.
+These belong to Part 2.
+
+1. **Percentage of palindromic content:** One report describes the task as grading a string by the percentage of it that is palindromic. Under this reading, return the share of the cleaned text that lies inside its longest contiguous palindromic block.
+2. **Edits divided by length:** The source suggests a blend of 70 percent mirrored pair score and 30 percent edit score. Its edit score is $100 \cdot (1 - \text{edits} / \max(1, n))$ for a cleaned text of length $n$. Compute this blend and check it against the `abcdef` example.
+3. **Insertions and deletions only:** Count edits without allowing a replacement.
 
 ## Follow-ups
 
-The first two come from the reports. The third and fourth come from the points that the source asks a candidate to cover. The last two were added for this bank.
+The first two come from the reports. The third and fourth come from the points that the source asks a candidate to cover. The last three were added for this bank.
 
 1. A string is an imperfect palindrome. How would you score it?
 2. From which aspects would you judge the match, and what weight would each one get?
@@ -77,10 +99,11 @@ The first two come from the reports. The third and fourth come from the points t
 4. How would a QA team set thresholds and compare scores between two versions?
 5. How would you test the scorer itself?
 6. How would you choose the weights with data?
+7. In the clean check, can you avoid a second copy of the string? What changes when the text may hold letters outside ASCII?
 
 ## Assumptions
 
-1. **Wording of Part 1:** The source rewrote the interview question, so the exact spoken wording is not confirmed. This bank keeps the case-sensitive version that uses every character.
+1. **Wording of Part 1:** The source rewrote the interview question, so the exact spoken wording is not confirmed. This bank keeps the case-sensitive version that uses every character. The source labels Part 1 with the name of the classic problem that ignores case and punctuation, and that problem is the clean check above. Ask which rule applies.
 2. **Input line:** One line ending (`\n` or `\r\n`) is not part of the string. Leading and trailing spaces are part of it. An empty line gives `true`.
 3. **Cleanup in Part 2:** Case is ignored, and only letters and digits of any script are kept. An accented letter counts as one letter when Unicode has a single character for it, and otherwise the accent is removed. The rule follows Python's `isalnum`, so number signs such as ½ also stay. The number of removed characters is reported and does not change the score. A switch turns the cleanup off.
 4. **Pairs:** A cleaned text of length $n$ has $P = \lfloor n / 2 \rfloor$ mirrored pairs. The middle character of an odd length belongs to no pair, and it never costs anything.
@@ -91,3 +114,4 @@ The first two come from the reports. The third and fourth come from the points t
 9. **Edit budget:** The scorer looks for at most 200 edits by default. When the text needs more, the report shows no edit count, and $M$ takes the place of $E$. A negative budget raises `ValueError`.
 10. **Mismatch list:** The report lists the first 20 differing pairs, from the outside in. Positions refer to the cleaned text and start at 0.
 11. **Longest block:** The leftmost block wins a tie. The percentage rounds a half up, it is 100 only for a full palindrome, and an empty cleaned text gives 100.
+12. **Clean check:** The source does not say what to return when no letter or digit is left. This bank returns `true`. The code also accepts an empty string and longer strings. A character outside ASCII is skipped, even when it is a letter or digit of another script. This rule is stricter than the cleanup of Part 2, and both rules agree on ASCII text.

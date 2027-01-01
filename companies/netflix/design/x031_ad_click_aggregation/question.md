@@ -24,7 +24,7 @@ The interviewer expects three things in the answer:
 
 ## Examples
 
-The source shows no examples. The data below was made for this bank to pin down duplicates, late events, corrections and UV. The impression id is an extra field that the answer asks for.
+The source shows no examples. The data below was made for this bank to pin down duplicates, late events, corrections and UV. The Impression column names the ad display that was clicked.
 
 | Event | Impression | adId | campaignId | userId | Clicked at | Received at |
 |---|---|---|---|---|---|---|
@@ -87,13 +87,13 @@ These extra probes were written for this bank, and nobody reported them:
 
 - **Traffic:** The system takes 1 billion clicks per day, and the peak is 5 times the average.
 - **Impressions:** CTR needs a second stream of 50 billion impressions per day. This implies a CTR of 2 percent. The first version leaves this stream out.
-- **Dedupe key:** The given fields cannot identify a click safely. The ad server therefore adds a signed `impression_id` to each ad, and the click carries it.
+- **Impression:** An impression is one display of one ad to one user.
 - **Counted click:** One impression gives at most one counted click. A second tap on the same impression stays in the raw log and is not counted.
 - **Correction:** A correction names an impression, says valid or invalid, and carries a version. The highest version wins.
 - **Freshness:** A click reaches the API within 30 seconds at the 95th percentile. Query latency is under 500 ms at the 95th percentile.
 - **Time:** Windows use the time of the click, in UTC. The timestamp is corrected for device clock error.
 - **Lateness:** The live path accepts events up to 24 hours late. A day closes after 72 hours, and later changes become separate adjustments.
-- **Token life:** An impression token expires after 7 days, and later clicks are never counted.
+- **Click life:** A click that comes more than 7 days after its impression is never counted.
 - **UV:** UV is an estimate with an error of about 1 percent. No bill uses it.
 - **User:** `userId` is the id that the event carries. It is replaced by a keyed hash before storage.
 - **Output:** The design serves both a real-time API and a warehouse, from one aggregate store and one table of clean clicks.

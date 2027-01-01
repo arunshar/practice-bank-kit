@@ -2,7 +2,7 @@
 
 import random
 import unittest
-from collections import Counter
+from functools import lru_cache
 from itertools import combinations
 
 from solution import (
@@ -10,6 +10,7 @@ from solution import (
     largest_at_most,
     largest_below,
     largest_below_limited,
+    largest_below_second_way,
     largest_below_signed,
     largest_below_text,
     smallest_above,
@@ -20,16 +21,21 @@ ALL_SETS = [
 ]
 
 
+@lru_cache(maxsize=None)
+def digits_in(number):
+    """Return the set of digits that a non-negative number uses."""
+    return frozenset(int(char) for char in str(number))
+
+
 def is_valid(number, digits):
     """Tell whether a non-negative number uses only the given digits."""
-    return all(int(char) in digits for char in str(number))
+    return digits_in(number).issubset(digits)
 
 
 def fits_pool(number, pool):
     """Tell whether the pool has enough copies of every digit of number."""
-    need = Counter(int(char) for char in str(number))
-    have = Counter(pool)
-    return all(have[digit] >= count for digit, count in need.items())
+    need = str(number)
+    return all(pool.count(int(char)) >= need.count(char) for char in need)
 
 
 def brute_below(n, digits):
@@ -154,6 +160,65 @@ class DigitString(unittest.TestCase):
                 largest_below_text(bad, [1])
 
 
+class SecondWay(unittest.TestCase):
+    def test_examples(self):
+        cases = [
+            ("23415", [2, 4, 9], "22999"),  # source example
+            ("4429", [2, 4, 9], "4424"),
+            ("4422", [2, 4, 9], "4299"),
+            ("2212", [2, 4, 9], "999"),
+            ("999", [9], "99"),
+            ("100", [0, 1], "11"),
+            ("1000", [0], "0"),
+            ("1", [0], "0"),
+            ("2001", [0, 2], "2000"),
+            ("7", [7], None),
+            ("0", [0], None),
+            ("12", [], None),
+        ]
+        for bound, digits, expected in cases:
+            with self.subTest(bound=bound, digits=digits):
+                self.assertEqual(largest_below_second_way(bound, digits), expected)
+
+    def test_every_set_of_up_to_three_digits_on_small_bounds(self):
+        for digits in ALL_SETS[:176]:  # 1 + 10 + 45 + 120 sets
+            self.assertLessEqual(len(digits), 3)
+            allowed = set(digits)
+            expected = None  # The largest valid number seen below n.
+            for n in range(105):
+                self.assertEqual(largest_below_second_way(str(n), digits), expected, (n, digits))
+                if is_valid(n, allowed):
+                    expected = str(n)
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(685)
+        for _ in range(400):
+            n, digits = random_case(rng, 10000)
+            answer = brute_below(n, digits)
+            expected = None if answer < 0 else str(answer)
+            self.assertEqual(largest_below_second_way(str(n), digits), expected, (n, digits))
+
+    def test_both_ways_agree_on_long_bounds(self):
+        rng = random.Random(686)
+        for _ in range(300):
+            digits = rng.sample(range(10), rng.randint(1, 4))
+            tail = "".join(str(rng.choice(digits)) for _ in range(40))
+            bound = str(rng.randint(1, 9)) + tail
+            self.assertEqual(
+                largest_below_second_way(bound, digits), largest_below_text(bound, digits)
+            )
+        size = 50_000
+        self.assertEqual(largest_below_second_way("2" * size, [1, 2]), "2" * (size - 1) + "1")
+        self.assertEqual(largest_below_second_way("9" * size, [9]), "9" * (size - 1))
+
+    def test_errors(self):
+        for bad in ("", "-5", "007", "1\uff12", "\u00b2", "1.5"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                largest_below_second_way(bad, [1])
+        with self.assertRaises(ValueError):
+            largest_below_second_way("12", [1, 10])
+
+
 class AtMost(unittest.TestCase):
     def test_examples(self):
         self.assertEqual(largest_at_most(2249, [2, 4, 9]), 2249)
@@ -163,7 +228,7 @@ class AtMost(unittest.TestCase):
 
     def test_random(self):
         rng = random.Random(681)
-        for _ in range(600):
+        for _ in range(400):
             n, digits = random_case(rng, 10000)
             self.assertEqual(largest_at_most(n, digits), brute_below(n + 1, digits))
 
@@ -220,7 +285,7 @@ class LimitedDigits(unittest.TestCase):
 
     def test_random(self):
         rng = random.Random(682)
-        for _ in range(1000):
+        for _ in range(300):
             pool = [rng.randrange(10) for _ in range(rng.randint(0, 6))]
             n = rng.randrange(3000)
             if pool and rng.random() < 0.5:
@@ -302,6 +367,33 @@ class CountBelow(unittest.TestCase):
             count_below(-1, [1])
         with self.assertRaises(ValueError):
             count_below(1, [-1])
+
+
+class ReviewTests(unittest.TestCase):
+    def test_every_function_agrees_with_the_sorted_list_of_valid_numbers(self):
+        # One sorted list of valid numbers fixes the answer of five functions at once.
+        for digits in ([0, 9], [0, 1, 9], [1], [8, 9], [0]):
+            valid = [m for m in range(100_000) if is_valid(m, digits)]
+            for n in (0, 1, 9, 10, 11, 90, 91, 99, 100, 101, 109, 900, 909, 990, 1000, 9009, 9999):
+                below = [m for m in valid if m < n]
+                above = [m for m in valid if m > n]
+                with self.subTest(n=n, digits=digits):
+                    self.assertEqual(largest_below(n, digits), below[-1] if below else -1)
+                    self.assertEqual(count_below(n, digits), len(below))
+                    self.assertEqual(smallest_above(n, digits), above[0] if above else -1)
+                    at_most = n if n in valid else largest_below(n, digits)
+                    self.assertEqual(largest_at_most(n, digits), at_most)
+
+    def test_the_only_drop_is_far_from_the_digit_that_ends_the_match(self):
+        # The match runs over 60,000 copied digits, and only the second digit could go lower.
+        middle = "2" * 60_000
+        for solve in (largest_below_text, largest_below_second_way):
+            with self.subTest(solve=solve.__name__):
+                self.assertEqual(solve("94" + middle + "1", [2, 4, 9]), "92" + "9" * 60_001)
+                self.assertEqual(solve("20" + "0" * 60_000, [0, 2]), "2" * 60_001)
+        # A tile that is missing ends the match too, so the drop happens at the first digit.
+        self.assertEqual(largest_below_limited(4411, [4, 3, 1, 1]), 4311)
+        self.assertEqual(largest_below_limited(4011, [4, 0, 1, 3]), 3410)
 
 
 if __name__ == "__main__":

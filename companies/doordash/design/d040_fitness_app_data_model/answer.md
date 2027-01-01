@@ -202,7 +202,7 @@ The job deletes the same date range first and runs both steps in one transaction
                  +--> streaks, retention, lifecycle
 ```
 
-The raw events are never edited. If the DAU rule changes, I can rebuild every later table from them, for as long as raw events are kept.
+The pipeline never edits the raw events. It removes them only for a privacy deletion request or when their retention period ends. If the DAU rule changes, I can rebuild every later table from them, for as long as raw events are kept.
 
 **Deep dives:**
 

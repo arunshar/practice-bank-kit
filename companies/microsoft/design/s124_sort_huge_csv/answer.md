@@ -283,7 +283,7 @@ A worker that starts at byte 10,000,000,000 cannot tell whether it is inside a q
 
 1. Each worker counts the quotes in every 1 MB block of its split and reports whether each count is odd or even.
 2. The coordinator combines these bits from the start of the file. Block k starts inside quotes when the blocks before it hold an odd number of quotes in total.
-3. Each worker now knows the state at the start of its split. It skips to the first newline outside quotes and starts there. It finishes the last row even when that row crosses into the next split.
+3. Each worker now knows the state at the start of its split. It handles exactly the rows that begin inside its split. If the byte before the split is a newline outside quotes, a row begins at the first byte of the split, and the worker starts there. Otherwise it skips past the first newline outside quotes. The first worker starts at the top of the file and reads the header. It finishes the last row even when that row crosses into the next split.
 
 For 100 TB there are 100 million blocks, and one bit each takes 12.5 MB. The price is one more full read of the input. If the producer promises that fields never contain newlines, skip this phase. The method also assumes standard quoting, so a backslash dialect needs a different state machine. A single gzip file cannot be split at all, so one worker must unpack it first.
 
@@ -355,7 +355,7 @@ The shards are already in order, so the output is the header followed by the sha
 2. **Load it into a database and page:** This works, and the candidate raised it. The database still has to sort, because building an index on the column is an external sort inside the engine. Loading also adds logging and storage. Export with one ordered scan. If you must page, continue from the last (key, id) pair, because a large `OFFSET` reads and discards all earlier rows. A secondary index in key order can also cause billions of random row reads, so cluster the table on the key.
 3. **More runs than open files:** Merge in groups and repeat. The number of passes is the logarithm of the run count with the fan-in as the base, rounded up.
 4. **One value fills 30%:** Cut ranges on (key, source offset). The hot value then spreads over many partitions without changing the order.
-5. **Quoted newlines across splits:** Count quotes per block in parallel, combine the odd or even bits, and start each worker at the first newline outside quotes.
+5. **Quoted newlines across splits:** Count quotes per block in parallel, combine the odd or even bits, and start each worker at the first row that begins inside its split.
 6. **The job dies in the final merge:** The reader sees no new file, because the rename has not happened. The runs are safe and listed in the manifest, so only the merge repeats.
 7. **Proof of correctness:** Compare row counts and the order-independent hash sum, and check the order during the final write. Test with small budgets that force many runs, and compare with a plain in-memory sort.
 8. **Only the first 1,000 rows:** Keep a max-heap of 1,000 rows during one scan. This needs no runs and no temporary disk.

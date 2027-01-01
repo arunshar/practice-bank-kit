@@ -1,0 +1,11 @@
+{
+  "id": "p135",
+  "slug": "one_edit_apart",
+  "kind": "coding",
+  "title": "Are two strings exactly one edit apart",
+  "topic": "Two pointers and sliding window",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Walk to the first difference, skip one character in both strings (equal lengths) or in the longer one, and require the rest to match: O(n + 1) time for the shorter length n and O(1) extra memory."
+}

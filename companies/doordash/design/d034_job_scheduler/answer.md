@@ -237,7 +237,7 @@ Polling stays cheap. The load is 1,024 shards x 2 fast loops per second, or abou
 
 If the database scan becomes the limit, I would add buckets keyed by `(minute, shard)` or a hierarchical timing wheel in memory. The wheel is rebuilt from the database after a crash.
 
-**6. Edits and cancels:** A cancel sets the job to `CANCELED` and cancels its `PENDING`, `DISPATCHED` and `RETRY_WAIT` runs in one transaction. A message still in the queue then fails its claim.
+**6. Edits and cancels:** A cancel sets the job to `CANCELED` and cancels its `PENDING`, `DISPATCHED` and `RETRY_WAIT` runs in one transaction. A message still in the queue then fails its claim. A run that is already `RUNNING` gets a best-effort stop signal in its next heartbeat reply. If that run later needs a retry, the transaction that would set `RETRY_WAIT` first locks and reads the job row. It sees `CANCELED` and sets the run to `CANCELED` instead.
 
 A schedule edit cancels `PENDING` runs whose time has not come, raises `schedule_version` and computes a new `next_run_at` after now. A payload edit updates the payload on those same runs. Runs that are already due keep the old settings. The version is in the unique key for a reason. Without it, a new schedule that lands on the same time would collide with the canceled row, and the job would silently miss that run.
 

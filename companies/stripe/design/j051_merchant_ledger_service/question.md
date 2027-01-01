@@ -88,7 +88,7 @@ A query with `as_of` set between steps 3 and 4 must still return `{ available: 5
 1. **Balance signature:** The service supports both forms. A call without a currency returns one `{available, pending}` pair per currency, and a call without `as_of` returns the current balance.
 2. **Pending to available:** The source gives no rule. A transaction carries an optional `available_on` date. Without that date the money is already settled, and it goes straight to `available`. This choice matches the source example.
 3. **Release:** Pending money becomes available through its own ledger transaction, and not through a silent change over time.
-4. **Double entry:** The public API takes one business event. The ledger service turns it into balanced entries, and the storage layer rejects entries that do not balance.
+4. **Double entry:** The public API takes one business event in each call. The books behind the API must still balance.
 5. **Amount sign:** The caller always sends a positive amount. The type decides the direction.
 6. **Scope of `txn_id`:** It is unique per merchant and is kept for as long as the ledger is kept.
 7. **Repeated `txn_id`:** The same body returns the first result. A different body returns an error.

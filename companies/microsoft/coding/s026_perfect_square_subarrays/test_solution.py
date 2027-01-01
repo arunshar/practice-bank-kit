@@ -7,13 +7,15 @@ import unittest
 from solution import (
     MAX_LARGE_VALUE,
     MAX_VALUE,
+    countSpecialSubarrays,
     count_power_subarrays,
-    count_special_subarrays,
     count_special_subarrays_large,
     longest_special_subarray,
 )
 
 EXAMPLES = [
+    ([4, 3, 12], 3),  # reported
+    ([9, 9, 9], 6),  # reported
     ([2, 2], 1),
     ([1, 4, 9], 6),
     ([2, 8, 3, 12], 3),
@@ -56,28 +58,42 @@ class BaseTask(unittest.TestCase):
     def test_examples(self):
         for arr, expected in EXAMPLES:
             with self.subTest(arr=arr):
-                self.assertEqual(count_special_subarrays(arr), expected)
+                self.assertEqual(countSpecialSubarrays(arr), expected)
+
+    def test_divisor_counts_in_the_source_examples(self):
+        for arr, expected in (([4, 3, 12], [3, 9, 15]), ([9, 9, 9], [3, 3, 3, 5, 5, 7])):
+            with self.subTest(arr=arr):
+                counts = [divisor_count(p) for _, p in products(arr)]
+                odd = sorted(c for c in counts if c % 2 == 1)
+                self.assertEqual(odd, expected)
+                self.assertEqual(countSpecialSubarrays(arr), len(odd))
+
+    def test_ones_create_separate_subarrays(self):
+        cases = [([1], 1), ([1, 1, 1], 6), ([2, 1, 2], 2), ([1, 2, 1], 2), ([4, 1], 3)]
+        for arr, expected in cases:
+            with self.subTest(arr=arr):
+                self.assertEqual(countSpecialSubarrays(arr), expected)
 
     def test_empty_and_single_values(self):
-        self.assertEqual(count_special_subarrays([]), 0)
+        self.assertEqual(countSpecialSubarrays([]), 0)
         for value in range(1, MAX_VALUE + 1):
             with self.subTest(value=value):
                 expected = divisor_count(value) % 2
-                self.assertEqual(count_special_subarrays([value]), expected)
+                self.assertEqual(countSpecialSubarrays([value]), expected)
 
     def test_every_pair_of_values(self):
         # Two values must match exactly when their product is a square.
         for a in range(1, MAX_VALUE + 1):
             for b in range(a, MAX_VALUE + 1, 7):
                 expected = is_square(a) + is_square(b) + is_square(a * b)
-                self.assertEqual(count_special_subarrays([a, b]), expected, (a, b))
+                self.assertEqual(countSpecialSubarrays([a, b]), expected, (a, b))
 
     def test_matches_divisor_definition(self):
         rng = random.Random(26)
         for _ in range(150):
             arr = [rng.randint(1, 12) for _ in range(rng.randint(0, 4))]
             expected = sum(divisor_count(p) % 2 for _, p in products(arr))
-            self.assertEqual(count_special_subarrays(arr), expected, arr)
+            self.assertEqual(countSpecialSubarrays(arr), expected, arr)
 
     def test_random_against_brute_force(self):
         rng = random.Random(2026)
@@ -85,11 +101,11 @@ class BaseTask(unittest.TestCase):
             top = rng.choice([4, 10, 50, MAX_VALUE])
             arr = [rng.randint(1, top) for _ in range(rng.randint(0, 25))]
             expected = sum(is_square(p) for _, p in products(arr))
-            self.assertEqual(count_special_subarrays(arr), expected, arr)
+            self.assertEqual(countSpecialSubarrays(arr), expected, arr)
 
     def test_largest_answer_needs_64_bits(self):
         n = 200_000
-        answer = count_special_subarrays([1] * n)
+        answer = countSpecialSubarrays([1] * n)
         self.assertEqual(answer, n * (n + 1) // 2)
         self.assertGreater(answer, 2**31 - 1)
 
@@ -98,19 +114,38 @@ class BaseTask(unittest.TestCase):
         n = 200_000
         prefixes = [(n + 1 + 3 - r) // 4 for r in range(4)]
         expected = sum(c * (c - 1) // 2 for c in prefixes)
-        self.assertEqual(count_special_subarrays([2, 3] * (n // 2)), expected)
+        self.assertEqual(countSpecialSubarrays([2, 3] * (n // 2)), expected)
+
+    def test_random_values_at_the_length_limit(self):
+        # Independent count: reduce each prefix product by dividing out squares.
+        rng = random.Random(200)
+        arr = [rng.randint(1, MAX_VALUE) for _ in range(200_000)]
+        arr[1000:150_000] = [rng.choice([1, 2, 4, 50, 98]) for _ in range(149_000)]
+        square_free = {}
+        for value in range(1, MAX_VALUE + 1):
+            square = max(d * d for d in range(1, 15) if value % (d * d) == 0)
+            square_free[value] = value // square
+        prefix, seen, expected = 1, {1: 1}, 0
+        for value in arr:
+            factor = square_free[value]
+            prefix = prefix * factor // math.gcd(prefix, factor) ** 2
+            expected += seen.get(prefix, 0)
+            seen[prefix] = seen.get(prefix, 0) + 1
+        self.assertGreater(expected, 2**32)
+        self.assertEqual(countSpecialSubarrays(arr), expected)
+        self.assertEqual(count_special_subarrays_large(arr), expected)
 
     def test_odd_powers_differ_from_prime_support(self):
         # Squares here: 4, 8 * 2 and 4 * 8 * 2. Prime support alone says 6.
-        self.assertEqual(count_special_subarrays([4, 8, 2]), 3)
-        self.assertEqual(count_special_subarrays([8, 27, 125, 128]), 0)
+        self.assertEqual(countSpecialSubarrays([4, 8, 2]), 3)
+        self.assertEqual(countSpecialSubarrays([8, 27, 125, 128]), 0)
 
     def test_all_46_primes_stay_distinct(self):
         primes = [p for p in range(2, MAX_VALUE + 1) if divisor_count(p) == 2]
         self.assertEqual(len(primes), 46)
-        self.assertEqual(count_special_subarrays(primes), 0)
+        self.assertEqual(countSpecialSubarrays(primes), 0)
         # Only the whole array pairs every prime with its second copy.
-        self.assertEqual(count_special_subarrays(primes * 2), 1)
+        self.assertEqual(countSpecialSubarrays(primes * 2), 1)
         self.assertEqual(longest_special_subarray(primes * 2), 92)
         self.assertEqual(count_power_subarrays(primes * 3, 3), 1)
         self.assertEqual(count_special_subarrays_large(primes * 2), 1)
@@ -119,15 +154,21 @@ class BaseTask(unittest.TestCase):
         for bad in ([0], [-4], [MAX_VALUE + 1], [4, 2.0], ["4"], [True], [None]):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
-                    count_special_subarrays(bad)
+                    countSpecialSubarrays(bad)
 
     def test_input_is_not_changed(self):
         arr = [2, 8, 3, 12]
-        count_special_subarrays(arr)
+        countSpecialSubarrays(arr)
         self.assertEqual(arr, [2, 8, 3, 12])
 
 
 class LongestVariant(unittest.TestCase):
+    def test_long_block_of_squares_between_two_primes(self):
+        # The same prefix state repeats at every step of the block.
+        n = 200_000
+        self.assertEqual(longest_special_subarray([2] + [1] * (n - 2) + [3]), n - 2)
+        self.assertEqual(longest_special_subarray([2] + [1] * (n - 2) + [2]), n)
+
     def test_examples_and_edges(self):
         cases = [([7, 2, 8, 3, 12], 4), ([], 0), ([7], 0), ([1], 1), ([2, 2, 2], 2),
                  ([2, 3, 5], 0), ([3, 2, 2, 2, 2], 4)]

@@ -1,0 +1,11 @@
+{
+  "id": "u116",
+  "slug": "phone_letter_combinations",
+  "kind": "coding",
+  "title": "Letter combinations for a phone number",
+  "topic": "Backtracking and recursion",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Backtracking picks one letter per digit in O(n * P) time for P = 3^a 4^b output strings (at most 4^n) and O(n) working memory. The version without recursion builds full layers and holds the previous layer in memory."
+}

@@ -199,7 +199,7 @@ If a whole trusted feed is late, almost every row would look unconfirmed. The fi
 4. Compare it with the active generation. A change above 0.5 percent waits for a person.
 5. Change the pointer in `day_status`. Readers move to the new generation in one step.
 
-After a day is final, late claims still go to the archive, but the aggregator drops changes to buckets of that day. If the anchor date is more than 7 days old, the hot record is gone. The reconciler then skips the claim and leaves it to the batch job, because the claim would look like a new impression. A day is dirty when either of its two anchor partitions holds claims newer than the snapshot of its active generation. This rule also catches claims that arrive while the finalizer runs. Dirty days are recounted once per night, and the status becomes `restated`. Old generations stay for audit.
+After a day is final, late claims still go to the archive, but the aggregator drops changes to buckets of that day. If the anchor date is more than 7 days old, the hot record is gone. The reconciler then skips the claim and leaves it to the batch job, because the claim would look like a new impression. A day is dirty when either of its two anchor partitions holds claims newer than the snapshot of its active generation. This rule also catches claims that arrive while the finalizer runs. Dirty days are recounted once per night, and the status becomes `restated`. A change to a day that ended more than 45 days ago waits for a person to approve it before the recount. Old generations stay for audit.
 
 A backfill runs on its own compute pool with a rate limit, so it cannot slow the live path. A dry run stops after step 4.
 
@@ -230,7 +230,7 @@ A backfill runs on its own compute pool with a rate limit, so it cannot slow the
 | A trusted feed is late | Many rows look unconfirmed | Hold finalization and keep the day provisional |
 | A schema change upstream | Fields become empty | Check the schema in the connector, and stop that source before bad claims spread |
 | A zone is lost | Nothing visible | Log and stores keep replicas in 3 zones |
-| A region is lost | Live totals pause | The archive and totals are copied to a second region. The targets are a data loss window (RPO) of 5 minutes and a recovery time (RTO) of 1 hour. The connectors restart from an earlier position, and idempotent writes absorb the repeats |
+| A region is lost | Live totals pause | The archive and totals are copied to a second region. The targets are a data loss window (RPO) of 5 minutes and a recovery time (RTO) of 1 hour. The connectors restart from an earlier position, and idempotent writes absorb the repeats. The hot canonical store is copied too, because an empty store would treat a late claim for a counted impression as a new impression |
 
 - **Pipeline health:** Watch capture lag, consumer lag, watermark delay, freshness at p95 and recount time.
 - **Data quality:** Watch duplicate, invalid, quarantine, late, correction and discrepancy rates. Split each one by source.

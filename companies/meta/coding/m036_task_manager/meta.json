@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Task manager: filter, dedupe and prioritize tasks",
   "topic": "Arrays, hashing and prefix sums",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Filter and dedupe in input order with a set of (description, due date), then sort by one tuple key (undated, date, not high priority, timestamp, input position): O(n + m log m) for n tasks and m kept tasks."
+  "one_line": "Filter and dedupe in input order with a set of (description, due date), then sort by one tuple key; Part 2 groups the sorted list by listed parent and walks depth first, printing earlier-due children, then the parent, then the other children: O(n + m log m) for n tasks and m kept tasks."
 }

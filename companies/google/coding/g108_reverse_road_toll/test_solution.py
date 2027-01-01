@@ -1,4 +1,5 @@
 import random
+import time
 import unittest
 
 from solution import min_toll_route, min_total_toll, min_wrong_way_moves, solve_text
@@ -116,13 +117,68 @@ class TollTests(unittest.TestCase):
     def test_text_without_roads(self):
         self.assertEqual(solve_text("2 0\n0 1"), -1)
 
+    def test_wrong_way_source_example(self):
+        edges = [[0, 1], [2, 1], [2, 3], [4, 3]]
+        self.assertEqual(min_wrong_way_moves(5, edges, 0, 4), 2)
+        self.assertEqual([(u, v) for u, v, _ in SOURCE_ROADS], [tuple(e) for e in edges])
+
+    def test_wrong_way_cases_from_the_source_list(self):
+        # The end cannot be reached.
+        self.assertEqual(min_wrong_way_moves(4, [[0, 1], [2, 3]], 0, 3), -1)
+        # Parallel edges: one copy in the useful direction makes the move free.
+        self.assertEqual(min_wrong_way_moves(2, [[1, 0], [1, 0]], 0, 1), 1)
+        self.assertEqual(min_wrong_way_moves(2, [[1, 0], [0, 1], [1, 0]], 0, 1), 0)
+        # A cycle is free in its own direction, and the edge out of it is paid.
+        self.assertEqual(min_wrong_way_moves(4, [[0, 1], [1, 2], [2, 0], [3, 1]], 0, 3), 1)
+        # The start is the end, with and without a self-loop.
+        self.assertEqual(min_wrong_way_moves(3, [[0, 1]], 2, 2), 0)
+        self.assertEqual(min_wrong_way_moves(1, [[0, 0]], 0, 0), 0)
+
+    def test_wrong_way_cost_is_lowered_after_it_is_first_set(self):
+        # Node 1 is first reached at cost 1, and then for free through nodes 2 and 3.
+        self.assertEqual(min_wrong_way_moves(5, [[1, 0], [0, 2], [2, 3], [3, 1], [4, 1]], 0, 4), 1)
+
+    def test_wrong_way_long_chain(self):
+        n = 100_000
+        edges = [[i, i + 1] if i % 2 else [i + 1, i] for i in range(n - 1)]
+        self.assertEqual(min_wrong_way_moves(n, edges, 0, n - 1), n // 2)
+
+    def test_wrong_way_work_stays_linear(self):
+        # Every step has a one-edge paid move and a two-edge free detour. Code that
+        # visits nodes in the wrong order keeps lowering the same costs again. That
+        # took about 4 seconds with 4,000 steps, and the right order took 0.01 seconds.
+        steps = 5_000
+        edges = []
+        for i in range(steps):
+            here, middle, after = 2 * i, 2 * i + 1, 2 * i + 2
+            edges += [[after, here], [here, middle], [middle, after]]
+        began = time.perf_counter()
+        self.assertEqual(min_wrong_way_moves(2 * steps + 1, edges, 0, 2 * steps), 0)
+        self.assertLess(time.perf_counter() - began, 2.0)
+
     def test_wrong_way_moves(self):
-        self.assertEqual(min_wrong_way_moves(5, [(u, v) for u, v, _ in SOURCE_ROADS], 0, 4), 2)
         self.assertEqual(min_wrong_way_moves(3, [(0, 1)], 0, 2), -1)
         # The one-road trip goes the wrong way, and the longer trip is free.
         self.assertEqual(min_wrong_way_moves(4, [(3, 0), (0, 1), (1, 2), (2, 3)], 0, 3), 0)
         # The largest possible count is n - 1.
         self.assertEqual(min_wrong_way_moves(4, [(1, 0), (2, 1), (3, 2)], 0, 3), 3)
+
+    def test_wrong_way_matches_unit_tolls_on_larger_maps(self):
+        rng = random.Random(1081)
+        for _ in range(40):
+            n = rng.randint(50, 300)
+            edges = [(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randint(n // 2, 2 * n))]
+            unit = [(u, v, 1) for u, v in edges]
+            s = rng.randrange(n)
+            for t in rng.sample(range(n), 10):
+                self.assertEqual(min_wrong_way_moves(n, edges, s, t), min_total_toll(n, unit, s, t))
+
+    def test_many_parallel_roads_with_falling_tolls(self):
+        # Each copy of the road is one cheaper than the copy before it.
+        k = 100_000
+        roads = [(1, 0, toll) for toll in range(k, 0, -1)] + [(2, 1, 5)]
+        self.assertEqual(min_toll_route(3, roads, 0, 2), (6, [0, 1, 2]))
+        self.assertEqual(min_wrong_way_moves(3, [(u, v) for u, v, _ in roads], 0, 2), 2)
 
     def test_random_against_brute_force(self):
         rng = random.Random(108)

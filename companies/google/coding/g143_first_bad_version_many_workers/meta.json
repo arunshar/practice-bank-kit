@@ -1,0 +1,11 @@
+{
+  "id": "g143",
+  "slug": "first_bad_version_many_workers",
+  "kind": "coding",
+  "title": "First bad version, then a working version that makes many checks at the same time",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "The warm-up is a binary search with at most ceil(log2(n+1)) checks. The parallel version checks the last version of k buckets together and then searches one bucket, which waits 1 + ceil(log2(ceil(n/k))) checks. Repeating the parallel step needs ceil(log_{k+1}(n+1)) rounds, which is the minimum for k workers."
+}

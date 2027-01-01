@@ -18,10 +18,12 @@ from solution import (
 SEED = 23023
 
 EXAMPLES = [
+    ([(1, 3, 50), (2, 5, 20), (3, 10, 100), (6, 19, 200)], 250),  # the reported input
     ([(1, 4, 30), (3, 6, 45), (4, 7, 25), (6, 9, 20)], 65),
     ([(0, 10, 90), (0, 4, 30), (4, 8, 40), (8, 10, 15)], 90),
     ([(5, 6, 3), (2, 5, 8)], 11),
     ([(1, 5, 10), (1, 5, 12)], 12),
+    ([(2, 4, 7), (2, 4, 7), (2, 4, 7)], 7),
     ([], 0),
 ]
 
@@ -150,6 +152,25 @@ class TestAdversarial(unittest.TestCase):
         self.assertEqual(max_profit_with_gap(jobs, 10**12), 4)
 
 
+    def test_a_chain_beats_the_best_single_job_only_by_touching(self):
+        # Every start equals an earlier end, so one strict comparison loses the chain.
+        chain = [(i, i + 1, 1) for i in range(9)]
+        jobs = [(0, 9, 8)] + chain[::-1]
+        self.assertEqual(max_profit(jobs), 9)
+        self.assertEqual(max_profit_with_gap(jobs, 1), 8)
+        self.assertEqual(max_profit_at_most_k(jobs, 8), 8)
+        self.assertEqual(max_profit_at_most_k(jobs, 9), 9)
+        self.assertEqual(max_profit_in_horizon(jobs, 9), 9)
+        self.assertEqual(max_profit_with_workers(jobs, 2), 17)
+
+    def test_an_early_start_with_a_late_end_hides_nothing(self):
+        # Sorting by start time and searching the ends fails on this input.
+        jobs = [(0, 100, 1), (1, 2, 5), (2, 3, 5), (3, 4, 5), (99, 101, 5)]
+        self.assertEqual(max_profit(jobs), 20)
+        self.assertEqual(best_schedule(jobs), (20, [1, 2, 3, 4]))
+        self.assertEqual(max_profit_with_workers(jobs, 2), 21)
+
+
 class TestSchedule(unittest.TestCase):
     def check(self, jobs, expected):
         profit, positions = best_schedule(jobs)
@@ -165,8 +186,9 @@ class TestSchedule(unittest.TestCase):
     def test_examples(self):
         for jobs, expected in EXAMPLES:
             self.check(jobs, expected)
-        self.assertEqual(best_schedule(EXAMPLES[0][0]), (65, [1, 3]))
-        self.assertEqual(best_schedule(EXAMPLES[2][0]), (11, [1, 0]))
+        self.assertEqual(best_schedule(EXAMPLES[0][0]), (250, [0, 3]))
+        self.assertEqual(best_schedule(EXAMPLES[1][0]), (65, [1, 3]))
+        self.assertEqual(best_schedule(EXAMPLES[3][0]), (11, [1, 0]))
 
     def test_random(self):
         rng = random.Random(SEED + 1)
@@ -195,7 +217,7 @@ class TestGap(unittest.TestCase):
 
 class TestAtMostK(unittest.TestCase):
     def test_small_limits(self):
-        jobs = EXAMPLES[1][0]
+        jobs = EXAMPLES[2][0]
         self.assertEqual(max_profit_at_most_k(jobs, 0), 0)
         self.assertEqual(max_profit_at_most_k(jobs, 1), 90)
         chain = [(0, 1, 4), (1, 2, 9), (2, 3, 5)]
@@ -248,6 +270,10 @@ class TestWorkers(unittest.TestCase):
 
 
 class TestHorizon(unittest.TestCase):
+    def test_examples(self):
+        for jobs, expected in EXAMPLES:
+            self.assertEqual(max_profit_in_horizon(jobs, 19), expected, jobs)
+
     def test_edges_of_the_range(self):
         self.assertEqual(max_profit_in_horizon([(0, 4, 2), (4, 6, 3)], 6), 5)
         self.assertEqual(max_profit_in_horizon([], 0), 0)
@@ -267,6 +293,11 @@ class TestTracker(unittest.TestCase):
         tracker = ProfitTracker()
         arrivals = [(1, 4, 30), (3, 6, 45), (4, 7, 25), (6, 9, 20)]
         self.assertEqual([tracker.add(*job) for job in arrivals], [30, 45, 55, 65])
+
+    def test_reported_running_answers(self):
+        tracker = ProfitTracker()
+        arrivals = EXAMPLES[0][0]
+        self.assertEqual([tracker.add(*job) for job in arrivals], [50, 50, 150, 250])
 
     def test_refused_job_changes_nothing(self):
         tracker = ProfitTracker()

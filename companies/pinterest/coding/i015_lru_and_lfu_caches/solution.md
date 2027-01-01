@@ -71,7 +71,7 @@ Nanoseconds per request, as the median of 3 runs, with uniform random keys from 
 | Draft LRU on a plain `dict` | 627 | 2,121 | 30,013 |
 | Draft LFU that scans on eviction | 95,068 | 734,223 | skipped |
 
-The first two rows grow slowly over a factor of 100. Slower memory access for larger tables is a likely cause, but I did not test that. The third row is the interesting one. A plain `dict` also remembers insertion order, so an assistant may delete and reinsert a key and call `next(iter(d))` for the oldest one. Every test of the rules passes, but the time per request grows about 48 times. Deleted entries at the front stay in the table until it is rebuilt, and `next(iter(d))` has to step over them.
+The first two rows grow slowly over a factor of 100. Slower memory access for larger tables is a likely cause, but I did not test that. The third row is the interesting one. A plain `dict` also remembers insertion order, so an assistant may delete and reinsert a key and call `next(iter(d))` for the oldest one. Such a draft can follow the rules for every capacity of 1 or more, but its time per request grows about 48 times. The version in the benchmark also raises an error at capacity 0. Deleted entries at the front stay in the table until it is rebuilt, and `next(iter(d))` has to step over them.
 
 Hit rate at capacity 100:
 

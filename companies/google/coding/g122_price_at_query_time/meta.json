@@ -1,0 +1,11 @@
+{
+  "id": "g122",
+  "slug": "price_at_query_time",
+  "kind": "coding",
+  "title": "Find the price in effect at each query time",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Both lists are sorted, so one forward-only pointer over the n changes answers all q queries in O(n + q) time. For unsorted queries, one upper-bound binary search per query costs O(n + q log n) including the order check, and sorting the query indexes and sweeping costs O(n + q log q)."
+}

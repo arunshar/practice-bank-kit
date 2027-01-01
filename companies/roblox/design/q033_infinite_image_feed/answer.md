@@ -237,8 +237,8 @@ To restore the scroll, the client saves the top card id and the offset inside th
 |---|---|---|
 | Active | best variant for the box and pixel ratio | thumbnail first, then medium |
 | Next one in the swipe direction | medium, high priority, decoded | medium, low priority |
-| Second and third in that direction | medium, low priority | none |
-| Previous one | medium, already decoded in most cases | keep it if it is in memory |
+| Second and third in that direction | medium, low priority | thumbnail of the second one, or none with data saver |
+| Previous two | medium, already decoded in most cases | keep a copy that is in memory, and otherwise fetch the thumbnail unless data saver is on |
 | Farther away | metadata only | metadata only |
 
 - **Readiness:** The loader calls `image.decode()` before it swaps the placeholder. This keeps most decode work away from the animation, but the browser may still discard decoded pixels later.

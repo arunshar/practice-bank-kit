@@ -27,7 +27,7 @@ A blocked score of $-\infty$ becomes a weight of exactly 0, and the allowed weig
 
 **Complexity:**
 
-- **Attention:** Time is $O(qk(d + v))$ per sequence. Extra memory is $O(qk)$ for the scores and weights.
+- **Attention:** Time is $O(qk(d + v))$ per sequence. The scores and weights take $O(qk)$ memory, and the output takes $O(qv)$. The input checks also build temporary boolean arrays with the same shapes as `query`, `key` and `value`.
 - **Several heads, self-attention:** For t tokens and h heads, the scores cost $h \cdot t^2 \cdot d/h = t^2 d$. The projections cost $O(td^2)$. Time is $O(t^2 d + td^2)$, and the weights take $O(ht^2)$ memory.
 - **Block:** The feed-forward part adds $O(tdf)$ for hidden size f.
 

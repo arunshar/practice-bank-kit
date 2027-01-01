@@ -1,0 +1,11 @@
+{
+  "id": "u118",
+  "slug": "largest_island_one_change",
+  "kind": "coding",
+  "title": "Largest island after turning one water cell into land",
+  "topic": "Graph traversal, topological order and union-find",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Label every island once and store its size, then for each 0 add 1 to the sizes of the distinct neighboring labels, starting from the largest existing island: O(n^2) time and space."
+}

@@ -20,7 +20,7 @@ The key insight is that a waiter needs a condition that stays true once it becom
 
 **Why it is optimal:** The barrier needs only a constant number of machine words, and some shared state is required. After $k$ arrivals in a round, for $k = 0, \dots, P-1$, the barrier must still wait for exactly $P-k$ more. These $P$ situations need different future behavior, so they need $P$ different states, which is at least $\lceil \log_2 P \rceil$ bits. For time, each of the $P$ calls must do at least one step, so a round costs $\Omega(P)$ total work. The design does $O(P)$ updates and wake-ups in a round, ignoring lock contention and wake-ups without a reason.
 
-**Complexity:** Each call does $O(1)$ work under the mutex, except the last arrival, which wakes $P-1$ threads in $O(P)$. The barrier's own state is $O(1)$. The runtime also keeps a queue of up to $P-1$ waiting threads. The driver uses $O(R)$ memory and $O(PR)$ total work.
+**Complexity:** Each call does $O(1)$ work under the mutex, except the last arrival, which wakes $P-1$ threads in $O(P)$. The barrier's own state is $O(1)$. The runtime also keeps a queue of up to $P-1$ waiting threads. The driver uses $O(P + R)$ memory for its threads and its counters. It does $O(PR)$ total work in the rounds, plus $O(P)$ work to start and join the threads.
 
 **Variants:**
 

@@ -438,7 +438,7 @@ In the streaming service, the gateway has every token that it sent. It sends the
 
 **12. One-GPU and eight-GPU batches on eight GPUs:** The rules are short.
 
-1. A small batch reserves one GPU. A large batch reserves all eight in one atomic step and never holds a partial set while it could still be refused.
+1. A small batch reserves one GPU. A large batch claims the whole pool in one atomic step, so two large batches can never each hold part of it.
 2. The scheduler chooses the large queue when its oldest batch has waited past a limit. It also starts a large batch at once when all eight GPUs are free and no small batch waits.
 3. Once the large batch is chosen, no new small batch starts. Running batches finish, and then the large batch runs.
 4. After one large batch, the turn goes to the small queue if anything waits there. Neither queue can starve.
@@ -452,7 +452,7 @@ This trace uses a waiting limit of 40 ms and batches of 100 ms:
 | 40 | L1 has waited 40 ms, so it is chosen and the drain starts | GPUs 7 and 8 stay empty |
 | 50 | S7 and S8 arrive and must wait | no change |
 | 100 | S1 to S5 finish | 1 busy, 7 held for L1 |
-| 130 | S6 finishes, and L1 reserves all eight | 8 busy with L1 |
+| 130 | S6 finishes, and L1 starts on all eight | 8 busy with L1 |
 | 150 | L2 arrives | no change |
 | 230 | L1 finishes, and the turn goes to the small queue, so S7 and S8 start | 2 busy |
 | 230 | L2 has waited 80 ms, so it is chosen next and the second drain starts | 6 held for L2 |

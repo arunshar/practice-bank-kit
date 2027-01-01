@@ -189,7 +189,7 @@ A geohash of length 5 is about 4.9 km by 4.9 km at the equator. Length 6 is abou
 
 The service always reads the neighbor cells and then filters by true distance. A single prefix lookup would miss a place across the street when a cell edge runs along that street.
 
-**Adaptive radius:** Start from the intent and motion mode, for example 1 km for lunch on foot. Grow the radius until about 300 eligible places are found or a cap of 50 km is reached. This handles sparse areas without a separate system.
+**Adaptive radius:** Start from the intent and motion mode, for example 1 km for lunch on foot. Grow the radius until at least 300 eligible places are found or a cap of 50 km is reached. Retrieval then keeps at most 1,000 places, so the scale table uses 1,000 as an upper bound. This handles sparse areas without a separate system.
 
 **Personalized candidates:** A two-tower model gives one vector to the user with the intent and one to each place. The usual approach is approximate nearest neighbor search over all places, but a location filter then removes nearly every result. I reverse the order. The spatial filter runs first, and the vectors are compared exactly inside it. Even 50,000 local places need only 3.2M multiply-adds at 64 dimensions, which is cheap on one CPU core.
 

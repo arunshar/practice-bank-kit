@@ -1,0 +1,11 @@
+{
+  "id": "g136",
+  "slug": "longest_consecutive_tree_path",
+  "kind": "coding",
+  "title": "Longest path of consecutive values in a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Carry the rising run length down for the base task, and combine a rising and a falling chain at each node as up + down - 1 for any direction, both in O(n) time."
+}

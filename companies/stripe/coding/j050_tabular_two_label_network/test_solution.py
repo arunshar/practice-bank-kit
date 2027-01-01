@@ -1,16 +1,27 @@
-"""Tests for the two-label network. They import only from solution."""
+"""Tests for the two-target network. They import only from solution."""
 
 import math
 import random
 import unittest
 
-from solution import TableEncoder, TwoLabelNetwork, average_precision, split_rows
+from solution import (
+    TableEncoder,
+    TargetScaler,
+    TwoLabelNetwork,
+    average_precision,
+    classification_scores,
+    regression_scores,
+    select_numeric,
+    split_rows,
+)
 
 LN3 = math.log(3)
+BINARY = ("binary", "binary")
 
 
-def slow_loss(flat, d, h, sizes, features, labels, weights, positive_weights):
+def slow_loss(flat, d, h, targets, features, labels, weights, positive_weights):
     """Recompute the loss from the written definition, one probability at a time."""
+    sizes = [t if isinstance(t, int) else 1 for t in targets]
     values = iter(flat)
     hidden = [[next(values) for _ in range(d)] for _ in range(h)]
     hidden_bias = [next(values) for _ in range(h)]
@@ -35,7 +46,9 @@ def slow_loss(flat, d, h, sizes, features, labels, weights, positive_weights):
                 heads[j][1][c] + sum(heads[j][0][c][k] * a[k] for k in range(h))
                 for c in range(size)
             ]
-            if size == 1:
+            if targets[j] == "number":
+                terms.append((z[0] - y) ** 2)
+            elif size == 1:
                 p = 1 / (1 + math.exp(-z[0]))
                 terms.append(-positive_weights[j] * math.log(p) if y else -math.log(1 - p))
             else:
@@ -57,6 +70,54 @@ def slow_average_precision(labels, scores):
     return result
 
 
+def merchant_table(seed, count):
+    """Make up merchants with a monthly volume in dollars and a yes/no churn label."""
+    rng = random.Random(seed)
+    rows, targets = [], []
+    for number in range(count):
+        size, age = rng.gauss(0, 1), rng.uniform(0, 100)
+        country = rng.choice(["US", "BR", "IN"])
+        health = size + 0.02 * (age - 50) + (0.8 if country == "BR" else 0)
+        volume = round(5000 + 2000 * (health + rng.gauss(0, 0.4)), 2)
+        churn = int(rng.gauss(0, 0.4) - health > 0)
+        rows.append({"merchant_id": number, "size": None if rng.random() < 0.04 else size,
+                     "age": age, "age_months": 12 * age, "country": country})
+        targets.append((volume, churn))
+    return rows, targets
+
+
+def compare_scaling(seed, count=400, hidden=8, epochs=60):
+    """Run the full path with the raw and with the scaled number.
+
+    Returns two dictionaries. `pull` holds the size of the hidden-layer gradient that
+    each target sends before training."""
+    rows, targets = merchant_table(seed, count)
+    train, test = split_rows([churn for _, churn in targets], 0.2, seed)
+    train_rows = [rows[i] for i in train]
+    numeric = select_numeric(train_rows, ["size", "age", "age_months"])
+    encoder = TableEncoder(numeric, ["country"]).fit(train_rows)
+    x, x_test = encoder.transform(train_rows), encoder.transform([rows[i] for i in test])
+    volumes, churns = zip(*(targets[i] for i in train))
+    test_volumes, test_churns = zip(*(targets[i] for i in test))
+    results = []
+    for scaled in (False, True):
+        scaler = TargetScaler()
+        if scaled:
+            scaler.fit(volumes)
+        y = list(zip(scaler.transform(volumes), churns))
+        shared = hidden * (len(x[0]) + 1)
+        pull = [math.hypot(*TwoLabelNetwork(len(x[0]), hidden, seed, loss_weights=w)
+                           .gradient(x, y)[:shared]) for w in ((1, 0), (0, 1))]
+        network = TwoLabelNetwork(len(x[0]), hidden, seed)
+        network.fit(x, y, epochs, seed=seed)
+        numbers, chances = zip(*network.predict(x_test))
+        mse, r2 = regression_scores(test_volumes, scaler.restore(numbers))
+        accuracy, f1 = classification_scores(test_churns, chances)
+        results.append({"numeric": numeric, "pull": pull, "mse": mse, "r2": r2,
+                        "accuracy": accuracy, "f1": f1})
+    return results
+
+
 class Base(unittest.TestCase):
     def assertListsClose(self, left, right, delta=1e-6):
         self.assertEqual(len(left), len(right))
@@ -71,7 +132,7 @@ class EncoderTests(Base):
         {"amount": "30", "country": "US"},
     ]
 
-    def test_example_1(self):
+    def test_example_2(self):
         encoder = TableEncoder(["amount"], ["country"])
         self.assertIs(encoder.fit(self.ROWS), encoder)
         self.assertEqual(
@@ -146,7 +207,75 @@ class EncoderTests(Base):
             TableEncoder([], ["a"]).fit([{"a": "x"}]).transform([{"A": "x"}])
 
 
+class SelectTests(Base):
+    def test_example_1(self):
+        rows = [
+            {"amount": 10, "cents": 1000, "tries": 1, "region": 7},
+            {"amount": 25, "cents": 2500, "tries": 3, "region": 7},
+            {"amount": 30, "cents": "", "tries": 1, "region": 7},
+            {"amount": 90, "cents": 9000, "tries": 2, "region": None},
+        ]
+        columns = ["amount", "cents", "tries", "region"]
+        self.assertEqual(select_numeric(rows, columns), ["amount", "tries"])
+        self.assertEqual(select_numeric(rows, columns[::-1]), ["tries", "cents"])
+
+    def test_limit_is_strict_and_uses_the_size_of_the_correlation(self):
+        # The correlation is exactly 0.5, and -0.5 for the mirrored column.
+        a = [1, 1, 1, 1, -1, -1, -1, -1]
+        b = [1, 1, 1, -1, 1, -1, -1, -1]
+        for sign in (1, -1):
+            rows = [{"a": x, "b": sign * y} for x, y in zip(a, b)]
+            self.assertEqual(select_numeric(rows, ["a", "b"], 0.5), ["a", "b"])
+            self.assertEqual(select_numeric(rows, ["a", "b"], 0.49), ["a"])
+
+    def test_a_dropped_column_cannot_drop_a_later_one(self):
+        # a and b correlate at 0.963, b and c at 0.972, and a and c only at 0.873.
+        rows = [{"a": x, "b": x + 0.28 * y, "c": x + 0.56 * y}
+                for x in (1, -1) for y in (1, -1)]
+        self.assertEqual(select_numeric(rows, ["a", "b", "c"]), ["a", "c"])
+        self.assertEqual(select_numeric(rows, ["b", "a", "c"]), ["b"])
+
+    def test_few_shared_rows_prove_nothing(self):
+        rows = [{"a": 1, "b": 2}, {"a": 5, "b": 9}, {"a": 3, "b": None}, {"a": None, "b": 4}]
+        self.assertEqual(select_numeric(rows, ["a", "b"]), ["a", "b"])
+        rows.append({"a": 3, "b": 5.5})
+        self.assertEqual(select_numeric(rows, ["a", "b"]), ["a"])
+
+    def test_constant_on_the_shared_rows(self):
+        rows = [{"a": 1, "b": i} for i in range(3)] + [{"a": 2, "b": None}]
+        self.assertEqual(select_numeric(rows, ["a", "b"]), ["a", "b"])
+
+    def test_empty_columns_and_misuse(self):
+        self.assertEqual(select_numeric([{"a": None}, {"a": "NA"}], ["a"]), [])
+        self.assertEqual(select_numeric([{"a": 1}], []), [])
+        for rows, limit in (([], 0.9), ([{"b": 1}], 0.9), ([{"a": 1}], 1.5), ([{"a": "x"}], 0.9)):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                select_numeric(rows, ["a"], limit)
+
+
+class TargetScalerTests(Base):
+    def test_example_3(self):
+        scaler = TargetScaler()
+        self.assertIs(scaler.fit([100, None, 300]), scaler)
+        self.assertEqual(scaler.transform([100, None, 300, 500]), [-1, None, 1, 3])
+        self.assertEqual(scaler.restore([-1, 0, 2.5]), [100, 200, 450])
+
+    def test_constant_target(self):
+        scaler = TargetScaler().fit([0.1] * 3)
+        self.assertEqual(scaler.transform([0.1, 1.1]), [0.0, 1.0])
+
+    def test_bad_values(self):
+        for bad in ([], [None], ["5"], [True], [math.nan], [math.inf]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                TargetScaler().fit(bad)
+
+
 class SplitTests(Base):
+    def test_default_is_80_to_20(self):
+        train, test = split_rows([0] * 80 + [1] * 20)
+        self.assertEqual((len(train), len(test)), (80, 20))
+        self.assertEqual(sum(i >= 80 for i in test), 4)
+
     def test_group_counts(self):
         labels = [(0, 0)] * 90 + [(1, 0)] * 10 + [(0, 1)] * 2 + [(1, 1)] + [(None, 1)] * 6
         train, valid = split_rows(labels, 0.25, seed=3)
@@ -167,10 +296,11 @@ class SplitTests(Base):
         # 50 * 0.29 is 14.5, but floating point gives 14.499999999999998.
         self.assertEqual(len(split_rows([(0, 0)] * 50, 0.29, seed=0)[1]), 15)
 
-    def test_bad_labels_raise(self):
-        for pair in ((-1, 0), (0, -1), (0.5, 0), ("1", 0), (math.nan, 0)):
-            with self.subTest(pair=pair), self.assertRaises(ValueError):
-                split_rows([(0, 0), pair], 0.5, 0)
+    def test_bad_keys_raise(self):
+        for key in (0.5, math.nan, (0.5, 0), [0], (0, [1])):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                split_rows([0, key], 0.5, 0)
+        self.assertEqual(len(split_rows(["a", "a", ("a", 1), None], 0.5, 0)[1]), 1)
 
     def test_seed_controls_the_choice(self):
         labels = [(0, 0)] * 100
@@ -184,17 +314,24 @@ class SplitTests(Base):
         for fraction in (0, 1, -0.1, 1.5):
             with self.assertRaises(ValueError):
                 split_rows([(0, 0)], fraction, 0)
-        with self.assertRaises(ValueError):
-            split_rows([(0,)], 0.5, 0)
 
 
 class NetworkTests(Base):
-    def example(self):
+    def test_example_4(self):
         network = TwoLabelNetwork(2, 2)
+        network.set_parameters([1, 0, 0, 1, 0, 0, 1, 0, 0, 0.5, 1, -1])
+        x, y = [[2.0, -5.0]], [(3.0, 1)]
+        self.assertEqual(network.predict(x), [(2.0, 0.5)])
+        self.assertAlmostEqual(network.loss(x, y), 1 + math.log(2))
+        want = [-4.5, 11.25, 0, 0, -2.25, 0, -4, 0, -2, -1, 0, -0.5]
+        self.assertListsClose(network.gradient(x, y), want)
+
+    def example(self):
+        network = TwoLabelNetwork(2, 2, targets=BINARY)
         network.set_parameters([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])
         return network
 
-    def test_example_2(self):
+    def test_example_6_two_yes_no_labels(self):
         network = self.example()
         x, y = [[LN3, -5.0]], [(1, 0)]
         self.assertListsClose(network.predict(x)[0], (0.75, 0.5))
@@ -203,7 +340,7 @@ class NetworkTests(Base):
         self.assertListsClose(network.gradient(x, y), want)
 
     def test_all_zero_parameters(self):
-        network = TwoLabelNetwork(2, 3)
+        network = TwoLabelNetwork(2, 3, targets=BINARY)
         network.set_parameters([0] * len(network.parameters()))
         x, y = [[1.0, 2.0], [3.0, 4.0]], [(1, 0), (1, 1)]
         self.assertEqual(network.predict(x), [(0.5, 0.5)] * 2)
@@ -212,33 +349,38 @@ class NetworkTests(Base):
         self.assertListsClose(network.gradient(x, y), [0] * 12 + [-0.5] + [0] * 3 + [0])
 
     def test_slope_at_exactly_zero_is_zero(self):
-        network = TwoLabelNetwork(1, 1)
+        network = TwoLabelNetwork(1, 1, targets=BINARY)
         network.set_parameters([1, 0, 2, 0, 3, 0])
         grad = network.gradient([[0.0]], [(1, 0)])
         self.assertListsClose(grad, [0, 0, 0, -0.5, 0, 0.5])
 
     def test_random_gradients_match_finite_differences(self):
         rng = random.Random(50)
-        settings = [(1, 1), (1, 3), (2, 1), (4, 2)]
-        for trial in range(40):
+        settings = [("number", "binary"), BINARY, ("binary", 3), (2, "number"), ("number",) * 2]
+        for trial in range(50):
             d, h, n = rng.randint(1, 4), rng.randint(1, 5), rng.randint(1, 6)
-            sizes = settings[trial % 4]
+            targets = settings[trial % 5]
             weights = (rng.uniform(0, 2), rng.uniform(0, 2))
-            positive = tuple(rng.uniform(0.5, 5) if s == 1 else 1.0 for s in sizes)
+            positive = tuple(rng.uniform(0.5, 5) if t == "binary" else 1.0 for t in targets)
             network = TwoLabelNetwork(
-                d, h, seed=trial, head_sizes=sizes, loss_weights=weights,
+                d, h, seed=trial, targets=targets, loss_weights=weights,
                 positive_weights=positive,
             )
             x = [[rng.gauss(0, 1) for _ in range(d)] for _ in range(n)]
-            y = [
-                tuple(None if rng.random() < 0.2 else rng.randrange(max(s, 2)) for s in sizes)
-                for _ in range(n)
-            ]
+
+            def draw(target):
+                if rng.random() < 0.2:
+                    return None
+                if target == "number":
+                    return rng.choice([rng.gauss(0, 3), rng.randint(-3, 3)])
+                return rng.randrange(2 if target == "binary" else target)
+
+            y = [tuple(map(draw, targets)) for _ in range(n)]
             flat = [rng.gauss(0, 1) for _ in network.parameters()]
             network.set_parameters(flat)
 
             def reference(values):
-                return slow_loss(values, d, h, sizes, x, y, weights, positive)
+                return slow_loss(values, d, h, targets, x, y, weights, positive)
 
             self.assertAlmostEqual(network.loss(x, y), reference(flat), places=9)
             step, numeric = 1e-6, []
@@ -251,21 +393,32 @@ class NetworkTests(Base):
             self.assertEqual(network.parameters(), flat)
 
     def test_huge_outputs_stay_finite(self):
-        for sizes in ((1, 1), (3, 1)):
+        for targets in (BINARY, (3, "binary")):
             for sign in (1, -1):
-                network = TwoLabelNetwork(1, 1, head_sizes=sizes)
+                network = TwoLabelNetwork(1, 1, targets=targets)
                 count = len(network.parameters())
                 values = [1.0, 0.0] + [0.0] * (count - 2)
                 values[2] = values[-2] = 1000.0 * sign
                 network.set_parameters(values)
                 right, wrong = (1, 0) if sign == 1 else (0, 1)
-                first = {1: (right, wrong), 3: (0, 1) if sign == 1 else (1, 0)}[sizes[0]]
+                first = (right, wrong)
+                if targets[0] == 3:
+                    first = (0, 1) if sign == 1 else (1, 0)
                 self.assertAlmostEqual(
                     network.loss([[1.0]], [(first[1], wrong)]), 2000.0, delta=1.0)
                 self.assertAlmostEqual(
                     network.loss([[1.0]], [(first[0], right)]), 0.0, delta=1.0)
                 self.assertTrue(all(map(math.isfinite, network.gradient([[1.0]], [(0, 0)]))))
                 self.assertAlmostEqual(network.predict([[1.0]])[0][1], float(sign == 1))
+
+    def test_repeating_every_row_changes_nothing(self):
+        rng = random.Random(77)
+        network = TwoLabelNetwork(2, 3, seed=5, targets=("number", 3), loss_weights=(0.5, 2.0))
+        x = [[rng.gauss(0, 1), rng.gauss(0, 1)] for _ in range(4)]
+        y = [(1.5, None), (None, 2), (-2, 0), (0.25, 1)]
+        doubled_x, doubled_y = x + x[::-1], y + y[::-1]
+        self.assertAlmostEqual(network.loss(x, y), network.loss(doubled_x, doubled_y), places=9)
+        self.assertListsClose(network.gradient(x, y), network.gradient(doubled_x, doubled_y), 1e-9)
 
     def test_missing_label_still_helps_the_other(self):
         network = self.example()
@@ -282,14 +435,15 @@ class NetworkTests(Base):
     def test_weights_scale_the_right_rows(self):
         x, y = [[LN3, -5.0]] * 2, [(1, 1), (0, 0)]
         flat = self.example().parameters()
-        network = TwoLabelNetwork(2, 2, loss_weights=(2.0, 0.0), positive_weights=(10.0, 1.0))
+        network = TwoLabelNetwork(
+            2, 2, targets=BINARY, loss_weights=(2.0, 0.0), positive_weights=(10.0, 1.0))
         network.set_parameters(flat)
         want = 2 * (10 * -math.log(0.75) - math.log(0.25)) / 2
         self.assertAlmostEqual(network.loss(x, y), want)
         self.assertEqual(network.gradient(x, y)[-3:], [0, 0, 0])
 
     def test_several_classes(self):
-        network = TwoLabelNetwork(1, 1, head_sizes=(1, 3))
+        network = TwoLabelNetwork(1, 1, targets=("binary", 3))
         logits = [0.0, math.log(2), math.log(5)]
         network.set_parameters([0, 0] + [0, 0] + [0, 0, 0] + logits)
         first, second = network.predict([[1.0]])[0]
@@ -298,12 +452,17 @@ class NetworkTests(Base):
         self.assertAlmostEqual(network.loss([[1.0]], [(None, 2)]), -math.log(5 / 8))
 
     def test_bad_labels_raise(self):
-        network = TwoLabelNetwork(1, 2, head_sizes=(1, 3))
+        network = TwoLabelNetwork(1, 2, targets=("binary", 3))
         for pair in ((-1, 0), (2, 0), (0, -1), (0, 3), (0.5, 0), ("1", 0), (1.0, 0), (0,)):
             for call in (network.loss, network.gradient):
                 with self.subTest(pair=pair), self.assertRaises(ValueError):
                     call([[1.0]], [pair])
         network.loss([[1.0]], [(1, 2)])
+        network = TwoLabelNetwork(1, 2)
+        for value in ("5", True, math.nan, math.inf, 10**400, [1]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                network.loss([[1.0]], [(value, 0)])
+        network.loss([[1.0]] * 2, [(-7, 0), (2.5, 1)])
 
     def test_bad_shapes_and_settings_raise(self):
         network = TwoLabelNetwork(2, 2)
@@ -317,10 +476,11 @@ class NetworkTests(Base):
         with self.assertRaises(ValueError):
             network.set_parameters([0.0])
         for bad in (
-            {"n_features": 0}, {"hidden": 0}, {"head_sizes": (1, 0)}, {"head_sizes": (1,)},
+            {"n_features": 0}, {"hidden": 0}, {"targets": ("number", 1)},
+            {"targets": ("number",)}, {"targets": ("number", "text")}, {"targets": (True, 3)},
             {"loss_weights": (-1, 1)}, {"positive_weights": (0, 1)},
             {"loss_weights": (math.inf, 1)},
-            {"head_sizes": (1, 3), "positive_weights": (1, 2)},
+            {"targets": ("binary", 3), "positive_weights": (1, 2)}, {"positive_weights": (2, 1)},
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 TwoLabelNetwork(**{"n_features": 1, "hidden": 1, **bad})
@@ -341,7 +501,7 @@ class TrainingTests(Base):
 
     def test_overfits_one_small_batch_that_is_not_linear(self):
         labels = [(0, 1), (1, 1), (1, 1), (0, 0)]  # XOR and NAND
-        network = TwoLabelNetwork(2, 16, seed=0)
+        network = TwoLabelNetwork(2, 16, seed=0, targets=BINARY)
         start = network.loss(self.CORNERS, labels)
         history = network.fit(self.CORNERS, labels, epochs=600, learning_rate=0.02)
         self.assertEqual(len(history), 600)
@@ -350,16 +510,24 @@ class TrainingTests(Base):
         got = [tuple(int(p > 0.5) for p in pair) for pair in network.predict(self.CORNERS)]
         self.assertEqual(got, labels)
 
+    def test_overfits_a_number_and_a_label(self):
+        labels = [(-1.5, 0), (0.5, 1), (2.0, 1), (-1.0, 0)]
+        network = TwoLabelNetwork(2, 16, seed=0)
+        self.assertLess(network.fit(self.CORNERS, labels, 600, 0.02)[-1], 0.05)
+        for (number, chance), (y, label) in zip(network.predict(self.CORNERS), labels):
+            self.assertAlmostEqual(number, y, delta=0.3)
+            self.assertEqual(int(chance > 0.5), label)
+
     def test_several_classes_can_be_learned(self):
         labels = [(0, 0), (1, 1), (1, 2), (0, 0)]
-        network = TwoLabelNetwork(2, 16, seed=0, head_sizes=(1, 3))
+        network = TwoLabelNetwork(2, 16, seed=0, targets=("binary", 3))
         self.assertLess(network.fit(self.CORNERS, labels, 600, 0.02)[-1], 0.05)
 
     def test_same_seed_same_result(self):
         labels = [(0, 1), (1, 1), (1, 1), (0, 0)]
         runs = []
         for seed in (7, 7, 8):
-            network = TwoLabelNetwork(2, 4, seed=seed)
+            network = TwoLabelNetwork(2, 4, seed=seed, targets=BINARY)
             runs.append((network.fit(self.CORNERS, labels, 5, batch_size=3, seed=seed),
                          network.parameters()))
         self.assertEqual(runs[0], runs[1])
@@ -375,6 +543,16 @@ class TrainingTests(Base):
             with self.assertRaises(ValueError):
                 network.fit(self.CORNERS, labels, **{"epochs": 1, **bad})
 
+    def test_scaled_target_trains_and_raw_target_does_not(self):
+        raw, scaled = compare_scaling(seed=0, count=300, epochs=40)
+        self.assertEqual(raw["numeric"], ["size", "age"])
+        self.assertLess(raw["r2"], 0)
+        self.assertGreater(scaled["r2"], 0.7)
+        self.assertGreater(scaled["f1"], 0.8)
+        self.assertGreater(scaled["accuracy"], 0.8)
+        self.assertGreater(raw["pull"][0], 1000 * raw["pull"][1])
+        self.assertLess(scaled["pull"][0], 10 * scaled["pull"][1])
+
     def test_full_path_beats_the_base_rate(self):
         rng = random.Random(4)
         rows, labels = [], []
@@ -389,7 +567,7 @@ class TrainingTests(Base):
             labels.append((fraud, dispute if rng.random() < 0.8 else None))
         train, valid = split_rows(labels, 0.25, seed=1)
         encoder = TableEncoder(["amount", "age"], ["country"]).fit([rows[i] for i in train])
-        network = TwoLabelNetwork(len(encoder.feature_names), 8, seed=2)
+        network = TwoLabelNetwork(len(encoder.feature_names), 8, seed=2, targets=BINARY)
         network.fit(encoder.transform([rows[i] for i in train]),
                     [labels[i] for i in train], epochs=25, seed=3)
         predictions = network.predict(encoder.transform([rows[i] for i in valid]))
@@ -402,8 +580,48 @@ class TrainingTests(Base):
             self.assertGreater(score, sum(truth) / len(truth) + 0.2)
 
 
+class ScoreTests(Base):
+    def test_example_5(self):
+        self.assertListsClose(regression_scores([2, 4, 6, 8], [3, 4, 6, 7]), (0.5, 0.9))
+        self.assertListsClose(
+            classification_scores([1, 0, 1, 0, 0], [0.9, 0.8, 0.5, 0.1, 0.2]), (0.6, 0.5))
+
+    def test_reference_points_of_r_squared(self):
+        self.assertListsClose(regression_scores([1, 2, 6], [1, 2, 6]), (0, 1))
+        self.assertListsClose(regression_scores([1, 2, 6], [3, 3, 3]), (14 / 3, 0))
+        self.assertLess(regression_scores([1, 2, 6], [6, 2, 1])[1], 0)
+
+    def test_f1_without_hits(self):
+        self.assertEqual(classification_scores([0, 0], [0.1, 0.5]), (1.0, 0.0))
+        self.assertEqual(classification_scores([1, 0], [0.1, 0.9]), (0.0, 0.0))
+        self.assertEqual(classification_scores([1, 0], [0.5, 0.4], 0.4), (1.0, 1.0))
+
+    def test_random_against_counts(self):
+        rng = random.Random(3)
+        for _ in range(300):
+            n = rng.randint(1, 10)
+            labels = [rng.randint(0, 1) for _ in range(n)]
+            chances = [rng.randint(0, 4) / 4 for _ in range(n)]
+            pairs = [(y, int(p > 0.5)) for y, p in zip(labels, chances)]
+            accuracy = (pairs.count((1, 1)) + pairs.count((0, 0))) / n
+            hits, found, real = pairs.count((1, 1)), sum(c for _, c in pairs), sum(labels)
+            f1 = 0.0
+            if hits:
+                precision, recall = hits / found, hits / real
+                f1 = 2 * precision * recall / (precision + recall)
+            self.assertListsClose(classification_scores(labels, chances), (accuracy, f1))
+
+    def test_bad_input_raises(self):
+        for y, p in (([], []), ([1, 2], [1]), ([3, 3], [1, 2]), ([1, math.nan], [1, 2]), ([1, None], [1, 2])):
+            with self.subTest(y=y), self.assertRaises(ValueError):
+                regression_scores(y, p)
+        for y, p in (([], []), ([1], []), ([2], [0.5]), ([None], [0.5]), ([1], [math.nan])):
+            with self.subTest(y=y), self.assertRaises(ValueError):
+                classification_scores(y, p)
+
+
 class AveragePrecisionTests(Base):
-    def test_example_3(self):
+    def test_example_7(self):
         self.assertAlmostEqual(average_precision([1, 0, 1, 0], [0.9, 0.8, 0.7, 0.1]), 5 / 6)
         self.assertAlmostEqual(average_precision([1, 0], [0.5, 0.5]), 0.5)
         self.assertAlmostEqual(average_precision([0, 1], [0.5, 0.5]), 0.5)

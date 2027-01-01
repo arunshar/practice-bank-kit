@@ -9,11 +9,11 @@ from collections import deque
 from typing import Deque, Iterable, List, Sequence, Tuple
 
 
-def best_min_plus_max(values: Iterable[int]) -> int:
+def largest_min_max_sum(values: Iterable[int]) -> int:
     """Return the largest min + max over subarrays of length 2 or more.
 
-    One pass, O(n) time and O(1) extra space. Any iterable works, so the same
-    code handles a stream. Raise ValueError for fewer than 2 values.
+    Any iterable works, so the same code handles a stream. Raise ValueError for
+    fewer than 2 values.
     """
     iterator = iter(values)
     try:

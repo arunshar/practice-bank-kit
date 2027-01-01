@@ -8,17 +8,121 @@ import re
 from bisect import bisect_left, bisect_right, insort
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from itertools import islice
+from typing import Any
+
+Rule = tuple[str, str, Any]  # (column, operator, value)
+RowFilter = Callable[[dict[str, Any]], bool]
+
+_OPERATORS: dict[str, Callable] = {
+    "=": operator.eq, "!=": operator.ne,
+    "<": operator.lt, "<=": operator.le,
+    ">": operator.gt, ">=": operator.ge,
+}
+
+
+def _null_first(value: Any) -> tuple[bool, Any]:
+    """Sort key that puts None before every real value and never compares the two."""
+    return (value is not None, value)
+
+
+class Database:
+    """Base problem. Named tables that hold rows as dictionaries."""
+
+    def __init__(self) -> None:
+        # For each table, a row with every column set to None. It is also the schema.
+        self._blank: dict[str, dict[str, None]] = {}
+        self._rows: dict[str, list[dict[str, Any]]] = {}
+
+    def create_table(self, table_name: str, columns: Sequence[str]) -> None:
+        """Part 1. Create an empty table with the given column names. Return None."""
+        if table_name in self._rows:
+            raise ValueError(f"table {table_name!r} already exists")
+        blank = dict.fromkeys(columns)
+        if not blank or len(blank) != len(columns):
+            raise ValueError("a table needs at least one column, and no name twice")
+        self._blank[table_name] = blank
+        self._rows[table_name] = []
+
+    def insert(self, table_name: str, row: Mapping[str, Any]) -> None:
+        """Part 1. Add one row, given as column to value. Return None."""
+        self._check_columns(table_name, row)
+        # This builds a new dictionary, so a later change to row is not seen here.
+        self._rows[table_name].append({**self._blank[table_name], **row})
+
+    def query(
+        self,
+        table_name: str,
+        columns: Sequence[str],
+        where: RowFilter | Sequence[Rule] | None = None,
+        order_by: str | tuple[Sequence[str], bool] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Parts 1 to 5. Return the matching rows with only the requested columns."""
+        if order_by is None:
+            sort_columns, is_ascending = [], True
+        elif isinstance(order_by, str):  # Part 4: one column, ascending.
+            sort_columns, is_ascending = [order_by], True
+        else:  # Part 5: several columns that share one direction.
+            sort_columns, is_ascending = order_by
+        self._check_columns(table_name, [*columns, *sort_columns])
+        rows = self._filter(table_name, where)
+        if sort_columns:
+            rows.sort(
+                key=lambda row: [_null_first(row[column]) for column in sort_columns],
+                reverse=not is_ascending,
+            )
+        # Project last, because a sort column may be missing from the result.
+        return [{column: row[column] for column in columns} for row in rows]
+
+    def query_mixed_order(
+        self,
+        table_name: str,
+        columns: Sequence[str],
+        where: RowFilter | Sequence[Rule] | None = None,
+        order_by: Sequence[tuple[str, bool]] = (),
+    ) -> list[dict[str, Any]]:
+        """Variant 1. Return the same as query, where each (column, is_ascending) pair has its own direction."""
+        self._check_columns(table_name, [*columns, *(column for column, _ in order_by)])
+        rows = self._filter(table_name, where)
+        # Stable sorts from the last key to the first keep the earlier work on ties.
+        for column, is_ascending in reversed(order_by):
+            rows.sort(key=lambda row, c=column: _null_first(row[c]), reverse=not is_ascending)
+        return [{column: row[column] for column in columns} for row in rows]
+
+    def _check_columns(self, table_name: str, columns: Iterable[str]) -> None:
+        """Raise ValueError for an unknown table or an unknown column."""
+        if table_name not in self._rows:
+            raise ValueError(f"table {table_name!r} does not exist")
+        for column in columns:
+            if column not in self._blank[table_name]:
+                raise ValueError(f"table {table_name!r} has no column {column!r}")
+
+    def _filter(self, table_name: str, where: RowFilter | Sequence[Rule] | None) -> list[dict[str, Any]]:
+        """Return a new list of the stored rows that pass, in insertion order."""
+        rows = self._rows[table_name]
+        if where is None:
+            return list(rows)
+        if callable(where):
+            return [row for row in rows if where(row)]
+        # Check every rule once, before any row is read.
+        self._check_columns(table_name, [column for column, _, _ in where])
+        for _, symbol, _ in where:
+            if symbol not in _OPERATORS:
+                raise ValueError(f"unknown operator {symbol!r}")
+        return [row for row in rows if all(self._passes(row[column], symbol, value)
+                                           for column, symbol, value in where)]
+
+    @staticmethod
+    def _passes(cell: Any, symbol: str, value: Any) -> bool:
+        return cell is not None and value is not None and _OPERATORS[symbol](cell, value)
+
+
+# The rest of this file is the bank's own practice version, with typed columns.
 
 Value = int | str | None
 Row = tuple[Value, ...]
 Condition = tuple[str, str, Value]  # (column, operator, value)
 
 _TYPES: dict[str, type] = {"int": int, "text": str}
-_OPERATORS: dict[str, Callable] = {
-    "=": operator.eq, "!=": operator.ne,
-    "<": operator.lt, "<=": operator.le,
-    ">": operator.gt, ">=": operator.ge,
-}
 _DIRECTIONS = ("asc", "desc")
 _FUNCTIONS = ("count", "sum", "min", "max", "avg")
 
@@ -26,11 +130,6 @@ _FUNCTIONS = ("count", "sum", "min", "max", "avg")
 def _check_name(name: str, what: str) -> None:
     if not isinstance(name, str) or not name:
         raise ValueError(f"a {what} name must be a non-empty string")
-
-
-def _null_first(value: Value) -> tuple[bool, Value]:
-    """Sort key that puts None before every real value and never compares the two."""
-    return (value is not None, value)
 
 
 class _Descending:
@@ -137,8 +236,8 @@ def _satisfies(row: Row, compiled: Sequence[tuple[int, str, Value]]) -> bool:
     return True
 
 
-class Database:
-    """Base problem. Named tables with typed columns and SQL-like reads and writes."""
+class TypedDatabase:
+    """Variant 2. Named tables with typed columns and SQL-like reads and writes."""
 
     def __init__(self) -> None:
         self._tables: dict[str, _Table] = {}
@@ -149,7 +248,7 @@ class Database:
             raise ValueError(f"unknown table {table!r}")
         return self._tables[table]
 
-    # Parts 1 and 2: create a table and insert rows.
+    # Create a table and insert rows.
 
     def create_table(self, table: str, columns: Sequence[tuple[str, str]]) -> None:
         """Create an empty table from (column, type) pairs. Return None."""
@@ -173,7 +272,7 @@ class Database:
         for position, index in t.indexes.items():
             index.add(cells[position], row_id)
 
-    # Parts 3 to 5: projection, WHERE and ORDER BY, plus LIMIT from variant 1.
+    # Variant 2: projection, WHERE, ORDER BY and LIMIT.
 
     def _matches(self, t: _Table, compiled: Sequence[tuple[int, str, Value]]) -> Iterator[tuple[int, Row]]:
         """Yield (row id, row) for each matching row, in insertion order."""
@@ -239,10 +338,10 @@ class Database:
         # Project last, because ORDER BY may name a column that is not returned.
         return [tuple(row[p] for p in projection) for row in rows]
 
-    # Variant 2: index.
+    # Variant 3: index.
 
     def create_index(self, table: str, column: str) -> None:
-        """Variant 2. Prepare a column for faster conditions. Return None."""
+        """Variant 3. Prepare a column for faster conditions. Return None."""
         t = self._table(table)
         position = t.locate(column)
         if position in t.indexes:
@@ -250,10 +349,10 @@ class Database:
         t.indexes[position] = _Index((row[position], row_id) for row_id, row in t.rows.items())
 
     def rows_examined(self) -> int:
-        """Variant 2. Return how many rows the latest read, update or delete tested."""
+        """Variant 3. Return how many rows the latest read, update or delete tested."""
         return self._examined
 
-    # Variant 3: aggregates.
+    # Variant 4: aggregates.
 
     @staticmethod
     def _check_aggregate(t: _Table, function: str, column: str | None) -> int | None:
@@ -283,7 +382,7 @@ class Database:
     def aggregate(
         self, table: str, function: str, column: str | None = None, where: Sequence[Condition] = ()
     ) -> int | float | str | None:
-        """Variant 3. Return one summary value for the matching rows."""
+        """Variant 4. Return one summary value for the matching rows."""
         t = self._table(table)
         position = self._check_aggregate(t, function, column)
         compiled = t.compile_where(where)
@@ -302,7 +401,7 @@ class Database:
         column: str | None = None,
         where: Sequence[Condition] = (),
     ) -> list[tuple[Value, int | float | str | None]]:
-        """Variant 3. Return (group value, summary value) pairs by increasing group value."""
+        """Variant 4. Return (group value, summary value) pairs by increasing group value."""
         t = self._table(table)
         group_position = t.locate(group_column)
         position = self._check_aggregate(t, function, column)
@@ -317,10 +416,10 @@ class Database:
                 values.append(row[position])
         return [(g, self._combine(function, groups[g])) for g in sorted(groups, key=_null_first)]
 
-    # Variant 4: update and delete.
+    # Variant 5: update and delete.
 
     def update(self, table: str, changes: Mapping[str, Value], where: Sequence[Condition] = ()) -> int:
-        """Variant 4. Return the number of rows that matched and were rewritten."""
+        """Variant 5. Return the number of rows that matched and were rewritten."""
         t = self._table(table)
         if not changes:
             raise ValueError("update needs at least one change")
@@ -342,7 +441,7 @@ class Database:
         return len(matches)
 
     def delete(self, table: str, where: Sequence[Condition] = ()) -> int:
-        """Variant 4. Return the number of rows removed."""
+        """Variant 5. Return the number of rows removed."""
         t = self._table(table)
         matches = list(self._matches(t, t.compile_where(where)))
         for row_id, row in matches:
@@ -351,10 +450,10 @@ class Database:
                 index.remove(row[position], row_id)
         return len(matches)
 
-    # Variant 5: SQL text.
+    # Variant 6: SQL text.
 
     def execute(self, sql: str) -> list[Row] | None:
-        """Variant 5. Return the rows of a SELECT, and None for other statements."""
+        """Variant 6. Return the rows of a SELECT, and None for other statements."""
         return _Statement(self, sql).run()
 
 
@@ -397,7 +496,7 @@ def _tokenize(sql: str) -> list[tuple[str, Value]]:
 class _Statement:
     """Read one statement from left to right, then call the matching method."""
 
-    def __init__(self, database: Database, sql: str) -> None:
+    def __init__(self, database: TypedDatabase, sql: str) -> None:
         self._db = database
         self._tokens = _tokenize(sql)
         self._at = 0

@@ -77,9 +77,9 @@ Event PageStored {url, content_hash, content_ref, fetched_at, changed}
 | Seen set | 64-bit URL hash | presence | site |
 | Content index | 128-bit content hash | canonical URL, content_ref | content hash |
 | Near-copy index | part of a 64-bit SimHash | full SimHash, page id | SimHash part |
-| Page store | content hash | compressed HTML and headers | content hash |
+| Page store | 128-bit hash of the raw HTML bytes | compressed HTML and headers | raw bytes hash |
 
-The first three stores are sharded by site, which means the registered domain. All politeness state for a site then sits in one place. The content stores use the content hash, because copies can appear on different sites.
+The first three stores are sharded by site, which means the registered domain. All politeness state for a site then sits in one place. The content index is sharded by the content hash and the page store by the raw bytes hash, because copies can appear on different sites.
 
 **URL cleanup:** The system cleans each URL before it hashes it. It lowercases the scheme and host, resolves relative paths, and removes the fragment and default port. It also removes known tracking parameters. It keeps unknown parameters, because removing a meaningful one would hide a real page.
 
@@ -124,7 +124,7 @@ One URL moves through these steps:
 6. The parser extracts text and links. The dedup step compares the content with stored pages.
 7. The system writes the page, then updates the URL row together with the outgoing link batch and the `PageStored` event. It marks the work as complete last.
 
-**Write order:** The order in step 7 matters. A crash before the last write causes a second fetch and loses no data. The content hash is the key of the page store, so an identical second copy overwrites itself. The seen set absorbs links that are sent twice, and consumers ignore an event with a content hash that they already hold for that URL.
+**Write order:** The order in step 7 matters. A crash before the last write causes a second fetch and loses no data. A hash of the raw HTML bytes is the key of the page store, so an identical second copy overwrites itself. The seen set absorbs links that are sent twice, and consumers ignore an event with a content hash that they already hold for that URL.
 
 ## Deep dives
 
@@ -174,7 +174,7 @@ Batching also saves robots requests. If the average host is active on five days 
 
 I choose the exact set, because 18 GB per node is affordable and no page is lost. The chance that a new URL matches an old hash by accident is about 25 × 10^9 ÷ 2^64, or roughly 1 in 700 million. The Bloom filter becomes the better choice at ten times this size. A small cache in each parser removes repeated links, such as menus, before they reach the network.
 
-**Exact copies:** The parser hashes the cleaned text with a 128-bit hash. A match means that the new URL is another name for a stored page. A 64-bit hash is too short here. With 5 billion pages, the expected number of accidental matches is n² ÷ 2^65, or about 0.7, and a match would hide a real page.
+**Exact copies:** The parser hashes the cleaned text with a 128-bit hash. A match means that the new URL is another name for a stored page. Pages with empty or very short text skip this check, because many unrelated pages can share such a text. Pages that need JavaScript are one example. A 64-bit hash is too short here. With 5 billion pages, the expected number of accidental matches is n² ÷ 2^65, or about 0.7, and a match would hide a real page.
 
 **Near copies:** Pages often differ only in a date or an advertisement. SimHash gives similar texts similar 64-bit values, and I treat a difference of at most 3 bits as a near copy.
 

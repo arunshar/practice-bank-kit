@@ -95,13 +95,13 @@ POST   /v1/feed/events      { impressions[], dwell[], hides[] }
 | Inbox, durable (log-structured key-value) | partition `viewer_id`, sort `post_id` descending | author_id, base score, flags | An insert is an upsert on post ID, so a retry is harmless. |
 | Inbox, cache | `viewer_id` | up to 500 recent entries | It serves active members and evicts by LRU. |
 | Author state | `author_id` | active follower count (refreshed daily), mode, time of last mode change | It decides push or pull. |
-| Feed session, cache | `session_id` | ranked list of about 200 post IDs, 15 minute expiry | It keeps pagination stable. |
+| Feed session, cache | `session_id` | ranked list of about 200 post and author ID pairs, 15 minute expiry | It keeps pagination stable. |
 
 - Post IDs are 64-bit and ordered by time, so sorting by ID is close to sorting by creation time.
 - The inbox holds references only. An edited or deleted post changes in one place, and ranking changes never copy bodies.
 - The two follow tables are separate because each query needs a different partition key. The viewer table is the source of truth, and a change stream maintains the other one.
 
-**Session memory:** Peak session starts are 200M x 4 / 86,400 x 3 = about 28,000 a second. With a 15 minute life and 1.6 KB each, that is 28,000 x 900 x 1.6 KB = about 40 GB.
+**Session memory:** Peak session starts are 200M x 4 / 86,400 x 3 = about 28,000 a second. Each entry holds a post ID and an author ID, because the posts store is partitioned by author. With a 15 minute life and 3.2 KB for each session, that is 28,000 x 900 x 3.2 KB = about 80 GB.
 
 ## **Architecture:**
 
@@ -205,7 +205,7 @@ The last term is the same for every candidate at one moment. The stored value th
 
 ### 4. Pagination and older history
 
-- The first request ranks about 200 posts and saves the ordered IDs under a session ID. Later pages read the next slice, so the order cannot shift under the member.
+- The first request ranks about 200 posts and saves their post and author IDs in order under a session ID. Later pages read the next slice, so the order cannot shift under the member.
 - New posts do not enter an open session. The client shows a "new posts" prompt, and a refresh starts a new session.
 - After those 200, the service ranks the next block of unseen inbox entries.
 - After the cached sources end, the service reads the followed authors' partitions and merges the results with a heap.
@@ -230,7 +230,7 @@ The last term is the same for every candidate at one moment. The stored value th
 | Durable inbox | Keep it behind the cache | More storage and writes | Drop it if rebuild from author partitions is fast enough after a cache loss. |
 | Own posts | Strong read of one partition | One extra read, sometimes across regions | Use write tokens if the cross-region read breaks the latency target. |
 | Ranking | Base score on write, light rerank on read | Two scores to keep consistent | Score everything on read if candidate sets stay small and compute is cheap. |
-| Pagination | Saved session | About 40 GB of cache and a frozen order | Use a time cursor if the product returns to newest-first. |
+| Pagination | Saved session | About 80 GB of cache and a frozen order | Use a time cursor if the product returns to newest-first. |
 | Queue delivery | At least once with upserts | Some repeated writes | Exactly-once delivery adds cost and no visible benefit here. |
 
 ## **Failure modes and monitoring:**

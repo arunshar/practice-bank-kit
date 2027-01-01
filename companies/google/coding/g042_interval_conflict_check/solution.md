@@ -28,7 +28,7 @@
 1. **Why no sorting:** The answer only asks whether any pair overlaps, and each pair test is independent of the others. Sorting would help only if we reused the order across many queries.
 2. **Many queries:** Build the merged, sorted index described above and answer each query with one binary search. Point out the break-even. Preprocessing pays off once $q$ grows past roughly $\log n$.
 3. **Touching counts as conflict:** Switch to closed intervals and use non-strict comparisons. In the index, merge blocks that touch as well as blocks that overlap.
-4. **Inserts mixed with queries:** Use the calendar structure for disjoint bookings. If stored intervals may overlap each other, use an interval tree or an augmented balanced tree that stores the maximum end in each subtree. Both give $O(\log n)$ updates and $O(\log n + k)$ queries.
+4. **Inserts mixed with queries:** Use the calendar structure for disjoint bookings. If stored intervals may overlap each other, use an interval tree or an augmented balanced tree that stores the maximum end in each subtree. The augmented tree supports updates in $O(\log n)$ and answers the yes or no question in $O(\log n)$. Listing all $k$ overlaps from that tree costs $O((k + 1) \log n)$ in the worst case.
 5. **Huge or streaming input:** The scan is embarrassingly parallel. Each shard computes its own OR, and a final OR combines the shards. For a stream, keep reading until the first conflict and then stop, which needs $O(1)$ memory.
 
 **Pitfalls:**

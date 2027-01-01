@@ -65,7 +65,8 @@ POST /v1/transfers            Idempotency-Key: <UUIDv7>
 GET  /v1/transfers/{transfer_id}
   -> { state: in_review | accepted | completed | reversed | declined }
 
-POST /v1/holds                { owner, amount, reference, expires_at }
+POST /v1/holds                Idempotency-Key: <UUIDv7>
+  { owner, amount, reference, expires_at }
 POST /v1/holds/{id}/capture   { to }
 POST /v1/holds/{id}/release
 
@@ -114,7 +115,7 @@ outbox(event_id PK, partition_key, payload, created_at)
 - **Signs:** A positive amount adds to an account, and a negative amount takes from it. The entries of each journal add up to zero.
 - **System accounts:** Each shard has its own `issuance`, `fees` and `transit` accounts. The issuance account goes negative when currency is created, so all accounts together always add up to zero.
 - **No lock on system accounts:** These accounts have no lower limit to enforce. The transaction only inserts an entry, and an hourly job adds up the totals.
-- **Transfer ID:** It is a hash of the sender and the key. The unique `journal_id` still blocks a duplicate after the stored answer has expired.
+- **Transfer ID:** It is the sender's logical partition number followed by a hash of the sender and the key. A read by ID, or the lookup that starts a refund, therefore goes straight to the right shard. The unique `journal_id` still blocks a duplicate after the stored answer has expired.
 - **Why the journal table is not partitioned by month:** A PostgreSQL unique constraint on a partitioned table must include the partition column. Monthly partitions would allow the same `journal_id` in two months.
 - **Old entries:** Recent months stay in the database. Older partitions move to object storage after their checks pass.
 

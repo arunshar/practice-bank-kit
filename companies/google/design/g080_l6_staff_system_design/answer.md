@@ -102,7 +102,7 @@ The check call is gRPC from a gateway library or sidecar. The admin API is a sep
 2. The library holds a small lease of tokens per hot key, granted by the owning limiter shard. If it has a token, it answers in about 1 microsecond.
 3. When the lease runs out, the library calls the owning shard, found by consistent hashing on the key. The shard runs the algorithm on its in-memory counter and grants a new lease.
 4. Shards batch deltas to the regional counter store every 100 ms for durability and for rebalancing after a shard dies.
-5. Every second, each region publishes its per-key consumption to the other regions. Each region subtracts the remote consumption from the global budget when it computes local leases.
+5. Every second, each region publishes its per-key consumption to the other regions. Each region uses these totals to set its share of the global budget in proportion to recent demand, and it grants local leases from that share.
 6. Rule changes flow from the rule service through a watch stream. Limiters apply a new version within seconds.
 
 **Why each box exists:**
@@ -126,7 +126,7 @@ The check call is gRPC from a gateway library or sidecar. The admin API is a sep
 
 **Choice:** Use a token bucket as the default because callers want a burst allowance and the state is tiny. Offer the sliding-window counter for rules that must smooth traffic strictly, such as calls to a fragile downstream service.
 
-**Hierarchical limits:** A request must pass every level that matches it: endpoint, user, tenant, and global. Evaluate from the narrowest level to the widest, and consume tokens only when every level allows the request. That avoids charging a tenant for a request that a user-level limit already rejected. To keep this cheap, the library caches the matched rule chain per key, so a check is a few hash lookups.
+**Hierarchical limits:** A request must pass every level that matches it: endpoint, user, tenant, and global. Evaluate from the narrowest level to the widest, and consume tokens only when every level allows the request. That avoids charging a tenant for a request that a user-level limit already rejected. To keep this cheap, the library caches the matched rule chain per key, so a check is a few hash lookups. The wider levels can live on other shards, so each gateway holds one lease per level, spends from all of them together in its own memory, and refills each lease from the shard that owns that level.
 
 ### 2. Hot keys and the global budget across regions
 
@@ -138,7 +138,7 @@ A single tenant can send 30 percent of all traffic. If one shard owns that key, 
 - Static splitting gives each region one third of the budget. It is simple, but it wastes budget when traffic is uneven.
 - Lease-based splitting lets shards grant small token leases to gateway libraries, and lets regions rebalance budget every second based on observed demand.
 
-**Choice:** Use leases plus demand-weighted rebalancing. Each region gets a share of the global budget proportional to its consumption in the last few seconds, with a floor so that a quiet region can still serve a sudden burst. Within a region, the owning shard grants each gateway a lease sized to about 100 ms of its traffic. A shard debits its budget before it grants a lease, so leases by themselves never overshoot. Overshoot comes from regions acting on remote consumption data that is up to one sync interval old. With 1 s syncs and shares that move only a little per interval, that error is a few percent of the limit, which meets the stated requirement. A lease lost with a crashed gateway causes a small undershoot, which is the safe direction.
+**Choice:** Use leases plus demand-weighted rebalancing. Each region gets a share of the global budget proportional to its consumption in the last few seconds, with a floor so that a quiet region can still serve a sudden burst. Within a region, the owning shard grants each gateway a lease sized to about 100 ms of its traffic. A shard debits its budget before it grants a lease, so leases by themselves never overshoot. Overshoot comes from regions acting on remote consumption data that is up to one sync interval old. Every region computes all three shares from the same published totals, and it scales each move so that no share changes by more than 1.5 points per sync. A region that is one sync behind is therefore at most 1.5 points above its agreed share, so the three regions add up to at most 104.5 percent of the limit. A 1 s sync could let that last about a second, so I sync hot keys every 200 ms to stay within the few hundred milliseconds in the requirement. A lease lost with a crashed gateway causes a small undershoot, which is the safe direction.
 
 **Hot keys within a region:** When a key exceeds a threshold, split it into N sub-keys (key#0 to key#N-1) on different shards. Each sub-key gets 1/N of the regional budget, and the library picks a sub-key at random. This removes the single-shard bottleneck at the cost of slightly worse accuracy for that key.
 

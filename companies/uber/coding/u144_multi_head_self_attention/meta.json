@@ -1,0 +1,11 @@
+{
+  "id": "u144",
+  "slug": "multi_head_self_attention",
+  "kind": "coding",
+  "title": "Multi-head self-attention as a PyTorch module",
+  "topic": "Attention and Transformers",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Project x to Q, K and V, split into heads, apply a masked softmax to the scaled scores and join the heads: O(BTD^2 + BT^2 D) time and O(BHT^2 + BTD) activation memory."
+}

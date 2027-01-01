@@ -80,7 +80,7 @@ The recursion space is $O(n)$. Each level adds one element, so there are at most
 - Saving `chosen` itself stores the same list many times, and that list is empty at the end. Save a copy.
 - Writing `i > 0` in the distinct variant forbids repeated values inside a subset, so [2, 2] is lost. The right test is `i > start`.
 - The skip test `arr[i] <= remaining` is wrong when values can be negative.
-- `all_subsets_with_sum` is recursive, and Python's default recursion limit is 1000. A call that holds $d$ positive elements also implies $2^d$ calls in total, so the running time becomes a problem long before the depth does. Use `iter_subsets_with_sum` for long subsets.
+- `all_subsets_with_sum` is recursive, and Python's default recursion limit is 1000. The search goes depth first, so 1,500 ones with target 1500 raise `RecursionError` almost at once, before any answer is saved. Below that limit the running time is the problem, because a call that holds $d$ positive elements implies at least $2^d$ calls in a full search. Use `iter_subsets_with_sum` for long subsets.
 
 **How to say it in the interview:**
 

@@ -45,7 +45,7 @@ These two follow-ups were reported:
 
 The interviewer may spend most of the round on the first one. Be ready for these deeper probes, which come from the advice attached to the report:
 
-3. How does the client reconnect, and how does the server replay the events that it missed? Use the last sequence number that the client saw, and explain how duplicates are removed.
+3. How does the client reconnect, and how does the server replay the events that it missed? Explain what the client must remember and how duplicates are removed.
 4. What goes wrong if the job record and the queue message disagree after a crash? What goes wrong if a checkpoint and its progress event disagree?
 5. The request path, the execution path and the progress path are three separate things. How long does each one live?
 6. Walk through a closed tab, a network loss, a killed executor, a retry and a reconnect. What is saved at each point?

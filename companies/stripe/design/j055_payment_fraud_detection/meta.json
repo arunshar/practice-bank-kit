@@ -7,5 +7,5 @@
   "difficulty": "unknown",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Score each payment before authorization with fresh features, calibrated boosted trees and a cost-based action, sized for 30,000 requests per second at a 100 ms p99, with a random control group and delayed dispute labels closing the loop."
+  "one_line": "Score each payment before authorization with fresh features, calibrated boosted trees and a cost-based action, sized for 30,000 requests per second at a 100 ms p99, with rules-only fallback on a model timeout, a random control group and delayed dispute labels closing the loop."
 }

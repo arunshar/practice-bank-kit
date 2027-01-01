@@ -204,7 +204,7 @@ Each task combines its changes for 5 seconds before sending. One tag and region 
 
 ### 3. Top-K, and when to approximate
 
-Each tag task keeps a heap of its best 200 eligible tags per region. The merge step combines at most 64 x 200 = 12,800 candidates per region and keeps 50. Every tag lives in one task, so this top-K is exact for the current state.
+Each tag task keeps a heap of its best 200 eligible tags per region. Once a tag reaches a lift of 2.0, it keeps passing the lift gate here until its lift has stayed below 1.5 for 5 minutes. The merge step can therefore still receive a listed tag whose lift has dipped below 2.0, and its hysteresis rule can keep that tag. The merge step combines at most 64 x 200 = 12,800 candidates per region and keeps 50. Every tag lives in one task, so this top-K is exact for the current state.
 
 Scores fall with time even when no post arrives. Each tick therefore rescores all keys above the author floor, and it does not wait for a change.
 

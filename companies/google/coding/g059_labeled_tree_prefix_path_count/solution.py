@@ -123,7 +123,7 @@ def count_prefix_walks(n: int, labels: str, edges: Sequence[Edge], s: str) -> Li
     """Variant: general undirected graph, walks may revisit nodes and edges.
 
     ways[v] is the number of walks matching s[:k] that end at v.
-    Time O(len(s) * (n + E)), space O(n).
+    Time O(len(s) * (n + E)), space O(n + E + len(s)).
     """
     if len(labels) != n:
         raise ValueError("labels must have length n")

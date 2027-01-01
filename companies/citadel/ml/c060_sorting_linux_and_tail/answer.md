@@ -25,7 +25,7 @@ The report names four topics: sorting costs, the quicksort worst case, shared me
 | Timsort | $n$ | $n \log n$ | $n \log n$ | $n$ | yes |
 | Radix sort (LSD) | $d(n+b)$ | $d(n+b)$ | $d(n+b)$ | $n+b$ | yes |
 
-The table assumes distinct keys for the best case of heapsort. In the last row, $d$ is the number of digits and $b$ is the base.
+The table assumes distinct keys for the best case of heapsort. The quicksort space figure is the expected stack depth, and the textbook version can reach $n$ in the worst case unless it recurses only into the smaller side. In the last row, $d$ is the number of digits and $b$ is the base.
 
 **Math:** Merge sort splits the input in half and does linear work to merge.
 

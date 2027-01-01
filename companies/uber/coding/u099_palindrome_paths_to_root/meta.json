@@ -6,6 +6,6 @@
   "topic": "Trees, tries and linked lists",
   "difficulty": "unknown",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "One iterative DFS keeps a count of parent parity masks on the current root path and looks up 27 masks per node, for O(26n + q) time and O(n + q) space."
+  "mentions": 2,
+  "one_line": "One iterative DFS keeps a count of parent parity masks on the current root path and looks up 27 masks per node, for O(26n + q) time and O(n + q) space. The reported all-pairs form uses the same 27 lookups over all earlier nodes in O(26n)."
 }

@@ -41,7 +41,7 @@ All inputs are assumptions from question.md. The per-core and per-GPU speeds are
 
 - 3,500 x 1,000 candidates = 3.5M scores a second at peak.
 - At 5 microseconds a row on one core, that is 17.5 busy cores. At 50% use I need 35 cores.
-- Moving the features costs more than scoring them. Sending 200 features x 4 bytes for 1,000 candidates is 800 KB a query, or 2.8 GB a second at peak.
+- Moving the features is also a real cost. The light ranker reads up to 50 features, and sending 50 x 4 bytes for 1,000 candidates is 200 KB a query, or 0.7 GB a second at peak.
 - The fix is to keep static candidate features in memory beside the light ranker, so only IDs and scores cross the network.
 
 **Candidate feature memory:**
@@ -335,7 +335,7 @@ I break every metric down by query frequency, intent, language, new against retu
 
 6. **New member and new profile:** For a new viewer, the ranker uses the query, the location and the declared profile, and missing flags are set. For a new profile, content features and the embedding work from the first minute. The smoothed popularity rate starts at the average, so the profile is not punished for having no history. A small exploration slot collects its first impressions.
 
-7. **Half the latency budget:** Ranking has 60 ms. I cut the heavy list from 100 to 50 and use a smaller distilled model. I drop the slowest pair features after an ablation test, and I send name queries straight to the light result. I keep the filters and the logging.
+7. **Half the latency budget:** Ranking has 60 ms, and query understanding, feature reads and the light ranker alone take 50 ms today. I would set new targets of 10 ms for query understanding, 10 ms for feature reads, 10 ms for the light ranker, 20 ms for the heavy ranker, 5 ms for rules and 5 ms of reserve. To reach them, I cache common queries, drop the slowest pair features after an ablation test, and use a smaller light model. I also cut the heavy list from 100 to 50 and use a smaller distilled model there. Name queries go straight to the light result, and the fallback cutoff falls from 50 ms to 25 ms. I keep the filters and the logging, and a load test must confirm the targets.
 
 8. **Adding a large language model:** I start offline, where it grades pairs, teaches the small ranker and labels query intent. Online use would come last, for a few hard queries over about 10 results, with a strict timeout. Profile text is untrusted input, so it must never act as an instruction to that model.
 

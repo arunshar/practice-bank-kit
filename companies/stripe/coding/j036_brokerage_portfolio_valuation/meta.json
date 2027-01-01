@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Replay the trades once with one cash number and a symbol-to-shares dict, then price the open positions: O(T + P) expected time and O(S) space."
+  "one_line": "Replay the account's trades once with one cash number and a symbol-to-shares dict, then price the open positions: O(T + P) expected time, O(S) space for the valuation and O(T) for the checked trades."
 }

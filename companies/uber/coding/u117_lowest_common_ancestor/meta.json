@@ -1,0 +1,11 @@
+{
+  "id": "u117",
+  "slug": "lowest_common_ancestor",
+  "kind": "coding",
+  "title": "Lowest common ancestor of two nodes in a binary tree",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Store each node's parent during an iterative walk, collect p and its ancestors, and climb from q: expected O(n) time and O(n) space. The short post-order recursion takes O(n) time and O(h) stack."
+}

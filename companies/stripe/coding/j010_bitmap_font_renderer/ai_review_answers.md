@@ -1,59 +1,49 @@
 # j010 AI review answers
 
-The candidate has three planted bugs. The tests catch two of them, and one is silent. The candidate passes 45 of the 49 tests as shipped.
+The candidate has three planted bugs, and the tests catch each of them. The candidate passes 33 of the 53 tests as shipped.
 
-**Bug 1:** `decode`, line 186, `char_for = {tuple(glyph): ch for ch, glyph in font.items()}`.
+**Bug 1:** `decode_rle`, line 112, `if length == 0: continue`.
 
-- **What is wrong:** Two characters may share one drawing. The dict comprehension keeps only the last character for each shape, so the decoder guesses. Assumption 12 in question.md asks for a `ValueError` when the bitmap uses a shared drawing. `decode_message` has the same fault, because it calls `decode`.
-- **Minimal input:** `decode({"O": ["##"], "0": ["##"]}, ["##"])`
-- **Wrong output:** `"0"`
-- **Right output:** `ValueError`, because both `"O"` and `"0"` match.
-- **Caught by:** `DecodeTest.test_twin_shapes_fail_only_when_met`
-- **Fix:** Keep every character for a shape, and fail only when the bitmap uses a shape with several characters. A check of the whole font at the start would be wrong, because the font itself is legal.
-
-```diff
--    char_for = {tuple(glyph): ch for ch, glyph in font.items()}
-+    chars_for: dict[tuple[str, ...], list[str]] = {}
-+    for ch, glyph in font.items():
-+        chars_for.setdefault(tuple(glyph), []).append(ch)
-...
--        if shape not in char_for:
--            raise ValueError(f"unknown glyph at column {left}")
-+        matches = chars_for.get(shape, [])
-+        if len(matches) != 1:
-+            raise ValueError(f"{len(matches)} glyphs match at column {left}")
-...
--        text.append(char_for[shape])
-+        text.append(matches[0])
-```
-
-- **Why an LLM makes this mistake:** Inverting a mapping with a one-line comprehension is a very common pattern. It is correct only when the values are unique, and Python gives no warning when they are not.
-
-**Bug 2:** `decode_mixed`, line 223, `after = min(stop + gap, total)`.
-
-- **What is wrong:** A gap stands only between two characters. The `min` lets a glyph end before the right edge and treats the blank columns after it as a complete or partial gap at the end of the line. Assumption 11 says that a bitmap that ends inside a gap is an error. The same fault can also make a clear bitmap look ambiguous.
-- **Minimal input:** `decode_mixed({"a": ["#"]}, ["#."])`
-- **Wrong output:** `"a"`
-- **Right output:** `ValueError`, because `"a"` is drawn as `["#"]` and no text has the drawing `["#."]`.
-- **Second input:** `decode_mixed({"a": ["#"], "b": ["#."]}, ["#."])` raises `ValueError` for several matches, but the right output is `"b"`.
-- **Caught by:** `AdversarialTest.test_mixed_decoder_rejects_a_trailing_gap`, `DecodeTest.test_malformed_bitmaps` (the "trailing gap" case) and `DecodeMixedTest.test_random_against_all_readings`
-- **Fix:** Accept a glyph only if it ends exactly at the right edge, or if a full gap and at least one more column follow it.
+- **What is wrong:** The `continue` skips the line that changes the pixel. A run of length 0 draws nothing, but question.md says that it still counts as a run. Every later run in the row gets the wrong pixel.
+- **Minimal input:** `decode_rle(["05"])`
+- **Wrong output:** `["00000"]`
+- **Right output:** `["11111"]`
+- **Caught by:** `CompressedFontTest.test_zero_run_still_takes_its_turn` and eight other tests. Any grid that has an on pixel in its first column needs a leading run of 0, so the compressed `H` also fails.
+- **Fix:** Delete the two lines. Repeating a string 0 times already gives an empty string.
 
 ```diff
-+            if stop < total and stop + gap >= total:
-+                continue
-             after = min(stop + gap, total)
+             length = char_to_length(c)
+-            if length == 0:
+-                continue  # an empty run draws nothing
+             runs.append(pixel * length)
+             pixel = "1" if pixel == "0" else "0"
 ```
 
-- **Why an LLM makes this mistake:** The last glyph has no gap after it, so `stop + gap` runs past the end of the table. Clamping the index with `min` stops the crash and passes every round trip. It also merges two different cases, which are "the text ends here" and "a gap starts here".
+- **Why an LLM makes this mistake:** Skipping empty work is a common pattern, and the comment beside it is true. The line that flips the pixel sits below the `continue`, so the side effect is easy to miss.
 
-**Bug 3:** `render_word_wrapped`, line 146, `words = text.split()`.
+**Bug 2:** `_break_chars`, line 173, `if current and used + gap + width >= max_width:`.
 
-- **What is wrong:** `split()` with no argument splits on every kind of whitespace, such as line breaks, tabs and the no-break space. Assumption 17 says that only the space character separates words, and Assumption 4 says that a line break has no special meaning. The candidate drops these characters. A missing glyph then raises no error, and a glyph that the font does have for a tab is never drawn.
-- **Minimal input:** `render_word_wrapped({"a": ["#"]}, "a\n", 3)`
-- **Wrong output:** `["#.."]`
-- **Right output:** `ValueError`, because the font has no glyph for `"\n"`. `render_wrapped` raises the error for the same input.
-- **Caught by:** silent: no existing test catches it. The tests for this function use only spaces between words.
+- **What is wrong:** A line that is exactly `max_width` columns wide fits, as Assumption 8 in question.md says. The `>=` starts a new line one column too early.
+- **Minimal input:** `render_phrase("aa", {"face": "Simple Font", "chars": {"a": ["1"]}}, 2)`
+- **Wrong output:** `["#", "#"]`
+- **Right output:** `["##"]`
+- **Caught by:** `PhraseTest.test_exact_fit_and_one_less`, `PhraseTest.test_example`, `WordWrapTest.test_long_word_is_split` and seven other tests. `render_phrase_by_words` uses the same helper for a word that is wider than a line.
+- **Fix:** Use a strict comparison.
+
+```diff
+-        if current and used + gap + width >= max_width:
++        if current and used + gap + width > max_width:
+```
+
+- **Why an LLM makes this mistake:** The code tests the opposite condition, which is "does not fit". The opposite of `<=` is `>`, and a quick rewrite often lands on `>=`.
+
+**Bug 3:** `render_phrase_by_words`, line 208, `words = text.split()`.
+
+- **What is wrong:** `split()` with no argument splits on every kind of whitespace, such as line breaks, tabs and the no-break space. Assumption 10 says that only the space character separates words, and Assumption 5 says that a line break needs its own grid. The candidate drops these characters. A missing grid then raises no error, and a grid that the font does have for a tab is never drawn.
+- **Minimal input:** `render_phrase_by_words("a\n", {"face": "Simple Font", "chars": {"a": ["1"]}}, 3)`
+- **Wrong output:** `["#"]`
+- **Right output:** `ValueError`, because the font has no grid for `"\n"`. `render_phrase` raises the error for the same input.
+- **Caught by:** `WordWrapTest.test_only_the_space_separates_words`, and by no other test. The random test for this function uses only letters and spaces.
 - **Fix:** Split on the space character and drop the empty pieces that come from extra spaces.
 
 ```diff
@@ -63,17 +53,6 @@ The candidate has three planted bugs. The tests catch two of them, and one is si
 
 - **Why an LLM makes this mistake:** `text.split()` is the usual way to get words, and it also removes extra spaces, which this variant wants. The wider meaning of whitespace is easy to forget.
 
-This test method catches it. Add it to `WordWrapTest`:
-
-```python
-    def test_only_the_space_separates_words(self):
-        for text in ("a\na", "a\ta", "a\n", "\u00a0a"):
-            with self.subTest(text=text), self.assertRaises(ValueError):
-                render_word_wrapped({"a": ["#"], " ": ["."]}, text, 9)
-        font = {"a": ["#"], " ": ["."], "\t": ["##"]}
-        self.assertEqual(render_word_wrapped(font, "a\ta", 9), ["#.##.#..."])
-```
-
 **Scoring:** Give up to 3 points for each bug, for a total of 9.
 
 - Give 1 point for finding the bug and naming the rule that it breaks.
@@ -82,8 +61,8 @@ This test method catches it. Add it to `WordWrapTest`:
 
 | Points | Reading |
 |---|---|
-| 8 to 9 | This is a strong result. You found the silent bug by comparing the code with the rules. |
-| 5 to 7 | This is a solid result. You probably fixed what the tests showed, so practice reading for rules that have no test. |
+| 8 to 9 | This is a strong result. You compared the code with the rules and found all three causes. |
+| 5 to 7 | This is a solid result. Practice going from a failing test to the one line that causes it. |
 | 0 to 4 | Repeat the card on another day. Start from the list of assumptions and check each one against the code. |
 
 Take 1 point off for each reported bug that is not real, but do not go below 0. A comment about style is fine when you label it as style.

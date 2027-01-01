@@ -64,7 +64,7 @@ The next string has length $2p + t - b$, so it has at least $p - (b - t + 1)/2$ 
 - Using `>=` in the loop condition runs one round too many on a string with exactly `k` characters.
 - Converting the string to an integer drops leading zeros, so `"00"` becomes `0`.
 - Overwriting the string during a round mixes old and new digits. The in-place variant is safe only because it adds up a whole group before it writes.
-- Keeping only the last digit of a sum is wrong, because a group sum can have two or more digits. With `k = 12`, twelve nines give `108`.
+- Keeping only the last digit of a sum is wrong, because a group sum can have two or more digits. With `k = 12`, a group of twelve nines has the sum `108`.
 - Python's `str.isdigit` accepts digits from other scripts, and `int` converts them without an error. The code compares against the ten ASCII digits.
 
 **How to say it in the interview:** The report places this question in an online assessment, so there may be no listener. The same steps work as a plan before typing.

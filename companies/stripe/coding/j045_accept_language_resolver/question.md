@@ -1,57 +1,56 @@
 # j045: HTTP Accept-Language resolver
 
-**Metadata:** kind coding | topic arrays, hashing and prefix sums | roles SWE | level untagged | round untagged | reported month not shown | mentions 1 (single report)
+**Metadata:** kind coding | topic arrays, hashing and prefix sums | difficulty medium | roles SWE | level untagged | round phone screen | reported Oct 2025 (last asked 22 Oct 2025) | mentions 1, which the source labels as a single report
 
-**Source:** a reported Stripe interview (month not shown). Only a two-sentence summary was available. It gives the goal and the names of the four parts. The signatures, the detailed rules, the examples, the variants and the follow-ups are mine.
+**Source:** a reported Stripe interview (Oct 2025). The source gives the full task in four parts, the function name, the rules and twelve examples. The `part` and `drop_refused` arguments, the input checks, Variants 2 to 4 and the follow-ups are mine.
+
+**Practice target:** Write all four parts in 40 minutes, and run every earlier example again after each part.
 
 ## Problem
 
-A server holds localized versions of its content. A browser sends an `Accept-Language` header that says which languages the user wants. Resolve that header against the list of languages that the server supports. The problem grows over four parts.
-
-- **Part 1, exact matches:** The header is a comma-separated list of language tags, such as `fr-FR, en-US`. Return the supported languages that the header names, in header order.
-- **Part 2, prefix matching:** A header entry also matches every supported tag that extends it with more subtags. The entry `fr` matches `fr`, `fr-CA` and `fr-FR`. The entry `fr-FR` does not match `fr`. When one entry matches several languages, they keep the server's order. A language appears once, at the first entry that matches it.
-- **Part 3, wildcards:** The entry `*` matches every supported language. Languages that an earlier entry already placed do not move.
-- **Part 4, quality scores:** An entry may carry a score from 0 to 1 with up to three decimals, such as `fr;q=0.5`. A missing score means 1. A language takes its score from the most specific entry that matches it, and `*` is the least specific entry. Return the languages from the highest score to the lowest. A score of 0 means that the user refuses the language, so leave it out.
-
-Write these names:
+A server holds localized versions of its content. A browser sends an `Accept-Language` header that says which languages the user wants. Write one function that compares the header with the languages that the server supports, and returns the supported languages that suit the user, in the user's order of preference.
 
 ```python
-class Preference(NamedTuple):
-    tag: str       # lower case, or "*"
-    quality: int   # thousandths, from 0 to 1000
-
-def parse_header(header): ...                   # list of Preference, in header order
-def match_exact(header, supported): ...         # Part 1
-def match_prefix(header, supported): ...        # Part 2
-def match_wildcard(header, supported): ...      # Part 3
-def match_quality(header, supported, keep_refused=False): ...  # Part 4
-
-def best_language(header, supported, default): ...    # Variant 2
-def lookup_language(header, supported, default): ...  # Variant 3
+def parse_accept_language(accept_header, supported_languages, part=4, drop_refused=False) -> list[str]
 ```
 
-The four `match_` functions return a list of supported tags in the server's own spelling. Malformed input raises `ValueError`.
+The task grows over four parts, and you extend the same function each time. In the interview the function has only the first two arguments. In this bank, `part` selects the rules of one part, so that the tests can check every stage.
+
+- **Part 1, exact matches:** The header is a comma-separated list of language tags, such as `en-US, fr-CA, fr-FR`. Return the supported languages that the header names, in header order. Here `en-US` does not match `en`.
+- **Part 2, short codes:** A tag usually looks like `language-REGION`. A header tag with no hyphen, such as `en`, is generic. It matches every supported tag of that language, such as `en-US` and `en-GB`, and also a plain `en`. For each entry, the exact match comes first. A language never appears twice.
+- **Part 3, wildcard:** The entry `*` stands for every supported language that no earlier entry has matched. Those languages take the place of the `*` in the result.
+- **Part 4, scores:** An entry may carry a score from 0 to 1, such as `en-US;q=0.8`. A missing score means 1, and `*` may have a score too. A language takes its score from the most specific entry that matches it. An exact entry is more specific than a short code, and a short code is more specific than `*`. Return the languages from the highest score to the lowest. A score of 0 means that the user does not want the language, and such a language goes to the end.
+
+Languages with equal scores follow the header position of the entry that gave them their score. Languages with the same entry follow the server's order.
 
 ## Examples
 
-The source shows no examples, so all of these are mine. The server supports `["en-US", "fr-CA", "fr-FR", "de"]` in each one.
+These examples come from the source, with its data. Every example also holds in all later parts.
 
-| Part | Header | Result |
-|---|---|---|
-| 1 | `fr-FR, en-US` | `["fr-FR", "en-US"]` |
-| 1 | `es, de` | `["de"]` |
-| 1 | `fr` | `[]` |
-| 2 | `fr` | `["fr-CA", "fr-FR"]` |
-| 2 | `fr-FR, fr` | `["fr-FR", "fr-CA"]` |
-| 2 | `de-AT` | `[]` |
-| 3 | `fr-FR, *` | `["fr-FR", "en-US", "fr-CA", "de"]` |
-| 3 | `*, de` | `["en-US", "fr-CA", "fr-FR", "de"]` |
-| 4 | `fr;q=0.5, en-US;q=0.8, fr-FR` | `["fr-FR", "en-US", "fr-CA"]` |
-| 4 | `fr-CA;q=0.2, fr;q=0.9` | `["fr-FR", "fr-CA"]` |
-| 4 | `de;q=0, *;q=0.3` | `["en-US", "fr-CA", "fr-FR"]` |
-| 4 | `*;q=0.5, fr;q=0` | `["en-US", "de"]` |
+| Part | Header | Server | Result |
+|---|---|---|---|
+| 1 | `en-US, fr-CA, fr-FR` | `["fr-FR", "en-US"]` | `["en-US", "fr-FR"]` |
+| 1 | `fr-CA, fr-FR` | `["en-US", "fr-FR"]` | `["fr-FR"]` |
+| 1 | `en-US` | `["en-US", "fr-CA"]` | `["en-US"]` |
+| 2 | `en` | `["en-US", "fr-CA", "fr-FR"]` | `["en-US"]` |
+| 2 | `fr` | `["en-US", "fr-CA", "fr-FR"]` | `["fr-CA", "fr-FR"]` |
+| 2 | `fr-FR, fr` | `["en-US", "fr-CA", "fr-FR"]` | `["fr-FR", "fr-CA"]` |
+| 3 | `en-US, *` | `["en-US", "fr-CA", "fr-FR"]` | `["en-US", "fr-CA", "fr-FR"]` |
+| 3 | `fr-FR, fr, *` | `["en-US", "fr-CA", "fr-FR"]` | `["fr-FR", "fr-CA", "en-US"]` |
+| 3 | `*` | `["en-US", "fr-FR", "es-ES"]` | `["en-US", "fr-FR", "es-ES"]` |
+| 4 | `fr-FR;q=1, fr-CA;q=0, fr;q=0.5` | `["fr-FR", "fr-CA", "fr-BG"]` | `["fr-FR", "fr-BG", "fr-CA"]` |
+| 4 | `fr-FR;q=1, fr-CA;q=0, *;q=0.5` | `["fr-FR", "fr-CA", "fr-BG", "en-US"]` | `["fr-FR", "fr-BG", "en-US", "fr-CA"]` |
+| 4 | `en;q=0.8, fr;q=0.9, de;q=0.7` | `["en-US", "fr-FR", "de-DE"]` | `["fr-FR", "en-US", "de-DE"]` |
 
-`parse_header("fr-CH, fr;q=0.9, *;q=0.05")` returns `[("fr-ch", 1000), ("fr", 900), ("*", 50)]` as `Preference` values.
+These examples are mine:
+
+| Part | Header | Server | Result |
+|---|---|---|---|
+| 1 | `fr` | `["fr-CA", "fr-FR"]` | `[]` |
+| 2 | `en` | `["en-US", "en"]` | `["en", "en-US"]` |
+| 4 | `*;q=0.5, fr-CA;q=0` | `["fr-CA", "fr-FR", "en-US"]` | `["fr-FR", "en-US", "fr-CA"]` |
+
+This bank also names the header parser. `parse_header("fr-CH, fr;q=0.9, *;q=0.05")` returns `[("fr-ch", 1000), ("fr", 900), ("*", 50)]` as `Preference` values. A `Preference` has a lower-case `tag` and a `quality` in thousandths.
 
 ## Constraints
 
@@ -59,15 +58,27 @@ The source states no limits. These are my choices:
 
 - The header has up to $10^3$ entries, and the server supports up to $10^4$ languages.
 - Each subtag has 1 to 8 characters, and a normal tag has at most a few subtags.
+- A score has at most three decimals.
 - Use only the standard library.
 
 ## Variants
 
-All of the variants are mine.
+Variant 1 is the other reading that the source allows. Variants 2 to 4 are mine.
 
-1. **Refused languages last:** An interviewer may treat 0 as the lowest score and not as a refusal. With `keep_refused=True`, a language with score 0 stays in the result, after all the others. The header `de;q=0, *;q=0.3` then gives `["en-US", "fr-CA", "fr-FR", "de"]`.
-2. **One language to serve:** `best_language` returns the first language of Part 4. It returns the default when nothing matches, or when the header is missing or malformed. The header `fr;q=0.5, de;q=0.8` gives `de`, and `es` gives the default.
-3. **Fall back to a shorter tag:** A user asks for `fr-CH`, and the server has only `fr`. `lookup_language` tries `fr-CH` and then `fr`. With the server list `["en", "fr", "zh-Hant", "de"]` and the default `en`, the header `fr-CH, de;q=0.9` gives `fr`, and `zh-Hant-TW` gives `zh-Hant`.
+1. **Refused languages left out:** The source says that a language with score 0 goes last or is ignored. With `drop_refused=True` it is left out. The header `fr-FR;q=1, fr-CA;q=0, fr;q=0.5` with the server `["fr-FR", "fr-CA", "fr-BG"]` then gives `["fr-FR", "fr-BG"]`.
+2. **Closer to the HTTP rules (this bank's own older version):** `match_quality(header, supported, keep_refused=False)` lets an entry of any length match a longer tag, so `zh-Hant` matches `zh-Hant-TW`. It leaves out a language with score 0, unless `keep_refused=True` puts it last. Among the entries that match a language with the same score as its own, the earliest one gives its place.
+3. **One language to serve:** `best_language(header, supported, default)` returns the first language of Variant 2. It returns the default when nothing matches, or when the header is missing or malformed.
+4. **Fall back to a shorter tag:** A user asks for `fr-CH`, and the server has only `fr`. `lookup_language(header, supported, default)` tries `fr-CH` and then `fr`. With the server list `["en", "fr", "zh-Hant", "de"]` and the default `en`, the header `fr-CH, de;q=0.9` gives `fr`, and `zh-Hant-TW` gives `zh-Hant`.
+
+Examples for Variants 2 and 3 with the server `["en-US", "fr-CA", "fr-FR", "de"]` and the default `en-US`:
+
+| Header | Variant 2 | Variant 3 |
+|---|---|---|
+| `fr-CA;q=0.2, fr;q=0.9` | `["fr-FR", "fr-CA"]` | `fr-FR` |
+| `de;q=0, *;q=0.3` | `["en-US", "fr-CA", "fr-FR"]` | `en-US` |
+| `*;q=0.5, fr;q=0` | `["en-US", "de"]` | `en-US` |
+| `fr;q=0.5, de;q=0.8` | `["de", "fr-CA", "fr-FR"]` | `de` |
+| `es` | `[]` | `en-US` |
 
 ## Follow-ups
 
@@ -82,18 +93,22 @@ All of the follow-ups are mine.
 
 ## Assumptions
 
+The source lists several open points as questions to ask. They are letter case, broken headers, spaces, an empty result, the order of `en-US` and `en-GB` under `en`, tags such as `zh-Hans-CN`, a score of 0, the number of decimals, and an invalid score such as 5. These are my answers:
+
 - **Letter case:** Tags match in any case, as in the HTTP standard. Results use the server's spelling.
-- **Prefix boundary:** A prefix ends at a hyphen or at the end of the tag. The entry `en` does not match `eng`.
-- **Score of zero:** A score of 0 refuses the language, even when `*` or a shorter entry would allow it.
-- **Most specific entry:** The entry with the most matching subtags sets the score. It wins even when its score is lower, as in `fr-CA;q=0.2, fr;q=0.9`.
-- **Equal scores:** The language whose place comes earlier in the header goes first. Its place is the first matching entry that has the same score as the language. Languages with the same place keep the server's order. With every score equal to 1, Part 4 therefore gives the Part 3 result.
-- **Repeated header entries:** The first one counts, and later copies are ignored. This also holds in Variant 3.
+- **No match:** The result is an empty list.
+- **Order under a short code:** The server's order decides, after the exact match.
+- **Longer tags:** The code `zh` matches `zh-Hans-CN`. Only a header tag without a hyphen is generic, so `zh-Hans` does not match `zh-Hans-CN` in the base problem.
+- **Code boundary:** The entry `en` does not match `eng`.
+- **Order in Part 4:** The tie rule of Part 4 is not the same as the rule of Parts 2 and 3, and I follow the source in each part. In Part 4, `fr, en, fr-FR` puts `fr-FR` after `en`, because its own entry stands last. In Part 3, `fr` has already placed it. Under the header `en`, Parts 2 and 3 put `en` before `en-US`, while Part 4 uses the server's order.
+- **Repeated header entries:** The first one counts, and later copies are ignored. This also holds in Variant 4.
 - **Repeated server tags:** They collapse to the first spelling.
 - **Early parts:** Parts 1 to 3 raise `ValueError` when the header has a semicolon. Parts 1 and 2 give `*` no meaning, so it matches nothing.
 - **Tag format:** The first subtag has 1 to 8 ASCII letters. Later subtags have 1 to 8 ASCII letters or digits. `*` stands alone, so `*-US` is malformed. The server list cannot hold `*`.
-- **Score format:** The forms are `0` or `1`, then an optional point with up to three ASCII digits, and only zeros may follow `1.`. Both `q` and `Q` work. `.5`, `1.1`, `0.1234` and any other parameter are malformed.
+- **Score format:** The forms are `0` or `1`, then an optional point with up to three ASCII digits, and only zeros may follow `1.`. Both `q` and `Q` work. `5`, `.5`, `1.1`, `0.1234` and any other parameter are malformed.
 - **Spaces:** Spaces and tabs may surround commas and semicolons. They may not surround `=`.
 - **Empty inputs:** Empty entries between commas are skipped. An empty header or an empty server list gives an empty list.
-- **Malformed headers:** The four parts and `parse_header` raise `ValueError`. `best_language` and `lookup_language` return the default, because a page should still load.
+- **Malformed input:** `parse_accept_language`, `parse_header` and `match_quality` raise `ValueError`, also for a `part` outside 1 to 4. `best_language` and `lookup_language` return the default for a malformed header, because a page should still load.
+- **Server collection:** Pass a list. The source also allows a set, but a set has no fixed order, so ties would be unpredictable.
 - **Default language:** It must be in the server list, or `ValueError` is raised. It is the last resort, so it is returned even when the header refuses it.
-- **Shortened tags:** Variant 3 removes one trailing subtag at a time. A one-character subtag left at the end goes too, so `zh-x-abc` is followed by `zh`. It skips `*` and entries with score 0, and it does not choose a language that Part 4 refuses.
+- **Shortened tags:** Variant 4 removes one trailing subtag at a time. A one-character subtag left at the end goes too, so `zh-x-abc` is followed by `zh`. It skips `*` and entries with score 0, and it does not choose a language that Variant 2 refuses.

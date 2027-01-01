@@ -261,7 +261,7 @@ Step 1 costs about 540 small reads per shard per second at peak. In return, a st
 
 The cache write also uses a compare step, so a page with a lower `as_of_seq` never replaces a newer one. This saves work, but correctness does not depend on it.
 
-The `head` entry has no such check. A stale value can delay a sidebar update until the next sync, but opening the conversation still goes through step 1.
+The `head` entry has no such check, so it can be stale while the relay is behind. A sync that reads a stale head misses that change, and an offline client then keeps a deleted message until a later sync. Opening the conversation still goes through step 1, so it is always correct. The promise about the next successful sync therefore holds only when the relay has caught up. If the promise must always hold, the sync after a reconnect reads `head_seq` from the primary, which adds many database reads when many clients reconnect together.
 
 ### 7. What a cache miss does
 

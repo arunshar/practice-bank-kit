@@ -1,0 +1,11 @@
+{
+  "id": "p133",
+  "slug": "merge_two_sorted_lists",
+  "kind": "coding",
+  "title": "Merge two sorted linked lists",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "easy",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Compare the two heads, link the smaller node after a dummy tail, and attach the leftover list in one step: O(n + m) time and O(1) extra space."
+}

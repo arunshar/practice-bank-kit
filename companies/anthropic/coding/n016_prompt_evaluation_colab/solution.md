@@ -1,9 +1,10 @@
 # Solution n016: Design prompts for a task and write the evaluation code around them
 
-The source describes the round and does not name the task. This solution answers the practice version in question.md, and the same harness fits most tasks with a checkable answer.
+The source describes the round and does not name the task. This solution answers the practice version in question.md, and the same harness fits most tasks with a checkable answer. Every test uses a stub in place of a model, so no number here measures a real model.
 
 **Clarifying questions:**
 
+- Do I build the cells from nothing, or does the notebook hold a cell that I must debug?
 - What is the exact output, and may a message have two labels?
 - Is there labeled data, and who wrote the labels?
 - Does one kind of error cost more than another? A missed bug report may cost more than a misrouted thank-you note.
@@ -33,13 +34,27 @@ After the first run, read the wrong records before you edit the prompt. Group th
 - `parse_label` is linear in the output length plus the total length of the labels.
 - `label_metrics` takes $O(n + L)$ time. `compare_records` takes $O(n)$ time, plus the sum of up to $n/2$ binomial terms on large integers.
 - Records take $O(n)$ space, plus the raw outputs.
+- `run_cell` sends each distinct prompt once, so it makes at most $tn$ calls. Its own work is linear in the total length of the prompts and the replies, plus the total label length for each of the $tn$ predictions.
+- `parse_ticket` is linear in the output length plus the total length of the labels. `handle_message` makes at most three calls.
+- `disagreements` takes the time of `compare_records`, because it calls that function for the input checks, plus $O(n)$.
 
 **Variants:**
 
-1. **Slow model:** A thread pool fits because the time is spent waiting on the network. `pool.map` returns results in input order. A real client also needs a wait between attempts that grows and has some randomness, plus a cap on requests in flight.
-2. **Several samples for each message:** `majority_vote` ignores `None`, and the first label to appear wins a tie. It costs $k$ times as much for $k$ samples, and it helps only when the errors differ between samples. Compare it with one longer reasoning prompt at the same cost.
-3. **A model as the judge:** `judge_pair` asks twice with the order swapped. A judge that always prefers the first position gives a tie, so position bias cannot create a winner.
-4. **Trust in the judge:** `cohen_kappa` is $(p_o - p_e)/(1 - p_e)$, where $p_o$ is the observed agreement and $p_e$ is the agreement expected by chance. Have people label a sample, and compare the judge with them. Compare two people as well, because their agreement shows how clear the task is.
+1. **The cell that gives wrong outputs:** I print the first two prompts and the raw replies before I read the code. Each symptom points to one line.
+
+   | Symptom | Cause | Fix |
+   |---|---|---|
+   | All predictions of one template are the same. | The loop overwrites `prompt`, so the placeholder is gone after the first message. Every later call sends the first message again. | `prompt = template.replace(...)` |
+   | Two different templates have exactly the same predictions. | The saved replies are stored under the example id only, so the second template reads the replies of the first. | Use the prompt text as the key. |
+   | The careful prompt is wrong when the model reasons before it answers. | The pattern finds the first tag, and the model names an option before its final answer. | Read the last complete tag. |
+
+   One bug hides another here. After the first fix, the two templates still have equal scores. After the second fix, the careful prompt still gives "bug" each time in the demo. So I fix one line, rerun the cell and look at the raw replies again.
+2. **Structured output and chained calls:** `parse_ticket` accepts only the exact set of keys and types, so later code never sees a half-valid ticket. `handle_message` gives the model one repair call that shows the rejected output. After that a person takes over, because a loop of repairs has no upper limit on cost. Code decides the route from the label. The model never chooses a function or a policy by itself. The second prompt receives the checked fields and the original message, because a wrong first step could otherwise hide the facts from the second step.
+3. **Show where two prompts differ:** `disagreements` lists only the examples where the predictions changed. The counts of "fixed" and "broken" are `only_b` and `only_a` of `compare_records`. Read the "broken" rows first, because they show what the new prompt made worse. In the 20-message test with a stub, the second prompt fixes t10, t11, t12, t19 and t20. The sign test gives 0.0625 for five wins and no loss, so 20 inputs are enough for reading errors and too few for a firm claim.
+4. **Slow model:** A thread pool fits because the time is spent waiting on the network. `pool.map` returns results in input order. A real client also needs a wait between attempts that grows and has some randomness, plus a cap on requests in flight.
+5. **Several samples for each message:** `majority_vote` ignores `None`, and the first label to appear wins a tie. It costs $k$ times as much for $k$ samples, and it helps only when the errors differ between samples. Compare it with one longer reasoning prompt at the same cost.
+6. **A model as the judge:** `judge_pair` asks twice with the order swapped. A judge that always prefers the first position gives a tie, so position bias cannot create a winner.
+7. **Trust in the judge:** `cohen_kappa` is $(p_o - p_e)/(1 - p_e)$, where $p_o$ is the observed agreement and $p_e$ is the agreement expected by chance. Have people label a sample, and compare the judge with them. Compare two people as well, because their agreement shows how clear the task is.
 
 A real client is one small adapter. I did not run this code, and the notebook in the round supplies its own client and model name.
 
@@ -56,7 +71,7 @@ def call_model(prompt: str) -> str:
     return "".join(block.text for block in reply.content if block.type == "text")
 ```
 
-A cut-off reply will often be cut off again, so raise the token limit when this error appears.
+A cut-off reply will often be cut off again, so raise the token limit when this error appears. The source recommends being able to write this call directly in a cell, and it says that nobody expects exact syntax from memory. Look the names up in the documentation, which is allowed.
 
 **Follow-ups:**
 
@@ -68,6 +83,9 @@ A cut-off reply will often be cut off again, so raise the token limit when this 
 6. **Model as a judge:** I use it when no exact check exists, such as for the quality of a summary. Known risks are a preference for position, for length and for answers in the judge's own style. I give it a narrow question, swap the order, and check it against human labels before I trust it. When code can check a property, I use code.
 7. **Cheap and repeatable runs:** I cache outputs under a key made of the model name, the settings, the full prompt and the sample number. I store the raw outputs, the prompt text and the data version, so I can score old outputs again without new calls. A low temperature reduces variation, but it does not promise identical outputs. I start with 20 examples to catch simple errors and then run the full set.
 8. **Skewed labels:** A prompt that answers "other" every time already scores 90 percent. I show that baseline, the recall and precision of each label, and macro F1. For rare labels I collect extra examples, and I say clearly that the set no longer matches live traffic.
+9. **Wrong outputs without an error:** I take one input and follow it by hand: the final prompt text, the raw reply, the parsed answer and the gold label. Most silent errors show in the prompt text or in the raw reply. Then I run two inputs and two templates, because shared state needs at least two of each to appear. I check that the number of model calls equals the number of distinct prompts. At the end I keep the failing input as a test.
+10. **Chained calls:** An error in the first call spreads to the later ones, and each call adds cost and waiting time. If each of two steps is right 90 percent of the time and the errors are independent, both are right 81 percent of the time. So I check the output of each step with code before the next call, and I keep the original text available. I score each step alone with gold inputs, and I also score the whole chain. I log the input and the output of every step under one id. When one prompt does the job as well, I use one prompt.
+11. **Prompt versions:** I keep each template as data with a name, and I never edit an old version in place. The record of a run stores the template name, a hash of its full text, the model name, the settings and the version of the data set. Code review covers prompt changes as well. A new version must pass the same dev set, and I show its list of differences from the current one in the review.
 
 **Pitfalls:**
 
@@ -76,6 +94,8 @@ A cut-off reply will often be cut off again, so raise the token limit when this 
 - Escaping `&` after `<` turns `&lt;` into `&amp;lt;`.
 - Dropping failed or unparsed records from the denominator makes a fragile prompt look strong.
 - A shot that is also an evaluation example leaks its answer.
+- A saved reply that is stored without the full prompt in its key makes two prompts look equal.
+- JSON that parses can still be wrong. Check the keys, the types and the allowed values.
 - Two overlapping intervals do not show that two prompts are equal. The paired test is the right tool, because both prompts saw the same examples.
 - A catch-all `except` around the model hides programming errors as well. A real harness catches only the client's own temporary errors and prints the error rate.
 
@@ -87,3 +107,9 @@ A cut-off reply will often be cut off again, so raise the token limit when this 
 4. "Every example ends as ok, unparsed or error, and all three stay in the denominator."
 5. "I read the errors by group on the dev set, edit the prompt, and compare with the old one on the same examples."
 6. "At the end I run the winner on the held-out set, and I report the score with its interval, the unparsed rate and the main remaining error."
+
+**How to practice:**
+
+- Build the loop once in a real notebook: 20 inputs, two prompt versions, an automatic score and the list of differences.
+- Write one prompt that returns XML tags and one that returns JSON. Parse both, and pass the result to a second function.
+- Plant one of the three cell bugs in your own code a day before, and find it from the outputs alone.

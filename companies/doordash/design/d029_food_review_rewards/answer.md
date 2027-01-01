@@ -223,7 +223,7 @@ WHERE item_id = :i AND is_visible AND (up_count, review_id) < (:last_count, :las
 ORDER BY up_count DESC, review_id DESC LIMIT 5
 ```
 
-The review ID breaks ties, so equal counts do not hide a row. This method also avoids the growing cost of `OFFSET`. Like counts can move between pages, so a review may appear twice or be missed. The client removes repeats by ID, and "newest" is the stable order. Redis caches the first page of each sort for about 30 seconds. One extra lookup by key fetches the viewer's own votes, so `my_vote` never goes into the shared cache. This lookup goes to the primary database, because a replica can lag and miss a vote that was just saved.
+The review ID breaks ties, so equal counts do not hide a row. This method also avoids the growing cost of `OFFSET`. Like counts can move between pages, so a review may appear twice or be missed. The client removes repeats by ID, and "newest" is the stable order. Redis caches the review IDs of the first page of each sort for about 30 seconds, so the order may be that old. The read API takes the like counts from the count cache in deep dive 3, so the counts normally stay within the 5-second limit. One extra lookup by key fetches the viewer's own votes, so `my_vote` never goes into the shared cache. This lookup goes to the primary database, because a replica can lag and miss a vote that was just saved.
 
 **7. Media and moderation:**
 

@@ -257,7 +257,7 @@ The quote is a hint, and the order is the real check. Each order carries a price
 
 The limit is the smaller of two numbers: the customer's maximum and the next cheapest quote. For quotes of $17.25 and $18.50 with a maximum of $20.00, the order goes to B with a limit of $18.50. If B now costs $18.00, B is still the cheapest and the purchase goes through. If B now costs $19.00, the order is rejected and we try the next seller.
 
-A definite rejection for stock or price removes that cache entry and moves to the next quote within the limit. We make at most two order attempts inside the deadline. If all remaining quotes are above the maximum, the result is PRICE_TOO_HIGH.
+A definite rejection for stock or price removes that cache entry and moves to the next quote within the limit. We make at most two order attempts inside the deadline. If an order was rejected and no remaining quote is within the maximum, the result is NOT_PURCHASED. The response also suggests the cheapest remaining price, if there is one.
 
 If a seller cannot take a price limit, we check its live price just before the order. A small gap remains, and it is that seller's risk to accept or refuse during onboarding.
 

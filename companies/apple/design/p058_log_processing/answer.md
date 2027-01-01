@@ -83,7 +83,7 @@ GET /v1/keywords/{keyword}/count?start=&end=&service=      (keyword variant)
 | `error_count_10s` | service, host, bucket_start | Columnar store such as ClickHouse | 2 h |
 | `error_count_1m` | service, host, bucket_start | Same store | 48 h |
 | `error_count_5m`, `error_count_1h` | service, host, bucket_start | Same store | 30 days, 90 days |
-| `service_total_*` | service, bucket_start | Same store, with errors and all events | Same as above |
+| `service_total_*` | service, partition_id, bucket_start | Same store, with errors and all events. A service spans many partitions, so a query takes the maximum within each partition and then sums. | Same as above |
 | Alert rules and incidents | rule_id, incident_id | PostgreSQL | Until deleted |
 
 Each count row holds `count`, `run_version` and `last_updated`. The event identity is `(agent_id, service, epoch, seq)`, and the agent assigns it before the first send. The epoch rises when an agent loses its local state.

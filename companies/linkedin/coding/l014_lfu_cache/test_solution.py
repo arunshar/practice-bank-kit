@@ -68,7 +68,16 @@ class BaseContract:
 
     make = None
 
-    def test_example_1(self):
+    def test_example_1_from_the_source(self):
+        replay(self, self.make(2), [
+            ("put", (1, 1), None), ("put", (2, 2), None), ("get", (1,), 1),
+            ("put", (3, 3), None), ("get", (2,), -1), ("get", (3,), 3),
+            ("get", (4,), -1), ("put", (4, 4), None),
+            # The source stops here. These reads confirm that key 1 was the victim.
+            ("get", (1,), -1), ("get", (3,), 3), ("get", (4,), 4),
+        ])
+
+    def test_example_2(self):
         replay(self, self.make(3), [
             ("put", (5, 50), None), ("put", (6, 60), None), ("put", (7, 70), None),
             ("get", (5,), 50), ("put", (6, 61), None), ("put", (8, 80), None),
@@ -76,14 +85,14 @@ class BaseContract:
             ("put", (9, 90), None), ("get", (6,), -1), ("get", (9,), 90),
         ])
 
-    def test_example_2_newest_key_can_leave(self):
+    def test_example_3_newest_key_can_leave(self):
         replay(self, self.make(2), [
             ("put", (1, 10), None), ("get", (1,), 10), ("get", (1,), 10),
             ("put", (2, 20), None), ("put", (3, 30), None),
             ("get", (2,), -1), ("get", (1,), 10), ("get", (3,), 30),
         ])
 
-    def test_example_3_evicted_key_starts_over(self):
+    def test_example_4_evicted_key_starts_over(self):
         replay(self, self.make(2), [
             ("put", (1, 10), None), ("get", (1,), 10), ("get", (1,), 10),
             ("put", (2, 20), None),
@@ -208,6 +217,15 @@ class BaseContract:
 class TestLFUCache(BaseContract, unittest.TestCase):
     make = staticmethod(lambda capacity: LFUCache(capacity))
 
+    def test_updates_alone_raise_the_minimum(self):
+        cache = LFUCache(2)
+        for value in range(3):  # Each key reaches a count of 3 without any get.
+            cache.put(1, value)
+            cache.put(2, value)
+        cache.put(3, 30)  # Key 1 was used longer ago, so it leaves.
+        cache.put(4, 40)  # Key 3 has the lowest count, so it leaves.
+        self.assertEqual([cache.get(k) for k in (1, 2, 3, 4)], [-1, 2, -1, 40])
+
     def test_large_cache_is_fast(self):
         """A scan of all keys per eviction would run far past the time budget."""
         size, extra = 20_000, 80_000
@@ -241,7 +259,7 @@ class TestLFUCache(BaseContract, unittest.TestCase):
 class TestAdjustableLFUCache(BaseContract, unittest.TestCase):
     make = staticmethod(lambda capacity: AdjustableLFUCache(capacity))
 
-    def test_example_4(self):
+    def test_follow_up_1_example(self):
         replay(self, AdjustableLFUCache(3), [
             ("put", (1, 10), None), ("put", (2, 20), None), ("put", (3, 30), None),
             ("get", (2,), 20), ("get", (3,), 30), ("get", (3,), 30),
@@ -250,6 +268,18 @@ class TestAdjustableLFUCache(BaseContract, unittest.TestCase):
             ("get", (2,), -1), ("get", (3,), 30), ("get", (4,), 40),
             ("resize", (1,), None), ("get", (4,), -1), ("get", (3,), 30),
         ])
+
+    def test_growth_after_delete_keeps_the_order(self):
+        cache = AdjustableLFUCache(2)
+        cache.put(1, 10)
+        cache.put(2, 20)
+        cache.get(2)
+        cache.delete(1)  # The lowest count is now held by no key.
+        cache.resize(3)
+        cache.get(2)
+        for key in (3, 4, 5):
+            cache.put(key, key * 10)
+        self.assertEqual([cache.get(k) for k in (2, 3, 4, 5)], [20, -1, 40, 50])
 
     def test_deleted_key_starts_over(self):
         cache = AdjustableLFUCache(2)
@@ -263,6 +293,15 @@ class TestAdjustableLFUCache(BaseContract, unittest.TestCase):
         cache.get(2)
         cache.put(3, 30)
         self.assertEqual([cache.get(k) for k in (1, 2, 3)], [-1, 20, 30])
+
+    def test_delete_key_whose_value_is_none(self):
+        cache = AdjustableLFUCache(1)
+        cache.put(1, None)
+        self.assertTrue(cache.delete(1))
+        self.assertFalse(cache.delete(1))
+        cache.put(2, 20)
+        cache.put(3, 30)
+        self.assertEqual([cache.get(k) for k in (1, 2, 3)], [-1, -1, 30])
 
     def test_shrink_breaks_ties_by_last_use(self):
         cache = AdjustableLFUCache(4)

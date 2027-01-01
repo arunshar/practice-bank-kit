@@ -308,7 +308,7 @@ After the last block, the attention output is $o/\ell$.
 | Repeated work in decoding | KV cache | The cache uses memory |
 | KV memory at inference | MQA, GQA, paging, quantization | Memory still grows linearly with $T$ |
 | New position range | RoPE with scaling, ALiBi | Quality must be tested at the new length |
-| Training throughput | Tensor or sequence parallelism | Communication limits the gain |
+| Training throughput | Data parallelism first, then tensor or sequence parallelism when the model or context does not fit | Communication limits the gain |
 
 **Difference from the report:** The report lists the KV cache next to MQA and GQA as a remedy for KV memory at inference. The cache is what uses that memory, so name only MQA, GQA, paging and quantization as the remedies.
 

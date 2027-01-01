@@ -1,0 +1,11 @@
+{
+  "id": "w072",
+  "slug": "axis_pollution_stream",
+  "kind": "coding",
+  "title": "Streaming points that pollute an axis until it is fully covered",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Keep sorted disjoint polluted pieces and merge each new part by binary search: O(log k) search plus O(k) list shift per point, with k <= 51 on [0, 50]; a per-unit-cell variant takes O(1) per point and O(L) memory."
+}

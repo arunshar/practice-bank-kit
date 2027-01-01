@@ -1,4 +1,4 @@
-"""p037: look up words in a dictionary, and find dictionary words in a letter grid."""
+"""p037: store words, look up words and prefixes, and find words in a letter grid."""
 
 from __future__ import annotations
 
@@ -29,6 +29,59 @@ def _check_word(word: str) -> None:
         raise ValueError("a dictionary word must not be empty")
 
 
+def _follow(root: _Node, text: str) -> Optional[_Node]:
+    """Follow text from root. Return the last node, or None at a dead end."""
+    node = root
+    for character in text:
+        child = node.children.get(character)
+        if child is None:
+            return None
+        node = child
+    return node
+
+
+class PrefixTree:
+    """A set of words with the interface that the source gives.
+
+    Every method raises ValueError when it receives something that is not a string.
+    """
+
+    def __init__(self) -> None:
+        """Start with no words."""
+        self._root = _Node()
+
+    def insert(self, word: str) -> None:
+        """Store word. A second insert of the same word changes nothing.
+
+        Raise ValueError for an empty word.
+        """
+        _check_word(word)
+        node = self._root
+        for character in word:
+            if character not in node.children:
+                node.children[character] = _Node()
+            node = node.children[character]
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        """Return True if exactly this word was inserted. The empty string gives False."""
+        _check_text(word, "word")
+        node = _follow(self._root, word)
+        return node is not None and node.is_word
+
+    # The name comes from the source, so it does not follow Python style.
+    def startsWith(self, prefix: str) -> bool:
+        """Return True if at least one inserted word begins with prefix.
+
+        A word begins with itself. The empty prefix gives True unless no word
+        was inserted.
+        """
+        _check_text(prefix, "prefix")
+        node = _follow(self._root, prefix)
+        # Only the root can be a dead end, and only before the first insert.
+        return node is not None and (node.is_word or bool(node.children))
+
+
 class WordDictionary:
     """A set of words that answers questions about whole words and prefixes.
 
@@ -48,16 +101,6 @@ class WordDictionary:
     def __len__(self) -> int:
         """Return how many different words are stored."""
         return self._size
-
-    def _walk(self, text: str) -> Optional[_Node]:
-        """Follow text from the root. Return the last node, or None at a dead end."""
-        node = self._root
-        for character in text:
-            child = node.children.get(character)
-            if child is None:
-                return None
-            node = child
-        return node
 
     def add(self, word: str) -> bool:
         """Store word. Return True if it is new and False if it was already stored.
@@ -81,7 +124,7 @@ class WordDictionary:
     def contains(self, word: str) -> bool:
         """Return True if exactly this word is stored. The empty string gives False."""
         _check_text(word, "word")
-        node = self._walk(word)
+        node = _follow(self._root, word)
         return node is not None and node.is_word
 
     def has_prefix(self, prefix: str) -> bool:
@@ -92,7 +135,7 @@ class WordDictionary:
         """
         _check_text(prefix, "prefix")
         # remove() deletes unused nodes, so every node below the root leads to a word.
-        return self._size > 0 and self._walk(prefix) is not None
+        return self._size > 0 and _follow(self._root, prefix) is not None
 
     def remove(self, word: str) -> bool:
         """Delete word. Return True if it was stored and False if it was not."""
@@ -124,7 +167,7 @@ class WordDictionary:
         _check_text(prefix, "prefix")
         if limit is not None and (type(limit) is not int or limit < 0):
             raise ValueError("limit must be None or a whole number of at least 0")
-        start = self._walk(prefix)
+        start = _follow(self._root, prefix)
         found: list[str] = []
         if start is None or limit == 0:
             return found
@@ -217,7 +260,12 @@ def find_words_in_grid(
 
     # A word that needs more copies of a letter than the grid holds cannot fit.
     available = Counter(cell for row in grid for cell in row)
-    remaining = WordDictionary(w for w in ordered if not Counter(w) - available)
+    # Subtracting two counters would read every letter of the grid for each word.
+    remaining = WordDictionary(
+        word
+        for word in ordered
+        if all(count <= available[letter] for letter, count in Counter(word).items())
+    )
     root = remaining._root
 
     steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]

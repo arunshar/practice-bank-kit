@@ -24,7 +24,7 @@ This answer fits a 45-minute round. The record says the interviewer interrupted 
 
 **Bot inference:** About half of the 100 million messages come from users, and about 80 percent of those arrive while the bot owns the conversation. That is about 40 million LLM calls per day, about 460 per second on average and about 2,300 per second at peak. With 1,500 prompt tokens and 200 output tokens per call, the peak load is about 3.5 million prompt tokens and 460,000 output tokens per second. This is the most expensive component by far.
 
-**Storage:** At 500 bytes per message, 100 million messages is 50 GB per day, about 18 TB per year, and about 55 TB per year with 3 replicas. Two years of retention needs about 110 TB, which fits a wide-column store such as Bigtable or Spanner.
+**Storage:** At 500 bytes per message, 100 million messages is 50 GB per day, about 18 TB per year, and about 55 TB per year with 3 replicas. Two years of retention needs about 110 TB, which fits a wide-column store such as Bigtable.
 
 ## API
 
@@ -68,6 +68,7 @@ user_id, region, channel, locale
 state             BOT | QUEUED | OFFERED | HUMAN | CLOSED
 owner_type        BOT | AGENT | NONE
 owner_agent_id    nullable
+offer_id          nullable (set while state is OFFERED)
 owner_epoch       int64   (fencing token, increments on every ownership change)
 skill_required    billing | account | shipping | ...
 priority          int     (fraud and security get the top band)
@@ -139,8 +140,8 @@ queue:{region}:{skill} -> members = conversation_id, score = priority band then 
 1. The client sends `SEND` on its socket. The gateway forwards it to the conversation service shard that owns that conversation ID.
 2. The conversation service checks the dedupe set, assigns the next `seq` with a conditional write on `last_seq`, and appends the message to the ordered log with the conversation ID as the ordering key.
 3. The fan-out consumer looks up which gateway holds each participant's socket and pushes `MSG`. The persister writes the row to the message store. Clients send `ACK` with the highest `seq` they have seen.
-4. When the conversation state is `BOT`, the bot worker consumes the message. It runs the intent classifier first. A high-risk intent goes straight to escalation. Otherwise the LLM drafts a reply with retrieval and tools, and the worker computes a confidence score.
-5. A confident reply is appended to the log as a `BOT` message and streams to the user. A low-confidence reply, or a user request for a human, triggers `escalate`.
+4. When the conversation state is `BOT`, the bot worker consumes the message. It runs the intent classifier first. A high-risk intent goes straight to escalation. Otherwise the worker retrieves help articles, runs any tool the intent needs, and computes a confidence score from those results. If the score passes, the LLM writes the reply.
+5. The reply streams to the user and is appended to the log as a `BOT` message. A low confidence score, or a user request for a human, triggers `escalate`.
 
 **Conversation state machine:**
 
@@ -181,7 +182,7 @@ Every transition is a compare-and-set on `(state, owner_epoch)`. A transition th
 
 **Features:** The features are the current message and recent turns, the classifier's intent probabilities, retrieval scores for the top help articles, whether a tool call succeeded, the user's account tier and past contact count, sentiment, and the number of bot turns so far.
 
-**Model choice and baseline:** The baseline is a rules layer: keyword and regex triggers for "agent", "human" and fraud terms, plus escalation after 3 bot turns without resolution. The production stack keeps those rules as a safety floor and adds a small fine-tuned encoder for intent (fast and cheap, under 20 ms) and an answerability scorer. The scorer is a calibrated gradient-boosted model over the features above plus the LLM's own self-assessment. I would calibrate it with isotonic regression so the threshold has a real meaning.
+**Model choice and baseline:** The baseline is a rules layer: keyword and regex triggers for "agent", "human" and fraud terms, plus escalation after 3 bot turns without resolution. The production stack keeps those rules as a safety floor and adds a small fine-tuned encoder for intent (fast and cheap, under 20 ms) and an answerability scorer. The scorer is a calibrated gradient-boosted model over the features above. They are all known before the reply is written, so a reply that passes can stream at once. I would calibrate it with isotonic regression so the threshold has a real meaning.
 
 **Threshold:** I set the escalation threshold per intent. For high-risk intents the bot never answers. For low-risk intents I choose the threshold that keeps the bad-answer rate under a target, such as 2 percent, measured on graded samples. Conformal prediction is an option when I need a coverage guarantee on that rate.
 
@@ -249,11 +250,11 @@ Every transition is a compare-and-set on `(state, owner_epoch)`. A transition th
 
 **6. Mid-conversation failures:** Every component keeps state outside itself, in Spanner, the log or a TTL store. A replacement instance resumes from that state, and idempotency keys plus epoch checks make retries safe.
 
-**7. Bot confidence:** A calibrated answerability scorer combines retrieval scores, tool results, classifier output and the LLM's self-assessment. Thresholds are set per intent against a bad-answer target from graded samples, and high-risk intents always escalate.
+**7. Bot confidence:** A calibrated answerability scorer combines retrieval scores, tool results and classifier output, which are all known before the reply is written. Thresholds are set per intent against a bad-answer target from graded samples, and high-risk intents always escalate.
 
 ## What a strong L4/L5 answer shows
 
-- The candidate states an agenda early and keeps control of the discussion, even when the interviewer asks many probing questions. The reported candidate lost this round mostly because they could not lead.
+- The candidate states an agenda early and keeps control of the discussion, even when the interviewer asks many probing questions. The reported candidate felt unable to lead the discussion, and the recruiter later rated the round below expectations.
 - The candidate draws the state machine and names the exact transaction that makes ownership exclusive, including the fencing token.
 - The candidate shows the arithmetic for connections, agents and LLM calls, and spots that bot inference is the dominant cost.
 - The candidate separates rebuildable state (presence, connection registry) from durable state (conversations, messages, ownership).

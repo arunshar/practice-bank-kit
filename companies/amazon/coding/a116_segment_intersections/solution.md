@@ -32,8 +32,8 @@ The key insight is that this form needs no slope, so a vertical segment is not a
 | Function | Time | Space |
 |---|---|---|
 | `Segment.intersection` | $O(1)$ | $O(1)$ |
-| `intersection_details` | $O(n^2)$ | $O(K)$ for the output |
-| `intersection_points` | $O(n^2 + K \log K)$ | $O(K)$ |
+| `intersection_details` | $O(n^2)$ | $O(n + K)$ for the input copy and the output |
+| `intersection_points` | $O(n^2 + K \log K)$ | $O(n + K)$ |
 | `intersection_points_sparse` | $O((n + k) \log n)$ comparisons for $k$ distinct meeting points, plus list shifts | $O(n + k)$ |
 
 The points go through a set, so the $O(n^2)$ entries assume normal hashing. The shifts in the last row come from the Python list that holds the active segments. One insertion can move $O(n)$ references. A balanced search tree removes that cost and gives $O((n + k) \log n)$ time in total.

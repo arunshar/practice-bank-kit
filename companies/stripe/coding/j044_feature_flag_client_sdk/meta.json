@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 1,
-  "one_line": "Lookups read an immutable in-memory snapshot, and percentage rollouts use a stable hash of flag key and unit id into 10000 slots; a lookup costs O(rules + conditions + split entries) with no network call, and a refresh costs O(snapshot size) with a versioned reference swap."
+  "one_line": "Lookups read an immutable in-memory snapshot in the order unknown flag, kill switch, rules, percentage, with a stable hash of flag key and user id into 10000 slots; get costs O(context length + rules + conditions + split entries) with no network call, and a refresh costs O(snapshot size) with a versioned reference swap."
 }

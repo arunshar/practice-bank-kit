@@ -163,7 +163,7 @@ The width shrinks with the cosine of the latitude, so a cell is half as wide at 
 3. Read those cells and compute the exact great-circle distance for each candidate.
 4. Keep the places inside the radius.
 
-**Boundary problem:** Two places 13.8 m apart can have no shared prefix, as the example in `question.md` shows. A search on the user's own cell would miss one of them. The cover fixes this, because it comes from the circle and includes every cell that the circle touches. The common rule of nine cells is safe only when the radius is no larger than the cell's shorter side.
+**Boundary problem:** Two places 13.8 m apart can have no shared prefix. The two points in the boundary case of `question.md` have the geohashes `gcpuzzr` and `u10hbp2`. A search on the user's own cell would miss one of them. The cover fixes this, because it comes from the circle and includes every cell that the circle touches. The common rule of nine cells is safe only when the radius is no larger than the cell's shorter side.
 
 **Edge of the map:** Split a box that crosses longitude 180 into two boxes. Near a pole, treat the longitude range as the full circle.
 

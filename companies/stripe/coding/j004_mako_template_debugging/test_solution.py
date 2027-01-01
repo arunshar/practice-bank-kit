@@ -77,6 +77,18 @@ class LookupTest(FileCase):
             with self.subTest(uri=uri), self.assertRaises(TemplateNotFound):
                 lookup.resolve(uri)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs named pipes")
+    def test_links_and_special_files(self):
+        path = self.put(self.second, "page", "x")
+        os.mkfifo(os.path.join(self.first, "page"))  # exists, and is neither a folder nor a file
+        os.symlink(path, os.path.join(self.first, "link"))
+        os.symlink(os.path.join(self.root, "gone"), os.path.join(self.first, "broken"))
+        lookup = TemplateLookup([self.first, self.second])
+        self.assertEqual(lookup.resolve("page"), path)
+        self.assertEqual(lookup.resolve("link"), os.path.join(self.first, "link"))
+        with self.assertRaises(TemplateNotFound):
+            lookup.resolve("broken")
+
     def test_missing_and_no_directories(self):
         with self.assertRaises(TemplateNotFound):
             TemplateLookup([self.first]).get_template("nope")
@@ -108,6 +120,14 @@ class IncludeTest(FileCase):
         self.put(self.first, "page", '<%include file="head"/>, bye ${name}')
         page = TemplateLookup([self.first]).get_template("page")
         self.assertEqual(page.render(name="Ann"), "Hi Ann, bye Ann")
+
+    def test_include_does_not_see_loop_variables(self):
+        self.put(self.first, "row", "[${x}]")
+        self.put(self.first, "page", '% for x in xs:\n<%include file="row"/>\n% endfor\n')
+        page = TemplateLookup([self.first]).get_template("page")
+        self.assertEqual(page.render(xs=[1, 2], x="ctx"), "[ctx]\n[ctx]\n")
+        with self.assertRaises(NameError):
+            page.render(xs=[1, 2])
 
     def test_include_without_lookup_or_file(self):
         with self.assertRaises(TemplateNotFound):
@@ -164,10 +184,6 @@ class ExpressionTest(unittest.TestCase):
                      "(lambda: 1)()", "(lambda x: x, 2)", "[y for y in (a if b else c)]"):
             with self.subTest(code=code):
                 self.assertTrue(same_tree(expression_source(code), code))
-
-    def test_integer_too_long_for_decimal_text(self):
-        code = "0x" + "f" * 5000
-        self.assertEqual(eval(expression_source(code)), 16 ** 5000 - 1)
 
     def test_integer_too_long_for_decimal_text(self):
         code = "0x" + "f" * 5000
@@ -253,6 +269,31 @@ class TemplateTest(unittest.TestCase):
         self.assertEqual(Template(text).render(ns=[-1, 0, 7]), "neg\nzero\n7\n")
         self.assertEqual(Template("% for a, b in xs:\n${a}${b};\\\n% endfor").render(xs=[(1, 2)]), "12;\\\n")
         self.assertEqual(Template("% if x:\n% endif").render(x=1), "")
+
+    def test_example_control_line_with_a_comment(self):
+        text = "% for n in ns:  ## every price\n${n}\n% endfor\n"
+        self.assertEqual(Template(text).render(ns=[3, 4]), "3\n4\n")
+
+    def test_comment_marks_inside_a_line(self):
+        self.assertEqual(Template("color ${'##fff'}\n").render(), "color ##fff\n")
+        text = "% if x:  ## a\n${1}\n% elif y:  ## b\n${2}\n% else:  ## c\n${3}\n% endif  ## d\nend ## e"
+        for x, y, expected in ((1, 0, "1"), (0, 1, "2"), (0, 0, "3")):
+            with self.subTest(x=x, y=y):
+                self.assertEqual(Template(text).render(x=x, y=y), expected + "\nend ## e")
+
+    def test_comment_marks_in_a_string_of_a_control_line(self):
+        # Cutting the line at the first ## would break the string literal.
+        text = "% if x == '##':\nyes\n% endif\n% for c in '##':  ## both\n${c}\n% endfor\n"
+        self.assertEqual(Template(text).render(x="##"), "yes\n#\n#\n")
+        self.assertEqual(Template(text).render(x="#"), "#\n#\n")
+
+    def test_block_that_holds_only_comments(self):
+        text = "% if x:\n  ## nothing yet\n% endif\n% for n in ns:\n## nor here\n% endfor\nok"
+        self.assertEqual(Template(text).render(x=1, ns=[1, 2]), "ok")
+
+    def test_example_missing_closing_tag(self):
+        with self.assertRaisesRegex(TemplateSyntaxError, "^line 2:"):
+            Template('Hi\n<%def name="sign()">\nBye ${name}\n')
 
     def test_comment_and_escaped_percent(self):
         self.assertEqual(Template("## gone ${\na\n  ## gone\n %% b\n").render(), "a\n % b\n")

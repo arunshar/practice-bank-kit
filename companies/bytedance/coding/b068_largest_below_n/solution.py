@@ -29,15 +29,20 @@ def _check_non_negative(n: int) -> None:
         raise ValueError("n must be a non-negative integer")
 
 
+def _check_bound(bound: str) -> None:
+    """Raise ValueError unless bound is a plain decimal number in text form."""
+    if not bound or any(char not in ASCII_DIGITS for char in bound):
+        raise ValueError("bound must be a non-empty string of ASCII digits")
+    if len(bound) > 1 and bound[0] == "0":
+        raise ValueError("bound must not have a leading zero")
+
+
 def largest_below_text(bound: str, digits: Iterable[int]) -> Optional[str]:
     """Variant 1: the base problem on a digit string. Return None if no answer.
 
     This takes O(L) time for a bound with L digits.
     """
-    if not bound or any(char not in ASCII_DIGITS for char in bound):
-        raise ValueError("bound must be a non-empty string of ASCII digits")
-    if len(bound) > 1 and bound[0] == "0":
-        raise ValueError("bound must not have a leading zero")
+    _check_bound(bound)
     allowed = sorted(set(_check_digits(digits)))
     if not allowed:
         return None
@@ -70,6 +75,49 @@ def largest_below(n: int, digits: Iterable[int]) -> int:
     _check_non_negative(n)
     answer = largest_below_text(str(n), digits)
     return NO_ANSWER if answer is None else int(answer)
+
+
+def largest_below_second_way(bound: str, digits: Iterable[int]) -> Optional[str]:
+    """Follow-up 6: Return the same answer as largest_below_text, or None if there is none."""
+    # This is a digit dynamic program. A state is a position plus one flag: the prefix is still
+    # equal to the start of bound, or it is already smaller. A smaller prefix can take any
+    # digits, so only the equal states need a table. With L digits in bound and D allowed
+    # digits, this takes O(L * D) time and O(L) space.
+    _check_bound(bound)
+    allowed = sorted(set(_check_digits(digits)), reverse=True)  # the largest digit comes first
+    if not allowed:
+        return None
+    length = len(bound)
+
+    def choices(index: int) -> List[int]:
+        """The digits that may stand at this position, from the largest to the smallest."""
+        return [d for d in allowed if d > 0 or index > 0 or length == 1]
+
+    # equal_ok[i]: the prefix equals bound[:i], and some suffix makes the number smaller.
+    # At the end the whole number equals bound, and that is not allowed.
+    equal_ok = [False] * (length + 1)
+    for index in range(length - 1, -1, -1):
+        current = int(bound[index])
+        equal_ok[index] = any(
+            d < current or (d == current and equal_ok[index + 1]) for d in choices(index)
+        )
+
+    if not equal_ok[0]:
+        if length == 1:
+            return None
+        # No answer has the same length, so use the largest number one digit shorter.
+        return "0" if allowed[0] == 0 else str(allowed[0]) * (length - 1)
+
+    answer: List[str] = []
+    equal = True
+    for index, char in enumerate(bound):
+        current = int(char)
+        for d in choices(index):
+            if not equal or d < current or (d == current and equal_ok[index + 1]):
+                answer.append(str(d))
+                equal = equal and d == current
+                break
+    return "".join(answer)
 
 
 def largest_at_most(n: int, digits: Iterable[int]) -> int:

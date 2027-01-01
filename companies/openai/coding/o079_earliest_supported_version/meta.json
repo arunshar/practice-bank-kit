@@ -1,0 +1,11 @@
+{
+  "id": "o079",
+  "slug": "earliest_supported_version",
+  "kind": "coding",
+  "title": "Earliest version that supports a feature",
+  "topic": "Binary search on index and on answer",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Parse to integer tuples and sort, scan to the first hit for Parts 1 and 2, then binary search majors, minors and patches by calling the latest version of each group: O(log M + log I + log P) calls and O(L + N log N) other time."
+}

@@ -33,7 +33,7 @@ The code keeps the live list in lexicographic order. The pair (parent index, tok
 
 - **Model calls:** There are at most $1 + B(L-1)$ prefix evaluations, or $L$ batched calls.
 - **Time outside the model:** It is $O(L \cdot B V \log B)$ for selection in the worst case. Building the prefix tuples adds $O(B L \cdot (L + P))$ for a prompt of length $P$.
-- **Space:** It is $O(BV)$ for the rows of one step plus $O(BL)$ for the live tokens. The top-$n$ version also stores $O(nL)$ finished tokens, and it sorts its list of at most $n + B$ finished sequences again at each step.
+- **Space:** It is $O(BV)$ for the rows of one step plus $O(B(L + P))$ for the live tokens and the prefixes that are passed to the model. The top-$n$ version also stores $O(nL)$ finished tokens, and it sorts its list of at most $n + B$ finished sequences again at each step.
 
 **Variants:**
 

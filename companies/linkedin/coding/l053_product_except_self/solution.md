@@ -47,7 +47,7 @@ Zeros need no special case, because the code never divides.
 2. **Problems with division:** Division by zero is the main problem, and one zero and several zeros need different answers. Floating-point division is the second problem, because it rounds large products. I count the zeros and use exact integer division, as in variant 1.
 3. **Overflow in C++ or Java:** Yes, in two places.
    - The last step of each pass multiplies the running product by the final element. That gives the product of the whole list, which no answer uses. It can overflow even when every answer fits, so I skip that last multiplication.
-   - With two or more zeros, every answer is 0, but a run of large values between the zeros or beside them can still overflow. For example, `[2^40, 2^40, 0, 0]` has a left product of $2^{80}$.
+   - With two or more zeros, every answer is 0, but a run of large values before the first zero or after the last zero can still overflow. For example, `[2^40, 2^40, 0, 0]` has a left product of $2^{80}$.
    - With at most one zero, the other steps are safe apart from one corner case. Each running product that is used is then either 0 or a divisor of some nonzero answer, so it is no larger than that answer in size.
    - The corner case is the sign. A running product of $+2^{63}$ overflows a signed 64-bit type, although an answer of $-2^{63}$ fits.
    - Unsigned arithmetic is a simple fix in C++. It wraps modulo $2^{64}$ by definition, and multiplication stays correct modulo $2^{64}$. The final value is therefore right whenever the true answer fits in the signed type. Java's `long` wraps in the same way.

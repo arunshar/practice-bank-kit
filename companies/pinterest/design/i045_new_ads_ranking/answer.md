@@ -68,7 +68,7 @@ These are averages, and most new ads get less because a few ads take a large sha
 
 **Exploration cost:** I give each launched ad 500 protected impressions. That is 200K x 500 = 100M per day, or 1.25% of traffic. Suppose that an explored impression loses $1.50 per 1,000 against an average of $5.00. The cost is then $150K per day against $40M, which is 0.375% of revenue. Giving every ad 2,475 impressions would use 6.2% of traffic. That is too much, so the launch prediction must do most of the work.
 
-**Compute:** All candidates need 58K x 200 = 11.6M scores per second at peak. If one accelerator scores 500K pairs per second, that takes 23 of them, or 39 at 60% use. The new-ad head shares the main network, so it adds little to this.
+**Compute:** All candidates need 58K x 200 = 11.6M scores per second at peak. If one accelerator scores 500K pairs per second, that takes 24 of them, or 39 at 60% use. The new-ad head shares the main network, so it adds little to this.
 
 **Storage:** Evidence for 1.4M ads at 200 bytes each is 280 MB. Content vectors for 10M ads with 256 floats take 10.2 GB. Both fit in memory.
 

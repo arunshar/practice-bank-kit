@@ -184,7 +184,7 @@ One payment with manual capture takes these steps.
    - A different key on the same payment meets the live-attempt index, so it cannot start a second authorization.
    - The processor call happens outside the transaction. An open transaction would hold locks for a second or more.
    - A cache can speed up repeated reads, but it never decides ownership, because a cache can lose a key.
-   - Two different keys on two new payments for one order look like two real purchases. A merchant can turn on a unique rule for its order ID to block this.
+   - Two different keys on two new payments for one order look like two real purchases. A merchant can turn on a unique rule for its order ID to block this. A unique index inside one payment shard cannot enforce the rule, because two keys can reach two shards. The service therefore first claims the order ID in a separate table that is sharded by merchant and order ID. The claim stores the key, so a retry of the same request still passes. The claim is released when the payment is voided or expires, so the merchant can then create a new payment for the order.
 
 3. **Unknown outcome:** A timeout does not tell us whether the issuer approved.
 
@@ -230,7 +230,7 @@ One payment with manual capture takes these steps.
    - A capture must go to the processor that approved the authorization. The second processor does not know that approval.
    - Some routes take a capture call, and others take a file. A file is sealed with an item count, a total and a hash, and it never changes after that.
    - A capture that times out becomes `unknown`. The worker queries by `capture_id`, and it resends only if the route deduplicates or the processor confirms that it has no such capture.
-   - A definite rejection returns the amount to the authorization if it is still valid. The merchant receives an event. The unused remainder is released at the processor only after the capture is accepted.
+   - A definite rejection returns the amount to the authorization if it is still valid. The same transaction posts a reversing journal, because the ledger recorded the capture when it was sent. The merchant receives an event. The unused remainder is released at the processor only after the capture is accepted.
    - Each authorization has an expiry time from its route. The gateway warns the merchant before that time. After it, the merchant creates a new payment with a new authorization, and that one can be declined.
 
 6. **Crash in the middle of an authorization:** The saved state always shows the next safe step.

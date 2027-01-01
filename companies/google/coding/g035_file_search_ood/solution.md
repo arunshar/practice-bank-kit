@@ -21,11 +21,11 @@ The `FileSearcher` knows nothing about the criteria. It walks the directory tree
 
 **Why it is optimal:**
 
-Any correct single query must look at every file at least once, because an unseen file could match. That gives a lower bound of $\Omega(n)$ per query with no precomputation, and the walk meets it. Each node is pushed and popped once, and each filter tree node is evaluated at most once per file. Short-circuit evaluation in AND and OR can only reduce that work. For repeated queries, the index variant beats a walk, and it is optimal up to the cost of writing the output, since a binary search costs $O(\log n)$ and copying $m$ matches costs $O(m)$.
+Any correct single query must look at every file at least once, because an unseen file could match. That gives a lower bound of $\Omega(n)$ per query with no precomputation, and the walk meets it. Each node is pushed and popped once, and each filter tree node is evaluated at most once per file. Short-circuit evaluation in AND and OR can only reduce that work. For repeated queries, the index variant beats a walk when few files match. Each binary search costs $O(\log n)$ and copying $m$ matches costs $O(m)$, but the code also sorts the matching paths, which costs $O(m \log m)$.
 
 **Complexity:**
 
-- Single query: $O(n \cdot q)$ time, where $q$ is the number of nodes in the filter tree. Short circuits often make it smaller. The stack holds the unvisited siblings along the current path, so it uses $O(d \cdot b)$ space for depth $d$ and branching factor $b$. The cycle guard can grow to the number of directories, so extra space is $O(n)$ in the worst case.
+- Single query: $O(n \cdot q)$ time, where $q$ is the number of nodes in the filter tree. Short circuits often make it smaller. The stack holds the unvisited siblings along the current path, so it uses $O(d \cdot b)$ space for depth $d$ and branching factor $b$. The cycle guard can grow to the number of directories, so extra space is $O(n)$ in the worst case. These bounds treat each path as one unit. The code builds a full path string for every node it pushes, so the time also grows with the total length of those paths, and the space also grows with the length of the paths that are still on the stack.
 - Top k: $O(n \cdot q + n \log k)$ time and $O(k)$ space for the heap.
 - Index build: $O(n \log n)$ time and $O(n)$ space. A query on $e$ extensions and a size range costs $O(e \log n + m \log m)$, including sorting the $m$ output paths. A range count costs $O(\log n)$.
 

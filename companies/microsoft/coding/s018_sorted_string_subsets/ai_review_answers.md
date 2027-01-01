@@ -37,7 +37,7 @@
 
 - **What is wrong:** The check should skip a position only when the previous copy of the same character is also available at this step. The code never compares the previous copy with `start`. Only the first copy of each character in the whole string can ever be used, so results that need a later copy are lost.
 - **Minimal input:** `sorted_unique_subsets("aa")` returns `["", "a"]`, and the right output is `["", "a", "aa"]`. For `"aba"`, the code loses `"aa"`, `"aba"` and `"ba"`.
-- **Caught by:** `SortedUniqueSubsetsTest.test_examples`, `SortedUniqueSubsetsTest.test_limits` and `SortedUniqueSubsetsTest.test_random_against_brute_force`.
+- **Caught by:** `SortedUniqueSubsetsTest.test_examples`, `SortedUniqueSubsetsTest.test_limits`, `SortedUniqueSubsetsTest.test_few_repeats_at_the_length_limit` and `SortedUniqueSubsetsTest.test_random_against_brute_force`.
 - **Fix:**
 
 ```diff
@@ -52,7 +52,7 @@
 
 - **What is wrong:** A block of size `block` covers the offsets 0 to `block - 1`. When `k` equals `block`, the wanted item is the first one of the next block. The code enters the current block and returns a wrong string.
 - **Minimal input:** `kth_subset("ab", 3)` returns `"ab"`, and the right output is `"b"`.
-- **Caught by:** `KthSubsetTest.test_examples`, `KthSubsetTest.test_long_string`, `KthSubsetTest.test_edges_of_blocks` and `KthSubsetTest.test_random_against_brute_force`.
+- **Caught by:** `KthSubsetTest.test_examples`, `KthSubsetTest.test_long_string`, `KthSubsetTest.test_edges_of_blocks`, `KthSubsetTest.test_index_round_trip_on_50_letters` and `KthSubsetTest.test_random_against_brute_force`.
 - **Fix:**
 
 ```diff

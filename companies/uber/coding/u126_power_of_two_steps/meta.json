@@ -1,0 +1,11 @@
+{
+  "id": "u126",
+  "slug": "power_of_two_steps",
+  "kind": "coding",
+  "title": "Fewest power-of-two steps to bring a number to zero",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 2,
+  "one_line": "Read the bits from the low end, shift zeros for free, subtract 1 when the low bits are 01 and add 1 when they are 11, in O(log n) steps and O(1) extra space for a value below 2^60."
+}

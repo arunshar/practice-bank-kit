@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from functools import lru_cache
 
 MAX_V1_STRINGS = 20
 MAX_V2_STRINGS = 500
@@ -96,10 +95,15 @@ def largest_subset_size_v2(strs: Sequence[str], m: int, n: int) -> int:
         raise ValueError(f"v2 accepts at most {MAX_V2_STRINGS} strings")
     m, n = _clamped_budgets(costs, m, n)
 
-    @lru_cache(maxsize=None)
+    # A dict adds one stack frame per level. lru_cache counts two before Python 3.12.
+    memo: dict[tuple[int, int, int], int] = {}
+
     def explore(index: int, zeros_left: int, ones_left: int) -> int:
         if index == len(costs):
             return 0
+        state = (index, zeros_left, ones_left)
+        if state in memo:
+            return memo[state]
         result = explore(index + 1, zeros_left, ones_left)
         zeros, ones = costs[index]
         if zeros <= zeros_left and ones <= ones_left:
@@ -107,6 +111,7 @@ def largest_subset_size_v2(strs: Sequence[str], m: int, n: int) -> int:
                 result,
                 1 + explore(index + 1, zeros_left - zeros, ones_left - ones),
             )
+        memo[state] = result
         return result
 
     return explore(0, m, n)

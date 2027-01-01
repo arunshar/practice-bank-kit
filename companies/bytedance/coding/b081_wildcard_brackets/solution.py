@@ -2,11 +2,11 @@
 
 A star may stand for "(", for ")" or for nothing.
 
-Base problem:   can_be_valid (one pass, two integers)
-Second method:  can_be_valid_two_stacks (index stacks)
-Follow-up:      iter_valid_strings, list_valid_strings,
-                list_valid_strings_backtracking
-Variants:       shortest_valid_string, count_assignments,
+Base problem:   checkValidString
+Follow-up 1:    allValidStrings, list_valid_strings_backtracking
+Follow-up 2:    iter_valid_strings
+Follow-up 4:    can_be_valid_two_stacks
+Variants 1-4:   shortest_valid_string, count_assignments,
                 can_be_valid_multi_type, can_be_valid_stream
 """
 
@@ -31,16 +31,14 @@ def _check_alphabet(text: str, allowed: frozenset) -> None:
 # Base problem
 # ---------------------------------------------------------------------------
 
-def can_be_valid(text: str) -> bool:
-    """Return True when some choice for every star makes text valid.
-
-    The balance is the number of "(" minus the number of ")" so far.
-    [low, high] is exactly the set of balances that some choice can reach
-    without ever going below zero. O(n) time, O(1) extra space.
-    """
-    _check_alphabet(text, ROUND_ALPHABET)
+def checkValidString(s: str) -> bool:
+    """Return True when some choice for every star makes s valid."""
+    # The balance is the number of "(" minus the number of ")" so far.
+    # [low, high] is exactly the set of balances that some choice can reach
+    # without ever going below zero. O(n) time, O(1) extra space.
+    _check_alphabet(s, ROUND_ALPHABET)
     low = high = 0
-    for char in text:
+    for char in s:
         if char == "(":
             low += 1
             high += 1
@@ -57,7 +55,7 @@ def can_be_valid(text: str) -> bool:
 
 
 def can_be_valid_two_stacks(text: str) -> bool:
-    """Solve the base problem with two stacks of indices. O(n) time and space."""
+    """Follow-up 4: return the same answer as checkValidString."""
     return _stars_in_use(text) is not None
 
 
@@ -120,13 +118,11 @@ def _in_range(interval: _Interval, balance: int) -> bool:
 
 
 def list_valid_strings_backtracking(text: str) -> List[str]:
-    """List the distinct valid strings in sorted order, by plain DFS.
-
-    This is the short version for a whiteboard. Every branch that it enters
-    ends in a valid string, but equal strings can be built many times and a
-    set removes them. The recursion depth is len(text), so inputs near
-    Python's default limit of 1000 need iter_valid_strings.
-    """
+    """Follow-up 1: return the same list as allValidStrings, for short texts."""
+    # This is the short version for a whiteboard. Every branch that it enters
+    # ends in a valid string, but equal strings can be built many times and a
+    # set removes them. The recursion depth is len(text), so inputs near
+    # Python's default limit of 1000 need allValidStrings.
     _check_alphabet(text, ROUND_ALPHABET)
     finish = _finishable(text)
     found: Set[str] = set()
@@ -155,13 +151,7 @@ def list_valid_strings_backtracking(text: str) -> List[str]:
 
 
 def iter_valid_strings(text: str) -> Iterator[str]:
-    """Yield each distinct valid string once, in sorted order, lazily.
-
-    The search builds the output one bracket at a time. For each output prefix
-    it keeps every input position that could have produced that prefix, so two
-    star choices with the same output share one branch. A position is kept
-    only when the rest of the text can still finish from it, so every branch
-    leads to an output. The search uses its own stack and has no depth limit.
+    """Follow-up 2: yield each distinct valid string once, in sorted order.
 
     The alphabet is checked when this function is called, before iteration.
     """
@@ -170,6 +160,11 @@ def iter_valid_strings(text: str) -> Iterator[str]:
 
 
 def _generate_valid_strings(text: str) -> Iterator[str]:
+    # The search builds the output one bracket at a time. For each output prefix
+    # it keeps every input position that could have produced that prefix, so two
+    # star choices with the same output share one branch. A position is kept
+    # only when the rest of the text can still finish from it, so every branch
+    # leads to an output. The search uses its own stack and has no depth limit.
     size = len(text)
     finish = _finishable(text)
 
@@ -212,9 +207,9 @@ def _generate_valid_strings(text: str) -> Iterator[str]:
                 stack.append((len(path), symbol, balance + change, following))
 
 
-def list_valid_strings(text: str) -> List[str]:
-    """Return every distinct valid string in sorted order."""
-    return list(iter_valid_strings(text))
+def allValidStrings(s: str) -> List[str]:
+    """Follow-up 1: return every distinct valid string that s can produce, in sorted order."""
+    return list(iter_valid_strings(s))
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +217,7 @@ def list_valid_strings(text: str) -> List[str]:
 # ---------------------------------------------------------------------------
 
 def shortest_valid_string(text: str) -> Optional[str]:
-    """Return one valid string of the smallest length, or None. O(n) time."""
+    """Variant 1: return one valid string of the smallest length, or None."""
     choice = _stars_in_use(text)
     if choice is None:
         return None
@@ -231,11 +226,11 @@ def shortest_valid_string(text: str) -> Optional[str]:
 
 
 def count_assignments(text: str) -> int:
-    """Count the choices for the stars that make text valid.
+    """Variant 2: return the number of choices for the stars that make text valid.
 
     Two different choices count twice even when they give equal strings.
-    The method does O(n^2) big-integer additions with O(n) counters.
     """
+    # This needs O(n^2) big-integer additions and O(n) counters.
     _check_alphabet(text, ROUND_ALPHABET)
     ways = [1]  # ways[b] is the number of choices with balance b
     for char in text:
@@ -252,11 +247,11 @@ def count_assignments(text: str) -> int:
 
 
 def can_be_valid_multi_type(text: str) -> bool:
-    """Decide the problem for (), [] and {} with stars.
+    """Variant 3: return the answer for (), [] and {} together with stars.
 
-    A star may be any one of the six brackets, or nothing. This is a dynamic
-    program over substrings with O(n^3) time and O(n^2) space.
+    A star may be any one of the six brackets, or nothing.
     """
+    # This is a dynamic program over substrings: O(n^3) time and O(n^2) space.
     _check_alphabet(text, MULTI_ALPHABET)
     size = len(text)
     # valid[i][j] answers the question for text[i:j].
@@ -286,7 +281,7 @@ def _can_pair(left: str, right: str) -> bool:
 
 
 def can_be_valid_stream(chunks: Iterable[str]) -> bool:
-    """Solve the base problem for text that arrives in chunks.
+    """Variant 4: return the base answer for text that arrives in chunks.
 
     Reading stops as soon as the answer is known to be False, so a bad
     character after that point is not reported.

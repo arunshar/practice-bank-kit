@@ -1,0 +1,11 @@
+{
+  "id": "w073",
+  "slug": "largest_axis_aligned_rectangle",
+  "kind": "coding",
+  "title": "Largest axis-aligned rectangle with corners in a point set",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "hard",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Group points by x and take the lowest and highest shared y of each column pair with two pointers: O(N log N + C*N) time for C distinct x values and O(N) space; a long/short column split gives O(N*sqrt(N)) expected time."
+}

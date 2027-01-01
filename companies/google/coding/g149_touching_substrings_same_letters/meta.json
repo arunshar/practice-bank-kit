@@ -1,0 +1,11 @@
+{
+  "id": "g149",
+  "slug": "touching_substrings_same_letters",
+  "kind": "coding",
+  "title": "Count pairs of touching substrings that use the same set of letters",
+  "topic": "Arrays, hashing and prefix sums",
+  "difficulty": "unknown",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "For each split, compare the set of the nearest t distinct letters on the left with the same set on the right, and multiply the numbers of starts and ends when they are equal. This takes O(n * d) time for d <= 26 distinct letters and O(n) space."
+}

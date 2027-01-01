@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import heapq
+import math
 import random
 from fractions import Fraction
 from typing import Callable, Sequence
@@ -65,7 +66,7 @@ def optimal_interval(positions: Sequence[int]) -> tuple[int, int]:
     return _kth_smallest(positions, (n - 1) // 2), _kth_smallest(positions, n // 2)
 
 
-# ---------- variant 1: one point, squared distance ----------
+# ---------- variant 2: one point, squared distance ----------
 
 def best_squared_point(positions: Sequence[int]) -> tuple[Fraction, Fraction]:
     """Return (point, total) for the real point that minimizes the sum of (x - point) ** 2."""
@@ -76,14 +77,14 @@ def best_squared_point(positions: Sequence[int]) -> tuple[Fraction, Fraction]:
     return Fraction(s1, n), s2 - Fraction(s1 * s1, n)
 
 
-# ---------- variants 2 and 3: k points ----------
+# ---------- variants 1, 3 and 4: k points ----------
 
 def _best_partition(n: int, k: int,
                     cost: Callable[[int, int], Number]) -> tuple[Number, list[tuple[int, int]]]:
     """Split indices 0..n-1 into at most k consecutive groups of minimum total cost.
 
     cost(a, b) prices the half-open group a..b-1. The leftmost best cut must not move
-    left as the prefix grows, which holds for both costs used below (see solution.md).
+    left as the prefix grows, which holds for the three costs used below (see solution.md).
     Divide and conquer then fills each layer with O(n log n) cost calls.
     """
     # best[i] is the minimum cost of the first i people with the groups allowed so far.
@@ -125,6 +126,31 @@ def _check_k(k: int) -> None:
         raise ValueError("k must be at least 1")
 
 
+def place_k_routers_squared(houses: Sequence[int], k: int) -> tuple[int, list[int]]:
+    """Return (total, routers) for at most k integer routers with the smallest sum of squared gaps."""
+    _check_positions(houses)
+    _check_k(k)
+    xs = sorted(houses)
+    s1, s2 = [0], [0]
+    for x in xs:
+        s1.append(s1[-1] + x)
+        s2.append(s2[-1] + x * x)
+
+    def nearest_to_mean(a: int, b: int) -> int:
+        size, linear = b - a, s1[b] - s1[a]
+        spot = linear // size
+        # A mean halfway between two integers costs the same at both, so keep the smaller one.
+        return spot + 1 if 2 * (linear - spot * size) > size else spot
+
+    def cost(a: int, b: int) -> int:
+        spot = nearest_to_mean(a, b)
+        # This is the sum of (x - spot) ** 2 after the square is expanded.
+        return s2[b] - s2[a] - 2 * spot * (s1[b] - s1[a]) + (b - a) * spot * spot
+
+    total, groups = _best_partition(len(xs), k, cost)
+    return total, sorted({nearest_to_mean(a, b) for a, b in groups})
+
+
 def place_k_points_squared(positions: Sequence[int], k: int) -> tuple[Fraction, list[Fraction]]:
     """Return (total, points) for at most k points with the smallest sum of squared gaps."""
     _check_positions(positions)
@@ -161,6 +187,63 @@ def place_k_points_absolute(positions: Sequence[int], k: int) -> tuple[int, list
 
     total, groups = _best_partition(len(xs), k, cost)
     return total, sorted({xs[(a + b - 1) // 2] for a, b in groups})
+
+
+# ---------- follow-up: two dimensions ----------
+
+def _check_plane_points(points: Sequence[tuple[int, int]]) -> None:
+    if len(points) == 0:
+        raise ValueError("points must not be empty")
+    for point in points:
+        if not isinstance(point, (tuple, list)) or len(point) != 2:
+            raise ValueError(f"a point must be a pair, got {point!r}")
+        for value in point:
+            _check_int(value, "coordinate")
+
+
+def best_grid_point(points: Sequence[tuple[int, int]]) -> tuple[tuple[int, int], int]:
+    """Return ((x, y), total) for the smallest point with the minimum sum of |dx| + |dy|."""
+    _check_plane_points(points)
+    x, across = best_meeting_point([px for px, _ in points])
+    y, along = best_meeting_point([py for _, py in points])
+    return (x, y), across + along
+
+
+def best_straight_line_point(points: Sequence[tuple[int, int]],
+                             rounds: int = 2000) -> tuple[tuple[float, float], float]:
+    """Return ((x, y), total), where the sum of straight-line distances is close to the minimum."""
+    _check_plane_points(points)
+    _check_int(rounds, "rounds")
+    if rounds < 1:
+        raise ValueError("rounds must be at least 1")
+
+    def total_at(x: float, y: float) -> float:
+        return sum(math.hypot(px - x, py - y) for px, py in points)
+
+    # Start at the best given point. Every later point has a smaller total, so it can
+    # never land on a given point again, and no later division is by zero.
+    x, y = min(points, key=lambda p: total_at(*p))
+    for _ in range(rounds):
+        here = 0
+        weight = pull_x = pull_y = 0.0
+        for px, py in points:
+            gap = math.hypot(px - x, py - y)
+            if gap == 0:
+                here += 1
+            else:
+                weight += 1 / gap
+                pull_x += (px - x) / gap
+                pull_y += (py - y) / gap
+        pull = math.hypot(pull_x, pull_y)
+        # The people standing here hold the point in place when they outnumber the pull.
+        if pull <= here + 1e-12:
+            break
+        step = (1 - here / pull) / weight
+        next_x, next_y = x + step * pull_x, y + step * pull_y
+        if (next_x, next_y) == (x, y):
+            break
+        x, y = next_x, next_y
+    return (float(x), float(y)), total_at(x, y)
 
 
 # ---------- follow-up: stream ----------
@@ -206,4 +289,4 @@ class MeetingPointTracker:
 
 if __name__ == "__main__":
     print(best_meeting_point([10, 1, 4, 7]))
-    print(place_k_points_squared([1, 2, 9, 11], 2))
+    print(place_k_routers_squared([1, 2, 9, 12], 2))

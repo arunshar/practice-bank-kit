@@ -19,14 +19,14 @@ Return the smallest number of new links you must add so that every machine can s
 
 ## Variants
 
-1. **No hop limit:** Every pair only needs some path. The answer is the number of connected components minus 1.
-2. **ttl = 1:** Every pair needs a direct link. The answer is $n(n-1)/2$ minus the number of distinct existing links.
-3. **General ttl from 2 to n-2:** The report does not describe this case. It is the minimum diameter augmentation problem (see the solution notes).
+1. **No hop limit:** Every pair only needs some path.
+2. **ttl = 1:** Every pair needs a direct link.
+3. **General ttl from 2 to n-2:** The report does not describe this case. See the solution notes.
 
 ## Follow-ups
 
 1. Can the input hold duplicate links, reversed duplicates such as (1,2) and (2,1), or self-loops? How do you count them?
-2. Write union-find with path compression and union by rank, and trace it by hand on a small input.
+2. Write the data structure you use to group the machines, and trace it by hand on a small input.
 3. What happens when ttl is n-1 or larger?
 4. What would you do for ttl = 2 or another middle value?
 5. How would you also return which links to add, and not only the count?
@@ -40,4 +40,4 @@ Return the smallest number of new links you must add so that every machine can s
 - **ttl below 1:** With two or more machines and ttl below 1, no plan can work, so the function raises an error.
 - **No limit:** A missing ttl (None) means no hop limit.
 - **Large ttl:** Any ttl of n-1 or more behaves like no limit, because a connected graph on n nodes has diameter at most n-1.
-- **Middle ttl:** For ttl from 2 to n-2 the bank gives an exact exponential search for small n plus a hub plan that is always valid but not always minimal.
+- **Middle ttl:** For ttl from 2 to n-2 the reference code returns an exact answer, but it is practical only for small n.

@@ -80,7 +80,7 @@ The table below is a worked example for the rule. It was written for this bank a
 | Initial price | The price set at product creation does not start the window. |
 | Failed attempts | A rejected request does not use up the window. |
 | Same price sent again | The service returns 200 with "changed" set to false, and the window does not move. |
-| Order of checks | The service checks the idempotency key before the 24 hour rule, so a safe retry gets its first response and not a 409. |
+| Safe retries | A retry of a request that succeeded gets its first response again, even inside the 24 hour window. |
 | Missing or past effectiveAt | A missing value means now. A value more than 5 minutes in the past returns 400, and a smaller gap is treated as now. |
 | Future effectiveAt | The service stores one pending change per product and applies it at that time. The source does not explain this case. |
 | Rule for a scheduled change | The effective time must be at least 24 hours after the last applied change. Other changes return 409 until the pending one is applied or cancelled. |

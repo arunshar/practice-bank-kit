@@ -8,6 +8,7 @@ from solution import (
     longest_consecutive_run,
     longest_ordered_run,
     longest_run_bounds,
+    longest_run_members,
 )
 
 BAD_VALUES = [True, False, 1.0, "1", None]
@@ -46,6 +47,16 @@ def random_list(rng):
 
 
 class TestLongestConsecutiveRun(unittest.TestCase):
+    def test_source_examples(self):
+        cases = [
+            ([100, 4, 200, 1, 3, 2], 4),
+            ([0, 3, 7, 2, 5, 8, 4, 6, 0, 1], 9),
+            ([], 0),
+        ]
+        for nums, expected in cases:
+            with self.subTest(nums=nums):
+                self.assertEqual(longest_consecutive_run(nums), expected)
+
     def test_question_examples(self):
         cases = [
             ([8, 3, 20, 5, 4, 21, 6], 4),
@@ -132,6 +143,40 @@ class TestLongestRunBounds(unittest.TestCase):
                 self.assertEqual(longest_run_bounds(nums), brute_bounds(nums))
 
 
+class TestLongestRunMembers(unittest.TestCase):
+    def test_source_lists(self):
+        self.assertEqual(longest_run_members([100, 4, 200, 1, 3, 2]), [1, 2, 3, 4])
+        self.assertEqual(
+            longest_run_members([0, 3, 7, 2, 5, 8, 4, 6, 0, 1]), list(range(9))
+        )
+        self.assertEqual(longest_run_members([]), [])
+
+    def test_tie_and_single(self):
+        self.assertEqual(longest_run_members([9, 1, 8, 2]), [1, 2])
+        self.assertEqual(longest_run_members([5, 5]), [5])
+
+    def test_input_unchanged(self):
+        nums = [3, 1, 2, 2]
+        longest_run_members(nums)
+        self.assertEqual(nums, [3, 1, 2, 2])
+
+    def test_rejects_non_integers(self):
+        for bad in BAD_VALUES:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                longest_run_members([1, bad])
+
+    def test_random_against_brute_force(self):
+        rng = random.Random(35)
+        for _ in range(500):
+            nums = random_list(rng)
+            bounds = brute_bounds(nums)
+            expected = [] if bounds is None else sorted(
+                {x for x in nums if bounds[0] <= x <= bounds[1]}
+            )
+            with self.subTest(nums=nums):
+                self.assertEqual(longest_run_members(nums), expected)
+
+
 class TestRunTracker(unittest.TestCase):
     def feed(self, values):
         tracker = RunTracker()
@@ -146,6 +191,9 @@ class TestRunTracker(unittest.TestCase):
     def test_repeat_inside_run_then_grow(self):
         self.assertEqual(self.feed([1, 2, 3, 2, 4, 0]), [1, 2, 3, 3, 4, 5])
 
+    def test_repeat_at_the_end_of_a_run_does_not_count_twice(self):
+        self.assertEqual(self.feed([1, 2, 1, 2, 3, 3, 1]), [1, 2, 2, 2, 3, 3, 3])
+
     def test_join_two_long_runs(self):
         self.assertEqual(self.feed([1, 2, 3, 5, 6, 4, 7, 0])[-3:], [6, 7, 8])
 
@@ -153,6 +201,14 @@ class TestRunTracker(unittest.TestCase):
         first, second = RunTracker(), RunTracker()
         first.add(1)
         self.assertEqual(second.add(2), 1)
+
+    def test_tracker_stays_fast_with_many_values(self):
+        size = 20000
+        tracker = RunTracker()
+        begin = time.perf_counter()
+        for value in range(size):
+            self.assertEqual(tracker.add(value), value + 1)
+        self.assertLess(time.perf_counter() - begin, 1.0)
 
     def test_rejected_value_changes_nothing(self):
         for bad in BAD_VALUES:
@@ -182,6 +238,11 @@ class TestLongestOrderedRun(unittest.TestCase):
         self.assertEqual(longest_ordered_run([4]), 1)
         self.assertEqual(longest_ordered_run([4, 4, 4]), 1)
         self.assertEqual(longest_ordered_run([3, 2, 1]), 1)
+
+    def test_two_runs_that_take_turns(self):
+        self.assertEqual(longest_ordered_run([5, 1, 6, 2, 7, 3]), 3)
+        self.assertEqual(longest_ordered_run([5, 1, 6, 2, 7, 3, 4]), 4)
+        self.assertEqual(longest_consecutive_run([5, 1, 6, 2, 7, 3, 4]), 7)
 
     def test_repeated_early_value_does_not_shorten_run(self):
         self.assertEqual(longest_ordered_run([1, 2, 1, 3]), 3)

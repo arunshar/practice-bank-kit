@@ -1,0 +1,11 @@
+{
+  "id": "p111",
+  "slug": "bold_keywords_in_text",
+  "kind": "coding",
+  "title": "Put bold tags around every keyword in a string with the fewest tags",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Take the longest match at each start and merge overlapping or touching ranges while scanning: O(n + S + nS) worst case for text length n and total word length S. Aho-Corasick gives O(n + S) expected for large input."
+}

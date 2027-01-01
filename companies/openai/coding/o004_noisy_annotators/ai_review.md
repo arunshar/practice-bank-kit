@@ -1,6 +1,6 @@
 # o004 AI review card
 
-**Task:** Several people labeled a binary training set, and some of them are unreliable. The code scores each annotator against the others, removes the labels of the bad ones, retrains a small classifier, and compares it with the baseline on F1 and AUROC. It also covers the follow-ups: soft weighted targets, example selection within a drop budget, held-out label confidences, pairwise agreement and Cohen's kappa. The full statement is in `question.md`, and its Assumptions section is part of the contract.
+**Task:** Several people labeled a binary training set, and some of them are unreliable. The code scores each annotator against the others, removes the labels of the bad ones, retrains a small classifier, and compares it with the baseline on F1 and AUROC. It also covers the follow-ups: soft weighted targets, example selection within a drop budget, held-out label confidences, pairwise agreement and Cohen's kappa. The last section counts the multiplications of tensor operations for Variant 3. The full statement is in `question.md`, and its Assumptions section is part of the contract.
 
 **Situation:** An AI assistant produced `ai_candidate.py` from that statement. The code reads well, but nobody has reviewed it. You decide whether it can be merged.
 

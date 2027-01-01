@@ -27,8 +27,8 @@ The source report gave no numeric examples. The examples below are constructed f
 
 ## Variants
 
-1. **Integer lengths:** The base problem. Search L over the integers from 1 to max(boards) and keep moving toward larger feasible values.
-2. **Real-valued lengths:** L may be any positive real number. Search a real interval and stop either after a fixed number of iterations or when the interval is shorter than a tolerance epsilon.
+1. **Integer lengths:** This is the base problem, where L must be a positive integer.
+2. **Real-valued lengths:** L may be any positive real number. The answer must be accurate to within a tolerance that you agree on with the interviewer.
 
 ## Follow-ups
 

@@ -136,6 +136,7 @@ CREATE TABLE product_image (
   merchant_id BIGINT, sku_hash BINARY(12), slot INT,
   desired_rev TEXT, desired_stamp TEXT, original_key TEXT,
   live_rev TEXT, state TEXT,                   -- PENDING, LIVE, FAILED
+  change_no BIGINT NOT NULL DEFAULT 0,         -- rises on each publish
   PRIMARY KEY (merchant_id, sku_hash, slot)
 );
 CREATE TABLE request_dedupe (                  -- kept for 24 hours
@@ -163,7 +164,7 @@ CREATE TABLE bulk_chunk (job_id VARCHAR(64), chunk_no INT, first_row BIGINT,
 
 - The product id holds the merchant id and a 96-bit hash of the SKU. The router can find the shard from the id alone, and creating the same SKU twice gives the same id.
 - A deleted product stays as a marker with its stamps for 30 days. Jobs may live for at most 7 days, so an old bulk row cannot bring the product back.
-- Retry records are not small. An average of 10,000 single writes per second makes 864 million records a day, or about 173 GB at 200 bytes. I store them in daily partitions and drop whole partitions.
+- Retry records are not small. An average of 10,000 single writes per second makes 864 million records a day, or about 173 GB at 200 bytes. I keep one table for each day and drop a whole table once all its rows are older than 24 hours. A lookup checks the tables for today and yesterday while it holds the product row lock.
 
 **Architecture:**
 
@@ -279,7 +280,7 @@ CREATED -> SPLITTING -> RUNNING -> SUCCEEDED
 
 The job becomes complete when all chunks are done. The attribute state and the image count are separate, so a merchant can see that prices are live while images are still pending.
 
-**7. Webhooks:** The system sends one event when the job ends. The body has an event id and a timestamp, and an HMAC signature covers both. Failed calls retry with backoff for 24 hours and then move to a dead-letter queue that the merchant can replay. The receiver may see an event twice and should use the event id. `GET /bulk-jobs/{job_id}` is always the source of truth.
+**7. Webhooks:** The system sends one event when the job ends. The body has an event id and a timestamp, and an HMAC signature covers the whole body, including both. Failed calls retry with backoff for 24 hours and then move to a dead-letter queue that the merchant can replay. The receiver may see an event twice and should use the event id. `GET /bulk-jobs/{job_id}` is always the source of truth.
 
 **8. Partitioning and hot merchants:**
 
@@ -301,7 +302,7 @@ Workers cut the bulk rate when the shard's write latency rises. Bulk events also
 ```sql
 -- the publish step of a resize worker
 UPDATE product_image
-SET live_rev = :rev, state = 'LIVE'
+SET live_rev = :rev, state = 'LIVE', change_no = change_no + 1
 WHERE merchant_id = :m AND sku_hash = :s AND slot = :slot
   AND desired_rev = :rev;
 ```

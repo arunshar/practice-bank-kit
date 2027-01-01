@@ -1,0 +1,11 @@
+{
+  "id": "g140",
+  "slug": "employee_hierarchy_add_delete",
+  "kind": "coding",
+  "title": "Employee hierarchy class with add, delete and manager replacement by seniority",
+  "topic": "Trees, tries and linked lists",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Keep a map from id to a node with a manager link and a map of direct reports. An add takes O(1), a delete takes O(1 + c) for c direct reports, and a move climbs from the new manager to reject loops in O(1 + h). Seniority picks the maximum of (level, earliest joiner), and that person takes the seat. Space is O(n)."
+}

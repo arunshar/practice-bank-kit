@@ -25,7 +25,7 @@
 
 **Follow-ups:**
 
-1. **Huge values:** The mean of two copies of `1e308` is `1e308`, but their float sum is infinity. The base function then returns `inf`. A sum of huge integers such as `10**400` raises `OverflowError` at the division. I would update the mean one value at a time or use exact arithmetic.
+1. **Huge values:** The mean of two copies of `1e308` is `1e308`, but their float sum is infinity. The base function then returns `inf`. Integers whose mean does not fit in a float, such as two copies of `10**400`, raise `OverflowError` at the division. For two copies of `1e308`, I would update the mean one value at a time or use exact arithmetic. For a mean beyond the float range, I would keep the result as an exact fraction.
 2. **Rounding:** Float addition is not associative. In `[1e16, 1.0, -1e16]`, plain left to right addition loses the `1.0`. CPython 3.12 and later use a compensated float `sum`, which reduces this error. Older versions do not. I would use `math.fsum` when accuracy matters.
 3. **Stream:** I would keep only the count and the running mean, or the count and the sum. Two numbers are enough.
 4. **Many machines:** Each machine sends its sum and count, or its mean and count. The coordinator combines them. Either pair merges in any grouping, although float results can differ in the last digits.

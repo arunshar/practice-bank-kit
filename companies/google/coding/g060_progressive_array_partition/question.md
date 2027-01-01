@@ -34,7 +34,7 @@ The report left one point open. It never said how long a straight must be, but t
 
 The report lists no explicit follow-ups. These are the natural next questions for a phone screen of this shape.
 
-1. Why does the greedy choice of always starting a group at the smallest remaining value never fail?
+1. How do you know that a false answer from your Stage 2 method means that no valid split exists?
 2. What happens when the values are huge or negative, such as values near $10^9$?
 3. For Stage 1, what is the smallest number of deletions that makes all group sizes distinct?
 4. How would you handle the input as a stream, where elements arrive one at a time?

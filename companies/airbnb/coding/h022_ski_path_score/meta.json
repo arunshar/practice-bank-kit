@@ -7,5 +7,5 @@
   "difficulty": "medium",
   "minutes": "unknown",
   "mentions": 2,
-  "one_line": "DP over the best score at each node in topological order (Kahn), O(V + E) time and O(V + E) space."
+  "one_line": "DP over the best score at each node in topological order (Kahn), O(V + E) time and space; a team of skiers uses a bitmask of visited nodes on small graphs or min-cost flow when each skier pays."
 }

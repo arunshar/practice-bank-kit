@@ -430,3 +430,71 @@ def cohen_kappa(matrix: Matrix, a: Annotator, b: Annotator) -> float | None:
     if expected == n * n:
         return None
     return (observed - expected) / (n * n - expected)
+
+
+# ---------------------------------------------------------------- Variant 3, cost of tensor operations
+
+
+def _check_sizes(*sizes: int) -> None:
+    for size in sizes:
+        if isinstance(size, bool) or not isinstance(size, int) or size < 1:
+            raise ValueError(f"every size must be a positive integer, got {size!r}")
+
+
+def matmul_cost(a_shape: Sequence[int], b_shape: Sequence[int]) -> tuple[tuple[int, ...], int]:
+    """Return (shape of A @ B, number of multiplications) for the schoolbook method.
+
+    Both shapes have at least two sizes. The last two are the matrix, and the sizes before them
+    are batch sizes that broadcast: they are lined up from the right, and a size of 1 or a
+    missing size stretches to match the other. Raise ValueError when the shapes do not fit.
+    """
+    _check_sizes(*a_shape, *b_shape)
+    if len(a_shape) < 2 or len(b_shape) < 2:
+        raise ValueError("both shapes need at least two sizes")
+    *batch_a, n, inner = a_shape
+    *batch_b, inner_b, p = b_shape
+    if inner != inner_b:
+        raise ValueError("the inner sizes do not match")
+    length = max(len(batch_a), len(batch_b))
+    batch = []
+    for x, y in zip([1] * (length - len(batch_a)) + batch_a, [1] * (length - len(batch_b)) + batch_b):
+        if x != y and 1 not in (x, y):
+            raise ValueError("the batch sizes do not broadcast")
+        batch.append(max(x, y))
+    return (*batch, n, p), math.prod(batch) * n * inner * p
+
+
+def attention_cost(batch: int, tokens: int, width: int, heads: int) -> tuple[int, int]:
+    """Return (multiplications, number of attention scores) for one self-attention layer.
+
+    The layer has query, key, value and output projections of size width x width without bias.
+    Each head has width / heads channels. Count only the matrix products. Raise ValueError when
+    heads does not divide width.
+    """
+    _check_sizes(batch, tokens, width, heads)
+    if width % heads:
+        raise ValueError("heads must divide width")
+    projections = 4 * batch * tokens * width * width
+    scores_and_mix = 2 * batch * tokens * tokens * width
+    return projections + scores_and_mix, batch * heads * tokens * tokens
+
+
+def conv2d_cost(batch: int, in_channels: int, out_channels: int, height: int, width: int,
+                kernel: int, stride: int = 1, padding: int = 0,
+                groups: int = 1) -> tuple[tuple[int, int, int, int], int]:
+    """Return (output shape, multiplications) for a 2D convolution with a square kernel.
+
+    The output shape is (batch, out_channels, output height, output width). Raise ValueError when
+    the kernel does not fit in the padded input or when groups does not divide both channel counts.
+    """
+    _check_sizes(batch, in_channels, out_channels, height, width, kernel, stride, groups)
+    if isinstance(padding, bool) or not isinstance(padding, int) or padding < 0:
+        raise ValueError("padding must be a non-negative integer")
+    if in_channels % groups or out_channels % groups:
+        raise ValueError("groups must divide both channel counts")
+    if kernel > min(height, width) + 2 * padding:
+        raise ValueError("the kernel does not fit in the padded input")
+    out_height = (height + 2 * padding - kernel) // stride + 1
+    out_width = (width + 2 * padding - kernel) // stride + 1
+    shape = (batch, out_channels, out_height, out_width)
+    return shape, math.prod(shape) * (in_channels // groups) * kernel * kernel

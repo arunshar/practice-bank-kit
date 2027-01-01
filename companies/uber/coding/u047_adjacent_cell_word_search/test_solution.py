@@ -167,6 +167,49 @@ class EdgeTests(unittest.TestCase):
 
 
 class ManyWordTests(unittest.TestCase):
+    def test_reported_examples(self):
+        board = [list("abcd"), list("saat"), list("acke"), list("acdn")]
+        words = ["bat", "cat", "back", "backend", "stack"]
+        self.assertEqual(find_words(board, words), ["cat", "back", "backend"])
+        self.assertEqual(find_words([["x", "o"], ["x", "o"]], ["xoxo"]), [])
+
+    def test_shared_prefix_and_prefix_of_another_word(self):
+        board = ["cart", "xxse"]
+        words = ["care", "carts", "car", "cart", "cars"]
+        self.assertEqual(find_words(board, words), ["car", "cart", "cars"])
+
+    def test_word_with_several_walks_is_listed_once(self):
+        self.assertEqual(find_words(["aa", "aa"], ["aa", "aaaa", "aaaaa"]), ["aa", "aaaa"])
+
+    def test_reported_limits(self):
+        # 12 rows, 12 columns and 30,000 different words of 1 to 10 letters.
+        rng = random.Random(30)
+        board = ["".join(rng.choice("abcdefgh") for _ in range(12)) for _ in range(12)]
+        words = set()
+        while len(words) < 30_000:
+            words.add("".join(rng.choice("abcdefgh") for _ in range(rng.randint(1, 10))))
+        words = sorted(words)
+        best = brute_force(board, 4)
+        got = find_words(board, words)
+        self.assertEqual(
+            [w for w in got if len(w) <= 4],
+            [w for w in words if len(w) <= 4 and w in best],
+        )
+        for word in rng.sample(words, 60):
+            self.assertIs(word in got, word_exists(board, word), word)
+
+    def test_nested_prefixes_on_a_board_of_one_letter(self):
+        # A search that keeps finished words and prefixes repeats millions of walks here.
+        words = ["a" * n for n in range(10, 0, -1)]
+        self.assertEqual(find_words(["a" * 12] * 12, words), words)
+
+    def test_word_whose_prefix_returns_to_the_start(self):
+        # abab goes around the square, and ababa would have to end on its first cell.
+        words = ["ababa", "abab", "abba", "aba", "baba", "bab"]
+        self.assertEqual(find_words(["ab", "ba"], words), ["abab", "aba", "baba", "bab"])
+        # The middle a is free again after the first start fails.
+        self.assertEqual(find_words(["bac"], ["bab", "cab", "bac"]), ["cab", "bac"])
+
     def test_empty_list(self):
         self.assertEqual(find_words(NOTE, []), [])
 

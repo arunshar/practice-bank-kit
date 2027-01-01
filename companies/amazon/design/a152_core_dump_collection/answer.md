@@ -290,7 +290,7 @@ UPDATE crash SET pinned_until = :until, state_version = state_version + 1
 
 Both statements lock the same row, so one of them wins. If the pin comes first, the retention worker changes nothing. If deletion comes first, the pin request returns 409.
 
-New downloads stop at DELETING. The worker removes the object one hour later, which gives running downloads time to finish. It then sets DELETED, and a failed deletion is safe to retry.
+New downloads stop at DELETING. The worker removes the object one hour later, which gives running downloads time to finish. It then sets DELETED, and a failed deletion is safe to retry. A `REJECTED` file may still hold process memory, so it also needs an end date. The service sets its `dump_expires_at` to three days after the rejection, which leaves time to investigate. The daily repair job then deletes the object, and the row stays `REJECTED`.
 
 Each team has a byte limit for pins, and every pin has an end date. Metadata partitions are dropped after 400 days, and the matching `crash_key` rows are deleted with them. A pin may not outlast the metadata.
 

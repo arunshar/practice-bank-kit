@@ -9,6 +9,7 @@ from solution import (
     increment_plan,
     min_increments,
     min_increments_from_parents,
+    min_increments_leaves_only,
     min_increments_recursive,
     min_steps_up_or_down,
     most_frequent,
@@ -17,15 +18,17 @@ from solution import (
 BASE_FUNCTIONS = (min_increments, min_increments_recursive)
 
 # A tree literal is (value, child, child, ...), and a leaf may be written as its value alone.
-# Each row is (tree, increments only, steps up or down).
+# Each row is (tree, increments on any node, increments on leaves only, steps up or down).
 EXAMPLES = [
-    ((1, 2, 3, 5), 5, 3),
-    ((1, (2, 4, 5), 3), 5, 4),
-    ((0, (1, 1, 1, 1), 5), 3, 3),
-    ((4, (7, 1)), 0, 0),
-    ((-1, -5, (-2, -4)), 1, 1),
-    (9, 0, 0),
-    ((0, 0, 0, 9), 18, 9),
+    ((2, 3, 4), 1, 1, 1),  # source example 1, stated answer 1
+    ((1, (2, 2, 2), (3, 3, 3)), 2, 4, 2),  # source example 2, stated answer 4
+    ((1, 2, 3, 5), 5, 5, 3),
+    ((1, (2, 4, 5), 3), 5, 5, 4),
+    ((0, (1, 1, 1, 1), 5), 3, 9, 3),
+    ((4, (7, 1)), 0, 0, 0),
+    ((-1, -5, (-2, -4)), 1, 1, 1),
+    (9, 0, 0, 0),
+    ((0, 0, 0, 9), 18, 18, 9),
 ]
 
 
@@ -69,12 +72,13 @@ def is_equal(values, paths):
     return len({sum(values[i] for i in path) for path in paths}) == 1
 
 
-def brute_by_enumeration(root):
+def brute_by_enumeration(root, leaves_only=False):
     """Try every way to spend 0 increments, then 1, then 2, and so on."""
     values, paths = path_positions(root)
+    allowed = [path[-1] for path in paths] if leaves_only else range(len(values))
     count = 0
     while True:
-        for picks in combinations_with_replacement(range(len(values)), count):
+        for picks in combinations_with_replacement(allowed, count):
             raised = list(values)
             for i in picks:
                 raised[i] += 1
@@ -132,7 +136,7 @@ class MostFrequentTest(unittest.TestCase):
 
 class MinIncrementsTest(unittest.TestCase):
     def test_examples(self):
-        for spec, expected, _ in EXAMPLES:
+        for spec, expected, _, _ in EXAMPLES:
             for solve in BASE_FUNCTIONS:
                 with self.subTest(spec=spec, solve=solve.__name__):
                     self.assertEqual(solve(tree(spec)), expected)
@@ -231,6 +235,49 @@ class MinIncrementsTest(unittest.TestCase):
                              path_positions(root))
 
 
+class LeavesOnlyTest(unittest.TestCase):
+    def test_examples(self):
+        for spec, _, expected, _ in EXAMPLES:
+            with self.subTest(spec=spec):
+                self.assertEqual(min_increments_leaves_only(tree(spec)), expected)
+
+    def test_source_example_2_separates_the_two_readings(self):
+        root = tree((1, (2, 2, 2), (3, 3, 3)))
+        self.assertEqual(min_increments_leaves_only(root), 4)
+        self.assertEqual(min_increments(root), 2)
+        self.assertEqual(path_positions(root)[0], [1, 2, 2, 2, 3, 3, 3])  # nothing changed
+
+    def test_empty_tree(self):
+        self.assertEqual(min_increments_leaves_only(None), 0)
+
+    def test_shared_node_raises(self):
+        shared = Node(1)
+        with self.assertRaises(ValueError):
+            min_increments_leaves_only(Node(0, [shared, shared]))
+
+    def test_deep_tree(self):
+        depth = 50_000
+        parents, values = [-1], [1]
+        spine = 0
+        for _ in range(depth - 1):
+            parents += [spine, spine]
+            values += [0, 1]
+            spine = len(parents) - 1
+        root = tree_from_parents(parents, values)
+        self.assertEqual(min_increments_leaves_only(root), depth * (depth - 1) // 2)
+
+    def test_random_against_enumeration(self):
+        rng = random.Random(7107)
+        for _ in range(250):
+            size = rng.randint(1, 6)
+            values = [rng.randint(-1, 1) for _ in range(size)]
+            root = tree_from_parents(random_parents(rng, size), values)
+            answer = min_increments_leaves_only(root)
+            self.assertEqual(answer, brute_by_enumeration(root, leaves_only=True),
+                             path_positions(root))
+            self.assertGreaterEqual(answer, min_increments(root))
+
+
 class IncrementPlanTest(unittest.TestCase):
     def test_exact_plans(self):
         self.assertEqual(increment_plan(None), [])
@@ -302,7 +349,7 @@ class ParentArrayTest(unittest.TestCase):
 
 class StepsUpOrDownTest(unittest.TestCase):
     def test_examples(self):
-        for spec, _, expected in EXAMPLES:
+        for spec, _, _, expected in EXAMPLES:
             with self.subTest(spec=spec):
                 self.assertEqual(min_steps_up_or_down(tree(spec)), expected)
 
@@ -327,6 +374,35 @@ class StepsUpOrDownTest(unittest.TestCase):
             root = tree_from_parents(random_parents(rng, size), values)
             self.assertEqual(min_steps_up_or_down(root), brute_by_target(root, range(-8, 9)),
                              path_positions(root))
+
+
+class ReviewTest(unittest.TestCase):
+    def test_changes_that_must_not_move_the_answer(self):
+        rng = random.Random(7108)
+        for _ in range(300):
+            size = rng.randint(1, 12)
+            parents = random_parents(rng, size)
+            values = [rng.randint(-5, 5) for _ in range(size)]
+            root = tree_from_parents(parents, values)
+            # Negating every value turns each step up into a step down.
+            negated = tree_from_parents(parents, [-value for value in values])
+            self.assertEqual(min_steps_up_or_down(root), min_steps_up_or_down(negated))
+            # A new root with one child adds the same amount to every path.
+            above = Node(rng.randint(-50, 50), [root])
+            for solve in (min_increments, min_increments_leaves_only, min_steps_up_or_down):
+                self.assertEqual(solve(above), solve(root), (solve.__name__, parents, values))
+
+    def test_shallow_best_path_over_a_deep_tie(self):
+        # The leaf 10 sets the target. The subtree 1(...) has two inner children that already
+        # tie at 3, so one raise of 6 on their parent replaces raises on three leaves.
+        spec = (0, 10, (1, (2, 1, 1), (-4, 7)))
+        root = tree(spec)
+        for solve in BASE_FUNCTIONS:
+            self.assertEqual(solve(root), 6)
+        self.assertEqual(increment_plan(root), [0, 0, 6, 0, 0, 0, 0, 0])
+        self.assertEqual(min_increments_leaves_only(root), 18)
+        self.assertEqual(min_steps_up_or_down(root), 6)
+        self.assertEqual(brute_by_target(root, range(-10, 11)), 6)
 
 
 if __name__ == "__main__":

@@ -1,17 +1,22 @@
 """Tests for p012: count the nodes in a chain from any node."""
 
 import random
+import threading
 import tracemalloc
 import unittest
 from itertools import permutations, product
 
 from solution import (
     NULL_ID,
+    ChainNetwork,
     Node,
     count_chain_or_ring,
     count_nodes,
     count_nodes_from_arrays,
 )
+
+
+WAIT = 5  # Seconds before a stuck thread fails a test. Correct code never waits long.
 
 
 def make_chain(size):
@@ -69,6 +74,204 @@ def valid_size(left, right, start, ring):
 
 def link_pairs(nodes):
     return [(n.left, n.right) for n in nodes]
+
+
+def run_by_hand(network, rng):
+    """Play all the work of a network on this thread, in a random order.
+
+    Return how many messages were handled.
+    """
+    handled, to_begin = 0, list(network.nodes)
+    rng.shuffle(to_begin)
+    while True:
+        progress = False
+        for node in rng.sample(network.nodes, len(network.nodes)):
+            if node.handle_next():
+                handled += 1
+                progress = True
+        if handled > 20 * len(network.nodes):
+            raise AssertionError("the nodes keep sending messages")
+        if to_begin:
+            to_begin.pop().begin()
+            progress = True
+        if not progress:
+            return handled
+
+
+def known_count(node):
+    """Return the count if the node knows it now, or None."""
+    try:
+        return node.requestNodeCount(timeout=0)
+    except TimeoutError:
+        return None
+
+
+class MessagingByHandTest(unittest.TestCase):
+    """No threads here, so the test decides the order of every step."""
+
+    def test_any_delivery_order_reaches_every_node(self):
+        rng = random.Random(1)
+        for size in list(range(1, 9)) * 25 + [60]:
+            network = ChainNetwork(size)
+            handled = run_by_hand(network, rng)
+            with self.subTest(size=size):
+                counts = [node.requestNodeCount(timeout=0) for node in network.nodes]
+                self.assertEqual(counts, [size] * size)
+                self.assertLessEqual(handled, 2 * (size - 1))
+
+    def test_later_requests_send_no_messages(self):
+        network = ChainNetwork(4)
+        run_by_hand(network, random.Random(2))
+        for _ in range(3):
+            for node in network.nodes:
+                self.assertEqual(node.requestNodeCount(timeout=0), 4)
+        self.assertEqual([node.handle_next() for node in network.nodes], [False] * 4)
+
+    def test_boundaries(self):
+        nodes = ChainNetwork(3).nodes
+        self.assertEqual([n.isLeftMost() for n in nodes], [True, False, False])
+        self.assertEqual([n.isRightMost() for n in nodes], [False, False, True])
+        only = ChainNetwork(1).nodes[0]
+        self.assertIs(only.isLeftMost(), True)
+        self.assertIs(only.isRightMost(), True)
+
+    def test_single_node_needs_no_message(self):
+        node = ChainNetwork(1).nodes[0]
+        node.begin()
+        self.assertEqual(node.requestNodeCount(timeout=0), 1)
+        self.assertIs(node.handle_next(), False)
+
+    def test_two_nodes_step_by_step(self):
+        left, right = ChainNetwork(2).nodes
+        left.begin()
+        self.assertIs(left.handle_next(), False)
+        self.assertIsNone(known_count(left))  # It has heard from nobody.
+        right.handle_next()
+        # The right node may know the count now, but it may not report a part of it.
+        self.assertIn(known_count(right), (None, 2))
+        right.begin()
+        while left.handle_next() or right.handle_next():
+            pass
+        self.assertEqual((known_count(left), known_count(right)), (2, 2))
+
+    def test_no_partial_count_is_ever_reported(self):
+        rng = random.Random(4)
+        for size in list(range(1, 8)) * 30:
+            nodes = ChainNetwork(size).nodes
+            to_begin = list(nodes)
+            rng.shuffle(to_begin)
+            for _ in range(60 * size):
+                if to_begin and rng.random() < 0.3:
+                    to_begin.pop().begin()
+                else:
+                    rng.choice(nodes).handle_next()
+                for node in nodes:
+                    self.assertIn(known_count(node), (None, size))
+
+    def test_nobody_knows_the_count_while_one_end_is_silent(self):
+        for silent in (0, -1):
+            with self.subTest(silent=silent):
+                nodes = ChainNetwork(4).nodes
+                quiet_node = nodes.pop(silent)
+                for node in nodes:
+                    node.begin()
+                while any([node.handle_next() for node in nodes]):
+                    pass
+                self.assertEqual([known_count(node) for node in nodes], [None] * 3)
+                # The last node now joins in, and the others finish.
+                quiet_node.begin()
+                nodes.append(quiet_node)
+                while any([node.handle_next() for node in nodes]):
+                    pass
+                self.assertEqual([known_count(node) for node in nodes], [4] * 4)
+
+    def test_request_before_any_message_has_spread(self):
+        network = ChainNetwork(3)
+        for node in network.nodes:
+            with self.assertRaises(TimeoutError):
+                node.requestNodeCount(timeout=0)
+        run_by_hand(network, random.Random(3))
+        self.assertEqual(network.nodes[1].requestNodeCount(timeout=0), 3)
+
+    def test_send_past_an_end(self):
+        left, right = ChainNetwork(2).nodes
+        # The content does not matter, because there is nobody to receive it.
+        with self.assertRaises(RuntimeError):
+            left.sendMessageToLeft(object())
+        with self.assertRaises(RuntimeError):
+            right.sendMessageToRight(object())
+
+    def test_bad_size(self):
+        for size in (0, -1, True, 2.0, "3", None):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                ChainNetwork(size)
+
+
+class MessagingThreadsTest(unittest.TestCase):
+    """One thread per node, as in the multithreaded form."""
+
+    def test_left_middle_and_right_for_several_sizes(self):
+        for size in (1, 2, 3, 4, 5, 10, 100):
+            with ChainNetwork(size) as network:
+                for i in (0, size // 2, size - 1):
+                    count = network.nodes[i].requestNodeCount(timeout=WAIT)
+                    self.assertEqual(count, size, f"node {i}")
+
+    def test_requests_that_wait_before_the_start(self):
+        network, answers = ChainNetwork(5), []
+        lock = threading.Lock()
+
+        def ask(node):
+            answer = node.requestNodeCount(timeout=WAIT)
+            with lock:
+                answers.append(answer)
+
+        # Three callers ask every node before the first message exists.
+        callers = [
+            threading.Thread(target=ask, args=(node,), daemon=True)
+            for node in network.nodes * 3
+        ]
+        for caller in callers:
+            caller.start()
+        self.assertEqual(answers, [])
+        with network:
+            for caller in callers:
+                caller.join(WAIT)
+        self.assertEqual(answers, [5] * 15)
+
+    def test_known_count_survives_a_stop(self):
+        with ChainNetwork(3) as network:
+            network.nodes[0].requestNodeCount(timeout=WAIT)
+        network.stop()
+        self.assertEqual(network.nodes[0].requestNodeCount(timeout=0), 3)
+
+    def test_stop_wakes_a_waiting_request(self):
+        network, errors = ChainNetwork(3), []
+
+        def ask():
+            try:
+                network.nodes[1].requestNodeCount()
+            except RuntimeError as error:
+                errors.append(error)
+
+        caller = threading.Thread(target=ask, daemon=True)
+        caller.start()
+        network.stop()
+        caller.join(WAIT)
+        self.assertFalse(caller.is_alive())
+        self.assertEqual(len(errors), 1)
+
+    def test_network_starts_only_once(self):
+        network = ChainNetwork(2)
+        with network:
+            with self.assertRaises(RuntimeError):
+                network.start()
+        with self.assertRaises(RuntimeError):
+            network.start()
+        never_started = ChainNetwork(2)
+        never_started.stop()
+        with self.assertRaises(RuntimeError):
+            never_started.start()
 
 
 class CountNodesTest(unittest.TestCase):
@@ -276,6 +479,19 @@ class CountNodesFromArraysTest(unittest.TestCase):
         left, right = make_arrays(order)
         for start in (order[0], order[100_000], order[-1]):
             self.assertEqual(count_nodes_from_arrays(left, right, start), 200_000)
+
+    def test_array_form_uses_constant_extra_space(self):
+        size = 200_000
+        left = list(range(-1, size - 1))
+        right = list(range(1, size)) + [-1]
+        tracemalloc.start()
+        try:
+            total = count_nodes_from_arrays(left, right, size // 2)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        self.assertEqual(total, size)
+        self.assertLess(peak, 50_000)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+{
+  "id": "p123",
+  "slug": "term_weight_vectors",
+  "kind": "coding",
+  "title": "Compute TF-IDF vectors for a small corpus with no library vectorizer",
+  "topic": "ML coding from scratch",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "Count words per text, build one document-frequency table, then weigh and scale each text: O(S + N) expected time for S characters in N texts, and O(S + NV) plus sorting V words for the dense matrix."
+}

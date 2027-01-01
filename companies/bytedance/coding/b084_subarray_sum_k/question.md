@@ -2,7 +2,7 @@
 
 **Kind:** coding. **Topic:** arrays, hashing and prefix sums. **Roles:** SWE. **Level:** untagged. **Round:** untagged. **Reported month:** not shown. **Mentions:** 1. **Difficulty:** medium.
 
-**Source:** a reported ByteDance interview (month not shown). Only a short summary of the question was available. The source says that the signature, the limits and the examples are not known, and it tags the question with prefix sum and hash map. The same title also appears in its list of coding problems. The details below follow the standard form of this problem.
+**Source:** a reported ByteDance interview (month not shown). Only a short summary of the question was available. The source says that the signature, the limits and the examples are not known. The same title also appears in its list of coding problems. The details below follow the standard form of this problem.
 
 ## Problem
 
@@ -46,7 +46,7 @@ The source shows no follow-up. I added all of these:
 
 1. Why does a sliding window fail on the base problem?
 2. The values arrive as a stream. How do you report the count after each value? Write the class `SubarraySumCounter(k)`. Its method `add(value)` returns how many subarrays that end at the new value sum to `k`, and its attribute `total` holds the count so far.
-3. Can you avoid the hash map, or give a worst-case time guarantee? Write `count_subarrays_sorted(nums, k)`, which returns the same count.
+3. Can you guarantee O(n log n) time in the worst case? Write `count_subarrays_sorted(nums, k)`, which returns the same count.
 4. How do you answer many different values of `k` on the same list?
 5. The list does not fit on one machine. How do you split the work?
 6. What can go wrong with integer types in C++ or Java?

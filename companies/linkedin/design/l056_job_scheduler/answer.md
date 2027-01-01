@@ -43,7 +43,7 @@ All CI inputs below are assumptions that I would confirm.
 
 This arithmetic leads to three conclusions.
 
-- The metadata load is small. One relational primary can serve about 600 small writes per second, so sharding here is for fault isolation.
+- The metadata load is small. State changes and heartbeats add up to about 600 small writes per second at peak. One relational primary can serve that with room to spare, so sharding here is for fault isolation.
 - Peak demand is about 3.6 times the daily mean (12,500 / 3,470). Autoscaling therefore matters more than database throughput.
 - Artifacts dominate storage, so they need retention rules from the first day.
 
@@ -289,7 +289,7 @@ A task goes to one of 64 logical shards by a hash of `task_id`, and 4 physical d
 
 At an hour mark, 83,000 due tasks would need 83,000 free slots to start at once. The claims alone are about 21,000 row updates for each of the 4 databases, so I would load test this burst before I promise one second. I would offer optional jitter for tasks that do not need an exact second. I would also report dispatch delay and capacity delay as separate metrics.
 
-`schedule` commits on the leader before it returns, and the poller reads the leader. `cancel` is a compare-and-swap from SCHEDULED to CANCELED. A claim is a compare-and-swap from SCHEDULED to LEASED, so exactly one of the two wins.
+`schedule` commits on the leader before it returns, and the poller reads the leader. `cancel` is a compare-and-swap from SCHEDULED to CANCELED. A claim is a compare-and-swap from SCHEDULED to LEASED, so exactly one of the two wins. When the claim wins, `cancel` returns `too_late`, and the next heartbeat reply asks the worker to stop on a best-effort basis. The worker passes `task_id` to the payload code as its idempotency key, so a second attempt can detect work that is already done.
 
 **Bucket size:** A wide-column store has no such secondary index, so the partition key becomes `(shard, time_bucket)`. The table assumes 10 million tasks spread over one day and 64 shards.
 

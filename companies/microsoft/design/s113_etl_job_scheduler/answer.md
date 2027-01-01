@@ -84,7 +84,7 @@ The service checks a definition when it is published. It rejects a graph with a 
 pipeline(id, name, owner, status, current_version, next_interval_start, next_due_at)
 pipeline_version(pipeline_id, version, definition, code_ref)
 pipeline_run(id, pipeline_id, version, kind, backfill_id, interval_start, interval_end,
-             status, open_tasks, deadline_at, created_at)
+             status, open_tasks, deadline_at, created_at, request_key)
      UNIQUE (pipeline_id, interval_start) WHERE kind = 'SCHEDULED'
      UNIQUE (backfill_id, interval_start) WHERE kind = 'BACKFILL'
      UNIQUE (pipeline_id, request_key)    WHERE kind = 'MANUAL'

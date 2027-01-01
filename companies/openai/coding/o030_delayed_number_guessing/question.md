@@ -77,7 +77,7 @@ This call sequence is mine. It shows the delay for `n = 10` and `secret = 6`.
 - **Optimal:** This means the fewest calls for the worst secret, by a method without randomness. `calls_needed(10**9)` is 43. The tests compare the search with this bound exactly.
 - **Neighboring guesses:** The source gives advice here and no exact rule. The tests allow at most two neighboring pairs in one game with `n = 1000`.
 - **Bad input:** An upper bound below 1, a non-integer, or a boolean raises `ValueError`. The offline form accepts exactly two numbers in ASCII digits, and it raises `ValueError` outside the stated limits.
-- **Bad replies:** A first reply that is not `None`, a later reply outside `-1`, `0` and `1`, or replies that leave no candidate raise `ValueError`. A lie that still leaves one candidate cannot be noticed.
+- **Bad replies:** A first reply that is not `None`, a later reply outside `-1`, `0` and `1`, or replies that leave no candidate raise `ValueError`. A lie that still leaves one candidate cannot be noticed. `find_secret_with_repeats` may ignore a reply that it does not use, so a bad value there does not raise an error.
 - **Batch interface:** The first batch call returns `None`. Each later call returns outcomes for exactly the games in the previous batch.
 - **Batch contents:** A batch holds at most one guess per game. It may leave games out, and it may be empty. An empty batch counts as a call and holds zero guesses.
 - **Batch goal:** `find_all_secrets` minimizes batch calls first. The source does not say whether calls or guesses matter more, so variant 4 covers the other goal.

@@ -1,0 +1,11 @@
+{
+  "id": "u140",
+  "slug": "daily_puzzle_scoring",
+  "kind": "design",
+  "title": "Daily puzzle with one submission, a score and a leaderboard",
+  "topic": "Heaps, top-k, intervals and sweep line",
+  "difficulty": "medium",
+  "minutes": "unknown",
+  "mentions": 1,
+  "one_line": "One attempt row per user and puzzle filled by a conditional update, scoring inside the submission service, one Redis sorted set per locale and day (O(log n) add and rank, O(log n + K) top K), and a nightly columnar job for the all-time board."
+}

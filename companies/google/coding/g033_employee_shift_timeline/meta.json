@@ -4,8 +4,8 @@
   "kind": "coding",
   "title": "Employee shift coverage timeline table",
   "topic": "Heaps, top-k, intervals and sweep line",
-  "difficulty": "unknown",
+  "difficulty": "medium",
   "minutes": "unknown",
-  "mentions": 1,
-  "one_line": "Sweep the sorted event times, removing shifts that end at t before adding shifts that start at t, and keep the roster sorted by filtering and merging. This runs in O(m log m + S) time and O(m) extra space, where S is the total roster output."
+  "mentions": 2,
+  "one_line": "Sweep the sorted event times, dropping shifts that end at t before adding shifts that start at t. Version A skips gaps and sorts by ID, and version B reports gaps with an empty list and keeps start order. Both take O(m log m + S) time and O(m) extra space, where S is the total roster output."
 }

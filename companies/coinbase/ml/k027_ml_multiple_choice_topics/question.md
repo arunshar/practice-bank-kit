@@ -22,12 +22,12 @@ The ML assessment has a block of six multiple-choice questions on machine learni
 - C. The false positive rate rises.
 - D. Accuracy rises.
 
-**Q2:** A fraud model has TP 80, FN 20, FP 120 and TN 9,780. What are precision and recall?
+**Q2:** A fraud model has TP 90, FN 30, FP 210 and TN 9,670. What are precision and recall?
 
-- A. Precision 0.40 and recall 0.80
-- B. Precision 0.80 and recall 0.40
-- C. Precision 0.986 and recall 0.80
-- D. Precision 0.40 and recall 0.012
+- A. Precision 0.30 and recall 0.75
+- B. Precision 0.75 and recall 0.30
+- C. Precision 0.976 and recall 0.75
+- D. Precision 0.30 and recall 0.021
 
 **Q3:** Which statements about ensembles are true? Select all that apply.
 

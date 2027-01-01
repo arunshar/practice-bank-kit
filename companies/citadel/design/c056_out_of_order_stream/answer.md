@@ -188,7 +188,7 @@ class SequenceReorderer:
         return out
 ```
 
-**Cost:** The event-time version takes O(log b) time per item, where b is the number of held items. The sequence version takes O(1) amortized time per item, plus the length of each gap. Both use O(b) memory for held items.
+**Cost:** The event-time version takes O(log b) time per item, where b is the number of held items. The sequence version takes O(1) amortized time per item, plus the length of each gap. Both use O(b) memory for held items. The sequence sketch leaves out `flush`. A full version would add one that reports every open gap and releases the held items in order.
 
 ## **Data model:**
 

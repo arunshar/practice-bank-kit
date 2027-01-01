@@ -68,7 +68,7 @@ BASIS_POINTS = 10_000
 
 
 class PayoutRejected(Exception):
-    """The provider refused the payout, so no money moved."""
+    """The provider refused an attempt. An earlier attempt with a lost reply may still have paid."""
 
 
 class PayoutUncertain(Exception):

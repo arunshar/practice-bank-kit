@@ -66,7 +66,7 @@ The source states the $k$-column cost as $O(n \log k)$ time and $O(k)$ space. Th
 
 **Follow-ups:**
 
-1. **Generalize to $k$ columns:** Replace the two totals with a min-heap of (total, column index). Each item costs one heap replacement, so the total is $O(n \log k)$ time and $O(k)$ extra space. The index inside the entry keeps the leftmost rule.
+1. **Generalize to $k$ columns:** Replace the two totals with a min-heap of (total, column index). Building the heap costs $O(k)$ and each item costs one heap replacement, so the total is $O(k + n \log k)$ time and $O(k)$ extra space. The index inside the entry keeps the leftmost rule.
 2. **When the two-column version is better:** With exactly two columns, one comparison finds the shorter one. The code is shorter, uses constant space, and is easy to read. For a small fixed $k$, a plain scan is also fine, because $k$ steps on a tiny array are cheap. I move to the heap when $k$ is a parameter or can be large.
 3. **Visible pins:** I store the top and the height of each pin and test for an overlap of positive length. One pass costs $O(n)$. I would ask whether a partly shown pin counts, because that changes the comparison.
 4. **Constant scrolling:** I use the two binary searches per column from `PinBoard`, so one question costs $O(k \log n)$ plus the size of the answer and its sort. For smooth scrolling I can also keep the first and last visible index per column. A small scroll then moves these indices by a few steps.
@@ -90,6 +90,6 @@ The source states the $k$-column cost as $O(n \log k)$ time and $O(k)$ space. Th
 1. "I will confirm the output, the tie rule and that heights are positive. I will return the column of each item and the final heights."
 2. "With two columns, I keep two totals. If left is at most right, the item goes left. This is linear time and constant extra space."
 3. "For $k$ columns, scanning all totals costs $n$ times $k$. Only the smallest total changes at each step, so a min-heap fits."
-4. "I store the pair of height and column index. The index breaks ties to the left. Each item costs $\log k$, so the total is $O(n \log k)$ time and $O(k)$ space."
+4. "I store the pair of height and column index. The index breaks ties to the left. Setting up the heap costs $k$ and each item costs $\log k$, so the total is $O(k + n \log k)$ time and $O(k)$ space."
 5. "I will trace a short example with a tie, then check no items, one column, and more columns than items."
 6. "For the viewport, I save the top of each pin and test for overlap. If there are many viewports, I binary search inside each column, because the tops are already sorted."

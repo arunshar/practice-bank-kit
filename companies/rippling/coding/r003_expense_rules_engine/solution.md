@@ -22,9 +22,9 @@
 
 A new comparison needs one enum value and one table entry. A new predicate kind is one new class. The test `test_new_predicate_needs_no_engine_change` adds such a class without touching the engine.
 
-**Why it is optimal:** An evaluator must read every amount, because one unread row could hold the expense that breaks a rule. This gives a lower bound of $\Omega(n)$ for any fixed non-empty policy like the base one. The base policy has a fixed number of rules with a fixed number of parts, so the code runs in $O(n)$ expected time and meets that bound. For many rules I do not claim a lower bound. The index in the scale follow-up lowers the work per expense when rules contain equality conditions, but its worst case still runs every rule.
+**Why it is optimal:** An evaluator must read every amount, because one unread row could hold the expense that breaks a rule. This gives a lower bound of $\Omega(n)$ for any fixed non-empty policy like the base one. The base policy has a fixed number of rules with a fixed number of parts, so the code runs in $O(n)$ expected time and meets that bound, except when refunds bring a group back to its limit many times. `evaluate_group_rules` uses the stream, and `add` copies all ids of a group each time its sum goes over the limit. One trip that keeps crossing can therefore cost $O(n^2)$. Updating the totals without building these reports would remove that cost. For many rules I do not claim a lower bound. The index in the scale follow-up lowers the work per expense when rules contain equality conditions, but its worst case still runs every rule.
 
-**Complexity:** Let $p$ be the largest number of parts in one rule, let $K$ be the number of distinct group sums, and let $V$ be the size of the output.
+**Complexity:** Let $p$ be the largest number of parts in one rule, let $K$ be the number of distinct group sums, and let $V$ be the size of the output. For `evaluate_group_rules`, $V$ also counts the ids in the crossing reports that `add` builds and the function then discards.
 
 | Function | Time | Extra space |
 |---|---|---|

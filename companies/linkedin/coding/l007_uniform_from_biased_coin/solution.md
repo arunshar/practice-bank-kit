@@ -77,7 +77,7 @@ The value `0.1` shows why the type of p matters. As a `float` it is a fraction w
 - Do not map 7 to a valid value with `% 7`. The value 0 would then have probability 2/8.
 - Do not keep some bits of a rejected batch without a proof. Bits from the batch (1, 1, 1) are known, so they carry no randomness.
 - Do not add three fair bits together. The sum has a binomial distribution and it is not uniform.
-- Do not use `n.bit_length()` for k. It draws one extra bit when N is a power of 2, and it doubles the rejections.
+- Do not use `n.bit_length()` for k. It draws one extra bit when N is a power of 2, and it then rejects half of the batches on average. The right width rejects no batches in that case.
 - A few thousand samples cannot prove exactness. The tests list every coin sequence up to a fixed length and add the probabilities as fractions.
 
 **Practice targets from the source:**

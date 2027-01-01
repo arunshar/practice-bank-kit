@@ -109,7 +109,7 @@ The source reports none. These are likely ones that we wrote.
 2. **Ends of the list:** Moving the first item up or the last item down returns an unchanged copy. The order does not wrap around.
 3. **Bad positions:** A position that is negative, too large, or not a plain integer raises `ValueError`. `True` and `False` are not positions.
 4. **No movement:** `move_item` with equal positions returns an unchanged copy. `drop_in_gap` does the same for the two gaps that touch the lifted row.
-5. **Response shape:** The payload is a list of objects with the four keys. Extra keys are dropped. Anything else that breaks the constraints raises `ValueError`. An empty title or author is allowed.
+5. **Response shape:** The payload is a list of objects with the four keys. Extra keys are dropped. Anything else that breaks the constraints raises `ValueError`, but the limit of 10,000 posts is not checked. An empty title or author is allowed.
 6. **Text order:** Titles and authors compare without regard to case, by code point after `str.casefold`. Real screens may want language rules.
 7. **Ties:** Posts with equal sort values appear by ascending `id`, in both directions. Two titles that differ only in case are equal.
 8. **Header clicks:** A click on the active column flips the direction. A click on another column starts ascending. An unknown field raises `ValueError`.

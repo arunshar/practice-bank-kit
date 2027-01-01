@@ -36,7 +36,7 @@ The practice file asks for these functions. Each one writes bytes to `out`, a bi
 - `print_reversed_simple(path, out)` solves step 1.
 - `print_reversed(path, out, buffer_size)` solves steps 2 and 3. No single read may ask for more than `buffer_size` bytes.
 - `print_reversed_alternative(path, out)` gives the same output through a second way of accessing the file.
-- `print_last_lines(path, n, out, buffer_size)` solves the variant below.
+- `print_last_lines(path, n, out, buffer_size)` solves the variant below. No single read may ask for more than `buffer_size` bytes here either, and the extra memory must stay $O(1)$.
 
 ## Variants
 

@@ -94,6 +94,6 @@ The first one comes from the source. The others are ours.
 - **Silent minutes:** A minute inside that range with no alerts has volume 0 and has its own entry.
 - **Open minute:** The minute of the latest alert is included with its volume so far.
 - **Ties:** Only a strictly greater volume counts, and the entry is -1 when there is none.
-- **Clock:** All methods that take a time share one clock, which never moves backward. An equal time is allowed. The source says this for timestamps, and we apply it to query times too.
+- **Clock:** All `AlertMonitor` methods that take a time share one clock, which never moves backward. An equal time is allowed, and an earlier time raises `ValueError`. The source gives the order rule for timestamps, and we apply it to query times too. `AlertHistory.record_alert` and `next_higher_busy_minutes` also raise `ValueError` for an alert that is earlier than the one before it.
 - **Invalid values:** A negative or non-integer time or volume raises `ValueError`, and so does a boolean. A severity other than the three exact upper-case strings also raises `ValueError`.
 - **Rejected calls:** A call that raises `ValueError` leaves the object unchanged.

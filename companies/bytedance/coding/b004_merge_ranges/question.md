@@ -62,6 +62,6 @@ I wrote these examples to cover the edge cases:
 4. **Zero-length rule:** An interval such as `[3,3]` is valid and covers one point. It merges with any interval that contains 3, and otherwise it stays in the output.
 5. An interval whose start is after its end raises `ValueError`. An interval without exactly two values also raises `ValueError`.
 6. Values are integers, and negative values are allowed. The code does not check the type, and it also works for ordinary floats. A NaN endpoint raises `ValueError`, because it cannot be ordered.
-7. An empty input returns an empty list in every function, including the sorted variant.
+7. An empty input is allowed in every function, including the sorted variant. `merge_ranges` and `merge_sorted_ranges` return an empty list, and the in-place function leaves the empty list as it is.
 8. In the sorted variants, "sorted" means that the starts never decrease. The ends of equal starts may be in any order. An unsorted list raises `ValueError`.
 9. The in-place function returns `None`, and it leaves the list unchanged when it raises an error.

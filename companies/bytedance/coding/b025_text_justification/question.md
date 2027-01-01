@@ -144,7 +144,7 @@ The source lists no follow-ups. These are our own.
 The source leaves all of these open. This entry makes the following choices.
 
 - **Meaning of the flag:** The page says to pad on the indicated side. We read the flag as the side where the text sits, so `"left"` puts the spaces on the right. Ask the interviewer to confirm this.
-- **Types:** The input is a list of word lists and a list of flag strings. The output is a list of row strings. Flag names are lower case, and the two lists have the same length.
+- **Types:** The input is a list of word lists and a list of flag strings. The output is a list of row strings. Flag names are lower case, and the two lists have the same length. An unknown flag raises `ValueError`, and so does a flag list of a different length.
 - **Width and border:** The width counts the text area only. The border is one `*` thick on all four sides, with no blank padding inside it.
 - **Paragraph gaps:** No blank row separates two paragraphs. Two paragraphs never share a line.
 - **Exact fit:** A line may be completely full. A word joins the line when the words plus single spaces need at most `width` characters.
@@ -156,5 +156,5 @@ The source leaves all of these open. This entry makes the following choices.
 - **Last line in variant 1:** The last line stays left-justified even when it holds several words. With one line in total, that line is the last line.
 - **Pieces of a long word:** The final short piece may share its line with the words after it. The first piece starts a new line, because it is as wide as the line.
 - **Centering:** When the spare spaces are odd in number, the extra one goes on the right.
-- **Stream errors:** A bad width raises an error at the call. A bad word raises an error when the iterator reaches it, after any finished lines have been returned.
+- **Stream errors:** A bad width raises an error at the call. A bad word raises an error as soon as the iterator reads it. The lines returned before that stay valid, but the line that was still being built is not returned.
 - **Equal costs in variant 5:** Among layouts with the same cost, choose the one with more words on the first line, then on the second line, and so on.

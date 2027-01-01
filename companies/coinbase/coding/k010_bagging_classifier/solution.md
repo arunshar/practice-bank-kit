@@ -53,7 +53,7 @@ def predict_bagging(learners, row):
 
 This does not prove that the tree is the fastest one possible. The code sorts again in every node. Sorting each feature once at the root and keeping that order while splitting removes the logarithm below the root. I would name this improvement and keep the shorter code.
 
-**Complexity:** Let $D$ be the depth of the deepest tree. Hash map times are expected times. The number of distinct labels is treated as a constant for memory.
+**Complexity:** Let $D$ be the depth of the deepest tree, counted as at least 1, because a tree with a single leaf still reads its rows and casts a vote. Hash map times are expected times. The number of distinct labels is treated as a constant for memory.
 
 | Step | Time |
 |---|---|

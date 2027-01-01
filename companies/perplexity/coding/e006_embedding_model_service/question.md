@@ -35,7 +35,7 @@ class EmbeddingService:
 
 **Part 2, concurrency:** any number of threads may call the service. Up to `num_workers` model calls may run at the same time.
 
-**Part 3, shutdown:** `shutdown` refuses new requests and then stops the workers. By default it first answers every accepted request. With `drain=False` it cancels the requests that the model has not received yet. No accepted future may stay unresolved after the workers stop.
+**Part 3, shutdown:** `shutdown` refuses new requests and then stops the workers. By default it first answers every accepted request. With `drain=False` it cancels the requests that the model has not received yet. No accepted future may stay unresolved after the workers stop. The service also works in a `with` statement, and leaving the block calls `shutdown()` with its default arguments.
 
 **Helper for practice:** `plan_batches(lengths, max_batch_size, max_batch_tokens=None, count_padding=False)` applies the same batch rules to a fixed list of lengths. It returns lists of indices, and it needs no threads.
 
@@ -107,7 +107,7 @@ The source showed no follow-ups. These are likely ones that I wrote.
 1. **Model interface:** the model takes a list of token-id tuples and returns one vector for each, in order. The source does not show the interface.
 2. **Meaning of batched requests:** the service groups separate requests into one model call. A caller that already has several sequences may use `submit_many`, which accepts all of them or none. Its sequences may be spread over several model calls.
 3. **Order:** batches are filled strictly in arrival order. A later short sequence never overtakes an earlier one that does not fit.
-4. **Exact limits:** a batch may reach a limit exactly. It leaves at once when no further sequence of one token could fit.
+4. **Exact limits:** a batch may reach a limit exactly. It leaves at once when the next waiting sequence does not fit, or when no further sequence of one token could fit.
 5. **Wait rule:** the wait is measured from the arrival of the oldest request in the batch, and later arrivals do not extend it. With a wait of 0, a free worker takes whatever has already arrived.
 6. **Oversized sequence:** a sequence longer than `max_batch_tokens` raises `ValueError` at submission. It is never truncated silently.
 7. **Invalid input:** an empty sequence, or a token id that is negative, a boolean or not an integer, raises `ValueError`. Settings out of range also raise `ValueError`.

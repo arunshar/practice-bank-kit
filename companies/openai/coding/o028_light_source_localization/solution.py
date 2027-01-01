@@ -216,7 +216,7 @@ def _newton_step(
 ) -> tuple[complex, float] | None:
     """Newton step from the source at i = (0, 1), as (new point, step size).
 
-    The step follows a vertical line or a circle centerd on the plane. Along
+    The step follows a vertical line or a circle centered on the plane. Along
     these curves the negative log-likelihood is convex, so the 2 x 2 matrix
     below is positive definite, except when rounding spoils it.
     """

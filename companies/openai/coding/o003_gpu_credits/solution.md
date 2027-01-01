@@ -48,7 +48,7 @@ In the last row, $a$ is the largest number of grants in the heap and $K$ is the 
 
 1. **Very many credit changes, in time order (1a):** Replay is not needed at all. `ForwardGPUCredit` keeps one live state and applies each event as it arrives. A query only pops expired grants. The class refuses a call that goes back in time, because it has already thrown away the state it would need. With millions of accounts, I would split the data by account id, since accounts do not interact.
 2. **Late events and queries about the past (1b):** `HistoryGPUCredit` keeps a sorted event log and saves a checkpoint after every $K$ events. A checkpoint must hold the remaining grants, the deficit, the latest end and the failure flag.
-   - **Query:** Find the prefix of events up to $t$ by binary search, copy the nearest checkpoint before it, and replay the rest. When the checkpoints exist, this costs $O(\log n + a + K \log a)$, plus $O(q)$ in the worst case to insert the new answer into the sorted list of cached times. Missing checkpoints are rebuilt on the way.
+   - **Query:** Find the prefix of events up to $t$ by binary search, copy the nearest checkpoint before it, and replay the rest. When the checkpoints exist, this costs $O(\log n + (a + K) \log a)$, because one query may pop every grant in the copied heap. Inserting the new answer into the sorted list of cached times adds $O(q)$ in the worst case. Missing checkpoints are rebuilt on the way.
    - **Late event:** Insert it in the log, delete every checkpoint whose prefix includes the insert position, and delete cached answers at or after its time. A cached `None` can also be wrong now, because a late grant may cover the old overdraft.
    - **Trade-off:** A small $K$ gives short replays and costs more memory. If late events often land near the start, most checkpoints die and the cost returns to a full replay. I would measure the lateness of events and the ratio of queries to updates before claiming a speedup.
    - **Storage limit:** I would also agree on a cutoff, such as closed billing periods, after which history cannot change. Older events then collapse into one snapshot.
@@ -67,7 +67,7 @@ In the last row, $a$ is the largest number of grants in the heap and $K$ is the 
 - Returning `None` when the heap is empty is wrong, because a spent grant can still be valid.
 - Letting a debt vanish when the grant that caused it expires breaks the "stays negative" rule.
 - Changing stored grants during a query breaks the next query. Replay on fresh state.
-- Forgetting a tie rule fails examples 1 and 2 when usage at time 30 is replayed before the grant at time 30.
+- Forgetting a tie rule fails example 1 when the usage at time 30 is replayed before grant b. Grant a then pays, and the balance at time 41 is 2 and not 4. Example 2 does not show this mistake, because grant c4 repays the debt at once.
 
 **How to say it in the interview:**
 

@@ -45,7 +45,7 @@ The edit bound holds because $a$ only grows for each value of $d$, so each of th
 
 - **Clean first:** Call `clean_text` and then `is_palindrome` on the result. To avoid the copy, let each pointer skip characters that are not letters or digits.
 - **Percentage of palindromic content:** `palindromic_content_percent` finds the longest contiguous palindromic block with Manacher's algorithm in $O(n)$ time. It reuses the mirror image of a block that it has already measured. This number answers a different question. `xabcba` gets 83 because five of its six characters form a palindrome. `abca` gets only 25, because a block must be contiguous.
-- **Edits divided by length:** `length_normalized_blend` computes the blend that the source suggests. The table below shows a problem with it.
+- **Edits divided by length:** `length_normalized_blend` computes the blend that the source suggests. It runs the edit search without a budget, so its time is $O(n^2)$ in the worst case. The table below shows a problem with the blend.
 - **Insertions and deletions only:** Pass `allow_replace=False`. The search then drops the move that removes both ends for one edit.
 
 | Input | This bank | Source blend, three edit types | Source blend, no replacement |

@@ -60,7 +60,7 @@ The answer is `"mqdk"`.
 **Pitfalls:**
 
 - Letters are lost when nodes are created only while adding edges. One report says that candidates should create all nodes first and explain why.
-- A repeated edge raises the indegree twice, but the follower list lowers it once. The letter then never becomes ready, and a valid input looks like a cycle.
+- A repeated edge causes a bug when the indegree goes up for every copy but the follower is stored only once, for example in a set. The letter then never becomes ready, and a valid input looks like a cycle. The code avoids this by counting each distinct edge once.
 - Code that keeps comparing after the first difference adds false edges.
 - The prefix check is easy to forget because `zip` ends quietly at the shorter word. Test for a strictly longer first word, so that equal words stay valid.
 - Python sets of strings can iterate in a different order in each run. The code keeps follower lists, so the same input gives the same answer every time.

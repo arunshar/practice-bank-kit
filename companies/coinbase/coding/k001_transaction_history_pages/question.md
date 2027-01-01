@@ -62,7 +62,7 @@ The source shows no expected outputs. The requests and results below were writte
 
 - The source states no numeric limits.
 - This bank accepts a page size from 1 to 100 and integers that fit in a signed 64-bit column.
-- Ids, user ids and currency codes are positive integers.
+- Ids, user ids and currency codes are positive integers. A record or a filter with a value outside these limits, or with a value that is not an integer, raises `ValueError`. A filter field may also be `None`.
 - Records may arrive in any order, and several records may share one time.
 
 ## Variants

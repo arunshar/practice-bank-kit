@@ -41,20 +41,20 @@ The loop runs from $N-1$ down to $0$. It adds `dP[i]` first, then writes `dW[i]`
 | Scan forward with cache | $O(ND^3 \log N)$ | $\lceil \log_2 N \rceil$ products | $O(ND^2 \log N)$ |
 | Scan backward | $O(ND^3 \log N)$ | $\lceil \log_2 N \rceil$ products, then one addition each | $O(ND^2)$ beyond the cache |
 
-The source gives $O(1)$ extra memory for the output-filling forward. That holds only when the product is written straight into `P[i]`. The expression `P[i] = P[i-1] @ W[i]` builds a temporary $D \times D$ matrix first, so I use `np.matmul(..., out=P[i])`. The source also lists the depth once as $O(\log N)$ and once as $O(D^3 \log N)$. The first counts rounds, and the second counts arithmetic when each single product runs serially.
+The source gives $O(1)$ extra memory for the output-filling forward. That holds only when `W` and `P` have the same floating type and the product is written straight into `P[i]`. Integer input costs $O(ND^2)$ extra memory, because my code first copies it to `float64`. The expression `P[i] = P[i-1] @ W[i]` builds a temporary $D \times D$ matrix first, so I use `np.matmul(..., out=P[i])`. The source also lists the depth once as $O(\log N)$ and once as $O(D^3 \log N)$. The first counts rounds, and the second counts arithmetic when each single product runs serially.
 
 **Variants:**
 
 - **`P` is `W`:** The recurrence stays correct, because `W[i]` is read before slot `i` is written and it is never read again. This destroys `W`, and the backward needs `W`. Save a copy first if gradients are needed.
 - **Shifted overlap:** With `W = buf[:-1]` and `P = buf[1:]`, writing `P[i]` destroys `W[i+1]`. The code rejects this case.
-- **One product inside its operand:** Entry-by-entry writing fails because later entries of a column still need the old values. `matmul_into_right` handles one column at a time. Column $c$ of $AB$ depends only on column $c$ of $B$, so a scratch vector of length $D$ is enough. If the left operand is overwritten, use rows in the same way.
+- **One product inside its operand:** Entry-by-entry writing fails because later entries of a column still need the old values. `matmul_into_right` handles one column at a time. Column $c$ of $AB$ depends only on column $c$ of $B$, so a scratch vector of length $D$ is enough. My code keeps to this when `A` has the floating type of `B` or a wider one. If `A` holds integers or a narrower floating type, NumPy converts all of `A` into a temporary $D \times D$ matrix for each column, and that breaks the memory rule. If the left operand is overwritten, use rows in the same way.
 - **Batched backward:** Replace the loop with the slices `old[:-step]`, `old[step:]` and `grad[step:]`. The two target slices overlap each other, so both updates must be additions. No slice repeats an index inside itself, so `+=` is safe here.
 
 **Follow-ups:**
 
 1. **The strange error:** The usual message says that one of the variables needed for gradient computation has been modified by an in-place operation, and it names an expected version and a found version. Every PyTorch tensor has a version counter, and views share the counter of their base. The product `P[i-1] @ W[i]` saves `P[i-1]`, because the gradient of `W[i]` needs it. Writing `P[i]` then raises the counter of all of `P`, although the values in slot `i-1` did not change. The backward sees a different version and stops.
    - Two related messages are common. An `out=` argument refuses inputs that require gradients. An in-place write to a leaf tensor that requires gradients is also refused.
-   - Writing through `.data` or a detached tensor hides the error. The graph history is lost, and the gradient can be missing or silently wrong.
+   - Writing through `.data` hides the error, because that tensor gets its own version counter, and the gradient can then be silently wrong. A tensor from `detach()` shares the counter, so autograd still reports a write to a saved value. Neither write enters the graph history of the original tensor, so a gradient can also be missing.
    - **A trap in Part 2:** Allocating `P` with `empty_like` and then filling its slices is out of place for the caller. Native autograd still sees in-place writes, so this version fails with the same error for $N \ge 2$. With native autograd, collect the products in a list and call `torch.stack`. The slice version is fine inside a custom `Function`, because its forward is not recorded.
 
 2. **Custom `Function`:** `forward` does the computation, `setup_context` saves tensors, and `backward` returns one gradient per input of `forward`. I did not run the code below, because PyTorch is not installed on this machine.

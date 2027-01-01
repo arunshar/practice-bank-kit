@@ -59,7 +59,7 @@ Write a class `Allocator(size=1000)` with two operations:
 
 - The source sets a target of $O(\log m)$ per call, where $m$ is the number of operations or blocks. The interviewer turns down a solution that takes linear time per call.
 - The source uses `size = 1000` as the default and gives no other limits.
-- I chose these practice limits: `1 <= size <= 10^15` and at most `10^5` calls.
+- I chose these practice limits: `1 <= size <= 10^15` and at most `10^5` calls. `ResizableAllocator` in variant 4 stores one real byte per unit, so its size must also fit in the memory of your machine.
 
 ## Variants
 
@@ -106,7 +106,7 @@ I added this one:
   - `realloc` first tries to stay at the same address, and it uses the free run on the right when it needs more units.
   - If that fails, it takes a new block by the leftmost rule while the old block is still live. It then copies the bytes and releases the old block.
   - If both ways fail, it returns `-1` and the old block does not change. It does not try to slide the block to the left.
-  - A pointer that is not live raises `ValueError`, and so do a new size of 0 or less and an access past the end of the block.
+  - A pointer that is not live raises `ValueError`, and so do a new size of 0 or less, a negative `count` in `read` and an access past the end of the block. On a live block, a `count` of 0 returns no bytes.
 - **Contents:** The bytes of a new block, and the new bytes after growth, have no promised value until they are written.
 - **Failed calls:** A call that fails or raises an error changes nothing.
 - **Threads:** Only variant 5 has to be safe for many threads.

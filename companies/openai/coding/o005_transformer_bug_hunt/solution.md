@@ -13,7 +13,7 @@ This file reveals the planted bugs. Finish the drill before you read it.
 
 **Brute force:** One slow way is to change a line, train again, and watch the loss. With $m$ suspicious lines and $c$ candidate edits per line, trying every combination of edits costs up to $(c + 1)^m$ training runs. The loss is also a poor signal, because two of the bugs below lower it.
 
-A reference model made of plain Python loops is a better slow tool. It costs $O(L \cdot (T^2 E + T E^2))$ scalar steps for one sequence with $L$ layers, and it shows whether the forward pass is right. The tests use one.
+A reference model made of plain Python loops is a better slow tool. It costs $O(L \cdot (T^2 E + T E^2) + T E V)$ scalar steps for one sequence with $L$ layers and $V$ tokens in the vocabulary, and it shows whether the forward pass is right. The tests use one.
 
 **Optimal approach:** Check one property at a time, in the order in which the data flows. Each check separates one family of bugs from the rest.
 
@@ -21,7 +21,7 @@ A reference model made of plain Python loops is a better slow tool. It costs $O(
 |---|---|---|
 | 1 | Run one forward pass and write down every shape | a wrong `Linear` size or a wrong reshape |
 | 2 | Compare the first loss with $\ln V$ | bad initialization or a wrong loss |
-| 3 | Run one step, and require that every parameter has a gradient and moves | a missing backward pass, a tensor that is not a parameter, or a result that is computed and not used |
+| 3 | Check that every table and layer is in the list of parameters, run one step, and require that every parameter has a gradient and moves | a missing backward pass, a tensor that is not a parameter, or a result that is computed and not used |
 | 4 | Change a later token, and require that earlier scores stay the same | a mask or softmax error |
 | 5 | Overfit one tiny batch whose answer depends on position | missing positions or a broken training step |
 | 6 | Read the attention code name by name, and compare it with the formula | a missing scale or a wrong variable |
@@ -62,7 +62,7 @@ The key insight is that a falling loss does not prove that the model is correct.
 
 The two bold losses are below the causal limit, so those models must see the future. The missing scale does not hurt this small model at all, and only a comparison with a reference finds it.
 
-The value 0.2402 also has a reason. Without positions, the first three inputs of the stairs are the same token with the same past, so the model gives the same answer for all three. The targets are 1, 1 and 2. The best answer is then the split $2/3$ and $1/3$, which costs $0.6365$ on average. Three of the eight positions pay it, so the mean loss is at least $3 \cdot 0.6365 / 8 = 0.2387$.
+The value 0.2402 also has a reason. Without positions, the first three inputs of the stairs are the same token, and their pasts hold only copies of that token. Attention takes a weighted average, and an average of equal vectors does not depend on how many there are. The model therefore gives the same answer for all three. The targets are 1, 1 and 2. The best answer is then the split $2/3$ and $1/3$, which costs $0.6365$ on average. Three of the eight positions pay it, so the mean loss is at least $3 \cdot 0.6365 / 8 = 0.2387$.
 
 **Why it is optimal:** A hunt for bugs has no useful complexity bound, so this argument covers coverage. The plain-loop comparison pins the forward pass on random inputs. The finite-difference check pins the gradients. The training-step tests pin the order of the four calls. A bug in the base code has to change the forward pass, the gradients or the update, so it has a test that looks at the right part. This is not a proof, because the tests sample inputs.
 
@@ -122,7 +122,7 @@ allowed = torch.arange(P + T)[None, :] <= P + torch.arange(T)[:, None]
    - **Mask:** Row $i$ may see column $j$ when $j \le P + i$. A triangle that starts in the upper left corner of the $T \times S$ matrix uses $j \le i$, and it hides cached tokens. For one new token without padding, the correct row is all True.
    - **Positions:** The new tokens use positions $P, P + 1, \dots$ and not $0, 1, \dots$
    - **Plumbing:** The model passes the cache and the layer number to each block. `P` is read before the first layer appends, because the length changes during the pass.
-3. **Proof that it is correct:** I compare one full pass with the same tokens in chunks, for many random splits, within `1e-9`. Single tokens alone are not enough, because a missing mask passes that test. Chunks after a nonempty cache test the offset of the mask and of the positions. In float32 I would use a looser tolerance, such as `1e-5`.
+3. **Proof that it is correct:** I compare one full pass with the same tokens in chunks, for many random splits, within `1e-9`. Single tokens alone are not enough, because a mask that is skipped only in cached calls passes that test. Chunks after a nonempty cache test the offset of the mask and of the positions. In float32 I would use a looser tolerance, such as `1e-5`.
 4. **Reset and dropout:** Every layer must be emptied before an unrelated sequence. Otherwise the new text attends to the old one, and its positions start too late. Dropout must be off, because it draws random numbers, and the two modes would then differ even when the code is right. The code refuses a cached call while dropout is active.
 5. **Memory and time:** The cache holds $2 L B S E$ numbers. With $L = 32$, $B = 1$, $S = 8192$ and $E = 4096$, that is $2{,}147{,}483{,}648$ numbers, or 4 GiB in float16. Fewer KV heads reduce it, and grouped-query attention does this. My `append` joins arrays, so it copies the old tokens at every step. A buffer with a fixed capacity avoids the copy. The time per new token falls from a full pass over $S$ tokens to a pass over one token.
 6. **Mask in a classifier:** The task allows every token to see the whole input, so the causal mask can go. Without it, attention needs a padding mask. Keeping it is reasonable when the body was pretrained as a causal model. In that case the last real token has seen everything, and pooling on it is natural.
@@ -144,7 +144,7 @@ allowed = torch.arange(P + T)[None, :] <= P + torch.arange(T)[:, None]
 
 1. "I will read the model once from top to bottom and write the shapes next to each line. Then I will run the tests."
 2. "This crash comes from the projection. The heads are already joined, so it needs `n_embd` inputs."
-3. "The loss is exactly constant, so nothing updates. The backward call is missing. I will also check that every parameter has a gradient, and that shows that the position table is not trained."
+3. "The loss is exactly constant, so nothing updates. The backward call is missing. I will also print the parameter names. The position table is not in that list, so it is not trained."
 4. "Now the loss falls, but I do not trust it yet. I change the last token, and the earlier scores move, so the mask leaks. Zero is a normal score, and only minus infinity gives a weight of zero."
 5. "I will overfit one sequence whose answer depends on position, and compare the model with a slow loop."
 6. "For the cache, three things depend on the past length P: the positions, the mask and the append. I will check random chunks against the full pass."

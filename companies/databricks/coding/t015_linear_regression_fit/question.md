@@ -79,7 +79,7 @@ The source leaves all of these points open. Each line states the choice that the
 - **Stopping rule:** The derivatives are checked before each step, and a tie with `tol` stops the run. With `tol = 0`, only two exactly zero derivatives stop it.
 - **Zero steps:** `n_iter = 0` returns zero parameters and one loss.
 - **Equal inputs:** When all `xs` are equal, many lines are best. `fit_line` returns the line that it reaches from zero. `fit_line_standardized` sets every `z` to 0, so its slope is 0.
-- **Divergence:** A loss or a parameter that is not finite raises `FloatingPointError`. A run that grows but ends before that point returns normally.
+- **Divergence:** A loss or a parameter that is not finite raises `FloatingPointError`. A run that grows but ends before that point returns normally. With very large numbers, `fit_line_from_chunks` may return finite parameters where `fit_line` raises, or raise where `fit_line` returns.
 - **Validation ties:** A step with an equal validation loss, or with a gain of exactly `min_delta`, is not an improvement. Step 0 is the start, and it counts as the first best step. A zero gradient does not end this variant early.
 - **Standard deviation:** It divides by n. The targets are not scaled, so `losses` is in the units of the original targets.
 - **Critical rate:** The run may or may not settle when `lr` equals the critical rate exactly.

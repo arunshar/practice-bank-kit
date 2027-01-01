@@ -40,7 +40,7 @@ A triple with `None` on one side copies an unmatched subtree. The same loop ther
 **Follow-ups:**
 
 1. **Serialization:** Write the nodes in preorder and store the child count with each node. The child counts make the text decodable, because the reader knows how many subtrees belong to each open node. The decoder keeps a stack of nodes that still wait for children. Both directions take $O(n)$ time plus the size of the values.
-   - `serialize_tree` writes one flat JSON array of `[key, value, childCount]` rows. JSON escapes spaces, quotes and newlines inside keys. The flat shape matters because Python's `json` module recurses on nested arrays, so a nested format would fail on a deep tree.
+   - `serialize_tree` writes one flat JSON array of `[key, value, childCount]` rows. JSON puts each key in quotation marks and escapes quotes and newlines inside it, so a key can hold spaces, quotes or newlines. The flat shape matters because Python's `json` module recurses on nested arrays, so a nested format would fail on a deep tree.
    - `deserialize_tree` writes the rebuilt tree again and compares the two texts. This one check rejects repeated siblings, extra spaces, and the NaN and infinity that Python's reader accepts.
    - The plain record format needs care after a merge. Keys can be unique in each input and still repeat in the result, as Example 3 shows. A reader that looks up nodes by key would then fail. A reader that uses preorder position and child counts still works.
    - If two equal trees must give equal text, sort siblings by key before writing.

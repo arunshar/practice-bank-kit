@@ -27,16 +27,15 @@ The edit is optional, so an array that is already non-decreasing simply returns 
 
 ## Follow-ups
 
-- Compare the time and space cost of the brute force, the left-run and right-run arrays, and a constant-space scan. The reports say a brute-force first pass was usually followed by a request to optimize.
+- Compare the time and space cost of your first solution and your best one, and say whether constant extra space is possible. The reports say a brute-force first pass was usually followed by a request to optimize.
 - **Extra practice (not in the reports):** Return the start and end indices of a best block, not only its length.
-- **Extra practice (not in the reports):** Generalize to at most `k` edits.
+- **Extra practice (not in the reports):** Generalize to at most `k` edits. Assume that `k` is zero or more, and raise a `ValueError` when `k` is negative.
 
 ## Assumptions
 
 - **Return value:** The function returns the length of the block. The bounds follow-up returns a half-open pair `(start, end)`.
 - **Empty input:** An empty array returns 0.
-- **Edit value:** The new value can be any integer of any size. This means an edit at the edge of a block can always extend that block by one.
-- **Bridge rule:** An edit in the middle joins the run on its left to the run on its right only if one value can sit between both neighbors. For the non-decreasing case that needs `nums[i-1] <= nums[i+1]`.
-- **Strict integer bridge:** The strict integer case needs room for an integer strictly between the neighbors, so it needs `nums[i+1] - nums[i-1] >= 2`.
+- **Edit value:** The new value can be any integer of any size. It may be negative, and it may equal a value that is already in the array.
+- **Strict variants:** In the strict integer variant, no new value fits strictly between 1 and 2. In the strict real variant, 1.5 does.
 - **At most one edit:** Using zero edits is allowed.
 - **Input size:** Assume `n` up to about `10^5`, so the interviewer expects a linear solution.

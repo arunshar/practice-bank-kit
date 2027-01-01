@@ -35,7 +35,7 @@ The base function `group_anagrams` accepts any characters, so it cannot use a fi
 | `group_anagrams_baseline` | $O(nk \log k)$ | $O(L)$ |
 | `group_anagrams_lowercase` | $O(L + nA)$ with $A = 26$ | $O(A)$ per group |
 | `group_anagrams` | $O(L + n)$ | one pair per distinct character, per group |
-| `group_anagrams_integer` | $O(L + nA)$ word operations for fields that fit in machine words | $A \cdot w$ bits per group, for field width $w$ |
+| `group_anagrams_integer` | $O(L + nAb)$ word operations for a key of $b$ machine words, because each of the $A$ shifts can copy the whole key | $A \cdot w$ bits per group, for field width $w$ |
 
 The output lists hold $n$ references on top of this.
 

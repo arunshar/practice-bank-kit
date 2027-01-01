@@ -81,7 +81,7 @@ The first three come from the source. The last three were written for this bank.
 
 ## Assumptions
 
-1. **Cell encoding:** `"X"` and `"O"` are the only marks. `""`, `" "` and `None` are empty. `game_over` raises `ValueError` for any other value, such as `"x"`, `"."` or `0`.
+1. **Cell encoding:** `"X"` and `"O"` are the only marks. `""`, `" "` and `None` are empty. `game_over` and `no_line_can_be_won` raise `ValueError` for any other value, such as `"x"`, `"."` or `0`.
 2. **Row type:** A row can be a list, a tuple or a string with one character per cell.
 3. **Shape:** A board that is empty or not square raises `ValueError`.
 4. **Unreachable positions:** `game_over` does not check whether real play could reach the board. It does not compare the number of X and O marks. If both players own a line, it returns `True`.
@@ -89,7 +89,7 @@ The first three come from the source. The last three were written for this bank.
 6. **Smallest board:** When $n = 1$, the first move wins.
 7. **Turn order:** The class does not force the players to alternate. The caller owns that rule.
 8. **Illegal moves:** A move raises `ValueError` if the cell is outside the board, the cell is taken, the player is not `1` or `2`, or the game is over. The state does not change. The source does not define a repeated move on the same cell.
-9. **Indices:** Rows and columns start at 0. Negative indices are rejected. A boolean or a float is not accepted as an index, a player or a board size.
+9. **Indices:** Rows and columns start at 0. Negative indices are rejected. A boolean or a float is not accepted as an index, a player or a board size. Every refused value raises `ValueError`. That includes a board size below 1, a filled count outside 1 to $n^2$, a $k$ outside 1 to $n$, and a last move that points to an empty cell.
 10. **Trusted facts in variant 2:** The board already contains the last mark. The function trusts the filled count and the promise about the earlier state, because checking them would cost $O(n^2)$. It checks the shape, the ranges and the marked cell, but it does not check the marks in other cells.
 11. **Early draw:** `no_line_can_be_won` ignores whose turn it is and how many moves are left. It returns `True` only when every line already holds both marks.
 12. **K in a row:** A run of $k$ or more marks wins, with $1 \le k \le n$. Runs can lie on any diagonal, not only on the two main ones. The function does not check for a draw.

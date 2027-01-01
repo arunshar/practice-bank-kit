@@ -126,7 +126,8 @@ class LateEntryBankAccount(BankAccount):
         """Take out amount at timestamp and return True.
 
         Return False and change nothing when the balance would fall below 0
-        at timestamp or at any later recorded time. Raise ValueError for a bad
+        right after this entry or right after any later one. Later entries that
+        share a timestamp are checked one at a time. Raise ValueError for a bad
         argument.
         """
         _check_entry(timestamp, amount)

@@ -184,7 +184,8 @@ def cosine_one_nn_indices(X_train: np.ndarray, X_query: np.ndarray) -> np.ndarra
 
     The result has shape (m,). A zero vector has no direction, so a zero row in
     either input raises ValueError. A tie goes to the smallest training index, up to
-    float64 rounding. Rows that are exact multiples of one another always tie.
+    float64 rounding. Rows that are exact positive multiples of one another get
+    the same unit vector, but rounding in the matrix product can still split the tie.
     """
     train, query = _as_pair(X_train, X_query)
     W = _unit_rows(train).T                                    # (d, n), and b = 0
@@ -194,7 +195,7 @@ def cosine_one_nn_indices(X_train: np.ndarray, X_query: np.ndarray) -> np.ndarra
 def _unit_rows(points: np.ndarray) -> np.ndarray:
     """Divide each row by its length. Raise ValueError if a row is zero."""
     # Divide by the largest entry first. Tiny or huge values then survive squaring,
-    # and rows such as (11, 10) and (66, 60) become identical, so they tie exactly.
+    # and rows such as (11, 10) and (66, 60) become identical unit vectors.
     largest = np.max(np.abs(points), axis=1, keepdims=True)    # (rows, 1)
     if np.any(largest == 0.0):
         raise ValueError("cosine similarity is undefined for a zero vector")

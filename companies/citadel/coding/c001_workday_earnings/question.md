@@ -66,5 +66,5 @@ The source shows no follow-ups. These are additions for practice.
 - **Edges:** The plan does not wrap around. The last day and the first day are not neighbors.
 - **Ties:** Several schedules can reach the same pay. `max_earnings` returns only the number, and `best_schedule` may return any of them. That schedule must be best for every non-negative wage and bonus.
 - **No workdays:** The pay is 0 when the final schedule has no workday.
-- **Bad input:** An empty schedule, a character other than ASCII `0` and `1`, a `k` outside `0..n`, or a negative wage or bonus raises `ValueError`. The upper limits on `n`, `wage` and `bonus` are not checked.
+- **Bad input:** An empty schedule, a character other than ASCII `0` and `1`, a `k` outside `0..n`, or a negative wage or bonus raises `ValueError`. In `max_earnings_varied_wages`, `wages` must have exactly one entry per day, and any other length or a negative entry raises `ValueError`. The upper limits on `n`, `wage` and `bonus` are not checked.
 - **Bad text:** `solve` raises `ValueError` when the field count is not five, when a number has a character other than the ASCII digits, or when `n` differs from the schedule length. Any whitespace may separate the fields, so the two layouts read the same way.

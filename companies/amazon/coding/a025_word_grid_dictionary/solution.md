@@ -55,7 +55,7 @@ def find_words_short(board, words):          # board is a list of lists
     return [w for w in dict.fromkeys(words) if w in found]
 ```
 
-The test `letter is None` must come first. Without it, a used cell would match the end marker of a word.
+The test `letter is None` makes the rule about used cells easy to see, but this code is also correct without it. The search removes the end marker of a node before it steps to a neighbor. `parent` therefore never holds the key `None`, and a used cell never matches. The test becomes necessary if you leave the end marker in the node.
 
 **Why it is optimal:** I can defend two separate claims.
 

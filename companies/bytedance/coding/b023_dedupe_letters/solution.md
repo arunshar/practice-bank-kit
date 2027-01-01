@@ -38,7 +38,7 @@ Here is the trace for `cbacdcbc`. The last indices are `a` 2, `d` 4, `b` 6 and `
 **Why it is optimal:** The proof shows that the stack makes the same choice as the slower method above.
 
 - Let $p$ be the earliest last index, let $m$ be the smallest character in `s[0..p]`, and let $q$ be the first index of $m$. The first output character must come from `s[0..p]`, so $m$ is the best one. Its first copy leaves the most text to choose from.
-- Every character before index $q$ is larger than $m$. Each one also has its last copy at $p$ or later, which is after $q$. The stack therefore removes all of them when it reads $m$, and $m$ goes to the bottom.
+- Every character before index $q$ is larger than $m$. Each one also has its last copy after $q$. No last copy comes before $p$, and $q$ is at most $p$. If $q = p$, the character at $p$ is $m$ itself, so the last copy of any other character comes later. The stack therefore removes all of them when it reads $m$, and $m$ goes to the bottom.
 - No character up to index $p$ is smaller than $m$, so nothing removes $m$ before index $p$. After index $p$, the character with its last copy there is in the stack, at $m$ or above it, and it cannot be removed any more. It protects everything below it, so $m$ stays.
 - Later copies of $m$ are skipped. The rest of the run is the same algorithm on the text after $q$ without $m$, so the argument repeats for each output character.
 

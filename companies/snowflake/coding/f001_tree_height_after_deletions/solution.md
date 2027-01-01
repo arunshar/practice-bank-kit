@@ -85,7 +85,7 @@ def peel(parent, budget):
 - Mixing units gives an answer that is off by one. The first source example counts edges and the retained-root example counts nodes.
 - Dropping the whole subtree of a deleted node solves a different problem.
 - Using budget $N$ below a kept root is wrong, because the root already uses one level. Source example A catches this.
-- Deleting all nodes whose depth is over the limit is valid but not smallest. In source example B it deletes two nodes, and one is enough.
+- Deleting all nodes below the first $N$ levels of the tree is valid, but it is not always smallest. In source example B it deletes two nodes, and one is enough.
 - One pair of (deletions, height) per node is not enough for a table solution, because the best choice depends on how many levels the ancestors leave.
 - The source says that `k = 0` with a deletable root keeps the leaves and costs $n$ minus the number of leaves. That is correct in edges. In nodes, `k = 0` deletes everything.
 - A reader asked whether node 7 really hangs from node 6 in the first drawing. The stated path 1-3-6-7 settles it, and the example is right.

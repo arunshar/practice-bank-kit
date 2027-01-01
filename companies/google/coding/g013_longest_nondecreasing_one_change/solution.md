@@ -11,7 +11,7 @@
 
 **Brute force:**
 
-Try every block `nums[s:e]`. A block is fixable with one edit when it has at most one "descent" position that can be repaired. The simplest check tries each position as the edited one and tests the block, which costs $O(n^3)$ or $O(n^4)$. A cleaner brute force uses the fact that a block needs `length - LNDS` edits, where LNDS is its longest non-decreasing subsequence. Growing each start to the right with patience sorting gives $O(n^2 \log n)$. The interviewer will ask for better quickly, so mention the brute force in one sentence and move on.
+Try every block `nums[s:e]`. A block is fixable with one edit when it has at most one "descent" position that can be repaired. The simplest check tries each position as the edited one and tests the block, which costs $O(n^4)$ in total. A faster check finds the first descent and tries an edit only at its two elements, which costs $O(n^3)$ in total. A cleaner brute force uses the fact that a block needs `length - LNDS` edits, where LNDS is its longest non-decreasing subsequence. Growing each start to the right with patience sorting gives $O(n^2 \log n)$. The interviewer will ask for better quickly, so mention the brute force in one sentence and move on.
 
 **Optimal approach:**
 
@@ -29,7 +29,7 @@ A constant-space version keeps three numbers for a block ending at `i`. The valu
 
 **Why it is optimal:**
 
-Any correct algorithm must read every element. If it skipped `nums[j]`, an adversary could set that value to break or complete a long block, and the answer would change. So $\Omega(n)$ time is a lower bound, and the run-array method meets it. The constant-space scan also meets the $O(1)$ extra-space bound, so neither resource can improve.
+Take an array with $n \ge 3$ that is already non-decreasing. A correct algorithm must read at least $n - 1$ elements of that array. It may skip one element, because the single edit can repair any value there and the answer stays $n$. If it skipped two elements, an adversary could set both values so that the array needs two edits, and the answer would fall below $n$. So $\Omega(n)$ time is a lower bound, and the run-array method meets it. The constant-space scan also meets the $O(1)$ extra-space bound, so neither resource can improve.
 
 **Complexity:**
 
@@ -53,7 +53,7 @@ The run-array method uses $O(n)$ time and $O(n)$ space. The three-state scan use
 - Arrays of length 0, 1 or 2 should return their own length. Any two elements can be made to fit with one edit.
 - The edit at the first or last index has only one neighbor, so the bridge case must be skipped there.
 - Forgetting cases 1 and 2 is a common bug. When the bridge is blocked, an edit can still extend one side by one.
-- Using `<` when the problem says non-decreasing, or `<=` when it says strict, gives wrong answers on ties such as `[1, 2, 2, 3]`.
+- Using `<` when the problem says non-decreasing, or `<=` when it says strict, gives wrong answers on ties. Test it with `[0, 0, 1, 0, 1]`, where the base answer is 5 and both strict one-edit answers are 3. The array `[1, 2, 2, 3]` does not catch a `<` in the base problem, because one edit repairs the tie and the answer is 4 either way.
 - In the strict integer version, the test `nums[i-1] < nums[i+1]` is too weak. The neighbors 1 and 2 leave no room for an integer.
 - In the three-state scan, the edited value at `i-1` is `nums[i-2]`. Checking `nums[i-1] <= nums[i]` there uses the old value and is wrong.
 - The block may need to start at the edited element itself, which gives a length of at least 2 for any `i >= 1`.

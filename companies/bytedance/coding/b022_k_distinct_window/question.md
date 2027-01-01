@@ -36,7 +36,7 @@ The source listed no variant. These four are common changes to the problem and w
 1. **Return the substring:** Return the text of a longest valid substring. Return the leftmost one when several tie.
 2. **Exactly K:** Return the length of the longest substring with exactly `K` different characters, or 0 when none exists.
 3. **Count the substrings:** Return how many non-empty substrings have at most `K` different characters, and then how many have exactly `K`. Substrings at different positions count separately.
-4. **Streaming input:** Characters arrive one at a time and cannot be stored. After each one, report the best length so far.
+4. **Streaming input:** Characters arrive one at a time, and you cannot store the whole stream. After each one, report the best length so far.
 
 ## Follow-ups
 

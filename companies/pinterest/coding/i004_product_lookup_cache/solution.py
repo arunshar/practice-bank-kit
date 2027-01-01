@@ -245,7 +245,11 @@ class ConcurrentProductService(ProductService):
 
     def _cancel(self, key: str) -> None:
         with self._flights_lock:
-            flight = self._flights.pop(key, None)
+            flight = self._flights.get(key)
         if flight is not None:
             with flight.write_lock:  # waits for a cache write that has already begun
                 flight.cancelled = True
+            # Unregister only now, so that a second update also finds this flight and waits.
+            with self._flights_lock:
+                if self._flights.get(key) is flight:
+                    del self._flights[key]

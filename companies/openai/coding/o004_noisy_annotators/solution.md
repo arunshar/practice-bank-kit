@@ -21,7 +21,7 @@
 
 For AUROC, sort by score and walk through blocks of equal scores. Each positive wins against every negative in earlier blocks and gets half a win for every negative in its own block. The code counts half wins as integers.
 
-**Why it is optimal:** Let $L$ be the number of labels. Take a matrix in which every example has three equal labels, so every score is 1. Flipping any single label lowers the score of its annotator, so a correct method must read all $L$ labels of this matrix. The scoring pass takes $O(L)$ time, so it matches this bound. The statistical rule is a heuristic and carries no such guarantee. It is a good choice here because it is short, easy to explain and easy to check.
+**Why it is optimal:** Let $L$ be the number of labels, and assume that every example starts with at least one label, so $N \le L$. Take a matrix in which every example has three equal labels, so every score is 1. Flipping any single label lowers the score of its annotator, so a correct method must read all $L$ labels of this matrix. The scoring pass takes $O(L)$ time, so it matches this bound. The statistical rule is a heuristic and carries no such guarantee. It is a good choice here because it is short, easy to explain and easy to check.
 
 **Complexity:**
 

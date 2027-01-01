@@ -113,7 +113,7 @@ class Hook:
         """Runs after an attempt that returned."""
 
     def on_failure(self, attempt: int, error: Exception, delay: Optional[float]) -> None:
-        """Runs after an attempt that raised. `delay` is None when no attempt will follow."""
+        """Runs after an attempt that raised. `delay` is None when the call gives up at once."""
 
 
 # -------------------------------------------------------------- circuit breaker

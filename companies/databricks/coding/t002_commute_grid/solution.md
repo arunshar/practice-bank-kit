@@ -10,7 +10,7 @@ Let $R$ and $C$ be the numbers of rows and columns, and let $k$ be the number of
 - Can a digit exceed `k`? I treat that as bad input and raise `ValueError`.
 - For the switching version, do you want the last mode, the total or the whole route? The question leaves this open, so I return the last mode and keep the full trip in a helper.
 
-**Brute force:** Run one breadth-first search (BFS) per mode. Each search enters only the cells with that mode's digit, and it stops at `D`. Then compare the pairs (total time, total cost). This takes $O(kRC)$ time and $O(RC)$ space. Listing every route also works on tiny grids, but the number of routes can grow exponentially. The tests use that method as the reference.
+**Brute force:** Run one breadth-first search (BFS) per mode. Each search enters only the cells with that mode's digit, and it stops at `D`. Then compare the pairs (total time, total cost). This takes $O(kRC)$ time and $O(RC)$ space when each search clears its own visited grid. The searches share no numbered cell, so with a hash set of visited cells the total time is only $O(RC + k)$. The single search below has that same bound and needs no loop over the modes. Listing every route also works on tiny grids, but the number of routes can grow exponentially. The tests use that method as the reference.
 
 **Optimal approach:** One search is enough for all modes. A numbered cell belongs to exactly one mode, so routes of different modes never share a numbered cell.
 

@@ -30,8 +30,8 @@ A backward page walks away from the cursor in the opposite direction and then re
 |---|---|---|
 | Cursor page in memory | $O(\log n + k)$ | It uses a few binary searches and one slice. |
 | Offset page in memory | $O(\log n + k)$ | A Python list can jump to any index. |
-| Offset page in SQL | $O(\log n + \text{offset} + k)$, plus the count | The database reads and drops every skipped row. |
-| Cursor page in SQL | $O(\log n + k)$ | This holds when the planner uses the index that fits the filter. |
+| Offset page in SQL | $O(\text{offset} + k \log n)$, plus the count | The database reads and drops every skipped row. |
+| Cursor page in SQL | $O(k \log n)$ | This holds when the planner uses the index that fits the filter and few records share the cursor's time. SQLite seeks to that time and then steps through the records that share it until it reaches the cursor. It also looks up each returned row in the table, because the index does not hold the amount. |
 | `add` in memory | $O(n)$ worst case | The list shifts its tail. An append at the end is cheap. |
 | Build from $n$ rows | $O(n \log n)$ | The rows are sorted first, so each insertion lands at the end. |
 

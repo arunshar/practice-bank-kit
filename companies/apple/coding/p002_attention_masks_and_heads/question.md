@@ -116,7 +116,7 @@ The source shows no follow-ups. These are likely ones that I added.
 - **Fully masked query:** Its weights are all 0 and its output is all 0. They are not NaN.
 - **Head sharing:** All heads use the same mask.
 - **Uneven split:** A model width that `num_heads` does not divide raises `ValueError`.
-- **Bad input:** Empty, ragged or non-finite tensors, mismatched shapes, and head counts below 1 raise `ValueError`. A `bool` is not accepted as a count.
-- **Overflow:** Finite inputs so large that a score becomes infinite raise `ValueError`.
+- **Bad input:** Empty, ragged or non-finite tensors, mismatched shapes, head counts or mask sizes below 1, and padding lengths outside 0 to `max_length` raise `ValueError`. A count, a size or a length that is a `bool` or not an integer also raises `ValueError`.
+- **Overflow:** Finite inputs so large that a visible score becomes plus infinity or NaN raise `ValueError`. A visible score that overflows to minus infinity gets weight 0, as if its key were blocked.
 - **Same width everywhere:** The context has the same model width as the query input.
 - **Weights returned:** The layer returns the attention weights, because the tests check them.

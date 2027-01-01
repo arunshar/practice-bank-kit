@@ -58,7 +58,7 @@ The visible phase needs no second check. During that phase, every title in `in_s
 | `ViewportPage.insert` | $O(N)$ in the worst case | $O(N)$ kept in the page |
 | `ScrollSession.load` | $O(c)$ for $c$ candidates read | $O(S)$ for $S$ served titles |
 
-Hash sets give expected time. Titles also need hashing, which costs time in proportion to the name length for strings. When the input can be hostile, sorting pairs of (title, position) gives $O(N \log N)$ comparisons in the worst case for part 1.
+The bounds with $N$ assume that the page has at least as many titles as shelves. Otherwise, read $N$ as $N + R$, because the code also visits every empty shelf. Hash sets give expected time. Titles also need hashing, which costs time in proportion to the name length for strings. When the input can be hostile, sorting pairs of (title, position) gives $O(N \log N)$ comparisons in the worst case for part 1.
 
 **Variants:**
 
@@ -103,7 +103,7 @@ One candidate prepared for this talk with a public Netflix engineering article a
    - *Limits of a plain Bloom filter:* It cannot delete an item, so it does not support removing a shelf. The check and the claim must still be atomic.
    - *Alternative:* The server can compute the whole page once and store the finished page. Later scroll requests read slices of it. This removes the claim race, but late changes in ranking do not appear.
    - *When the store fails:* I serve the page without the cross-request rule and let the client drop repeats. A repeated title is a smaller problem than an empty home page.
-4. **Remove a shelf:** In part 1, each title of the removed shelf goes to the next shelf that has it. This needs the raw shelves, or a map from each title to all shelves that contain it. The returning title must also go back to its original place in that shelf. In part 2, recompute from the removed position down, as for insertion.
+4. **Remove a shelf:** In part 1, only the titles that the removed shelf kept can move, and each of them goes to the next shelf that has it. This needs the raw shelves, or a map from each title to all shelves that contain it. The returning title must also go back to its original place in that shelf. In part 2, recompute from the removed position down, as for insertion.
 
 **About example 7:** The source prints `[[5],[1,2,3]]` for `[[5,5,1,2],[1,1,1,2,3]]` with $x = 1$. Titles 1 and 2 on shelf 1 come after the visible part, and shelf 1 does not hold them yet. The rules therefore keep both, and the answer is `[[5,1,2],[1,2,3]]`. The source's own code returns the same answer. Cutting every shelf to `x` titles does not explain the printed output either, because shelf 2 would then be `[1]`. The code here follows the rules.
 

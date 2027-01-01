@@ -72,7 +72,7 @@ Here is the first example, with jobs written as (start, end, profit).
 **How to say it in the interview:**
 1. "I will first confirm that touching jobs are allowed, and that you want only the total."
 2. "Trying all subsets is exponential. For each job I really have two choices, skip it or take it."
-3. "If I sort by end time, the jobs that are compatible with the current one form a prefix. I can find its length with binary search."
+3. "If I sort by end time, the jobs that end by the start of the current one form a prefix. I can find its length with binary search."
 4. "So `best[i + 1]` is the larger of `best[i]` and `best[fits] + profit`. That is $O(n \log n)$ time and $O(n)$ space."
 5. "I will trace the first example, which gives 30, 45, 55 and 65, and then test touching jobs and an empty list."
 6. "For extensions, I can walk back to list the jobs, use buckets when the time range is small, or move to a flow model for several workers."

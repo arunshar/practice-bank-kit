@@ -68,11 +68,11 @@ Examples 1 and 2 come from the source. Examples 3 to 5 are mine.
 4. **Empty text:** An empty final message is still printed and `log` returns `""`. Only a refusal returns `None`.
 5. **No handlers:** The chain logger prints the original message. The independent logger prints nothing.
 6. **Removal:** Removal is one pass from left to right without overlaps. Removing `"ab"` from `"aabb"` leaves `"ab"`. An empty target raises `ValueError`, and a target that is not a string raises `TypeError`.
-7. **Truncation:** Length counts Python characters. A limit of 0 gives `""`, a limit equal to the length changes nothing, and a negative limit raises `ValueError`. A limit that is not an integer raises `TypeError`.
+7. **Truncation:** Length counts Python characters. A limit of 0 gives `""`, a limit equal to the length changes nothing, and a negative limit raises `ValueError`. A limit that is not an integer raises `TypeError`, and `True` and `False` do not count as integers here.
 8. **Matching:** `WordStore` matches whole words, because the source says that spaces separate words. Only the space character separates words, and extra spaces create no words.
 9. **Duplicates:** "Without duplicates" refers to one stored entry. If the same text was logged twice, both entries are returned.
 10. **Keyword rules:** An empty keyword list returns `[]`. An empty keyword raises `ValueError`, and so does a keyword with a space in `WordStore`. A single string in place of the list raises `TypeError`.
 11. **Order with repeats:** Results follow the order of the distinct keywords, then stored order. Repeating a keyword in the query adds nothing. Read the results before you store another message.
 12. **Case-insensitive mode:** Comparison uses `str.casefold`.
-13. **Configuration names:** The names are `remove`, `truncate`, `capitalize` and `store`. An unknown name raises `ValueError`.
+13. **Configuration names:** The names are `remove`, `truncate`, `capitalize` and `store`. An unknown name raises `ValueError`. Each item of `specs` is a pair of a name and a dictionary of constructor arguments, such as `("truncate", {"max_chars": 12})`. A type in `extra_types` replaces a built-in type of the same name for that call.
 14. **Concurrency:** The code assumes one thread. The solution discusses more.

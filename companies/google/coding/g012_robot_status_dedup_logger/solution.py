@@ -102,7 +102,7 @@ class _BucketedSortedList:
     A plain sorted Python list needs an O(k) memory move for every insert at
     the front, and a strictly decreasing stream of 2 * 10^5 calls then takes
     several seconds. Buckets of at most 2 * LOAD items cap each move at
-    O(LOAD + k / LOAD), which is about O(sqrt k) and fast in practice. A
+    O(LOAD + k / LOAD), which stays small for k up to 2 * 10^5. A
     balanced search tree would give O(log k) in a language that has one.
     """
 
@@ -157,7 +157,7 @@ class OutOfOrderLogger:
 
     Per call: one O(log k) search for the smallest stored record >= t - window,
     where k is the number of stored records of that message, plus one insert
-    into a bucketed sorted list. The insert moves at most O(sqrt k) items, so a
+    into a bucketed sorted list. The insert moves O(LOAD + k / LOAD) items, so a
     strictly decreasing stream of 2 * 10^5 calls stays fast. A balanced tree
     would make the insert O(log k).
     """

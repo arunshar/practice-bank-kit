@@ -57,9 +57,9 @@ A checker must read every character before it can say `True`. Suppose it accepts
 Let $D$ and $S$ be the lengths of the data and schema texts, and let $E$ be the number of reported violations. Dictionary operations count as $O(1)$ on average, apart from hashing a name once per read. The 1,000-character limit bounds the cost of converting one number.
 
 - **`parse_json`:** $O(D)$ time and $O(D)$ space.
-- **`validate`:** $O(D + S)$ time and space. Each data value is paired with exactly one schema node.
+- **`validate`:** $O(D + S)$ time and space. Each data value is paired with at most one schema node.
 - **`find_violations`:** The walk also visits declared fields that the data leaves out, because it reports in schema order. An array of $n$ empty objects against a schema with $k$ optional fields costs $O(n \cdot k)$. The general bound is $O(D \cdot S)$. Writing paths adds the total length of the output.
-- **`check_dataset`:** The schema is compiled once, and the lines are then checked one by one. This version keeps the full text in memory.
+- **`check_dataset`:** The schema is compiled once, and the lines are then checked one by one. Each line gets one `find_violations` walk, so the bound is $O(D \cdot S)$ for a dataset of $D$ characters, plus the total length of the $E$ reported paths. This version keeps the full text in memory.
 
 **Variants:**
 
@@ -70,7 +70,7 @@ Let $D$ and $S$ be the lengths of the data and schema texts, and let $E$ be the 
 **Follow-ups:**
 
 1. **Deep input:** The parser, the compiler and the walk all use their own stacks, so memory is the only limit. A test covers 50,000 levels. A public service should still set a depth limit, because very deep input is a cheap attack.
-2. **Rejecting early:** Yes. I would run the check inside the parser. When the parser opens a container, it pushes the schema node beside it, and when it finishes a field name it looks up that field's node. A wrong type then fails at its first character. The catch is that a type error now wins over a syntax error later in the text. This is fine for a yes or no, because both answers are `False`.
+2. **Rejecting early:** Yes. I would run the check inside the parser. When the parser opens a container, it pushes the schema node beside it, and when it finishes a field name it looks up that field's node. A wrong type then fails at its first character, with one exception. A number such as `1.5` or `1e2` where an integer is required fails only at the dot or the exponent. The catch is that a type error now wins over a syntax error later in the text. This is fine for a yes or no, because both answers are `False`.
 3. **A 100 GB dataset:** One record per line makes this easy. Read the file line by line, compile the schema once and keep only the current record. To use many machines, split the file into byte ranges, and let each worker except the first start after the first line feed in its range. Each worker also finishes the line that crosses the end of its range, or that starts exactly there, so no line is lost or checked twice. Workers would report byte offsets, because they do not know line numbers. I would cap the errors kept per kind and report counts.
 4. **More rules:** A minimum or a list of allowed values is one more test on a scalar node, after its type test. For allowed values, compare the type and the value, because Python says `1 == True == 1.0`. A choice between schemas needs a yes or no for each branch, so I would call the boolean check on that value for each branch. Nested choices can repeat work, so I would store the answer for each pair of value and node.
 5. **Self-reference:** Add a table of named schemas and a `ref` form. The compiler creates one node per name first and links them afterwards. The walk still ends, because each step into a field or an element moves to a smaller part of the data. A `ref` that leads back to itself with no field or element in between must be rejected at compile time.

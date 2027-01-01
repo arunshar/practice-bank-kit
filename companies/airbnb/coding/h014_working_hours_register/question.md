@@ -82,7 +82,7 @@ The source gives no examples. All of these are ours, and they follow the choices
 - The source states no limits.
 - `timestamp`, `pay`, `n`, `start` and `end` are whole numbers of at least 0.
 - Ids and positions are non-empty strings.
-- A bad argument, such as a negative number, raises `ValueError`.
+- A bad argument, such as a negative number, raises `ValueError`. Ids are checked only in `add_employee`, and positions are checked only in `add_employee` and `schedule_promotion`. Anywhere else, an empty id counts as an unknown id, and an empty position matches nobody.
 - A grant period has `start < end`. Any other pair raises `ValueError`.
 
 ## Variants

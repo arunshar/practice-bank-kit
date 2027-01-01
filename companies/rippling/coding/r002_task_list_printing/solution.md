@@ -53,7 +53,7 @@ The key insight for part 2 is that a task lives only if its parent lives. I visi
            .thenComparingInt(Task::createdDate);
    ```
 
-   A `TreeSet` with this comparator needs a last tie-break by id. Without it, the set treats two tied tasks as equal and loses one.
+   A `TreeSet` with this comparator needs a last tie-break by the order of adding, so the board must keep a counter value for each task. Without a tie-break, the set treats two tied tasks as equal and loses one. A tie-break by id keeps both tasks, but it can print them in the wrong order.
 
 2. **Scheduler:** I visit parents before children and give each running task a new parent. If the direct parent is done, a child that is due later is skipped, and any other child becomes a root. If the parent is assigned or does not run, the child does not run either. Next, the task climbs while the task above it is due strictly later. The climb follows the new parents, and due dates never get later on the way up. A step-by-step climb is correct, but it takes $O(mh)$ time when many urgent tasks hang below one long chain. The code therefore keeps one leap pointer per task. If the far task is still due later, the climb leaps to it. Otherwise it moves up one step. Each climb then takes $O(\log h)$ steps. In an interview I would write the simple loop first and mention the leap. In the reported chain T4 climbs past T3 and stops at T2. T3 and T4 are now siblings, and the comparator puts T4 first. The same walk as in part 2 gives the final order.
 

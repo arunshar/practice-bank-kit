@@ -70,7 +70,7 @@ The base function walks over each node at most twice, once to count and once to 
 - Moving the anchor to the new first node of the group is wrong. The anchor must be the new last node, which is the old first node.
 - Returning `head` at the end is wrong when the first group was reversed. Return `dummy.next`.
 - Comparing nodes by value fails on repeated values. Use `is` to compare nodes.
-- A `k` of 0 or less must be rejected. A walk of zero steps would report a full group with no nodes, and the loop would never move forward.
+- A `k` of 0 or less must be rejected. In `reverse_k_group`, a walk of zero steps would report a full group with no nodes. The anchor would then move past the end of the list, and the code would fail with an `AttributeError`.
 
 The one source example is correct, and `reverse_group_order` reproduces it.
 

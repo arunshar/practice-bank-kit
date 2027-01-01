@@ -308,6 +308,16 @@ class DynamicIntervalSetTest(unittest.TestCase):
                 covered.delete_at_index(index)
                 self.assertEqual(covered.get_intervals(), current)
 
+    def test_deleting_down_from_the_end_of_one_interval(self):
+        # Without the join by priority in _split, the tree gets so deep for
+        # seeds 1 and 3 that Python raises RecursionError.
+        for seed in range(4):
+            random.seed(seed)
+            covered = DynamicIntervalSet([(0, 10_000)])
+            for value in range(9_998, 3_998, -2):
+                self.assertEqual(covered.delete_at_index(value), value)
+            self.assertEqual(len(covered.get_intervals()), 3_001)
+
     def test_many_operations(self):
         # Delete the middle of every interval, then put every value back.
         n = 20_000

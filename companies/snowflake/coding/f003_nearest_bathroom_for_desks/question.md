@@ -74,4 +74,4 @@ Follow-ups 1 to 4 come from the source. Follow-up 5 comes from a trend guide tha
 - **Ties in the best assignment:** Write the cakes in order of person index, and choose the smallest list. For `[1, 1, 2, 2]`, person 0 gets cake 2 and person 1 gets cake 3.
 - **Ties in closest pairs first:** Take the smaller person index, then the smaller cake index.
 - **Stream contract:** Answers come out in index order. Each one comes out as soon as no future value can change it. `finish()` reports the rest. A call after `finish()` raises `ValueError`.
-- **Bad input:** Rows of different lengths, a cell value outside the allowed set, and an index outside the array or grid raise `ValueError`. A negative index is outside. A boolean does not count as 0 or 1. An in-place function changes nothing when it raises.
+- **Bad input:** Rows of different lengths, a cell value outside the allowed set, and an index outside the array or grid raise `ValueError`. A negative index is outside. `assigned_cake` also raises `ValueError` when `person` is the index of a cell that holds no person. A boolean does not count as 0 or 1. An in-place function changes nothing when it raises.

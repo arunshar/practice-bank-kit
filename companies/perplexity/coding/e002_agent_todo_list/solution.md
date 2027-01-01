@@ -28,7 +28,7 @@ All status writes after creation that can enter or leave SUCCEEDED go through `_
 
 Here is Example 3. After the three adds, `_pending["t3"]` is 2. When t1 succeeds it becomes 1, so t3 stays BLOCKED. When t2 succeeds it becomes 0, so t3 becomes READY.
 
-**Why it is optimal:** With adjacency lists and explicit statuses, each operation does work close to the size of what it must read or change.
+**Why it is optimal:** With adjacency lists and explicit statuses, the operations below do work close to the size of what they must read or change. The status and tag queries do not, because they scan all $N$ tasks even when few of them match.
 
 - `add_task` must read all $D$ parent IDs, so $\Omega(D)$ is needed. It uses $O(D)$.
 - A success can unblock all $C$ children, and then $C$ statuses must be written. The method uses $O(C)$, which matches this worst case. The reference code checks every parent of every child again, which costs $O(C \cdot D)$.
@@ -67,7 +67,7 @@ The space is $O(N + E)$, plus the tags. The source gives $O(N)$ for the failure 
 4. **Circular dependencies:** a cycle cannot form through `add_task`, because all parents exist before the child and a new task has no children. A cycle can appear when links are added later or when a whole plan is loaded at once. `add_dependency` searches down from the task and refuses the link if it reaches the new parent. `execution_order` checks a whole plan, and it reports a cycle when some tasks are never emitted.
 5. **Old calls keep working:** each new argument goes at the end and has a default value. The defaults for collections are `None`, because a mutable default would be shared between calls. I also run the tests of all earlier parts after each part.
 
-If the interviewer asks for faster queries, keep one ordered map of IDs per status and one per tag. A status change then moves one ID, and a query costs only the size of its answer. To pop the most important READY task many times, add a heap and skip entries that are no longer READY.
+If the interviewer asks for faster queries, keep one collection of IDs per status and one per tag, each sorted by the order in which the tasks were added. In a balanced tree, moving one ID costs $O(\log N)$, and a query then costs only the size of its answer. A plain dictionary per status would list the tasks in the order in which they entered that status, and this breaks the list order rule. To pop the most important READY task many times, add a heap and skip entries that are no longer READY.
 
 The source names three related practice problems: cycle detection, topological order and the design of a task scheduler.
 

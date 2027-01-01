@@ -96,7 +96,7 @@ The source says that these versions have been seen, so ask which rules apply bef
 - **Draw timing:** The game declares a draw only when the board is full, even if no win was possible earlier.
 - **Return value:** `play` and `make_move` return the new state.
 - **More players:** The state for a player with mark `Z` is `PLAYER_Z_WINS`. A mark is one character, and it is not blank or `.`.
-- **Gravity off:** The caller also gives a row. An occupied cell raises an error, and a missing row does too.
+- **Gravity off:** The caller also gives a row. An occupied cell raises an error, and a missing row does too. With gravity on, a move that gives a row raises an error.
 - **Flip rule:** After a disc lands, look in each of the eight directions. A run of other players' discs that starts next to the new disc is recolored when another disc of the mover closes its far end. The board edge and an empty cell do not close a run.
 - **Flip details:** A move that flips nothing is still legal. Recolored discs do not move, and they do not trap further discs. `K` in a line still wins, and the line may consist of recolored discs.
-- **AI player:** `best_move(game, depth)` covers the standard two-player game only. Equal moves are decided by the distance to the center, and then by the lower column.
+- **AI player:** `best_move(game, depth)` returns the best column for the current player, looking `depth` moves ahead. Both sides are assumed to play their best. A faster win beats a slower win, and a slower loss beats a faster loss. A draw and a position that is still undecided after `depth` moves both count as neutral. Equal moves are decided by the distance to the center, and then by the lower column. The function covers the standard two-player game only. It raises `ValueError` for any other kind of game, for a finished game and for a `depth` below 1.

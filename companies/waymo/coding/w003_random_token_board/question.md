@@ -91,7 +91,9 @@ Example 5 is the board with 1 row and 8 columns. Every valid board is four block
 - **Random source:** The caller may pass a `random.Random` object. The same seed and inputs give the same board. When none is passed, a new generator is created.
 - **Illegal sizes:** A dimension that is not a positive integer raises `ValueError`. An area that is not divisible by 4 also raises `ValueError` in the base problem.
 - **Quotas:** Each quota is a positive integer, and the quotas sum to `m * n`. Anything else raises `ValueError`, including a quota of zero.
-- **Free sizes:** Every token fills at least one cell, so more tokens than cells raises `ValueError`.
-- **Labels:** Tokens are numbered from 1. The checker returns `False` for a label of zero, a negative label or a label above `k`.
+- **Free sizes:** Every token fills at least one cell, so more tokens than cells raises `ValueError`. A `token_count` that is not a positive integer raises it too.
+- **Attempt counts:** `max_attempts` must be an integer of zero or more, and `trials` must be a positive integer. Any other value raises `ValueError`.
+- **Bool values:** A `bool` does not count as an integer in any argument, including the dimensions and the quotas.
+- **Labels:** Tokens are numbered from 1. The checker returns `False` for a label of zero, a negative label, a label above `k` or a label that is not an integer. It also returns `False` for an empty board, for rows of different lengths, and for positive quotas that do not add up to the number of cells. It still raises `ValueError` for an empty list of quotas and for a quota that is not a positive integer.
 - **Always an answer:** `random_board` must return a valid board for every legal size. It may not give up or run forever, even with `max_attempts = 0`.
 - **Snake wording:** The solution covers both readings, so narrow boards work and winding regions are possible.

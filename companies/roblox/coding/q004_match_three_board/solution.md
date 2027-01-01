@@ -51,7 +51,7 @@ The `+ 1` is the last scan, which finds nothing.
 5. **Checking a swap:** Only the two swapped cells changed. Swap them, then for each one count equal neighbors to the left and right, and then up and down. Skip a swapped cell that is empty. The swap is valid when a count that includes the cell itself reaches three. Each walk can stop after two steps, so the check is $O(1)$ on a board that had no match before. Swap back if it fails.
 6. **Refill with random tiles:** The bound in follow-up 2 no longer holds, because each round adds tiles. A run of rounds can go on for any length, so set a cap and decide what happens at the cap. In a multiplayer game, the server should own the random seed and the result, so that every client shows the same board.
 
-**Pitfalls:**
+**Pitfalls:** Each of the first seven points is a mistake that a first draft can make, and `solution.py` makes none of them. The last point is about time.
 
 - The code clears cells while it still scans, and this breaks matches that share a cell.
 - The code reports a run only when the value changes, and it forgets the run that ends at the border. The `start` and `end` form has no such special case.

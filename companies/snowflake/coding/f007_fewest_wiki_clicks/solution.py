@@ -236,7 +236,8 @@ def shortest_clicks_parallel(
 
     At most max_workers helper calls run at once. The rules for helper calls
     and for bad URIs are the same as in shortest_clicks. An exception from the
-    helper is raised. Raise ValueError for a bad max_workers.
+    helper is raised, unless it comes from a page that shortest_clicks would
+    not ask for. Raise ValueError for a bad max_workers.
     """
     _check_uri("start_uri", start_uri)
     _check_uri("target_uri", target_uri)

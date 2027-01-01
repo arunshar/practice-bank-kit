@@ -122,6 +122,7 @@ The first two come from the source. The others are mine, and they build on prepa
 - **No evidence:** A score of None never removes an annotator.
 - **Empty examples:** An example that loses every label stays in the matrix as an empty dictionary, so positions still match the feature rows.
 - **Duplicates:** Two labels from one annotator for one example raise `ValueError`.
+- **Bad values:** Parallel lists of different lengths raise `ValueError`, and so does a NaN score in a metric. `train_classifier` also rejects an empty training set, rows of different widths and a feature that is not finite. `predict_scores` rejects a row whose width does not match the weights. An annotator score, a confidence, a target of `train_classifier`, `min_score`, `min_confidence` and `max_drop_fraction` must lie between 0 and 1. The other limits are `min_support >= 1`, `2 <= folds <= number of rows`, `0 < clip < 0.5`, `lr > 0`, `steps >= 0` and `l2 >= 0`. A value that breaks one of these limits raises `ValueError`.
 - **Threshold:** A score equal to the threshold counts as a positive prediction.
 - **Undefined metrics:** F1 is 0.0 when its denominator is 0. AUROC is None when a class is missing. Kappa is None when the expected agreement is 1 or when nothing is shared.
 - **Class of a soft target:** `resample_balanced` puts a target of at least 0.5 in class 1.

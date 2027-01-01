@@ -201,7 +201,8 @@ class ChatRoom:
     def register_bot(self, bot: IBotService) -> None:
         """Add a bot. Equal priorities run in registration order.
 
-        The priority is read once, here.
+        Each call reads the priorities of all bots and sorts them again, so the
+        priority of a registered bot must not change.
         """
         self._bots.append(bot)
         self._bots.sort(key=lambda each: each.priority)  # stable sort

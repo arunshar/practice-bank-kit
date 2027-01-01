@@ -107,4 +107,4 @@ These examples were written for this bank:
 - **All cards lost:** An empty string is a valid partial hand.
 - **Overlapping types:** If a hand matches several types, it takes the strongest one in the ranking.
 - **Added type:** `with_type` returns a new ruleset, and the original does not change. The new type sits directly above the named one.
-- **Invalid input:** A wrong length, a non-string, the digit `0`, a letter or a non-ASCII digit raises `ValueError`. So do an unknown or repeated type name, an empty type list and a hand that matches no type. Comparing two `Hand` objects with different rules also raises `ValueError`.
+- **Invalid input:** A wrong length, a non-string, the digit `0`, a letter or a non-ASCII digit raises `ValueError`. So do an unknown or repeated type name, an empty type list and a hand that matches no type. A ruleset whose hand size is not an integer from 1 to 9 raises `ValueError` too. Comparing two `Hand` objects with different rules also raises `ValueError`. Two rulesets count as the same when their hand sizes and their ordered lists of type names are equal, so two separate calls of `four_card_rules()` give the same rules.

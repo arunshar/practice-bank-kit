@@ -32,7 +32,7 @@ The sums live in `root2` itself, so no separate table is needed. This also makes
 
 **Why it is optimal:** The root's sum depends on every value in `root1`. An algorithm that skips a node gives the same answer when that value changes, so it is wrong for some input. Every correct algorithm must read all $n$ values, which takes $\Omega(n)$ time. Our time is $O(n)$, so it matches this bound.
 
-**Complexity:** The time is $O(n)$. The pair list takes $O(n)$ extra space. The recursion needs only $O(h)$ stack space for height $h$, which is $O(\log n)$ for a complete tree. The longer list is the price of the full shape check before any write.
+**Complexity:** The time is $O(n)$. The pair list takes $O(n)$ extra space. The recursion needs only $O(h)$ stack space for height $h$, which is $O(\log n)$ for a complete tree. The list lets one walk do the full shape check and also set the order of the writes. Two separate walks, one that checks the shape and one that writes the sums, would need only $O(h)$ extra space.
 
 **Variants:**
 

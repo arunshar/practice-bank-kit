@@ -39,7 +39,7 @@ Write these parts:
 
 - `parse_line(line) -> tuple[str, ...]` returns the clean fields. It raises `ValueError` with reason 1 or 2 as its message.
 - `OrderSystem()` holds the orders.
-- `place(order_id, side, symbol, quantity)`, `pause(order_id)`, `resume(order_id)` and `cancel(order_id)` return the new status. They take text arguments, and they raise `ValueError` with the reason as its message.
+- `place(order_id, side, symbol, quantity)`, `pause(order_id)`, `resume(order_id)` and `cancel(order_id)` return the new status. They take text arguments, and they raise `ValueError` with the reason as its message. Of these four, only `place` checks the shape of the id and the symbol. The other three report a badly shaped id as `UNKNOWN_ORDER`, because no order can have it.
 - `status(order_id) -> str` returns the current status, or raises `ValueError("UNKNOWN_ORDER")`.
 - `apply(line) -> str` runs one line and returns its reply.
 - `run_lines(lines) -> list[str]` runs all lines on a new system and skips blank lines.

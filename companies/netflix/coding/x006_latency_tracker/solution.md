@@ -22,7 +22,7 @@ Each call takes effect at one moment while it holds the lock. A query therefore 
 
 **Why it is optimal:** This design stores raw samples and does no ordering by latency at write time. For such a design, a query must look at every sample in the window. If it skipped one, that sample could be moved from below the answer to above it, and in general that changes the value at the required position. So a query needs $\Omega(W)$ work, and quickselect meets this in expectation. A write needs at least constant work, and an in-order write costs that plus one binary search.
 
-The claim covers this design only. If the window size is fixed in advance, a balanced tree that is ordered by latency and stores subtree sizes gives $O(\log W)$ for both methods. Its writes then do more work under the lock.
+The claim covers this design only. If the window size is fixed in advance, a balanced tree that is ordered by latency and stores subtree sizes gives amortized $O(\log W)$ for both methods. Its writes then do more work under the lock.
 
 **Complexity:** Let $n$ be the retained samples, $W$ the samples in the window, and $d$ the retained samples that are newer than a late arrival.
 
@@ -31,7 +31,7 @@ The claim covers this design only. If the window size is fixed in advance, a bal
 | Write | $O(\log n + d)$, plus amortized $O(1)$ eviction | the same |
 | Query | $O(\log n + W)$ expected | $O(\log n + W)$ for a plain slice copy |
 
-Space is $O(n)$, plus $O(W)$ for each running query. One write can evict many samples at once, so constant eviction is an average and not a worst case.
+Space is $O(n)$, plus $O(W)$ for each running query. One write can evict many samples at once, so constant eviction is an average and not a worst case. When a clock is given, a query evicts old samples too, so a single query can also take $O(n)$ time under the lock.
 
 I timed quickselect against `sorted` once on an Apple M4 Pro with Python 3.14.6 and random floats. Sorting won at 1,000 values (0.028 ms against 0.046 ms). Quickselect won at 100,000 values (2.6 ms against 8.8 ms). In an interview, `sorted(values)[rank - 1]` is a fine first version.
 
@@ -39,7 +39,7 @@ I timed quickselect against `sorted` once on an Apple M4 Pro with Python 3.14.6 
 
 1. **Other percentiles:** Only the position changes. Compute it with exact fractions. In floats, `0.55 * 100` is slightly above 55, so `ceil` gives 56. The product `0.99 * N` gave the right ceiling for every $N$ below two million when I checked, but `99.9 / 100 * 1000` did not.
 2. **Mostly writes:** `WriteHeavyLatencyTracker` splits the samples into stripes, and each stripe has its own lock. A new thread gets the next stripe in turn, so no two writers share a lock as long as no more threads than stripes have ever written. When threads come and go, two live threads can land on one stripe, which costs waiting time but stays correct. A query takes all the locks in index order, computes the global `now`, copies each slice and releases them. The fixed order prevents deadlock, and holding all the locks gives a true snapshot. A quiet stripe can hold stale samples until the next query, but they fall outside every legal window. In standard CPython the global interpreter lock still lets only one thread run Python code at a time, so the gain appears in Java, C++ or a free-threaded Python build.
-3. **Fixed memory:** `ApproxLatencyTracker` keeps counts and drops the samples. It has one small histogram for each time bucket. Bin $i$ holds the latencies in $(\gamma^{i-1}, \gamma^i]$ with $\gamma = (1 + \alpha) / (1 - \alpha)$. The reported point $2\gamma^i / (\gamma + 1)$ is within relative error $\alpha$ of everything in the bin. This is the bin rule of DDSketch. A write is $O(1)$ apart from the moments when old buckets are removed. A query adds up the counts and walks the bins. For $\alpha = 0.01$ and the allowed range of $10^{-9}$ to $10^{12}$, there are about 2,400 possible bins per time bucket.
+3. **Fixed memory:** `ApproxLatencyTracker` keeps counts and drops the samples. It has one small histogram for each time bucket. Bin $i$ holds the latencies in $(\gamma^{i-1}, \gamma^i]$ with $\gamma = (1 + \alpha) / (1 - \alpha)$. The reported point $2\gamma^i / (\gamma + 1)$ is within relative error $\alpha$ of everything in the bin. This is the bin rule of DDSketch. Let $B$ be the largest number of time buckets held at once, which is at most about the retention divided by the bucket width. A write is $O(1)$ while the oldest allowed bucket stays the same. When that bucket moves forward, the write scans all the held buckets to find the old ones, so that write costs $O(B)$. A query adds up the counts and walks the bins. For $\alpha = 0.01$ and the allowed range of $10^{-9}$ to $10^{12}$, there are about 2,400 possible bins per time bucket.
 
 **Follow-ups:**
 

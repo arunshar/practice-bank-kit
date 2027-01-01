@@ -85,7 +85,7 @@ The source also shows a small encoding example. It is in solution.md, because it
 Variants 1 and 3 come from the source. Variant 2 is mine. The source has only a title for variant 4, so I chose its rules.
 
 1. **1 KB files (`KVStoreChunked`, source part 2):** Each file now holds at most 1024 bytes, and the data can be larger. The file system changes to `save_blob(filename, data)`, `get_blob(filename)` and `list_files() -> List[str]`. The last call is there to help with debugging. A user of the store must notice no difference.
-2. **Safe save (`KVStoreCrashSafe`, mine):** The program can stop between any two writes of `shutdown`. After that, `restore` must return either all of the previous save or all of the new one. A changed byte in a file must never produce wrong data without an error.
+2. **Safe save (`KVStoreCrashSafe`, mine):** The program can stop between any two writes of `shutdown`. After that, `restore` must return either all of the previous save or all of the new one. A changed byte in a file must never produce wrong data without an error. Many saves of similar size must not keep adding files.
 3. **Log recovery (`KVStoreLog`, source summary only):** Rebuild the in-memory store from a log file after the system was disconnected. There is no `shutdown` call to rely on. The log offers `append(data)`, `read()` and `truncate(size)`. I also added `delete(key)`. The candidate who reported this variant used all of the coding time on it and had no time for tests or a follow-up.
 4. **Log in 1 KB files (`SizeLimitedLog`, source title only):** Offer the same `append`, `read` and `truncate` on top of the file system of variant 1. `KVStoreLog(SizeLimitedLog(files))` must then work.
 
@@ -116,6 +116,7 @@ The first follow-up comes from the source. The others are mine.
 - **Damaged data:** When the saved bytes end inside a pair, or a key appears twice, `restore` raises `ValueError` and leaves the memory as it was. A missing chunk file has the same result.
 - **File limit:** A file may hold exactly 1024 bytes. Data of exactly 1024 bytes may fill one file, and 1025 bytes need two.
 - **One write:** `save_blob` replaces one file completely or not at all. The file systems have no call to delete or rename a file.
+- **Log truncate:** `truncate(size)` keeps the first `size` bytes. In `SizeLimitedLog`, a size below 0 or above the current size raises `ValueError`.
 - **Log writes:** An interrupted `append` leaves some first part of the new bytes, and it can be all of them or none.
 - **Log recovery:** An unfinished last record is dropped and removed from the log. A changed byte in a complete record raises `ValueError`. The constructor of `KVStoreLog` recovers by itself, and `restore` does it again.
 - **Failed put in the log:** When `append` raises, `get` still returns the old value. If the same object goes on with another `put`, the failed change is gone. If the program stops or `restore` runs first, the change survives only when its whole record reached the log.

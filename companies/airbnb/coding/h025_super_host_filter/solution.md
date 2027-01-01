@@ -45,7 +45,7 @@ Here is example 1 after the single pass, with a threshold of 4.5:
    - `COUNT(*) FILTER (WHERE last_review >= ...)` can replace the `CASE` expression.
    - The expression `1.0 * SUM(rating_sum) / SUM(review_count)` has the type `numeric` in PostgreSQL. Pass the threshold as `numeric` too, because a float parameter would turn the comparison into a float one.
    - The order of text ids depends on the collation. Add `COLLATE "C"` to match the Python order.
-   - To include listings without reviews, start from a `listings` table and use a `LEFT JOIN`. Put the date filter in the `ON` clause, because a filter in `WHERE` would remove those listings again.
+   - To include listings without reviews, start from a `listings` table and use a `LEFT JOIN`. Put the date filter in the `ON` clause, because a filter in `WHERE` would remove those listings again. Also change `COUNT(*) AS review_count` in the inner step to `COUNT(rating) AS review_count`, because `COUNT(*)` would count a listing without reviews as one review and lower the average.
 
 **Follow-ups:**
 

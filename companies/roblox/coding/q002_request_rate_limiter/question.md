@@ -68,7 +68,7 @@ The first example works out as follows:
 | 5 | 4 | accept |
 | 6 | 4, 5 | deny |
 
-In the fourth example, user 1 causes the denial at time 2 and experience A causes the denial at time 3. The request from time 1 no longer counts at time 4. At time 5, user 2 has no accepted request yet and experience B is new.
+In the fourth example, user 1 and experience A are both full at time 2, so that request is denied. At time 3, user 2 has room but experience A is still full, so that request is denied too. The request from time 1 no longer counts at time 4. At time 5, user 2 has no accepted request yet and experience B is new.
 
 These examples are mine:
 

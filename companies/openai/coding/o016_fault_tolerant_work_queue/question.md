@@ -126,7 +126,7 @@ These choices are mine wherever the source is silent. The source itself says tha
 1. **Retry budget:** `max_retry` counts retries after the first try, so `max_retry=1` allows two tries. With `max_retry_is_total=True` it counts all tries and must be at least 1.
 2. **What uses a try:** A `fail` and a timeout each use one. A preemption uses none, because the job did nothing wrong.
 3. **Deadline edge:** A reservation made at time $t$ covers $t$ up to, but not including, $t$ + `timeout`. At exactly $t$ + `timeout` the job is lost, and `pass_` returns `False`, even if no other worker has taken it.
-4. **Cooldown edge:** The job can be reserved at exactly `preempted_at + cooldown`. A cooldown of 0 is legal and makes the job ready at once. If the cooldown is already over when the call arrives, the job is ready at once.
+4. **Cooldown edge:** The job can be reserved at exactly `preempted_at + cooldown`. A cooldown of 0 is legal and makes the job ready at once. A cooldown that is negative, or that is not a finite number that fits in a float, raises `ValueError`. If the cooldown is already over when the call arrives, the job is ready at once.
 5. **Preempt timestamp:** `preempted_at` defaults to the current time. A value in the future or before the reservation raises `ValueError`. If the reservation has already timed out when the call arrives, the call returns `False`.
 6. **Receipts:** The receipts of one job are 1, 2, 3 and so on. A receipt of 0 means "whoever holds the job now", which keeps the five-method form working. A receipt of `None` is rejected, because a failed `reserve` returns `None`.
 7. **Rejected calls:** `pass_`, `fail` and `preempt` return `False` and change nothing when the job is not reserved or the receipt is old.
@@ -135,6 +135,6 @@ These choices are mine wherever the source is silent. The source itself says tha
 10. **DLQ order:** Jobs appear in the order in which they died, and each one appears once. Equal deadlines use the order of rule 8. The returned list is a copy.
 11. **Dead prerequisite:** Its dependents stay blocked. They do not enter the DLQ, because `get_dlq` must hold exactly the jobs that ran out of tries.
 12. **Prerequisites:** Each one must already be enqueued, so a cycle cannot appear. A repeated id counts once. A finished prerequisite counts as satisfied.
-13. **Bad input:** `enqueue` raises `ValueError` and adds nothing for a used id, an id that is not a non-empty string, a timeout that is not a positive finite number that fits in a float, a `max_retry` that is negative or not an integer, or an unknown prerequisite. Ids stay used after a job finishes.
+13. **Bad input:** `enqueue` raises `ValueError` and adds nothing for a used id, an id that is not a non-empty string, a timeout that is not a positive finite number that fits in a float, a `max_retry` that is negative or not an integer, a `depends_on` that is a plain string, or an unknown prerequisite. A boolean does not count as a number, here or as a cooldown. Ids stay used after a job finishes.
 14. **Unknown job:** Every other call raises `KeyError`.
 15. **Clock:** It must not go backward. The queue raises `ValueError` if it does.

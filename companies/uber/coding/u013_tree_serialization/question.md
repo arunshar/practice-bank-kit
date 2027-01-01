@@ -107,5 +107,6 @@ The first three come from the source. The others are mine.
 - **Spaces between records:** There is exactly one space between two records, and there is none at either end.
 - **Brackets:** A leaf has no brackets, so `1[]` raises `ValueError`.
 - **Row format:** On reading, nulls at the end may be present or dropped. Each entry after the root still needs a parent that is in the tree, so `[1,null,null,2]` and `[1,null,null,null]` raise `ValueError`. The text `[null]` reads as the empty tree.
+- **Bad requests:** `handle_request` raises `ValueError` when the text is not a JSON object, when `op` is unknown, or when the matching `tree` or `data` is missing.
 - **JSON depth:** Python's `json` module limits how deeply text may be nested. The tests cover a longest path of 200 edges, which matches the source's limit. A far deeper tree may raise `RecursionError` in `handle_request` only.
 - **Depth:** The source does not say whether depth counts nodes or edges. The code works for both readings.

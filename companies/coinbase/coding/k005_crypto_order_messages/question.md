@@ -26,7 +26,7 @@ An order moves through three states:
 
 **Part 1:** Write a class `OrderConsumer` with these methods:
 
-- `consume_messages(lines)` processes the lines in order. The source calls it `consumeMessages`. Ours returns one outcome for each line.
+- `consume_messages(lines)` processes the lines in order. The source calls it `consumeMessages`. Ours returns one outcome for each line. It raises `ValueError` when `lines` is a single string.
 - `get_order_status(order_id)` returns the status. The source calls it `getOrderStatus`.
 - `get_order(order_id)` returns the stored details of the order, or `None`. The details are the named tuple `OrderView(order_id, operation, symbol, total, filled, status)`.
 
@@ -113,4 +113,4 @@ The function `parse_message(line)` is also ours. It returns the named tuple `Mes
 - **Missing order:** `get_order_status` returns `NOT_FOUND` for an unknown id.
 - **Without keys:** Two equal `FILLED` lines are two real fills, because the source sample for order 5678 contains exactly that case.
 - **With keys:** A repeated key with equal order fields returns `DUPLICATE`, and one with different fields returns `KEY_CONFLICT`. Only an applied line uses up its key.
-- **Paging:** Orders are numbered 1, 2, 3 and so on as they are placed. A page holds the orders whose number is below the cursor. The next cursor is `None` when no older order remains.
+- **Paging:** Orders are numbered 1, 2, 3 and so on as they are placed. A page holds the orders whose number is below the cursor. The next cursor is `None` when no older order remains. A cursor of `None` starts at the newest order. Any other cursor and every limit must be a positive integer, or `list_orders` raises `ValueError`.

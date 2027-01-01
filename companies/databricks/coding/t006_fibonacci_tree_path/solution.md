@@ -69,7 +69,7 @@ The size table is safer than the closed form $T(k)=F(k+2)-1$ under time pressure
 - The LCA must appear once. Keep it in one leg only.
 - The upward leg must be reversed.
 - The closed form is easy to shift by one index. The size table avoids that.
-- A label of 0 or a label above $T(k)$ never matches a root, so an unchecked loop can run past the bottom of the tree. In Python, a negative order then reads the size table from its end without an error. Validate the labels first.
+- Validate the labels first, because an unchecked preorder walk can fail in two ways. A label of 0 never matches a root, so the loop runs past the bottom of the tree. In Python, a negative index then reads the size table from its end, so the `IndexError` comes only several steps later. A label above $T(k)$ leads into an empty child, and the walk can return a route with a node that does not exist. With $k=4$, the label 8 gives the route [1, 6, 8].
 - The code uses loops, so a large k does not hit Python's default recursion limit of 1000. The tests cover k = 3000. The level-order version needs a table of about $k^2$ entries, so it suits moderate k.
 
 **How to say it in the interview:**

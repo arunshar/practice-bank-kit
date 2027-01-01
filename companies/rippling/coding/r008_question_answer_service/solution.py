@@ -93,9 +93,9 @@ _MAX_ID = 10 ** 18 - 1
 class QAService:
     """Questions, answers and votes behind one request method."""
 
-    def __init__(self) -> None:
+    def __init__(self, path: str = ":memory:") -> None:
         self._lock = threading.Lock()  # one connection, so one request at a time uses it
-        self._db = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(_SCHEMA)
@@ -170,8 +170,10 @@ class QAService:
         source, id_column = "posts p", "p.id"
         if "tag" in params:
             # Ordering by the tag table's own column lets its key supply the order.
-            source, id_column = "post_tags t JOIN posts p ON p.id = t.post_id", "t.post_id"
-            where.append("t.tag = ?")
+            # CROSS JOIN makes SQLite start from the tag. Without it, a later page in score
+            # order walks the score index through questions that do not have the tag.
+            source, id_column = "post_tags t CROSS JOIN posts p", "t.post_id"
+            where += ["p.id = t.post_id", "t.tag = ?"]
             args.append(_tag(params["tag"]))
         after: list[tuple[str, list[int]]] = [("1", [])]  # no cursor, so no extra condition
         if "cursor" in params:

@@ -8,7 +8,7 @@
 4. Is state such as away status kept per room or for the whole workspace?
 5. May I add tests, and may I run the old function next to the new one?
 
-**Brute force:** The legacy function is the baseline. For a message of length $L$, $A$ away users and $B$ command checks, it costs $O(B + A \cdot L)$ if one substring search is linear. Its speed is fine. Its structure is the problem, and I would name these points aloud:
+**Brute force:** The legacy function is the baseline. For a message of length $L$, $A$ away users and $B$ command checks, it costs $O(B + A \cdot L)$ plus the size of its output, if one substring search is linear. Its speed is fine. Its structure is the problem, and I would name these points aloud:
 
 - The state is global, so tests and rooms share it.
 - Every new bot changes the same function.
@@ -48,7 +48,7 @@ I also separate the refactor from the bug fixes. The default classes give the le
 
 1. **Tests:** Each bot gets its own test with no room, for example 2 tacos and then 1 taco give a total of 3. `EventMeetBot` is tested by subscribing a list to the bus. The integration test plays the sample through the whole room. The strongest test compares random scripts with the old function.
 2. **Validation:** `Command.parse` splits the word from the arguments in one place. Each validated bot checks its arguments before it changes state, and returns a usage line on failure. This changes the output, so I would ship it after the refactor.
-3. **Priority:** Bots sort by `priority`, and Python's sort is stable, so ties keep registration order. Order is visible to users. If MeetBot runs before AwayBot, then `/meet Bob` also produces a reply that Bob is away.
+3. **Priority:** Bots sort by `priority`, and Python's sort is stable, so ties keep registration order. Order is visible to users. If MeetBot runs before AwayBot, then `/meet Bob` also produces a reply that the guest is away. The default classes call that guest `ob`, and `fix_guest_name=True` gives `Bob`.
 4. **Async:** `AsyncEventBus.publish` uses `asyncio.gather` for the handlers of one event. It waits for all of them and then raises the first failure. In the room I await bots one at a time, because a later bot may change data that an earlier bot reads. A lock keeps the lines of two messages apart. The cost is that one slow bot delays the room, so very slow work should go to a background job that posts its reply later.
 5. **Middleware:** Each step receives the next step as a function, so it can log, change or stop a message. The rate limiter keeps the accepted times per user and drops those outside the window. It takes a clock as an argument, so its tests need no sleep. With many servers this state would move to a shared store, and idle users would need cleanup.
 6. **Trade-offs:**

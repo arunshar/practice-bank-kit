@@ -35,7 +35,7 @@ After each event, `totals` equals the sum of the kept buckets, and the kept buck
 | `LateMessageCounter`, `LateActiveChatTracker` | $O(\log W)$ amortized | $O(1)$ | $O(WK)$ worst case |
 | `PairAnchoredCounter` | $O(1)$ amortized | $O(1)$ | $O(W)$ per pair ever seen |
 
-These are expected times, because they use hash tables. Each bucket entry is created once and removed once, which gives the amortized bound. One single event can still trigger a large cleanup after a quiet period. The window covers at most $W + 1 = 16$ distinct minutes, so with $W$ fixed the memory is $O(K)$. Many messages of one pair in one minute share one bucket entry.
+These are expected times, because they use hash tables. The memory bound for `ActiveChatTracker` holds for `allow_reopen=True`. With `allow_reopen=False`, the tracker also keeps every pair that has ever ended. Each bucket entry is created once and removed once, which gives the amortized bound. One single event can still trigger a large cleanup after a quiet period. The window covers at most $W + 1 = 16$ distinct minutes, so with $W$ fixed the memory is $O(K)$. Many messages of one pair in one minute share one bucket entry.
 
 **Variants:**
 

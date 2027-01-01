@@ -9,7 +9,7 @@
 - When one driver stops at the instant another starts, do they overlap? I assume that they do not.
 - What precision do rates have, and how should the final half cent round?
 
-**Brute force:** Keep every delivery in one list with a paid flag. `get_total_cost` and `get_unpaid_amount` add up the list in $O(n)$ time. `pay_up_to` scans the whole list in $O(n)$ time. For the peak, take each delivery in the window as a candidate, and count the distinct drivers who are active at its start. With $k$ deliveries in the window this takes $O(k^2)$ time.
+**Brute force:** Keep every delivery in one list with a paid flag. `get_total_cost` and `get_unpaid_amount` add up the list in $O(n)$ time. `pay_up_to` scans the whole list in $O(n)$ time. For the peak, take each delivery in the window as a candidate, and count the distinct drivers who are active at its start. With $k$ deliveries in the window this takes $O(n + k^2)$ time, because the scan for the window reads the whole list.
 
 **Optimal approach:** Do the arithmetic once, when the delivery is recorded, and keep each answer ready.
 
@@ -28,13 +28,13 @@ The key insight for Part 3 is that merging comes first. After the merge, each dr
 - A peak query that has no precomputed result must read all $k$ deliveries in the window, because an unread one could raise the peak. That gives a lower bound of $\Omega(k)$. The sorts add a factor of $\log k$. Times are whole seconds, so an array of 86401 counters can replace the sweep. The slice is already in end order, so each driver's blocks can be merged from the latest end backward without a sort. Together these steps take $O(k + 86400)$ time.
 - The sweep is correct because the count rises only at a block start. The maximum is therefore reached at a start inside the window or at the old edge of the window, and the sweep checks both.
 
-**Complexity:** Let $n$ be the number of deliveries, $r$ the rate changes of one driver, $p$ the deliveries paid in one call, and $k$ the deliveries in the window.
+**Complexity:** Let $n$ be the number of deliveries, $r$ the rate changes of one driver, $p$ the deliveries paid in one call, and $k$ the deliveries that end after `now - 86400` and at most 3 hours after `now`. When `now` is the current time, every recorded delivery has already ended, so these are exactly the deliveries in the window.
 
 | Method | Time | Note |
 |---|---|---|
 | `add_driver` | $O(1)$ | |
 | `update_driver_rate` | $O(\log r)$ search and $O(r)$ worst-case shift | An update in time order goes to the end of the list. |
-| `record_delivery` | $O(\log r + \log n)$ plus the list shift | The shift is $O(n)$ in the worst case. It is short when records arrive close to end order, as the prompt says. |
+| `record_delivery` | $O(\log r + \log n)$ plus the list shift | The shift is $O(n)$ in the worst case. It is short when records arrive close to end order, as the prompt says. With `max_active_per_driver`, the check adds $O(q \log q)$ for the $q$ deliveries of that driver that end after the new start and at most 3 hours after the new end. |
 | `get_total_cost`, `get_unpaid_amount`, `get_driver_unpaid_amount` | $O(1)$ | |
 | `pay_up_to` | $O(p \log n)$ | Each delivery is paid once over the whole run. |
 | `max_simultaneous_drivers_in_past_24_hours` | $O(\log n + k \log k)$ | The extra space is $O(k)$. |
@@ -59,7 +59,7 @@ The stored state takes $O(n)$ space plus the rate histories.
    - With $W$ seconds in the ring, each range update and each query takes $O(\log W)$ time. A ring of 131072 slots covers 24 hours plus the 3-hour cap. This design is described here and is not in `solution.py`.
    - If an approximate answer is acceptable, one counter per minute is simpler.
 4. **A limit on active deliveries:** Before accepting a delivery, take the same driver's deliveries that overlap it, cut them to its interval, and find their peak. Reject the new one when that peak plus 1 is above the limit. Counting the overlapping deliveries is too strict, because three of them may run one after another. `solution.py` does this check with the same sweep. The records describe finished work, so I would ask whether to reject, flag or pay them. A true limit belongs in the dispatch service, before the job starts.
-5. **A failing test:** I first measure the gap and compare it with single charges. In the reported case, 101.00 minus 65.90 is 35.10, and that equals one full delivery. The cause is therefore a delivery that was counted twice, and rounding is not involved. A gap of one or two cents would point to early rounding. Next I shrink the input to the smallest failing case, log each accepted id with its charge, and compare the code with a brute force on random inputs. I then keep the failing case as a test.
+5. **A failing test:** I first measure the gap and compare it with single charges. In the reported case, 101.00 minus 65.90 is 35.10, which is far too large for a rounding error. If 35.10 equals the charge of one delivery, the likely cause is a delivery that was billed when it should have been ignored. A repeated id and a delivery over 3 hours are the first two cases to check. A gap of one or two cents would point to early rounding. Next I shrink the input to the smallest failing case, log each accepted id with its charge, and compare the code with a brute force on random inputs. I then keep the failing case as a test.
 6. **Production differences:**
    - A database would hold an append-only ledger, with a unique constraint on the delivery id. Payments would be ledger rows with their own ids.
    - Recording and paying would run in transactions, so that a retry has no second effect.

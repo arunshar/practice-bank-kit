@@ -86,4 +86,4 @@ A prefix of $i$ digits has at most $4^{i-1}$ partial expressions, and the sum ov
 3. "For left to right, my state is the position, the value and the tokens. I extend the operand digit by digit and stop if it starts with zero."
 4. Code it, then trace `"123"` with target 6 and `"105"` with target 5.
 5. "For normal precedence I add one variable, the last signed product. A multiply takes it out of the total and puts the new product back."
-6. "The time is $O(4^n + nK)$ with $O(n)$ extra space. For the list version it is $2^n$, and for the yes or no form I can work backward from the target with a set when the numbers are small."
+6. "The time is $O(4^n + nK)$ with $O(n)$ extra space. For the list version that returns every expression it is $O(2^n + nK)$, and for the yes or no form I can work backward from the target with a set when the numbers are small."

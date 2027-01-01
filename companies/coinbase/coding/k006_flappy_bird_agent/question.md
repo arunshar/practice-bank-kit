@@ -87,4 +87,4 @@ The first question comes from the source. The other four were written for this b
 - **No pipe:** `next_pipe` is `None` when no pipe is ahead. The field itself is required, and `second_pipe` is optional.
 - **Unseen pipes:** `longest_survival` and `shouldJump` count only the pipes in the state.
 - **Ties:** When both answers survive equally long, either one is correct. The answer is `False` when the bird is dead already or dies in the next frame anyway.
-- **Bad input:** A missing field, a value that is not a finite number, an empty gap, a gap outside the screen or a horizon that is too small raises `ValueError`.
+- **Bad input:** A missing field, a value that is not a finite number, an empty gap, a gap outside the screen or a horizon that is too small raises `ValueError`. The same holds for a screen height that is not positive, a negative pipe width, a negative `safety_margin`, a horizon that is not an integer, and a `max_states` that is neither `None` nor an integer of at least 1. The pipes given to `play` must be ordered from left to right by `x`, or `play` raises `ValueError`.

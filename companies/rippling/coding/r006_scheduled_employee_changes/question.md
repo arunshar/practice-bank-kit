@@ -125,7 +125,7 @@ A change is a dict with `change_id`, `employee_id`, `amount`, `currency`, `pay_t
 1. How would you support backdated changes, whose effective date is in the past?
    - Code: `schedule_change(..., allow_past=True)` accepts any date within the employment.
    - Code: `state_as_of(employee_id, on_date, known_through=n)` answers as if only submissions 1 to n existed.
-   - Code: `retroactive_effect(submission_id, today)` returns, for each changed field, a dict with `first_day`, `last_day`, `before` and `after`. It covers days up to today whose value the submission replaced when it was entered.
+   - Code: `retroactive_effect(submission_id, today)` returns, for each changed field, a dict with `first_day`, `last_day`, `before` and `after`. It covers days up to today whose value the submission replaced when it was entered. A field is left out when it has no such day or when its value stays the same.
 2. How do you guarantee that a scheduled change takes effect on its date?
    - Code: `due_changes(after, through)` returns `(effective_date, employee_id, changes)` for every employee and every date with `after < date <= through`, by date and then by employee id.
 3. How do you make the feature ready for production? Cover concurrent users, repeated submissions and error handling.

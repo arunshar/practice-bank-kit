@@ -29,7 +29,7 @@ So the worst case needs $\Omega(V\sigma + E + L)$ time, where $L$ is the number 
 
 - **Propagation:** It takes $O((V + E)\lceil \sigma / w \rceil)$ time, which is $O(V + E)$ for 26 letters.
 - **Whole program:** For a constant number of words it takes $O(V\sigma + E + L + \sigma \log \sigma)$ time. This adds reading the rules, sorting the alphabet and writing the lists.
-- **Space:** It takes $O(V\lceil \sigma / w \rceil + E + \sigma)$ beyond the output.
+- **Space:** It takes $O((V + \sigma)\lceil \sigma / w \rceil + E)$ beyond the output. The $\sigma$ next to $V$ counts the table that holds one single-bit mask for each letter.
 
 **Variants:**
 

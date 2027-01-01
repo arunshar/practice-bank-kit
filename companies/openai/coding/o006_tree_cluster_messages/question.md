@@ -82,9 +82,9 @@ These four are mine, and they are likely next questions.
 - **Child order:** The map lists children in the order of the machine's own child list, whatever the arrival order was.
 - **Ids:** An id is a nonempty string without any of the characters `|`, `(`, `)`, `[`, `]` and `,`. Those characters would make the string form ambiguous. The constructor raises `ValueError` for a bad id, a repeated neighbor or a self link.
 - **Count reply:** A reply to `"count"` is a bare positive decimal in ASCII digits, as in the source example. Anything else raises `ValueError` and changes no state.
-- **Wrong sender:** A request must come from the parent, and the root's parent is `None`. A reply must come from a child. Any other sender raises `ValueError`.
+- **Wrong sender:** A request must come from the parent, and the root's parent is `None`. A reply must come from a child. Any other sender raises `ValueError`. In `Machine`, a map reply must also name the machine that wrote it. A map reply raises `ValueError` when a different child delivers it.
 - **Repeats in Tasks 1 and 2:** The network delivers each message once. A second start of the same kind during a running round joins that round, so the root prints once. A second reply from a child in one round is ignored.
 - **Overlap:** A count round and a topology round can run at the same time.
 - **Empty cluster:** No machine exists to receive a message, so nothing runs. The outside caller reports 0.
-- **Task 3 identity:** The outside caller picks a new `request_id` for each new request. The root prints once per pair of kind and request id, even when the start is repeated.
-- **Task 3 faults:** Messages can be lost, repeated, delayed and reordered, but they are never altered. The tree does not change during a request.
+- **Task 3 identity:** The outside caller picks a new `request_id` for each new request. The root prints once per pair of kind and request id, even when the start is repeated. A request id is a nonempty string without the character `|`. In `start`, an empty id, an id with `|` and an unknown kind each raise `ValueError`.
+- **Task 3 faults:** Messages can be lost, repeated, delayed and reordered, but they are never altered. The tree does not change during a request. When no fault occurs and no timer fires, one count on the sample tree must send exactly 10 messages, the same number as in the first example. A test checks this number, so an extra message of any kind fails it.

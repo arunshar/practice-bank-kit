@@ -180,9 +180,12 @@ def _split(
     if node is None:
         return None, None
     if value <= node.start:
-        below, node.left = _split(node.left, value)
+        below, rest = _split(node.left, value)
+        node.left = None
         _refresh(node)
-        return below, node
+        # A cut can put a new node with a high priority into rest, so join by
+        # priority. Attaching rest below node could make the tree very deep.
+        return below, _join(rest, node)
     if value > node.end:
         node.right, above = _split(node.right, value)
         _refresh(node)

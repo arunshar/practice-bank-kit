@@ -87,7 +87,7 @@ The source states no size limits. This bank uses these limits.
 - A setting is a whole number written with one to nine ASCII digits.
 - `percent` runs from 1 to 100, and `minutes` is 0 or more.
 - Money is a whole number of cents, and times are whole minutes.
-- An order that is on time never causes a refund request.
+- In both example workflows, an order that is on time never causes a refund request. The workflow text decides this, and the engine does not enforce it.
 - A second run of the same order, for example after a lost reply, never creates a second refund.
 
 ## Variants
@@ -125,10 +125,10 @@ Every choice below belongs to this bank, because the source leaves the point ope
 6. **Full or partial:** The percent on the node decides. Example 2 pays 50 percent for a delay of 1 to 30 minutes and 100 percent above 30 minutes.
 7. **Rounding:** A share is rounded to the nearest cent, and half a cent rounds up. When the amount is 0 cents, the engine sends no refund request and the step still succeeds.
 8. **Repeated refund key:** The same key with the same three other values returns the first refund. The same key with any different value raises `RefundRejected`.
-9. **Limit:** All refunds of one order together may equal `limit_cents` but not pass it. The engine passes the paid amount as the limit. An amount of 0 or less is rejected.
+9. **Limit:** All refunds of one order together may equal `limit_cents` but not pass it. The engine passes the paid amount as the limit. An amount of 0 or less is rejected. An empty or non-string `key` or `order_id` is rejected too, and so is an amount or a limit that is not an int (a boolean included).
 10. **Failed step:** Any exception in a handler, or an outcome without an edge, gives `status="failed"`. The path ends at that node, `error` names the exception type, and `refund_cents` counts only the refunds that this run confirmed. A caller may run the order again.
 11. **Bad order values:** `Order` raises `ValueError` for a negative amount, a value that is not an int (a boolean included), or an id with other characters.
-12. **HTTP status codes:** Success is 200. An unknown order, route or status is 404. A malformed order id or refund body is 400, which includes a body that is not JSON or is nested too deeply, and a rejected refund is 409. `process` returns 502 when the run fails, with the failed `RunResult` as the payload, and 503 when the order service does not answer.
+12. **HTTP status codes:** Success is 200. An unknown order, route or status is 404. A malformed order id in a `process` call is 400. A refund body is 400 when it is not JSON, is nested too deeply, or does not hold exactly the four fields. A rejected refund is 409, and this includes a field with a wrong type. The refund service does not know the orders, so `GET /refunds/ORDER_ID` answers 200 with an empty list for an unknown order. `process` returns 502 when the run fails, with the failed `RunResult` as the payload, and 503 when the order service does not answer.
 13. **Processing twice:** A completed run is stored, and a second `process` call returns it. A failed run starts again from the first node.
 14. **Claims:** `never_arrived` returns the full paid amount. `missing_items` returns the sum of those items, capped at the paid amount. When every item is missing, it returns the full paid amount. `late` applies the rules. An unknown kind, an unknown or repeated item, an empty item list for `missing_items`, items listed for another kind, or a negative price raises `ValueError`.
 15. **Rules:** A rule with negative minutes or a percent outside 0 to 100 raises `ValueError`, even when an earlier rule matches.

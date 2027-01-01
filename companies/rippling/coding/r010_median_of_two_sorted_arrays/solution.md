@@ -56,7 +56,7 @@ A comparison of distinct values has two outcomes, so a tree with depth $d$ has a
 | `kth_smallest_of_two` | $O(\log(\min(m, n, k)))$ | $O(1)$ |
 | `median_of_many` | $O(q \log L \log R)$ | $O(q)$ |
 
-Here $q$ is the number of non-empty lists, $L$ is the longest length, and $R$ is the largest value minus the smallest value plus one. Read each logarithm in the table as at least 1, because a list of length 1 still costs one step. When the shorter list is empty, the base function takes constant time. The base search takes at most $\lfloor \log_2 m \rfloor + 1$ steps for $m \ge 1$, which is at most 10 steps for $m = 1000$. All functions use loops, so Python's recursion limit does not matter.
+Here $q$ is the number of lists (empty ones count too), $L$ is the longest length, and $R$ is the largest value minus the smallest value plus one. Read each logarithm in the table as at least 1, because a list of length 1 still costs one step. When the shorter list is empty, the base function takes constant time. The base search takes at most $\lfloor \log_2 m \rfloor + 1$ steps for $m \ge 1$, which is at most 10 steps for $m = 1000$. All functions use loops, so Python's recursion limit does not matter.
 
 **Variants:** Both variants are mine.
 

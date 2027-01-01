@@ -67,7 +67,7 @@ The source states no limits. I chose these:
 The source lists no variants. Both are mine.
 
 1. **Totals over a range:** Add `totals(start, end)`. It returns a pair with the money deposited and the money withdrawn in the range, with both ends included. It should not visit every transaction in the range.
-2. **Late entries:** Write `LateEntryBankAccount`. It has the same methods, but transactions may arrive with any timestamp. A withdrawal is accepted only when the balance stays at 0 or more at its own time and at every later recorded time.
+2. **Late entries:** Write `LateEntryBankAccount`. It has the same methods, but transactions may arrive with any timestamp. A withdrawal is accepted only when the balance stays at 0 or more right after it and right after every transaction that comes later in the history. Later transactions that share a timestamp are checked one at a time, in their order of arrival.
 
 ## Follow-ups
 

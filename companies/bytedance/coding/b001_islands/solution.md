@@ -31,7 +31,7 @@ The code copies the grid into one byte per cell and clears a byte when the cell 
    - When rows arrive in order on one machine, a simpler method keeps only the labels of the previous row. It needs $O(n)$ memory and one pass.
 4. **Water flow:** Searching from every cell costs $O((mn)^2)$ in the worst case. I reverse the direction and start one BFS from all border cells together, and it climbs only to strictly higher neighbors. A cell is reached exactly when a strictly falling path leads from it to the border. The time and space are $O(mn)$.
 5. **From 1D to 2D:** The array version keeps the current run length and resets it to 0 at water, which takes $O(n)$ time and $O(1)$ space. In a grid, a run becomes a connected region, so the counter is replaced by a search that returns the number of cells.
-6. **Perimeter:** Each land cell has four sides, and each pair of adjacent land cells hides two of them. The total is $4 \cdot \text{land} - 2 \cdot \text{pairs}$. One scan that looks only up and left counts each pair once. For one number per island, I count the exposed sides during the search.
+6. **Perimeter:** Each land cell has four sides, and each pair of adjacent land cells hides two of them. The total is $4 \cdot \text{land} - 2 \cdot \text{pairs}$. One scan that looks only up and left counts each pair once. For one number per island, I first collect the cells of the island, and then I count the sides that have no cell of that island across them. Counting on the visited mask during the search would be wrong, because a land cell that the search has already cleared looks like water there.
 7. **Largest area:** I count the cells while each search runs and keep the maximum. The count and the maximum come from the same traversal.
 
 **Follow-ups:**

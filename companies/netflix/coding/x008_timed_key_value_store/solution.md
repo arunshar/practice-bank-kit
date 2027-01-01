@@ -32,7 +32,7 @@ Memory cleanup uses a min-heap of `(deadline, ticket, key)`. The entry that expi
 | `set`, `update` without an expiry time | $O(1)$ amortized, expected, plus the function |
 | `remove_expired`, `len` | $O(k \log n)$ |
 
-The heap holds at most $2n + 16$ items after a write or a delete, so memory is $O(n)$. Each rebuild removes at least about half of the heap items, and each stale item was pushed once. The rebuild cost is therefore $O(1)$ amortized per write. One single call can still take $O(n)$ when it triggers the rebuild. Right after a large cleanup the heap can briefly exceed that bound, and the next write or delete restores it.
+The heap holds at most $2n + 16$ items after a write or a delete, so memory is $O(n)$. Each rebuild removes at least about half of the heap items, and each stale item was pushed once. The rebuild cost is therefore $O(1)$ amortized per write, as long as the store still holds a constant share of its peak $n$. The amortized bounds in the table need the same condition. After a large cleanup the dict keeps its old size until a later write resizes it, and each rebuild until then scans $O(n)$ slots. One single call can still take $O(n)$ when it triggers the rebuild. Right after a large cleanup the heap can briefly exceed that bound, and the next write or delete restores it.
 
 **Variants:**
 

@@ -30,7 +30,7 @@ You work in HackerRank's browser editor. There is no local IDE, and there may be
 4. `is_open(category, now_minute)` says whether a category may appear at that minute of the day.
 5. `build_sections(menu, active_tags, expanded_ids, now_minute, limit)` returns the sections to draw, from top to bottom.
 6. `grid_columns(container_width, min_card_width, gap)` returns how many cards fit in one row.
-7. `MenuPage` holds the page state: loading, ready or error, the pressed filters and the expanded categories.
+7. `MenuPage` holds the page state, the pressed filters and the expanded categories. The state is idle before the first request, and after that it is loading, ready or error.
 8. `field_labels(records, field)` returns the button labels for any response field.
 9. `filter_by_field(records, field, value)` returns the records that one such button keeps.
 
@@ -145,6 +145,6 @@ The rest are ours.
 - **Unknown filter:** For a tag that no item carries, `build_sections` returns no section for an `"all"` or `"any"` category. `MenuPage.toggle_filter` raises `ValueError` for it.
 - **One string as a collection:** `build_sections` raises `ValueError` when `active_tags` or `expanded_ids` is a single string.
 - **Bad payload:** One invalid record rejects the whole payload. `MenuPage` turns that into the error state.
-- **Reload:** The page keeps the last good menu during a reload and after a failed one. Only the newest request may change the page. A successful reload drops pressed tags and expanded ids that no longer exist.
+- **Reload:** The page keeps the last good menu during a reload and after a failed one. Only the newest request may change the page, and only while it is still loading. `finish_load` and `fail_load` return False for a response that they ignore. They return True for every other response, including one with a bad payload. A successful reload drops pressed tags and expanded ids that no longer exist.
 - **Prices:** The currency is US dollars, with a comma between thousands.
 - **Grid:** Widths are whole pixels. An exact fit counts as a fit. There is always at least one column.

@@ -132,7 +132,7 @@ The source shows no follow-up. I wrote all of these for practice.
 - **Several blocks per id (variant 1):** `free(id)` releases all blocks of the id.
 - **Tie rule:** The leftmost run wins in the main problem and in variant 1, whatever its length. Best fit uses the leftmost run only among runs of equal length.
 - **Touching rule:** Two free runs with no occupied cell between them are one run, whichever order they were released in. Two blocks that touch stay separate blocks, even when they have the same id.
-- **Zero length and ids in variant 1:** A `size` of 0 or less raises `ValueError`. A `size` above `n` is legal and returns `-1`. Every allocation returns `-1` when `n = 0`. An id is an integer or a string. Zero and negative integers are ordinary ids, and `1` and `"1"` are different ids. Any other type raises `ValueError`.
+- **Zero length and ids in variant 1:** A `size` of 0 or less raises `ValueError`. A `size` above `n` is legal and returns `-1`. Every allocation returns `-1` when `n = 0`. An id is an integer or a string. Zero and negative integers are ordinary ids, and `1` and `"1"` are different ids. Any other type raises `ValueError`, and so does a boolean. An `n` below 0 raises `ValueError`, and so does an `n` or a `size` that is a boolean or not an integer. In `run_operations`, an unknown operation or a wrong number of fields raises `ValueError`.
 - **Indices:** `free_block` raises `ValueError` for a start below 0 or at least `n`. A start in range that is not the first cell of a live block returns `0`.
 - **Failed calls:** A call that returns `-1` or raises an error changes nothing.
 - **Threads:** All calls come from one thread.

@@ -50,7 +50,7 @@ The batch version applies the same rules with an index. It counts the equal valu
 
 **Variants:**
 
-- **Batch encoder:** `encode_batch` remembers where the current stretch of equal values ends. Without that, a large minimum such as 1000 makes the code recount the same stretch after every BP group, and the time becomes quadratic. For a minimum of 8, a recount covers fewer than 8 values, so the simple version is also linear.
+- **Batch encoder:** `encode_batch` remembers where the current stretch of equal values ends. Without that, a minimum of $m$ makes the code recount a stretch shorter than $m$ after every BP group, and the time grows to $O(nm)$. With $m = 1000$ that can mean about 60 reads for each value, and the time becomes quadratic when $m$ grows in proportion to $n$. For a minimum of 8, a recount covers fewer than 8 values, so the simple version is also linear.
 - **Iterator-style decoder:** `DecodingIterator` keeps the current run and the number of values already returned from it. `has_next()` loads the next run if needed and does not consume a value. It can read runs from a generator, so neither the runs nor the values need to fit in memory.
 
 **Follow-ups:**

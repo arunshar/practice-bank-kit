@@ -99,6 +99,6 @@ The candidate did not remember a follow-up, and said that there may have been a 
 8. **Tag limit:** The limit of 10 tags describes the input. The code does not enforce it.
 9. **Tag list:** Tags are optional in our code and default to none. The system copies them, so a later change to the caller's list has no effect.
 10. **Errors in variant 2:** If `apply` raises, the command is not recorded. If `revert` raises, the command stays active and can be tried again. Both errors reach the caller.
-11. **Limit in variant 3:** The limit must be an integer of at least 1, or `None`. Anything else raises `ValueError`. An undone command frees its place.
+11. **Limit in variant 3:** The limit must be an integer of at least 1, or `None`, and a boolean does not count as an integer. Anything else raises `ValueError`. An undone command frees its place.
 12. **Redo in variant 4:** `redo()` returns `None` when nothing waits. An `undo` that matches nothing adds nothing to redo and keeps what already waits.
 13. **No tags in variant 5:** An empty list of tags matches nothing, even a command without tags.

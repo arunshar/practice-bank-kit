@@ -33,7 +33,7 @@ This small version is the one to write first. One report says that the interview
 | Query 2 | $O(n)$ | $O(n)$ worst case |
 | Query 3 | $O(n)$ | $O(n)$ worst case |
 
-Every variant below also stores $O(n)$ data. A range query uses extra space for the different items that it matches.
+Every variant below also stores $O(n)$ data, and the variant with ranges known in advance adds $O(q)$ space for its $q$ ranges and answers. A range query uses extra space for the different items that it matches.
 
 **Variants:**
 

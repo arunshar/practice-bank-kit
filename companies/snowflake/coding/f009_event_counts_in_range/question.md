@@ -86,7 +86,7 @@ These are mine. Follow-ups 2 and 3 match the general pattern in the trend guide,
 - **Equal timestamps:** Two events with the same type and the same timestamp are two events.
 - **Broken order:** In `EventCounter` and `RecentKeyWindow`, a timestamp smaller than the previous one raises `ValueError`, even when the types differ. The rejected event leaves the object unchanged.
 - **Queries:** A `count` call for an unknown type stores nothing.
-- **Most recent `m` records:** The kept records are the last `m` that were recorded. If several records share the oldest timestamp, the one that arrived first is dropped first. A capacity below 1 raises `ValueError`.
+- **Most recent `m` records:** The kept records are the last `m` that were recorded. If several records share the oldest timestamp, the one that arrived first is dropped first. A capacity below 1 raises `ValueError`, and so does a capacity that is a boolean or is not an integer.
 - **Cutoff:** "Before" is strict by default, so a record at exactly the query time does not count. With `inclusive=True` it counts.
 - **Frequency:** Only the kept records count. A dropped record never affects a result.
 - **Frequency ties:** The smallest key in normal string order wins. When no record qualifies, the result is `None`.

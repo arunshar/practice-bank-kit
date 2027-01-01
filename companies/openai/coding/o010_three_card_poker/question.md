@@ -34,6 +34,8 @@ game.deal_card() -> (name, card)     # one card to the next player in turn
 game.check_result() -> list[str]     # show, discard, compare
 game.play() -> list of events        # the whole round
 game.log                             # a copy of the events so far
+game.players                         # Player objects with name and cards, in seating order
+shuffled_deck(seed=None) -> list     # the 52 cards in random order, the same order for the same seed
 format_log(events) -> list[str]
 ```
 
@@ -46,6 +48,18 @@ The events are plain tuples:
 | `("hand", name, card_texts, category)` | One full hand is shown. |
 | `("discard", name, category)` | One hand is thrown out. |
 | `("winner", names)` | The result. Several names mean a tie, and no names mean no winner. |
+
+`format_log` returns one line for each event, in the same order. An unknown kind of event raises ValueError. The tests expect the wording below. These sample lines do not come from one game, and the last three show the three forms of the result.
+
+```text
+Game starts: ana, bo
+ana receives 5H
+bo holds KD QC 9S (high_card)
+di is discarded (high_card)
+Winner: ana
+Tie: ana, bo
+No winner
+```
 
 A discard rule is a function that takes `(category, cards)` and returns True to throw the hand out. The bank asks for two of them, `discard_unless_pair` and `discard_below_pair`.
 
@@ -140,4 +154,4 @@ The source lists no follow-ups beyond Parts 2 and 3. These are this bank's own, 
 - **All hands discarded:** The round has no winner, and the winner event holds an empty tuple.
 - **Log order:** All deals come first, then all hands, then all discards, then the result. Hands and discards follow seating order.
 - **Repeated calls:** A second `check_result()` returns the same answer and logs nothing. `deal_card()` after the last card and `check_result()` before it raise RuntimeError.
-- **Bad input:** An unknown rank or suit, a hand that does not have three cards, fewer than two players, a blank or repeated name, a deck that is too small, and a malformed category order all raise ValueError.
+- **Bad input:** An unknown rank or suit, a hand that does not have three cards, fewer than two players, a blank or repeated name, a deck that is too small, and a malformed category order all raise ValueError. A category order is malformed when it is empty, repeats a name, contains an unknown name or does not end with `high_card`.

@@ -93,7 +93,7 @@ def median_of_many(lists: Sequence[Sequence[int]]) -> float:
     Each list holds integers. Empty lists are allowed.
     Raise ValueError when there are no values at all.
     """
-    # With q non-empty lists, longest length L, and R = max value - min value + 1,
+    # With q lists (empty ones count too), longest length L, and R = max value - min value + 1,
     # the time is O(q log L log R). The extra space is O(q).
     filled = [values for values in lists if len(values) > 0]
     total = sum(len(values) for values in filled)

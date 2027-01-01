@@ -95,7 +95,7 @@ def kmeans_torch(X, k, max_iter=100, tol=1e-4, seed=0):
 1. **Better starting centroids:** k-means++ picks each new center with probability proportional to the squared distance $D(x)^2$ from the nearest chosen center. Its expected inertia is at most $8(\ln k + 2)$ times the best possible value, even before Lloyd's iteration runs. The code keeps one running array of nearest distances, so the whole start costs $O(NKD)$ time and $O(ND)$ memory. The loop over the `k` picks stays, because each pick depends on the earlier ones. A plain "take the farthest point" rule would favor outliers, and random sampling reduces that risk.
 2. **Choosing k:** Inertia alone cannot choose `k`, because the best possible inertia never rises when `k` grows.
    - **Elbow:** Plot inertia against `k` and look for the bend. The bend is often unclear, and two people may pick different values.
-   - **Silhouette:** Compare the mean distance $a$ to a point's own cluster with the mean distance $b$ to the nearest other cluster, as $(b - a) / \max(a, b)$. It costs $O(N^2 D)$ time here, so sample the points when $N$ is large. It favors compact, round clusters, and it cannot score $k = 1$.
+   - **Silhouette:** Compare the mean distance $a$ to a point's own cluster with the mean distance $b$ to the nearest other cluster, as $(b - a) / \max(a, b)$. It costs $O(N^2 (D + K))$ time and $O(N^2 + ND)$ memory here, because the code stores every pairwise distance and sums the distances to each cluster. Sample the points when $N$ is large. It favors compact, round clusters, and it cannot score $k = 1$.
    - **Gap statistic:** Compare $\log$ inertia with its average on random reference data that has no clusters. It can report $k = 1$. It needs many extra runs, and the answer depends on the reference distribution.
    - If the clusters feed another task, I choose `k` by the metric of that task.
 3. **Convergence:** Neither step can raise the inertia, by the argument above. A move of an empty centroid cannot raise it either, because no point uses that centroid yet. A finite data set has a finite number of labelings, so in exact arithmetic with a fixed tie rule the loop cannot fall forever and it stops. The result is a partition that neither step can improve, which people usually call a local minimum. It need not be the global minimum, as Example 2 shows with 100 against 4. Restarts run several starts and keep the lowest inertia. They raise the chance of a good result, but they do not guarantee the best one.
@@ -107,9 +107,9 @@ def kmeans_torch(X, k, max_iter=100, tol=1e-4, seed=0):
 - Integer input can truncate the means. In the source's NumPy code, `np.empty_like(centroids)` copies the integer type of `X`, so a mean of 0.5 becomes 0. Convert to float first.
 - The source's code also returns labels from before the last centroid update. They can disagree with the returned centroids after an early stop. I assign once more after each update.
 - Clamping the count to 1 avoids division by zero, but it leaves the empty centroid at the zero vector. You still have to detect it and move it.
-- A missing `keepdims=True` turns `(N, 1)` into `(N,)`. The sum then fails, or it broadcasts along the wrong axis without an error when $N = K$.
+- A missing `keepdims=True` turns `(N, 1)` into `(N,)`. The sum then fails, or it broadcasts along the wrong axis without an error when $N = K$ or $K = 1$.
 - `argmin(axis=0)` gives the nearest point for each centroid, which is the wrong question.
-- `tol` is an absolute length. A value of `1e-4` is too coarse for data on a scale of `1e-6`, so scale it by the data variance or use `tol=0`.
+- `tol` is an absolute length. A value of `1e-4` is too coarse for data on a scale of `1e-6`, so scale it by the standard deviation of the data or use `tol=0`.
 - Features with large units dominate the distance, so standardize them when the units differ.
 - A negative label silently indexes from the end of an array, so check labels before you use them.
 

@@ -35,6 +35,7 @@ Each of the $n-1$ edges needs one message in each direction, which gives the bou
 | Messages | $2(n-1)$ | $2(n-1)$ |
 | Time, if each hop takes one unit | $2h$ | $2h$ |
 | Memory per machine | $O(c)$ numbers | the text of its subtree |
+| Local work per machine | $O(c^2)$, because each reply scans the tuple of children (a set makes it $O(c)$) | the same, plus building the text of its subtree |
 | Total text sent | $O(n)$ numbers | $O(nh)$ ids, because an id is repeated on each hop to the root |
 
 The code runs no recursion on its own. A test harness that delivers inside `sendAsyncMessage` would nest calls, and Python's default limit of 1000 frames would then stop it on a deep tree. A harness with a queue has no such limit.

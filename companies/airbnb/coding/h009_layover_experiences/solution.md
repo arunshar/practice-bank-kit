@@ -26,7 +26,7 @@ For durations 3.0 and 2.0 and a layover of 7.0, the totals that matter are these
 
 **Why it is optimal:** The proof is by induction on $t$. Take a smallest plan for $t > 0$ and remove one booking $e$. The rest fills $t - e$, so it has at least $best[t - e]$ bookings, and the plan has at least $1 + best[t - e]$. The recurrence tries every $e$, so $best[t]$ is not larger than the true minimum. Each value in the table also comes from a real plan, so it is not smaller either. This proves that the answer is right. I do not claim that the running time is the best possible, and Follow-up 2 beats it for long layovers.
 
-**Complexity:** The table has $T + 1$ entries and each one checks at most $n$ durations. The time is $O(nT)$ and the space is $O(T)$. Removing duplicates and sorting adds $O(N \log N)$ for a list of $N$ durations. At 1000 hours, $T$ is 10,000.
+**Complexity:** The table has $T + 1$ entries and each one checks at most $n$ durations. The time is $O(nT)$ and the space is $O(T)$. Removing duplicates and sorting adds $O(N \log N)$ time and $O(n)$ space for a list of $N$ durations. At 1000 hours, $T$ is 10,000.
 
 **Variants:**
 

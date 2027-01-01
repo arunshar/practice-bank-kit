@@ -95,6 +95,7 @@ My examples for these variants are below.
 - **Step and size values:** `step` must be an integer of at least 1. `size` must be an integer of at least 0, and a size of 0 returns an empty list without moving. Other values, including booleans, raise `ValueError`.
 - **One pass:** The object is its own iterator, so a second loop continues from the current position. After the end, every call raises `StopIteration` again.
 - **Network and broadcast addresses:** Both count as normal addresses in the walk.
+- **Bad text in the functions:** Bad text also raises `ValueError` in the functions of the variants. `cidr_bounds`, `cidr_contains` and `cidrs_overlap` also raise it for a block that has no `/prefix` part.
 - **Overlap:** Two blocks overlap when they share at least one address. Neighboring blocks that only touch do not overlap.
 - **Range direction:** `range_to_cidrs` raises `ValueError` when the first address is above the last. Equal ends give one `/32` block.
 - **IPv6 text:** The input may use `::` once, in place of one or more zero groups, and either letter case. A scope such as `%eth0` and a dotted IPv4 tail raise `ValueError`. Output is lowercase, drops leading zeros, and shortens the leftmost longest run of at least two zero groups to `::`.

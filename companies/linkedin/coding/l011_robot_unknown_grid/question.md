@@ -83,4 +83,4 @@ The source shows no follow-up questions. These were added for this bank.
 - **Final position:** the robot may finish anywhere, because only the returned list is graded.
 - **Thin walls:** the source example draws walls as whole cells. The tests also place thin walls between two open cells, because a maze may have them. A passage works the same way in both directions.
 - **Bad input:** a start or target that is not a tuple of two integers raises `ValueError`, and booleans are not integers here.
-- **Fixed world:** the grid does not change during the search, except in follow-up 4.
+- **Fixed world:** the grid does not change during the search, except in follow-up 4. If `move` or `move_forward` returns `False` for a step that the robot had reported as free, every function raises `RuntimeError`.

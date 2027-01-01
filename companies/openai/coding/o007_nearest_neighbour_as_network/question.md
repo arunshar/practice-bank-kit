@@ -60,7 +60,7 @@ Two training points at the same place, with labels 7 and 8, give the label 7.
 
 ## Variants
 
-1. **Single query first (source):** Take one query `q` as a column vector and write the layer as `W1 q + b1`, with `W1` of shape `(n, d)`. Then write the batched row-major form and explain why the two weight matrices have different shapes. The function is `single_query_network(X_train, q)`, which returns `(z, index)`.
+1. **Single query first (source):** Take one query `q` as a column vector and write the layer as `W1 q + b1`, with `W1` of shape `(n, d)`. Then write the batched row-major form and explain why the two weight matrices have different shapes. The function is `single_query_network(X_train, q)`, which returns `(z, index)`. Here `q` is a one-dimensional array of shape `(d,)` that stands for the column vector, and `z` has shape `(n,)`. Any other shape of `q` raises `ValueError`.
 2. **Class scores (source):** Return one score per class instead of a hard label, as an `(m, c)` matrix. The function is `class_scores(X_train, y_train, X_query, num_classes)`.
 3. **Manhattan distance (source):** Express 1-NN under L1 distance as a network. The function is `l1_network_forward(X_train, X_query)`, which returns `(scores, nn_idx)`.
 4. **Cosine similarity (source):** Pick the training point with the largest cosine. The function is `cosine_one_nn_indices(X_train, X_query)`.
@@ -88,5 +88,5 @@ The first five come from the source. The last two are additions for this bank.
 - **Invalid input:** `ValueError` is raised for an empty training set, zero features, mismatched features, a wrong number of labels, an input that is not a matrix, and NaN or infinity.
 - **No queries:** `m = 0` is valid and returns an empty array.
 - **Labels:** Part 1 accepts labels of any dtype. `class_scores` needs integers from 0 to `num_classes - 1`, and it raises `ValueError` for any other label.
-- **Cosine:** A zero vector raises `ValueError`, because it has no direction. Training rows that point in the same direction tie, so the smallest index wins. Other ties can be decided by rounding.
+- **Cosine:** A zero vector raises `ValueError`, because it has no direction. Training rows that are exact positive multiples of one another tie, so the smallest index wins. The tests check this rule with two or three training rows. With more rows, rounding in the scores can break such a tie. Rounding can also decide any other tie.
 - **Blocks:** A loop over blocks of queries is allowed in variant 5. A `block_size` below 1 raises `ValueError`.

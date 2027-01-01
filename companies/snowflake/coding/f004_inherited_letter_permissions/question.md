@@ -68,5 +68,5 @@ The source says that the IC1 interviewer asked no follow-up. Pseudocode was acce
 6. **Alphabet:** No fixed alphabet is assumed. A letter is any non-empty string, and case matters, so role names such as `"SELECT"` work too. A bare string in place of a letter set raises `ValueError`, because `"SELECT"` would otherwise be read as single letters. A letter set that is not a collection, such as `None` or a generator, raises `ValueError` too.
 7. **Unused rules:** Disallowing a letter that nobody allows has no effect.
 8. **Repeats:** Repeated edges and repeated letters change nothing.
-9. **Bad input:** A cycle, a self-edge, an unknown or negative node, an edge without exactly two ends, or lists of different lengths raise `ValueError`.
+9. **Bad input:** A cycle, a self-edge, an unknown or negative node, an edge without exactly two ends, or lists of different lengths raise `ValueError`. An empty letter, a letter that is not a string, and a node label that is not an integer raise it too. `True` does not count as node 1.
 10. **Empty input:** Zero nodes give an empty list.

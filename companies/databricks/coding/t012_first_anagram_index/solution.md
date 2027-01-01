@@ -49,7 +49,7 @@ The worst case therefore needs at least $\max(n, m)$ reads, which is $\Omega(n +
 
 1. **Every match:** Collect each hit and keep going. The time is still $O(n + m)$, and the output holds at most $n + 1$ indices.
 2. **Ignore case:** Lowercase each character on its own, and run the same search on the two lists. Lowercasing the whole string can change its length. For example, the Turkish `İ` (U+0130) becomes two code points, and then every later index is off by one. For full Unicode matching I would discuss `casefold()`, which also joins the two lowercase forms of the Greek sigma.
-3. **Letters only:** Keep a list of the original positions of the letters. Search the letters, and map the result back through that list. The space grows to $O(n)$. A window with a skipped character inside has no fixed length in the original text, so the formula `end - m + 1` works only on the filtered list.
+3. **Letters only:** Keep a list of the original positions of the letters. Search the letters, and map the result back through that list. The space grows to $O(n + m)$, because the code stores lists of the letters of both strings. A window with a skipped character inside has no fixed length in the original text, so the formula `end - m + 1` works only on the filtered list.
 4. **Many queries:** One search per query costs $O(k \cdot n)$ for $k$ queries. The code does one pass per distinct query length.
    - Queries that are anagrams of each other share one sorted key.
    - Each character gets a random 64-bit value, and a window's fingerprint is the sum of its values. A sum ignores order and updates in constant time.

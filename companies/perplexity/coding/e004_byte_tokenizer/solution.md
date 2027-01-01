@@ -34,7 +34,7 @@ The skip test is enough. Each pair has its own new id, so an entry that passes t
 **Stage 3 approach:** The estimator treats `tokenize` as a black box.
 
 1. When the text fits in the budget, call `tokenize` once and return the exact count.
-2. Otherwise cut the text into blocks of `piece_size` characters. The budget pays for $m = \lfloor \text{budget} / \text{piece size} \rfloor$ blocks.
+2. Otherwise cut the text into blocks of $b = \min(\text{piece size}, \text{budget})$ characters. The budget pays for $m = \lfloor \text{budget} / b \rfloor$ blocks. The minimum matters when the budget is smaller than one piece, because $m$ would be 0 without it.
 3. Group the blocks into $m$ consecutive runs of nearly equal size and draw one random block from each run.
 4. Scale each block's tokens per character by the number of characters in its run, and add the results.
 
@@ -50,7 +50,7 @@ One block per run spreads the sample over the whole text. A text that is half pr
 | `tokenize` | $O(n \log n)$ | $O(n)$ |
 | `decode` with $B$ output bytes | $O(B)$ plus the number of ids | $O(B)$ |
 | `safe_cuts` | $O(n)$ | $O(n)$ |
-| Estimators | tokenizer time on at most `budget` characters | $O(m)$ |
+| Estimators | tokenizer time on at most `budget` characters | $O(m)$ plus one slice of the text and the memory of one `tokenize` call |
 
 The table lookups are hash lookups, so these times are expected times. Two runs were measured on one laptop with a small word vocabulary, so the numbers are only a guide. A text of 3,667 characters took about 0.3 s with the reference and 0.0014 s with the heap. A text of 981,653 characters took 0.8 to 1.0 s with the heap.
 

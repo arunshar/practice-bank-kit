@@ -55,7 +55,7 @@ update(key, change):
 
 **Follow-ups:**
 
-1. **Many threads:** `ThreadSafeKeyValueStore` gives each thread its own list of dicts through `threading.local`. Those dicts are private, so they need no lock. One lock protects the permanent dict, and a thread holds it only for one base read or for the final merge. A global lock from `begin` to `commit` would also be correct, but then only one transaction could run at a time.
+1. **Many threads:** `ThreadSafeKeyValueStore` gives each thread its own list of dicts through `threading.local`. Those dicts are private, so they need no lock. One lock protects the permanent dict. A thread holds it only for one base read, for one write outside a transaction, or for the final merge. A global lock from `begin` to `commit` would also be correct, but then only one transaction could run at a time.
    - **What this guarantees:** Other threads see a commit all at once, and they never see open changes. This is the read committed level.
    - **What it does not guarantee:** Two threads can read `n = 1`, both write 2, and lose one update.
    - **The fix:** With `detect_conflicts=True`, each transaction remembers the version of every key that it read from the shared store. The outermost `commit` checks those versions and publishes under the same lock hold. If a version moved, it raises `ConflictError` and the caller retries. A transaction that commits then behaves as if it ran alone at its commit moment, because all its reads were still current. A transaction that will fail can still see a mixed state before it fails.

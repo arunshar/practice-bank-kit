@@ -60,7 +60,7 @@ Dry run on `"1101011"` with `k = 2`:
    - Two pointers over the run list then give $O(m)$ time. A log with no zeros needs only its own length.
 3. **Many machines:** Split the log into chunks, and give each worker the $k$ slots on both sides of its chunk when `k` is small.
    - Each worker returns its count of leading ones, its count of trailing ones and its chunk length. A prefix pass over these summaries gives the true run that enters each chunk from the left and from the right.
-   - Each worker then scores the block starts that it owns. The right run at `s + k` can begin in the overlap, and the summaries extend it if it reaches the overlap's end.
+   - Each worker then scores the block starts that it owns. The right run at `s + k` can begin in the overlap and reach the overlap's end, which often lies in the middle of the next chunk. The leading and trailing counts can miss the ones after that point. Each worker therefore also returns the number of ones in a row that start at slot `k` of its own chunk, counting slots from 0. Its left neighbor adds that number to a right run that reaches the overlap's end. If those ones reach the end of the chunk, the neighbor also adds the run that enters that chunk from the right.
    - The final answer is the maximum over workers. When `k` is larger than a chunk, the worker needs the chunk that holds slot `s + k`, and I would send run lengths to keep that small.
 4. **Overhang allowed:** When `k` is at least the log length, one repair covers the whole log and the answer becomes $n$. For $k \le n$ the answers do not change, because an overhanging block can slide inside and still cover the same slots of the log. The code change is to replace `k` with `min(k, n)`.
 

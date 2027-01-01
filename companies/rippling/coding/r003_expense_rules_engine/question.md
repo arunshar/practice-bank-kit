@@ -68,7 +68,7 @@ This bank adds two wrappers. `evaluate_all(rules, group_rules, expenses)` return
 
 The expense violations are (002, `no-entertainment`), (003, `restaurant-limit`), (004, `no-airfare`) and (004, `single-expense-limit`). Trip 002 breaks `trip-total-limit` with 2206.08 from expenses 003, 004 and 005. It also breaks `trip-meals-limit` with 210.08 from expenses 003 and 005. Expense 005 has no violation of its own.
 
-**Group payload (ours):**
+**Group payload (ours):** The message holds the name of the group field, the group key and the rule description. In the field name, a final `_id` is dropped, each underscore becomes a space, and only the first letter is upper case. A rule on `vendor_name` therefore gives a message such as `Vendor name Cafe exceeds $5`.
 
 ```json
 {"rule_id": "trip-meals-limit", "group_by": "trip_id", "group_key": "002",
@@ -131,8 +131,8 @@ Each line settles a point that the source leaves open.
 9. **Text comparison:** `==` and `!=` compare exact text, so case matters and `"1"` differs from `"001"`.
 10. **Negative and zero amounts:** Both are valid. A negative amount is a refund, and it lowers the sum of its trip. A threshold must be at least 0.
 11. **Missing trip:** An expense with a missing or empty `trip_id` belongs to no trip. Expense rules still check it, and its violation shows `None` when the field is missing.
-12. **Ids:** A missing, empty or repeated `expense_id` in one batch raises `ValueError`. So does an empty or repeated `rule_id`. The stream ignores a repeated `expense_id`, because a queue can deliver one event twice.
-13. **Bad rules:** A malformed rule raises `ValueError` before any expense is checked. Examples are an empty AND, an unknown operator, a limit of `"ABC"` and an unknown key in the JSON.
+12. **Ids:** A missing, empty or repeated `expense_id` in one batch raises `ValueError`. So does an empty or repeated `rule_id`. In `evaluate_all`, an expense rule and a group rule may not share an id either. The stream ignores a repeated `expense_id`, because a queue can deliver one event twice.
+13. **Bad rules:** A malformed rule raises `ValueError`, even when the expense list is empty. Examples are an empty AND, an unknown operator, a limit of `"ABC"` and an unknown key in the JSON.
 14. **Rule size:** One rule may nest 50 levels (`MAX_DEPTH`) and hold 1000 parts (`MAX_NODES`). A larger one raises `ValueError`.
 15. **Priority:** The lowest number is the most urgent, and ties keep the order of the rule list.
 16. **Stream:** `add` reports a rule and group each time the sum goes from at or under the limit to over it. A refund can bring the sum back down, and a later crossing is reported again.

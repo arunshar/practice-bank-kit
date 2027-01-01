@@ -76,7 +76,7 @@ The source reports no variants. These three were written for this bank.
 
 1. **Locked versions:** `resolve(registry, requests, locked)` also receives the versions that are installed now. A locked version ranks before every other version of its package, and the rest stay newest first. The lock is a preference, so the resolver may leave it when it must.
 2. **Explain a conflict:** `conflicting_requests(registry, requests)` returns requests that cannot hold together. Dropping any single one from the result must make the rest satisfiable. Return an empty list when there is no conflict.
-3. **True or false variables:** `build_clauses` turns the problem into clauses over variables of the form "this version is selected". `solve_clauses` finds values for any such clauses. `resolve_with_clauses` joins them and returns any valid selection, without the preference rule.
+3. **True or false variables:** `build_clauses` turns the problem into clauses over variables of the form "this version is selected". It returns `(variables, clauses)`. The list `variables` holds one `(package, version)` pair for each version of each package that the requests can reach, and variable number `i + 1` stands for `variables[i]`. A clause is a list of signed variable numbers, such as `[-1, 3]`. It holds when at least one positive number names a true variable or at least one negative number names a false variable. `solve_clauses(variable_count, clauses)` finds values for any such clauses. It returns a list with one `bool` for each variable, or `None` when no values work. It raises `ValueError` when a clause names a variable that does not exist. `resolve_with_clauses` joins the two functions and returns any valid selection, without the preference rule.
 
 ## Follow-ups
 
@@ -98,8 +98,9 @@ The source reports no follow-ups. These were written for this bank.
 - **Boundaries:** `>=` and `<=` include the named version, and `>` and `<` exclude it.
 - **Output text:** Results show each version as it was published, such as `v1`.
 - **Names:** A package name starts with an ASCII letter and continues with ASCII letters, digits, `_` or `-`. Names are case-sensitive.
+- **Spaces:** The registry skips blank lines. Spaces around a line, a requirement or an operator do not matter. `parse_version` accepts no spaces.
 - **Repeated rules:** The same package may appear twice in one list, as in `B >= 2, B < 3`. Both rules apply.
-- **Bad input:** Malformed text raises `ValueError`. A query about an unknown package or an unpublished version raises `ValueError` too.
+- **Bad input:** Malformed text raises `ValueError`. A query about an unknown package or an unpublished version raises `ValueError` too. So does a call to `matching` with a rule that names another package.
 - **Missing packages:** A requirement may name a package that nobody published. That is a failed requirement, so it can lead to `ConflictError`.
 - **Circles:** Two packages may require each other, and `resolve` accepts that. Only `install_order` rejects it.
 - **Self-requirement:** A version that requires its own package must satisfy that rule itself. It does not wait for itself in the install order.

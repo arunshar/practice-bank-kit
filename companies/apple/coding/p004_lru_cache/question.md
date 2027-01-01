@@ -102,7 +102,7 @@ The question page gives only the titles of its two follow-ups. The fuller wordin
 ## Assumptions
 
 - **Limits:** The code handles the larger limits, and it does not reject numbers above them.
-- **Bad input:** A capacity below 1, a negative key, a negative value, a bool or a non-integer raises `ValueError` and changes nothing. A negative value is refused because -1 already means that the key is absent.
+- **Bad input:** A `capacity`, `max_pending_hits`, `refresh_gap` or `parts` below 1, a `parts` value above `capacity`, a negative key, a negative value, a bool or a non-integer raises `ValueError` and changes nothing, with one exception. In A1 a rejected `put` may still apply hits that were missing from the eviction order, and that can change `recency_moves`. A negative value is refused because -1 already means that the key is absent.
 - **Update of an existing key:** It counts as a use, and it drops nothing even when the cache is full.
 - **Miss:** A `get` of an absent key does not change the order. In A2 it still advances the tick.
 - **Exactly full:** A cache that holds exactly `capacity` pairs drops nothing until a new key arrives.
@@ -112,4 +112,4 @@ The question page gives only the titles of its two follow-ups. The fuller wordin
 - **B2 parts:** `parts` must be from 1 to `capacity`, so that every part can hold at least one pair.
 - **B2 size:** `len` is exact when no `put` is running.
 - **Empty operation list:** The result is an empty list.
-- **Unknown operation:** It raises `ValueError`.
+- **Bad operation:** An operation with no name, an unknown name or the wrong number of arguments raises `ValueError`.

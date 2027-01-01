@@ -68,7 +68,7 @@ The source reports no follow-ups. These were added for this bank.
 - **No conversion:** Primitives match only by exact name, so `int` does not match `float` or `bool`.
 - **Empty cases:** The empty tuple `[]` is a valid type and matches only itself. A function may have zero parameters.
 - **Argument count:** A wrong number of arguments raises `InferenceError`, and this check runs before the check for concrete arguments.
-- **Concrete arguments:** In `infer_return`, an argument that contains a generic raises a plain `ValueError`, because the caller broke the contract.
+- **Concrete arguments:** In `infer_return`, an argument that contains a generic raises a plain `ValueError`, because the caller broke the contract. In both `infer_return` and `infer_return_open`, a first input that is not a `FunctionType` and an argument that is not a `Type` also raise `ValueError`.
 - **Undetermined generic:** `infer_return` raises `InferenceError` when the return type uses a generic that no argument determines. A generic that appears only in the parameters causes no error.
 - **Scope of a generic:** A generic stands for one type within one call. The next call starts fresh.
 - **Function types:** They match part by part, with equal parameter counts and exact equality of every part.

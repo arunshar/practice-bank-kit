@@ -2,7 +2,7 @@
 
 Here $n$ is the number of lines, $d$ is the number of distinct events, and $g$ is the number of distinct (category, user) pairs. $C$ is the number of categories, and $k$ is the number of users kept in each category. The costs treat each line as having constant length.
 
-The source leaves the format vague on purpose, so an interviewer may use another line format or sort key. The three steps of parse, group and rank stay the same. $N$ and $g$ keep their meanings in the variants.
+The source leaves the format vague on purpose, so an interviewer may use another line format or sort key. The three steps of parse, group and rank stay the same. In the variants, $n$ and $d$ keep their meanings. For `summarize_groups`, $g$ is the number of groups, which are users or categories.
 
 **Clarifying questions:**
 

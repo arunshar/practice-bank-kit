@@ -67,7 +67,7 @@ The next two examples are mine.
 ## Follow-ups
 
 1. How would you speed up the system when the number of credit changes becomes very large?
-   - a. Assume that events and queries arrive in time order. In the code this is `ForwardGPUCredit`.
+   - a. Assume that events and queries arrive in time order. At one timestamp, grants arrive before usage, and a grant that expires sooner arrives before one that expires later. In the code this is `ForwardGPUCredit`, and a call that breaks this order raises `ValueError` and changes nothing.
    - b. Assume that events may arrive late and queries may ask about any past time. In the code this is `HistoryGPUCredit`.
 2. How would a live system enforce credits?
 
@@ -80,11 +80,11 @@ These choices are mine wherever the source is silent.
 1. **Which form:** The main class uses a duration, and `GrantLedger` uses an absolute time. Confirm this first in the interview.
 2. **Expiry edge:** A grant that ends at 40 can be used and counted at 40, and it is gone at 41. The source states this for the keyed form. I use the same edge for `expire_at`.
 3. **Zero-length grant:** An `expiration` of 0 is legal. The grant is valid only at its own timestamp.
-4. **Ties at one timestamp:** Grants apply before usage. Among grants, the one that expires sooner applies first. Arrival order therefore never changes an answer. Examples 1 and 2 need the first half of this rule.
+4. **Ties at one timestamp:** Grants apply before usage. Among grants, the one that expires sooner applies first. Arrival order therefore never changes an answer. Example 1 needs the first half of this rule.
 5. **Query at an event's time:** The result includes the events at that same time.
 6. **Fully spent grant:** It still counts as valid until it ends, so the balance is 0 and not `None`. Example 3 shows this at time 50.
 7. **Debt:** Uncovered usage never expires. A later grant repays it first, and only the rest of the grant can be spent.
-8. **Bad input:** A repeated id, a negative amount, a negative duration or a value that is not an integer raises `ValueError` and changes nothing. An amount of 0 is legal. Times may be negative.
+8. **Bad input:** A repeated id, an id that is not a string, a negative amount, a negative duration or a value that is not an integer raises `ValueError` and changes nothing. An amount of 0 is legal. Times may be negative.
 9. **Base form result:** `GrantLedger.get_balance` returns a plain integer. It is 0 when nothing is left and negative when usage was not covered. Its grants are valid at every time up to `expire_at`.
 10. **Permanent negative and late events:** Under event time, a late grant can remove an old overdraft, and then the later answers become normal again. Under call order, nothing removes the freeze.
 11. **What freezes in call order:** Only a query that finds a negative balance freezes the account. A `None` caused by the lack of a valid grant does not.

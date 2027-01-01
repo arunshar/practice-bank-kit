@@ -51,13 +51,13 @@ Integer examples, also mine:
 1. **Integer interval:** `g` is convex on the integers `lo..hi`, with both ends included. Return the minimizing integer. A harder version asks for as few calls as you can manage. The functions are `minimize_convex_integer(g, lo, hi)` and `minimize_convex_integer_few_calls(g, lo, hi)`.
 2. **Integer rectangle:** `f(x, y)` is strictly convex. Return the integer point that minimizes it over `xlb <= x <= xub` and `ylb <= y <= yub`, with all bounds included. The source calls this minimizer unique. Interviewers often move from variant 1 to this one in the same round. The functions are `minimize_convex_rectangle(f, xlb, xub, ylb, yub)` and `minimize_convex_rectangle_fast` with the same arguments, and the Assumptions explain the difference.
 3. **Derivative available:** you may call `F'(x)` in place of `F(x)`. The function is `minimize_convex_with_slope(slope, a, b, eps)`.
-4. **Machine learning round (PhD ML intern):** discuss how to minimize a quadratic function and compare optimization algorithms. The reasoning matters more than the code. `minimize_quadratic(p, q, a, b)` is a small coded part of my own. It minimizes `p*x*x + q*x` on `[a, b]` with `p >= 0`.
+4. **Machine learning round (PhD ML intern):** discuss how to minimize a quadratic function and compare optimization algorithms. The reasoning matters more than the code. `minimize_quadratic(p, q, a, b)` is a small coded part of my own. It minimizes `p*x*x + q*x` on `[a, b]` with `p >= 0`. When `p` and `q` are both 0, every point is minimal, and this function must return `a`. A negative `p`, or a `p` or `q` that is not finite, raises `ValueError`.
 
 ## Follow-ups
 
 1. How does your value-only method compare with Newton's method? The coded form is `minimize_convex_newton(slope, curvature, a, b, eps)`.
 2. How do you extend the integer interval solution to the integer rectangle, and what must you assume?
-3. How would you run SGD on a bounded domain? The coded form is `descend_in_box(gradient, start, lower, upper, step_size, steps)`.
+3. How would you run SGD on a bounded domain? The coded form is `descend_in_box(gradient, start, lower, upper, step_size, steps)`. It makes `steps` steps with exact gradients and returns the last point, which must lie in the box. A `start` outside the box is replaced by the nearest point of the box before the first step, even when `steps` is 0. Lists of different lengths, a lower bound above its upper bound, a `step_size` that is not positive and finite, and a negative `steps` all raise `ValueError`.
 4. How would you use your one-dimensional routine as the line search of a larger optimizer?
 5. What happens when two probes return the same value? (This comes from the source's list of pitfalls.)
 

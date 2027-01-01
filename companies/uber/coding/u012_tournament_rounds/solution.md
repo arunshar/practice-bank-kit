@@ -24,7 +24,7 @@ The source page says that printing costs $O(n \log n)$. That bound is true but l
 | --- | --- | --- |
 | `tournament_rounds`, `play_bracket` | $O(n)$ | $O(n)$ for the returned rounds |
 | `seeding_order`, `balanced_seeding_order` | $O(n)$ | $O(n)$ |
-| `group_rounds` with groups of $g$ and $a$ advancing | $O(n \log g)$ when $a \le g/2$ | $O(n)$ |
+| `group_rounds` with groups of $g$ and $a \le g/2$ advancing | $O(n \log g)$ | $O(n)$ |
 
 If we print each round at once, we only need the current list. We can even write the winners into the front of the same array, and then the extra space is $O(1)$ when we may change the input.
 

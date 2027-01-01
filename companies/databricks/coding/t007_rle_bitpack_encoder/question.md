@@ -64,7 +64,7 @@ These rows are additions for this bank.
 ## Variants
 
 1. **Batch encoder (source):** The whole array is available from the start. Write `encode_batch(values, min_rle_size=8)`. The source offers this as an easier first step.
-2. **Iterator-style decoder (source, mentioned only in its summary):** Write `DecodingIterator(runs)` with `has_next()` and `next()`, so a caller can read values without building the full list. The class shape is this bank's choice.
+2. **Iterator-style decoder (source, mentioned only in its summary):** Write `DecodingIterator(runs)`, which is a Python iterator that also has the method `has_next()`. A caller can then read values with `next(iterator)` or a `for` loop, without building the full list. The class shape is this bank's choice.
 
 ## Follow-ups
 

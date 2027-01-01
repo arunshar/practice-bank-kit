@@ -73,4 +73,4 @@ Follow-ups 1 to 3 come from the source. Follow-ups 4 to 6 are mine.
 - **Representative:** `find` may return any member of the group, as long as all members get the same answer until the next `union`.
 - **Repeated union:** Joining two items that already share a group changes nothing and returns `False`. Joining an item with itself does the same.
 - **Repeated land:** In variant 2, a position that is already land leaves the count unchanged and still adds one entry to the output.
-- **Sizes in variant 2:** `rows` and `cols` must be at least 1, and a position outside the map raises `ValueError`.
+- **Sizes in variant 2:** `rows` and `cols` must be integers of at least 1, and a position must be two integers that name a cell of the map. Any other number raises `ValueError`, and so does a boolean.

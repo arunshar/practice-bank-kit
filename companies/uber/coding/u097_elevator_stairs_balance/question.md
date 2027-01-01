@@ -53,5 +53,6 @@ The source shows no follow-up questions. Both follow-ups below are mine, for pra
 - **Zero energy:** A stair floor entered with zero energy makes the split invalid, even when `c = 0`. This can only happen under the first rule when `e2 = 0`.
 - **No valid split:** This cannot occur for valid inputs, because `m = n` has no stair floors.
 - **Zero constants:** `c = 0` and `t1 = 0` are allowed.
+- **One split:** `stair_time(n, m, e1, e2, c)` returns the stair time for one given `m`, with each floor rounded up. It returns `None` when that split is not valid.
 - **Bad input:** A negative value, a non-integer, or an `m` outside `0..n` raises `ValueError`.
 - **Rounding:** The base problem rounds up, as the source states.

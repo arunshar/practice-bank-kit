@@ -14,7 +14,7 @@
 
 $$\frac{\partial L}{\partial w} = \frac{2}{n} \sum_i e_i x_i, \qquad \frac{\partial L}{\partial b} = \frac{2}{n} \sum_i e_i.$$
 
-The key insight is that the gradient is an average of error times input. For the intercept, the input is 1. If the line is too high on average, the intercept goes down. If the errors grow with $x$, the slope goes down.
+The key insight is that the gradient is an average of error times input. For the intercept, the input is 1. If the line is too high on average, the intercept goes down. If the error times $x$ is positive on average, the slope goes down.
 
 1. Start at $w = b = 0$.
 2. Compute all errors with the current line.

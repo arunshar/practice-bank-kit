@@ -92,5 +92,5 @@ The reports leave these points open, and every choice here is mine unless the li
 - **Rule choice:** The order is the rule for this user and endpoint, then the user's rule, then the endpoint's rule, then the default. Each (user, endpoint) pair has its own quota.
 - **Rule change:** A new rule applies from the next request. An accepted request holds its slot for the window that was in force when it was accepted.
 - **Threads:** `TokenBucket` and `UserTokenBuckets` are safe for many threads. The other classes serve one thread.
-- **Invalid input:** A wrong type (booleans included), an empty id, a negative limit, a window or interval below 1, a capacity below 1, a refill rate of 0 or less, or a cost below 1 raises `ValueError`. An invalid call changes no state. A malformed command text raises `ValueError` too, and an empty text returns an empty string.
+- **Invalid input:** A wrong type (booleans included), an empty id, a negative limit, a window or interval below 1, a capacity below 1, a refill rate of 0 or less, or a cost below 1 raises `ValueError`. `LeasedTokens.allow` need not check `now` while it holds tokens. A call that raises `ValueError` changes no state. A malformed command text raises `ValueError` too, and an empty text returns an empty string.
 - **Upper size limits:** The code does not enforce them.

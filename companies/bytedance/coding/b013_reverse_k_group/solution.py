@@ -1,7 +1,8 @@
 """b013: Reverse a linked list in groups of k, with tail variants.
 
-Every function relinks the caller's nodes, so the input list is consumed. Each one is a loop
-with O(1) extra space, so a long list does not reach Python's recursion limit.
+The reversal functions relink the caller's nodes, so the input list is consumed. Each one is a
+loop with O(1) extra space. The helpers from_list and to_list use O(n) extra space. No function
+uses recursion, so a long list does not reach Python's recursion limit.
 """
 from __future__ import annotations
 

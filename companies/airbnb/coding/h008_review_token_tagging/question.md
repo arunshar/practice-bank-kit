@@ -102,5 +102,5 @@ The first four come from the source, and the rest are mine.
 9. **No second pass:** Inserted labels and wrapped text are never searched again.
 10. **No escaping:** Brackets and braces in the review or in a label are copied as they are.
 11. **Bad input:** An empty or whitespace-only token, an empty label, and a token or label that is not a string all raise `ValueError`.
-12. **Duplicate tokens:** Two tokens may become equal after case and whitespace are ignored. They are accepted when their labels agree, and they raise `ValueError` when the labels differ.
+12. **Duplicate tokens:** Two tokens may become equal after case is ignored and whitespace is treated as in assumption 6. They are accepted when their labels agree, and they raise `ValueError` when the labels differ.
 13. **Empty cases:** An empty review returns an empty string. An empty map returns the review unchanged.

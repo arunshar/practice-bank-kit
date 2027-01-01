@@ -71,10 +71,10 @@ The source says that follow-ups 1 and 3 are often asked back to back.
 - **Deleted root:** The root may be deleted unless `keep_root` is true. The result can then be several trees, and the answer is the largest height among them.
 - **Limit reached exactly:** A height equal to the limit is allowed. When the original height is already at or below the limit, the answer is zero deletions.
 - **Limit of zero:** In nodes, limit 0 deletes everything. In edges, limit 0 lets single nodes survive as long as no survivor is above another one. A nonempty tree with a kept root cannot meet limit 0 in nodes, so that call raises `ValueError`. An empty tree meets every valid limit with no deletions.
-- **Bad limits:** A negative limit or a limit that is not an integer raises `ValueError` in both units.
+- **Bad limits and units:** A negative limit or a limit that is not an integer raises `ValueError` in both units. `True` does not count as 1. A `unit` other than `"nodes"` or `"edges"` raises `ValueError` too.
 - **Depth:** Depth is counted in edges from the root of the original tree. Later deletions do not change it.
 - **Ties:** Any smallest set is correct for follow-up 2. Any set that ties on both size and depth sum is correct for follow-up 3. The functions return a Python `set`.
 - **Labels:** A label is any hashable value except `None`, and a node named `None` raises `ValueError`. A deleted label that is not in the tree raises `ValueError`, and a repeated one counts once.
-- **Bad trees:** An unknown parent, no root, several roots or a cycle raises `ValueError`. In a parent list, every index below -1 or past the end raises `ValueError`.
+- **Bad trees:** An unknown parent, no root, several roots or a cycle raises `ValueError`. In an edge list, a repeated edge, a node with two parents or an edge into the root raises it too. A label that appears twice in a level-by-level list also raises `ValueError`. In a parent list, every index below -1 or past the end raises `ValueError`.
 - **Binary list:** Extra `None` entries at the end are ignored. A value that has no parent slot raises `ValueError`.
 - **Input:** The functions do not change their arguments.

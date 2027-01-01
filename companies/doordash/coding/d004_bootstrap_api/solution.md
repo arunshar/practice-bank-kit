@@ -14,7 +14,7 @@
 
 1. `safe_call` holds the whole failure rule. It runs a call, retries statuses that may clear up, and returns the data or `None`.
 2. `bootstrap` reads as a straight line: call the consumer, stop early if there is no `consumer_id`, call the other two, and build the response.
-3. `_respond` is the only place that builds a 200 body, so the 8 failure combinations share one layout.
+3. `_respond` is the only place that builds the base 200 body, so the 8 failure combinations share one layout.
 4. `bootstrap_within` starts payments and address together after the consumer returns, and it stops waiting at a shared deadline.
 
 I write the sequential version first in the interview. The overlapping version changes only how the calls start and finish.

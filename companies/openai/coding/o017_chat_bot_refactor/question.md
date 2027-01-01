@@ -92,7 +92,7 @@ The next two examples are ours, and both follow from the legacy code.
 
 1. **Part 2, events:** Passing one bot into another gets messy as bots are added. Bots now publish events to a central `EventBus` with `subscribe` and `publish`. Other bots subscribe, and no bot holds a reference to another bot. The source uses three event types:
    - `user_meeting_started` with `username`, published once per participant.
-   - `user_away_status_changed` with `username` and `message`.
+   - `user_away_status_changed` with `username` and `message`. Only `/away` publishes it. A meeting changes a status without this event.
    - `tacos_given` with `giver`, `recipient`, `count` and `total`.
 2. **Onsite without tests:** You get no unit-test harness. You run the sample through the old and the new code and compare text and order. Some candidates found wrong expected values in the tests they were given, so check a failing assertion before you change the design.
 3. **Several channels (live report, Aug 2026):** The candidate received a finished method and was asked to turn it into a design with many channels and many bots. The bots were the same three. The candidate was unsure whether an event bus was expected, and guessed that this point caused the rejection.
@@ -128,10 +128,14 @@ The source leaves these points open, and the tests follow the choices below.
 7. **Empty sender:** `send_message` raises `ValueError` for an empty name. An empty message is allowed.
 8. **Return value:** `send_message` returns the lines that it added.
 9. **Bot failure:** If a bot raises, the caller sees the error and no line of that message is recorded.
-10. **Priority:** The default is 0, the room reads the value at registration, and equal values run in registration order.
-11. **Validated commands:** These bots ignore letter case in the command word and need an exact argument count. A guest may have a leading `@`. The taco argument may hold only taco emojis, and the recipient must be `@` plus a name. An invalid command returns a usage line and changes no state. `/meeting` is not `/meet`. We wrote the `/away` and `/meet` usage lines to match the source's taco line.
+10. **Priority:** The default is 0, and equal values run in registration order. The room sorts its bots at each registration, so the priority of a registered bot must not change.
+11. **Validated commands:** These bots ignore letter case in the command word. `/meet` and `/givetaco` need an exact argument count, and `/away` needs some text. A guest may have a leading `@`. The taco argument may hold only taco emojis, and the recipient must be `@` plus a name. An invalid command returns a usage line and changes no state. `/meeting` is not `/meet`. We wrote the `/away` and `/meet` usage lines to match the source's taco line.
 12. **Rate limit:** The limit is per user. A message that is exactly one window old no longer counts, and a refused message never counts. The transcript records the notice in place of the refused message.
 13. **Middleware order:** The first middleware in the list sees the message first.
 14. **Async:** Handlers of one event run together. Bots inside a room run one at a time, and so do messages.
 15. **Channels:** Every channel has its own transcript and its own bot state.
 16. **Chatbot service:** A tool call that is disabled, has wrong arguments or raises an exception becomes an error text in the history, so the model can react. One reply asks for at most one tool. `send_message` returns only the final reply, while the stream also carries text that comes before a tool call. A request for more tool calls than the limit raises `RuntimeError`.
+17. **Exact texts:** `LoggingMiddleware` sends `[LOG] name: msg` to its sink. The tool errors read `Error: tool <name> is not enabled`, `Error: bad arguments for tool <name>` and `Error: tool <name> failed: <exception class>`. The assistant entry that asks for a tool and the tool entry with the result both carry the `ToolCall`.
+18. **Parsed command:** `Command.parse` needs `/` followed at once by a word. It returns the word in lower case, the argument words, and the rest of the text without spaces at its ends.
+19. **Bus handlers:** A handler that subscribes to the `EventBus` while an event is being published first sees the next event. If one handler of the `AsyncEventBus` raises, the others still finish, and then `publish` raises the error.
+20. **Bad arguments:** These cases raise `ValueError`: an empty channel name, a rate limit or window that is not positive, a negative count in `validate_format`, a negative `max_tool_calls`, an unknown provider or tool in `create_conversation`, and an unknown conversation id. `stream_message` raises it at the call itself.

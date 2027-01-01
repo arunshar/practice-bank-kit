@@ -70,6 +70,6 @@ The source leaves these points open. Each line states the choice that the tests 
 - **Starting rows:** The k rows are different rows, and two of them may still hold equal values.
 - **k-means++:** The first pick is uniform. Each later pick has probability proportional to the squared distance to the nearest earlier pick. When every such distance is zero, any row may be picked.
 - **Randomness:** The same seed gives the same result on the same NumPy version. The global NumPy random state does not change.
-- **Bad input:** ValueError is raised for an empty or non-2-D `X`, NaN or infinity, a `k` or `n_iter` that is not an integer (a bool is refused), a negative `n_iter`, a negative or NaN `eps`, a wrong column count, and labels outside 0 to k - 1.
+- **Bad input:** ValueError is raised for an empty or non-2-D `X`, NaN or infinity, a `k` or `n_iter` that is not an integer (a bool is refused), a negative `n_iter`, a negative or NaN `eps`, a wrong column count, and labels that are not a flat list or array with one integer from 0 to k - 1 for each row of `X`. A float label such as 1.0 is refused too.
 - **Size of values:** Every value is small enough that squared distances fit in float64. Values near 1e155 or above overflow, and differences near 1e-163 or below square to zero. The code does not rescale such data.
 - **Input safety:** The functions do not change `X` or `start`, and the results share no memory with them.

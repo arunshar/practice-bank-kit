@@ -92,12 +92,12 @@ The source lists these five follow-ups. The function names in brackets are mine,
 - **Start:** With no `init`, the start is `k` different rows of `X` picked at random from `seed`. Different rows may hold equal values.
 - **Distance:** The distance is squared Euclidean distance.
 - **Tie rule:** A point at equal distance from several centroids joins the one with the lowest index. The rule applies to the computed floating-point distances, so rounding can break an exact tie.
-- **Empty clusters:** First compute the means of the clusters that have points. Then rank the points by squared distance to their own new mean, largest first, with the lowest row first on a tie. The empty cluster with the lowest index takes the first point, the next empty cluster takes the second point, and so on. Only points with a distance above rounding noise count. An empty cluster keeps its old centroid when no such point is left. The source reseeds from a random point and also accepts other policies.
+- **Empty clusters:** First compute the means of the clusters that have points. Then rank the points by squared distance to their own new mean, largest first, with the lowest row first on a tie. This ranking also uses the computed floating-point distances, so rounding can break an exact tie. The empty cluster with the lowest index takes the first point, the next empty cluster takes the second point, and so on. Only points with a distance above rounding noise count. An empty cluster keeps its old centroid when no such point is left. The source reseeds from a random point and also accepts other policies.
 - **Stopping:** One iteration is an update followed by a new assignment. The loop stops when no label changed, when the Frobenius norm of the centroid move is at most `tol`, or after `max_iter` iterations. The comparison with `tol` includes equality.
 - **Returned labels:** The labels always belong to the returned centroids. After an early stop, the centroids may not yet be the exact means of those labels.
 - **Bad input:** The functions raise ValueError in these cases:
   - `X` is empty, is not two-dimensional, or holds NaN or infinity.
-  - `k` is outside 1 to `N` or is not an integer.
+  - `k` is not an integer, is below 1, or is above `N`. The one exception is `cluster_means`, which accepts a `k` above `N`, because a cluster may have no members there.
   - `max_iter` is below 1, or `tol` is negative or NaN.
   - `init` has the wrong shape.
   - A label is not an integer, is negative, or is not below `k`.

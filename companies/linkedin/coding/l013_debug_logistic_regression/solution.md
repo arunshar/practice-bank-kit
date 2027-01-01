@@ -43,7 +43,7 @@ The shapes agree, because $(d, m)$ times $(m,)$ gives $(d,)$. The code computes 
 
 **Why it is optimal:** The method reads each entry of $X$ a constant number of times, and no correct exact method can skip an entry. Suppose that a method never reads $x_{ij}$. If $w_j \ne 0$, changing $x_{ij}$ changes $z_i$, and the loss is strictly monotone in $z_i$, so the loss changes. If $w_j = 0$, then $z$ stays the same, but component $j$ of the gradient contains the term $(h_i - y_i)x_{ij}/m$. In exact arithmetic $h_i$ lies strictly between 0 and 1, so $h_i - y_i \ne 0$ and that component changes. The method would return the same answer for two inputs with different answers. This proves an $\Omega(md)$ lower bound for returning the unclipped loss and the gradient.
 
-**Complexity:** One loss or one gradient takes $O(md)$ time and $O(m + d)$ extra space. Training for $T$ steps takes $O(Tmd)$ time. The program version also stores the parsed $m \times d$ matrix. The code first converts the inputs to float64, which makes one copy of $X$ when it has another type.
+**Complexity:** One loss or one gradient takes $O(md)$ time. The formulas alone need only $O(m + d)$ extra space. This code uses $O(md)$ extra space, because its check for NaN and infinity builds a temporary mask with one byte per entry of $X$. Training for $T$ steps takes $O(Tmd)$ time and keeps a list of $T + 1$ costs. The program version also stores the parsed $m \times d$ matrix. The code first converts the inputs to float64, which makes one copy of $X$ when it has another type.
 
 **Variants:**
 

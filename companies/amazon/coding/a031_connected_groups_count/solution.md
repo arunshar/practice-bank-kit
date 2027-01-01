@@ -66,5 +66,5 @@ In the last row, $k$ is the number of accounts and $T$ is the total number of at
 2. "Relabeling everything on each join works, but it costs quadratic time."
 3. "I start with n groups. Each link that joins two different groups lowers the count by one, so I only need a fast same-group check."
 4. "Union-find gives me that check. I use union by size and path halving, which makes each operation almost constant."
-5. "I will trace six items with links 0-1, 1-2 and 3-4. The count goes 6, 5, 4, 3. A repeated link 0-2 finds one root and leaves it at 3."
+5. "I will trace six items with links 0-1, 1-2 and 3-4. The count goes 6, 5, 4, 3. A new link 0-2 finds the same root for both ends, so the count stays at 3."
 6. "If all links are given at once, DFS is also linear. I prefer union-find because it handles new links, gives sizes, and flags the link that closes a cycle."

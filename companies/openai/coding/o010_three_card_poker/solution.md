@@ -30,7 +30,7 @@ The rest of the design follows from the parts that arrive later:
 
 The tuple order is also correct. Two pairs have the same count pattern after sorting, and so do two threes of a kind. The tuple comparison then looks at the most repeated rank first and the remaining rank after it, which is the stated rule. A flush and a high card compare from the highest card down, so they skip the count step. This matters only with several decks, where 5H 5H 9H is a flush with a repeated rank and becomes `(3, 9, 5, 5)`.
 
-**Complexity:** A hand has three cards, so one key costs $O(1)$. A full round takes $O(n)$ time and $O(n)$ space for the hands and the log.
+**Complexity:** A hand has three cards, so one key costs $O(1)$. The deal and the result take $O(n)$ time and $O(n)$ space for the hands and the log. Creating the game also copies the deck, which adds $O(D)$ time and space when the deck is a list of $D$ cards. The game needs $D \ge 3n$.
 
 **Variants:**
 

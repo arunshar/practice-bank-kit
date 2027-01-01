@@ -94,13 +94,13 @@ The source says only that parts 2 and 3 extend the task. I added these questions
 
 ## Assumptions
 
-- **Order in a tick:** People leave, then people board, then the car moves. A car that arrives on a floor serves it at the start of the next tick. A person who calls on the car's floor at tick t boards at tick t.
+- **Order in a tick:** People leave, then people board, then the car moves. A car that arrives on a floor serves it at the start of the next tick. A person who calls on the car's floor at tick t can already board at tick t, if the rules of the part let that person board.
 - **Line order:** People board in the order of the waiting list. When seats run out, the rest stay in the same order.
 - **Seats:** A seat that becomes free on a floor can be used on that floor in the same tick. A capacity below 1 raises `ValueError` in `run_simulation`. The base problem and variant 1 have no limit in their rules, but the code obeys `capacity` there too when it is set.
 - **Same floor:** A person whose `src` and `dst` are equal needs no seat. The person leaves the floor on the first tick on which any car is there.
 - **Idle car in the base problem:** Direction 0 counts as up.
 - **Idle car in variants 2 to 4:** When people wait on its floor, the first person in the line decides the direction.
 - **One floor:** The elevator stays where it is.
-- **Estimate in variant 3:** The estimate counts moves along the car's current route. It includes the turns, and it ignores seats and calls that nobody has made yet. A tie goes to the car with fewer passengers plus assigned calls, and then to the first car in the list. New calls in one tick are handed out from the lowest floor up, and in line order on a floor.
+- **Estimate in variant 3:** The estimate is a simple count of moves, and it can differ from the real pickup time. It ignores seats and calls that nobody has made yet. For an idle car it is the plain distance. A moving car that must turn first is assumed to turn only at the highest or the lowest of these floors: its current floor, the destinations of its passengers, both floors of its assigned calls, and the floor of the new call. A tie goes to the car with fewer passengers plus assigned calls, and then to the first car in the list. New calls in one tick are handed out from the lowest floor up, and in line order on a floor.
 - **Bad worlds:** `run_simulation` raises `ValueError` for a floor that does not exist, which includes a negative floor. It does the same for a repeated person id, a call before the first tick, an unknown direction, a car that is not on a floor of the building, and a building without floors or cars.
 - **Changes to the loop:** Mine accepts a schedule with missing ticks, while the source's loop looks up every tick and fails on a missing key. An empty schedule runs one tick in mine and fails in the source's loop, which takes the largest key of an empty dictionary. I left out the animation and the print of the level. `debug` prints one line per tick from `format_trace`. A new argument `max_ticks` raises `RuntimeError` when the run does not end in time.

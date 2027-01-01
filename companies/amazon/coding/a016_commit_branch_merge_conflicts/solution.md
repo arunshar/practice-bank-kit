@@ -36,7 +36,7 @@ The source describes a close relative of this method. It keeps all conflicts in 
 
 **Why it is optimal:** The recurrence is correct by induction on $i + j$. Every merge of two non-empty prefixes ends with the last commit of one of them. Removing that commit leaves a valid merge of the smaller prefixes, and the removed commit pays the same amount whatever that smaller merge looks like. The smaller merge should therefore be as cheap as possible. I do not have a proof that $O(nm)$ is the best possible time, so I would not claim it. It means about one million cell updates at the largest input size.
 
-**Complexity:** Let $n$ and $m$ be the two lengths. The table costs $O(nm)$ time, and the two merge sorts cost $O(n \log n + m \log m)$. The table row takes $O(\min(n, m))$ space, and the sorts take $O(n + m)$. The largest possible answer is $2000 \cdot 1999 / 2 = 1{,}999{,}000$, which fits in a 32-bit integer.
+**Complexity:** Let $n$ and $m$ be the two lengths. The table costs $O(nm)$ time, and the two merge sorts cost $O(n \log n + m \log m)$. The table row takes $O(\min(n, m))$ space, and the sorts take $O(n + m)$. A merge of two branches of 1000 commits has $2000 \cdot 1999 / 2 = 1{,}999{,}000$ pairs, so no answer can exceed that number, and it fits in a 32-bit integer.
 
 **Variants:** The source shows none, so these three are mine.
 

@@ -35,7 +35,7 @@ The argument covers function calls. It does not claim that the memory use is the
 | `index_of` | at most $(p+1)k$, or $nk$ with no match | $O((p+1)k)$ or $O(nk)$ |
 | repeated `index_of` | 0 | $O(p+1)$ or $O(n)$ comparisons |
 
-Memory is $O(n + \text{values computed})$, which reaches $O(nk)$ when every array in a chain is read in full.
+Memory is $O(n + \text{map calls} + \text{values computed})$, because each `map` call creates one small object. This reaches $O(nk)$ when every array in a chain is read in full.
 
 **Variants:**
 

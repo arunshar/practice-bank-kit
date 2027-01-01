@@ -35,7 +35,7 @@ The empty list becomes the empty string, and `[""]` becomes `0#`. The two cases 
 - The decoder must build a list of $n$ strings whose content it learns only from the text. By the same argument, it must read every content character, and it must produce $n$ items. Decoding therefore takes $\Omega(T + n)$ time.
 - For this format, a string of length $k$ adds one mark and the digits of $k$. The number of digits is at most $k$ for $k \ge 1$ and is 1 for $k = 0$. So $L \le 2T + 2n$, and the $O(L)$ time below matches the lower bound.
 
-**Complexity:** Here $L$ is the encoded length. Each string adds at least 2 characters to the text, so $n \le L/2$.
+**Complexity:** Here $L$ is the encoded length. Every format adds at least 1 character or byte for each string, so $n \le L$ and the bounds need no separate term for $n$.
 
 | Function | Time | Space |
 |---|---|---|

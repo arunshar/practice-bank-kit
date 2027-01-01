@@ -36,7 +36,7 @@ On Example 1, B adds one to C and D, and M adds one to C. The counts are 2 and 1
 | `SocialNetwork.create_snapshot` | $O(U + E)$ | $O(U + E)$ |
 | `Snapshot.is_following` | $O(1)$ | $O(1)$ |
 | `Snapshot.get_following`, `get_followers` | $O(F \log F)$ with the sort | $O(F)$ |
-| `Snapshot.recommend` | $O(F + W + C \log k)$ | $O(W)$ at most |
+| `Snapshot.recommend` | $O(F + W + C \log k)$ | $O(F + W)$ at most |
 | `LargeSocialNetwork.create_snapshot` | $O(U)$ | $O(U)$ |
 | `LargeSocialNetwork.follow` | $O(1)$, or the size of the two touched sets on their first change after a snapshot | the same |
 | `latest_posts` over $K$ lists | $O(K + n \log K)$ | $O(K + n)$ |

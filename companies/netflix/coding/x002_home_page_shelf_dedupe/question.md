@@ -74,7 +74,7 @@ The first three variants come from the source.
 The first three follow-ups come from the source. The signatures and the last follow-up were written for this bank.
 
 1. **Insert a shelf:** A new shelf arrives at any position in the middle of the page. Update the answer, and write passing tests on the spot. Write `UniquePage(shelves)` for part 1 and `ViewportPage(shelves, x)` for part 2. Both have `insert(position, shelf)` and `shelves()`.
-2. **Different devices:** Devices show a different number of titles per shelf. Write `dedupe_by_device(titles, widths) -> dict`, where `widths` maps a device name to its width. Also write `dedupe_by_shelf_width(titles, widths)`, where shelf `i` has its own width.
+2. **Different devices:** Devices show a different number of titles per shelf. Write `dedupe_by_device(titles, widths) -> dict`, where `widths` maps a device name to its width. Also write `dedupe_by_shelf_width(titles, widths)`, where shelf `i` has its own width. It raises `ValueError` when `widths` does not hold exactly one width per shelf.
 3. **Production scale:** A cache inside one server is not enough. Which shared store do you use, and what does it cost?
 4. **Remove a shelf:** What changes when a shelf leaves the page? A discussion is enough.
 

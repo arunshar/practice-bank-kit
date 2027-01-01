@@ -36,13 +36,13 @@ The exact sliding rule also needs real memory. Suppose $N \le W$ and a user has 
 | `UserTokenBuckets` | $O(1)$ expected | $O(u)$ |
 | `LeakyBucketQueue`, `CalendarRateLimiter`, `EstimatingRateLimiter` | $O(1)$ expected | $O(u)$ |
 | `RuleBasedLimiter` | $O(\log k)$ amortized for $k$ held slots | $O(k)$ per pair |
-| `LeasedTokens` | $O(1)$, with one shared call per batch when the bucket has tokens | $O(1)$ per worker |
+| `LeasedTokens` | $O(1)$, with one shared call per batch when the bucket holds a full batch, and up to two shared calls per request when it does not | $O(1)$ per worker |
 
 These bounds treat arithmetic on the numbers as constant time.
 
 **Variants:**
 
-1. **Shared token bucket:** The state is `tokens` and `updated`. The invariant is $0 \le$ `tokens` $\le$ `capacity`. Two races break it without a lock. Two threads can both see one token and both take it, and two threads can both add the refill for the same time span. Input checks stay outside the lock, so the locked part is a few arithmetic steps. In CPython the global interpreter lock does not help here, because a thread switch can happen between the comparison and the subtraction.
+1. **Shared token bucket:** The state is `tokens` and `updated`. The invariant is $0 \le$ `tokens` $\le$ `capacity`. Without a lock, two races can accept more requests than the bucket allows. Two threads can both see one token and both take it, and two threads can both add the refill for the same time span. Input checks stay outside the lock, so the locked part is a few arithmetic steps. In CPython the global interpreter lock does not help here, because a thread switch can happen between the comparison and the subtraction.
 2. **One bucket per user:** A map from user to bucket gives each user a separate lock. A second lock guards the map, and only the first request of a user takes it. `setdefault` looks again inside that lock, so two threads cannot create two full buckets for one user. The lock-free first read relies on `dict.get` being safe next to a writer, which holds in CPython. In Java use `ConcurrentHashMap.computeIfAbsent`.
 3. **Token bucket or leaky bucket:** The token bucket limits what enters and allows a burst of `capacity`. The leaky bucket as a queue spaces out what leaves. It suits a downstream service that cannot take bursts, and the price is added waiting. For a public API I choose the token bucket, because users do send short bursts and should not wait. The name "leaky bucket" is also used for a counter that drains at a steady rate. That form makes the same decisions as a token bucket, so ask which one the interviewer means.
 4. **Aligned windows (fixed window counter):** It needs one count per user, but a burst can straddle a block edge. With limit 2 and window 10, requests at 9, 9, 10 and 10 all pass.
@@ -84,7 +84,7 @@ return n <= tonumber(ARGV[1]) and 1 or 0
    - **One global lock:** It is correct and simple, but every user waits for every other user.
    - **One lock per bucket:** Only requests of the same user meet. A fixed array of locks indexed by a hash of the user (lock striping) uses less memory, and a few unrelated users then share a lock.
    - **Atomic update:** Store the whole bucket in one 64-bit number, the time at which it would be full again. A compare-and-swap loop then replaces the lock. This is the GCRA form of the token bucket. No thread sleeps on a lock, but threads still retry on one hot cache line.
-   - **Batches:** `LeasedTokens` lowers the number of shared calls. The total still stays within what the shared bucket released. Two effects remain. Tokens can sit unused with an idle worker, and the peak burst grows by up to `batch - 1` tokens per worker. Give a lease a short lifetime if that matters.
+   - **Batches:** `LeasedTokens` lowers the number of shared calls while the shared bucket can supply full batches. When it cannot, one request can make two shared calls, so batching then adds load. The total still stays within what the shared bucket released. Two effects remain. Tokens can sit unused with an idle worker, and the peak burst grows by up to `batch - 1` tokens per worker. Give a lease a short lifetime if that matters.
    - Two separate atomic variables for the tokens and the time are not enough, because another thread can act between the two updates.
 
 I compiled this C++17 class and ran it with 8 threads against one bucket of 1,000 tokens, and exactly 1,000 calls passed. It is not part of the Python tests. Its limits are integer nanoseconds per token and values that fit in 64 bits. It is also stricter than `TokenBucket` when a thread arrives late. An older `now` makes the bucket look emptier, so the call can be denied although tokens exist.

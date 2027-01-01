@@ -81,7 +81,7 @@ A method that uses the actual values can beat this on smooth functions. Brent's 
 - **Float limits:** Values near a smooth minimum differ by about $\frac12F''\cdot(x-x^*)^2$. Once that drops below the rounding error of $F$, comparisons are random. For $(x-0.3)^2 + 1$ with `eps = 1e-13`, the run missed by about $10^{-8}$. Asking for much less than $10^{-8}$ relative accuracy needs a derivative.
 - **Reused probe:** Swapping the wrong pair of saved values after a cut is the usual golden-section bug. Update the end, then the kept probe, then its value, and only then compute the new probe.
 - **Very small eps:** An `eps` below the float spacing causes an endless loop unless you stop when the probes no longer sit strictly inside the interval.
-- **Integer ternary search:** The thirds collapse onto each other when `hi - lo < 3`, so finish with a short scan. The neighbor comparison avoids this problem.
+- **Integer ternary search:** When `hi - lo < 3`, the step `(hi - lo) // 3` is 0, so the left probe sits on `lo`. Setting `lo` to that probe then removes nothing, and the loop can run forever. Stop at that size and finish with a short scan. The neighbor comparison avoids this problem.
 - **NaN:** Every comparison with NaN is false, so the search silently goes one way. The code raises `ValueError`.
 - **Uniqueness claim:** Strict convexity does not make the integer minimizer unique, so state a tie rule.
 

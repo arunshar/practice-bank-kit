@@ -22,7 +22,7 @@ You build an in-memory bank that handles a stream of operations. The work has fo
 
 **Level 3:** Scheduled payments.
 - `schedule_payment(from_user, to_user, amount, execute_at)` plans a payment for the time `execute_at` and returns a payment id. Our ids are `"payment1"`, `"payment2"` and so on, and a refused call returns `None`.
-- `cancel_payment(payment_id)` returns `"SUCCESS"` when it stops a payment that has not run. It returns `"FAIL"` when the payment already ran or was already canceled.
+- `cancel_payment(payment_id)` returns `"SUCCESS"` when it stops a payment that has not run. It returns `"FAIL"` when the payment already ran, when it was already canceled or when the payment id is unknown.
 - `tick(time)` moves the clock forward. Every payment with `execute_at <= time` then runs in order. Our version returns pairs of payment id and outcome, in the order of running.
 - The balance is checked when the payment runs. A payment without enough money fails.
 - `get_payment_status(payment_id)` returns `"SCHEDULED"`, `"EXECUTED"`, `"FAILED"`, `"CANCELED"` or `None`. This method was written for this bank.
@@ -141,7 +141,7 @@ The source lists no separate follow-ups, because Levels 2 to 4 play that role. T
 
 The source leaves these points open, and each line states the choice made here.
 
-1. **Bad arguments:** An empty or non-string id, an amount below 1, a negative `k` or time, and a non-integer number raise `ValueError`. Such a call changes nothing. In the timed variant, the clock has already moved to the time of that operation.
+1. **Bad arguments:** An empty or non-string id, an amount below 1, a negative `k` or time, and a non-integer number raise `ValueError`. An unknown operation name and an unknown `old_ids` value raise it too. Such a call changes nothing. In the timed variant, the clock has already moved to the time of that operation.
 2. **Self transfer:** A transfer or payment from a user to the same user is refused.
 3. **Exact balance:** Moving the whole balance succeeds.
 4. **Spending:** It is the sum of outgoing transfers and executed payments. Deposits, failed payments and canceled payments do not count.
@@ -157,7 +157,7 @@ The source leaves these points open, and each line states the choice made here.
 14. **Shared records:** A transfer between the two merged users appears once in the merged history. A prompt could also ask for it twice.
 15. **Merged spending:** It is the sum of both totals, including transfers between the two users.
 16. **Waiting payments after a merge:** They move to the merged user, on both the paying and the receiving side. A waiting payment between the two merged users becomes a self payment, so it is marked `"FAILED"` when it is due.
-17. **Merge refusals:** The call returns `"FAIL"` when a user is unknown, when both ids mean the same user, or when the new id is taken by anyone else.
+17. **Merge refusals:** The call returns `"FAIL"` when a user is unknown, when both ids mean the same user, or when the new id is in use or reserved and is not one of the two ids in the call. Under `"redirect"`, the call therefore also fails when the new id is a different id of one of the two users.
 18. **Delete:** The old id is unknown after the merge. `add_user` can open it again as a fresh account with no history.
 19. **Freeze:** The old id stays reserved. `get_payment_history` still returns its records up to the merge, and every other use is refused.
 20. **Redirect:** The old id stands for the merged user in every method. `add_user` refuses it.

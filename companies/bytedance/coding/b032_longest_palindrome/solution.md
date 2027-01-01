@@ -40,7 +40,7 @@ The largest radius is 3 at position 3. The start is $(3-3)/2 = 0$, so the answer
 **Why it is optimal:**
 
 - **The start value is correct:** Let $m$ be the mirror of $i$, and let $d = \text{edge} - i$. When `radii[m]` is less than $d$, the palindrome at $m$ and the two characters that stop it all lie inside the known palindrome. The same characters appear in reverse around $i$, so `radii[i]` equals `radii[m]`. When `radii[m]` is at least $d$, the first $d$ steps around $i$ are certain, and the loop checks the rest.
-- **The tie rule holds:** Among palindromes of equal length, a smaller start means a smaller center. Both methods scan centers from left to right and accept only a strictly longer piece, so the leftmost one stays.
+- **The tie rule holds:** Among palindromes of equal length, a smaller start means a smaller center. Center expansion goes from left to right and accepts only a strictly longer piece. The Manacher version takes the first center that has the largest radius. Both therefore return the leftmost piece.
 - **Linear time is needed in the worst case:** Take the input of $n$ copies of `a`, whose answer is the whole string. Suppose that a deterministic algorithm stops without reading some position $j$ that is not the exact middle. Change position $j$ to `b`. The algorithm sees the same characters and still returns all $n$ positions. The changed string is not a palindrome, because position $n-1-j$ still holds `a`. A correct algorithm must therefore read at least $n-1$ characters of this input, which gives a worst case of $\Omega(n)$. Manacher's algorithm matches this bound.
 
 **Complexity:**

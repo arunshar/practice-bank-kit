@@ -68,7 +68,7 @@ The last two rows rest on few successes, so treat them as "below about 1 percent
 
 **Pitfalls:**
 
-- Filling one token completely before starting the next walls off the later tokens. It finished only 0.013 of the time on $10 \times 10$ in my test of 1,500 attempts.
+- Filling one token completely before starting the next does not remove the need for retries, because a finished token can cut the free cells into pieces that are too small for the later tokens. The success rate depends on the growth rule. On $10 \times 10$, I gave each token a random free seed and grew it from random open cells. That finished 0.071 and 0.077 of the time in two runs of 20,000 attempts. Growing all four together finished about 0.015 in the same runs, so this order is better, but more than nine attempts in ten still fail. Always growing from the newest open cell finished only about 0.01.
 - Removing a cell from the list after one claim loses its other free neighbors. On $8 \times 8$ and $10 \times 10$, that version did not finish once in 6,000 attempts. The source describes popping a cell and pushing only the neighbor, so say aloud that the popped cell must go back.
 - The free neighbors must be computed again after each claim, because other tokens also claim cells.
 - A plain row-by-row cut is wrong. The end of one row does not touch the start of the next row, so the walk must reverse direction on every second row.

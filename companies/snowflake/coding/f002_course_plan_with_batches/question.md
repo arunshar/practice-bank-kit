@@ -70,7 +70,7 @@ In the first row, courses 2 and 4 form the first batch, and courses 1 and 3 form
 - **Index base of `times`:** The source shows the list once with an unused first slot and once without it. This bank uses the plain list, so course `i` takes `times[i - 1]`.
 - **Zero courses:** They can be finished, their order is empty, and every total is 0.
 - **Repeated pairs:** They have no extra effect. A pair `[a, a]` is a cycle of one course.
-- **Bad input:** A label outside the range, a label that is not an integer, a pair without exactly two labels, or a `times` list of the wrong length raises `ValueError`. `True` does not count as 1.
+- **Bad input:** A course count that is negative or not an integer, a label outside the range, a label that is not an integer, a pair without exactly two labels, or a `times` list of the wrong length raises `ValueError`. `True` does not count as 1.
 - **Failure rule:** `did_fail` is called exactly once after each attempt, and its answer is final for that attempt. A course unlocks others only after it succeeds, so it never has to run again later.
-- **Failure limit:** The source does not say what happens when a course keeps failing. Here the run stops with `RuntimeError` when one course has failed `max_attempts` times.
+- **Failure limit:** The source does not say what happens when a course keeps failing. Here the run stops with `RuntimeError` when one course has failed `max_attempts` times. A `max_attempts` that is not an integer of at least 1 raises `ValueError` before the first attempt, and `True` does not count as 1.
 - **Bad course objects:** `run_courses` raises `ValueError` before the first attempt for a cycle, a repeated id or an unknown previous course. The list of previous courses holds ids.

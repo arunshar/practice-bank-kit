@@ -37,7 +37,7 @@ For `[(4, 7), (10, 11), (13, 15)]` and index 5, the first interval has size 4, s
 
 **Follow-ups:**
 
-1. **Many deletions:** Keep the intervals in a balanced search tree. Each node also stores how many integers its whole subtree covers. To find an index, compare it with the count of the left subtree. Go left, stop here, or subtract and go right. A deletion then changes one node, removes it, or adds one node for a split. The code uses a treap, which is a search tree that stays balanced through random priorities. It cuts the tree at the value, drops the value, and joins the two parts. Each operation takes $O(\log n)$ expected time, and the tree takes $O(n)$ space.
+1. **Many deletions:** Keep the intervals in a balanced search tree. Each node also stores how many integers its whole subtree covers. To find an index, compare it with the count of the left subtree. Go left, stop here, or subtract and go right. A deletion then changes one node, removes it, or adds one node for a split. The code uses a treap, which is a search tree that stays balanced through random priorities. It cuts the tree at the value, drops the value, and joins the two parts. Each lookup, deletion or insertion takes $O(\log n)$ expected time, where $n$ is the current number of intervals, and the tree takes $O(n)$ space. The constructor joins the given intervals one at a time, so it takes $O(n \log n)$ expected time, and `get_intervals` takes $O(n)$.
    - A segment tree over a fixed array is awkward, because a split needs a new slot in the middle. The source sketches a tree but leaves out this split.
    - A skip list that stores covered counts on its links gives the same expected time.
    - For $10^4$ intervals, a plain list may be fast enough. I would measure before I build a tree.
@@ -52,7 +52,7 @@ For `[(4, 7), (10, 11), (13, 15)]` and index 5, the first interval has size 4, s
 
 - Using `remaining > size` puts the first integer of the next interval into the wrong interval.
 - Forgetting the `+ 1` in `end - start + 1` breaks every index after the first interval.
-- Merging touching intervals in the base task breaks the example with three single values.
+- Merging touching intervals changes the answer in the base task. For `[(1, 1), (2, 2), (3, 3)]` and index 0, the answer is `[(2, 2), (3, 3)]`, but a version that merges returns `[(2, 3)]`. The source example uses index 1, where both versions agree, so it does not catch this bug.
 - A negative index silently counts from the end in Python, so check it.
 - Changing the input list while you walk it surprises the caller.
 - In the tree, every node on the path needs its count updated after a change.

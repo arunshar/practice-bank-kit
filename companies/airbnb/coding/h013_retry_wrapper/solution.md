@@ -19,7 +19,7 @@
 - A hook only watches. It cannot change the result.
 - The breaker is a separate object with its own lock, because it is the only part that remembers anything between calls.
 
-The key insight is that deciding and waiting are different jobs. The method `_failed` makes the whole decision and returns either a delay or `None`. The loop is then the only place that sleeps. Tests pass a fake `sleep` and a fake clock, so they finish at once. The async version reuses every decision and changes only two lines, which are the call and the sleep.
+The key insight is that deciding and waiting are different jobs. The method `failed` makes the whole decision and returns either a delay or `None`. The loop is then the only place that sleeps. Tests pass a fake `sleep` and a fake clock, so they finish at once. The async version reuses every decision and changes only two lines, which are the call and the sleep.
 
 The base answer fits in a few lines, and I would write it first:
 
@@ -41,7 +41,7 @@ def call(self, func, /, *args, **kwargs):
 
 - **Time:** Our own work is $O(m \cdot (1 + h))$, plus the time of the function and the waits.
 - **Space:** It is $O(1)$ for each call. The loop does not use recursion, so 5,000 attempts do not reach Python's recursion limit.
-- **Total wait:** A call that fails $m$ times waits $m - 1$ times. The sum is $(m-1)s$ for a fixed wait $s$, $s \cdot m(m-1)/2$ for the linear rule, and $b(2^{m-1} - 1)$ for the exponential rule while the cap $c$ is not reached. With the cap, the sum without jitter is at most $(m-1)c$.
+- **Total wait:** Without a breaker, a call that makes $m$ attempts waits $m - 1$ times. The sum is $(m-1)s$ for a fixed wait $s$, $s \cdot m(m-1)/2$ for the linear rule, and $b(2^{m-1} - 1)$ for the exponential rule while the cap $c$ is not reached. With the cap, the sum without jitter is at most $(m-1)c$.
 
 **Variants:**
 

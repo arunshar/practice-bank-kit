@@ -242,7 +242,10 @@ class ConcurrentProductService(ProductService):
 
     def _cancel_load(self, key: str) -> None:
         with self._loads_lock:
-            load = self._loads.pop(key, None)
+            load = self._loads.get(key)
         if load is not None:
             with load.store_lock:
                 load.cancelled = True
+            with self._loads_lock:
+                if self._loads.get(key) is load:
+                    del self._loads[key]

@@ -111,7 +111,7 @@ The code for the first two uses `HourlyRate(cents_per_hour)`, `FlatRate(cents)` 
 7. **Ids:** Slot ids are non-blank strings that are unique in the whole lot. Plates are non-blank strings that are compared exactly, and a vehicle keeps its plate for good.
 8. **Errors:** `ParkingError` is a kind of `ValueError`. It reports a plate that is parked twice, a slot that is already free, a plate that is not parked, and a ticket that is unknown or used. Bad input, such as an id that is not a string, raises a plain `ValueError`. A failed call changes nothing.
 9. **Plate-keyed vehicles:** That report has only motorcycles and cars, so a vehicle that needs several spots raises `ValueError` there.
-10. **Time and money:** Times are whole minutes that the caller passes in. Prices are whole cents.
+10. **Time and money:** Times are whole minutes that the caller passes in. Prices are whole cents. A check-out minute before the check-in minute raises `ValueError`. `HourlyRate.fee` raises `ValueError` for a vehicle class that has no rate, and the message contains the word "rate".
 11. **Rounding:** Every started hour is charged. A stay of 0 minutes costs 0, 60 minutes cost one hour, and 61 minutes cost two.
 12. **Tickets:** Ticket ids are T1, T2 and so on, in the order of successful check-ins. A ticket works once.
 13. **No moves:** A parked vehicle is never moved to make room.

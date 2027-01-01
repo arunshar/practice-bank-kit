@@ -109,7 +109,7 @@ The source also lists the question under other titles. They describe the same ta
 
 ## Assumptions
 
-- **Unknown parent:** `add_task` raises ValueError, as the reference code does. A failed call changes nothing. A task therefore cannot name itself as a parent.
+- **Unknown parent:** `add_task` raises ValueError, as the reference code does. A failed call changes nothing. A task therefore cannot name itself as a parent. `execution_order` raises ValueError for a parent that is not a key of the mapping, and `add_dependency` raises it when either ID is unknown.
 - **Repeated parent:** the same parent ID given twice counts once.
 - **Failed parent at creation:** the new task starts BLOCKED by default, because the rule says that any parent that has not SUCCEEDED blocks it. `ToDoList(inherit_failure=True)` selects variant 3.
 - **Transitions:** `ToDoList()` allows every change, so the source examples pass. `ToDoList(transitions=STRICT_TRANSITIONS)` and `ToDoList(transitions=RELAXED_TRANSITIONS)` select the two tables. With a table, setting the current status again is an error.
@@ -119,5 +119,5 @@ The source also lists the question under other titles. They describe the same ta
 - **List order:** the status and tag queries return tasks in the order they were added. READY tasks with equal priority also keep that order.
 - **Topological order:** it covers every task in any status, and any valid order is accepted.
 - **Debug helper:** `status` is a `TaskStatus`, and `dependency_statuses` holds status text such as "READY". The two ID lists are sorted.
-- **Input checks:** an ID must be a non-empty string, and a priority must be an integer. Parents and tags must be collections, so a bare string is an error. Tags are case-sensitive.
+- **Input checks:** an ID must be a non-empty string. A priority must be an integer, and a boolean does not count as one. A new status must be a `TaskStatus`. Parents and tags must be collections of strings, so a bare string is an error. Tags are case-sensitive.
 - **Late parent:** `add_dependency` works only on a READY or BLOCKED task, and then sets its status by the creation rule. Adding a parent that is already there changes nothing.

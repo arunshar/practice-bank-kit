@@ -13,14 +13,14 @@ I write $n$ for the number of digits, $W$ for the number of words, $L$ for the t
 **Brute force:**
 
 - **Form A:** Try every string of $n$ letters from the whole alphabet and keep the ones that match the digits. With 26 letters this costs $O(n \cdot 26^n)$.
-- **Form B:** Generate every letter string for the number, then keep the ones that are in a set of known words. This costs up to $O(n \cdot 4^n)$ and ignores how small the dictionary is. A 10-digit number already gives between $3^{10} = 59{,}049$ and $4^{10} = 1{,}048{,}576$ strings. The source names this as the weaker answer.
+- **Form B:** Generate every letter string for the number, then keep the ones that are in a set of known words. Building the set costs expected $O(L)$ and the strings cost up to $O(n \cdot 4^n)$, so the total is up to $O(L + n \cdot 4^n)$. This method ignores how small the dictionary is. A 10-digit number already gives between $3^{10} = 59{,}049$ and $4^{10} = 1{,}048{,}576$ strings. The source names this as the weaker answer.
 
 **Optimal approach:**
 
 - **Form A:** Use backtracking. Choose a letter for the first digit, then for the second, and record the string when every digit has a letter. Every partial string leads to at least one full answer, so no work is thrown away. The code in `solution.py` keeps the current choices in a list and moves to the next string like an odometer. This avoids recursion.
 - **Form B:** Turn the question around. A number can stand for many strings, but a word maps to exactly one number. So encode the words and never expand the number. For one query, skip words of the wrong length and compare the others letter by letter. For many queries, encode each word once and group the words by that digit string, which is called the signature. A query is then one dictionary lookup.
 
-This short recursive form of Form A is the one to write on a whiteboard. Its depth is $n$, so Python's default recursion limit of 1000 applies.
+This short recursive form of Form A is the one to write on a whiteboard. Its depth is $n$, so Python's default recursion limit of 1000 applies. It also skips the check for invalid digits, so `"203"` raises `KeyError` here. Say that you would check the digits first and raise `ValueError`, as `solution.py` does.
 
 ```python
 def letter_combinations(digits):

@@ -27,7 +27,7 @@ The state lives in small classes with one job each:
 
 The source answer also lists a `Player` class that holds an id and a board. Here a map from the player name to the board does that job, because a player has no behavior of its own.
 
-**Placement:** The game reads the length from its own fleet, so a player cannot choose it. The board builds the full list of cells first. It checks the direction, the start, the last cell and the overlap, and only then writes the ship. A failed placement has therefore changed nothing.
+**Placement:** The game reads the length from its own fleet, so a player cannot choose it. The board checks the direction and the start first. It then builds the full list of cells, checks the last cell and the overlap, and only then writes the ship. A failed placement has therefore changed nothing.
 
 **Attack:** The game checks the player, the phase and the turn. The board checks the bounds and the repeat. After the last check, the board looks up the cell and records a miss, or adds the cell to the hit set of the ship. A ship that has just sunk lowers the count of ships afloat by one. This happens once per ship, because a repeated attack was rejected earlier. When the count reaches 0, the game sets the winner and ends. Otherwise the turn changes.
 

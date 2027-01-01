@@ -2,7 +2,7 @@
 
 Read this file only after you finish the review. The line numbers refer to the original `ai_candidate.py`.
 
-The original candidate passes 51 of the 54 existing tests. The three failures come from Bug 1 and Bug 2. `RandomTests.test_against_brute_force` checks several functions at once, so it stays red until both of those bugs are fixed.
+The original candidate passes 53 of the 56 existing tests. The three failures come from Bug 1 and Bug 2. `RandomTests.test_against_brute_force` checks several functions at once, so it stays red until both of those bugs are fixed.
 
 **Bug 1:** `_rank_by_events`, line 85, which `build_report_by_events` uses. The total breaks a tie between users with the same number of events.
 

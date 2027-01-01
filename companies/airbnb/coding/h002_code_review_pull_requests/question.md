@@ -283,7 +283,7 @@ The source lists none. These are likely questions that this bank adds:
 
 **Rules for the rewrite:**
 
-- `page`, `page_size`, `nights`, `max_attempts`, `timeout_seconds` and `ttl_seconds` must be positive. Totals and prices must not be negative, and a fee lies between 0 and 10,000 basis points. Anything else raises `ValueError`.
+- `page`, `page_size`, `nights`, `max_attempts`, `ttl_seconds` and the `timeout_seconds` of `PayoutClient` must be positive. Totals and prices must not be negative, and a fee lies between 0 and 10,000 basis points. Anything else raises `ValueError`. `notify_guests` does not check its own `timeout_seconds`.
 - Two listings with the same average rating tie, and the first one in the input wins.
 - A fee of exactly half a cent rounds up. The host receives the gross amount minus the rounded fee.
 - A payout is due at exactly 24 hours after check-in. The hours are real elapsed hours, even when the clocks change in between.

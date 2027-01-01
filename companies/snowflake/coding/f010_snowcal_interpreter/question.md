@@ -83,4 +83,4 @@ The source shows no follow-ups. These are likely ones, added for practice.
 8. **Broken structure:** Raise `ValueError` for a repeated function name, a nested `FUN`, an `END` with nothing open, and a definition that is still open at the end.
 9. **Empty cases:** An empty function body does nothing. An empty program is outside the constraints, and it returns 0.
 10. **Session errors:** When `execute` raises `ValueError`, the session stays exactly as it was before that line. A body line may call only functions whose definitions are already closed. A definition may still be open when the caller reads `value`, and its lines have not changed `value`.
-11. **Modulus:** `modulus` must be an `int` of at least 1, and a modulus of 1 gives 0.
+11. **Modulus:** `modulus` must be an `int` of at least 1. Any other value, booleans included, raises `ValueError`. A modulus of 1 gives 0.

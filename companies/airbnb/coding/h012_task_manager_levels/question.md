@@ -124,7 +124,7 @@ In the source, the later levels are the follow-ups. The questions below are writ
 3. **`finish_time <= timestamp`:** The source leaves this open. The bank returns `False` and records nothing, so the call can never create overdue work. Ask about this in a real round, or let the given tests decide.
 4. **Boundary:** An assignment is active at `finish_time - 1`. At `finish_time` it is inactive, its slot is free, it cannot be completed, and it is overdue.
 5. **Full ties:** Two assignments can share both finish and start time only when timestamps repeat. The one that was assigned first then comes first. The same rule decides which one `complete_task` ends.
-6. **Invalid values:** A negative priority or quota, a time below 1, a `bool` used as a number, or a name that is not a string raises `ValueError`. The call changes nothing, and the clock does not move.
+6. **Invalid values:** A negative priority or quota, a time below 1, a `bool` used as a priority, a quota or a time, or a name that is not a string raises `ValueError`. The call changes nothing, and the clock does not move. The type of `limit` and `max_results` is not checked.
 7. **Ids:** An id must match exactly. `task_id_0`, `task_id_-1` and `task_id_01` are unknown.
 8. **Limits:** A `limit` of zero or less gives `[]`, the same as `max_results`. An empty `name_filter` matches every task.
 9. **Updates:** An update does not change the age of a task and does not touch its assignments.

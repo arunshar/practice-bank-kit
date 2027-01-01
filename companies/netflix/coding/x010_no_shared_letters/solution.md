@@ -43,7 +43,7 @@ The AND is 0 for (ab, cd), (cd, a) and (a, bcd), so the answer is 3. The source 
 | `count_unique_name_pairs` | $O(S + D^2)$ | $O(S)$ |
 | `list_unique_name_pairs` | $O(S + U^2)$ for $U$ different names | $O(S)$ plus the output |
 | `count_pairs_any_characters` | $O(S + D \cdot m \cdot n / w)$ | $O(S + k n / w)$ |
-| `count_pairs_small_alphabet` | $O(S + k 2^k)$ | $O(2^k + D)$ |
+| `count_pairs_small_alphabet` | $O(S + k 2^k)$ | $O(n + 2^k)$ |
 
 Here $m$ is the largest number of different characters in one name, and $w$ is the number of bits that the machine handles in one step.
 
@@ -63,7 +63,7 @@ The C++ versions were a one-time experiment, and this folder does not keep them.
 **Variants:**
 
 1. **Unique pairs:** Remove repeated names first and keep the first position of each. Then run the same code. Compare the names as text at this step, because `ab` and `ba` are different names with one mask.
-2. **Any characters:** Turn the table around. For each character, store one large integer whose bit $p$ says that the name at position $p$ contains it. For a name, OR the integers of its characters. The bits that stay 0 mark its partners, so one bit count replaces up to $n$ comparisons. Every pair is seen from both sides, so divide the sum by 2. An empty name sees itself as a partner, so subtract those self pairs first. This method is still quadratic in the worst case, but it handles many names per machine step. Its weak point is memory. With 200,000 names, each different character costs 25 KB, so 26 letters need less than 1 MB, but 20,000 different characters would need about 500 MB. In that case I would build the integers for one block of positions at a time and add up the counts.
+2. **Any characters:** Turn the table around. For each character, store one large integer whose bit $p$ says that the name at position $p$ contains it. For a name, OR the integers of its characters. The bits that stay 0 mark its partners, so one bit count replaces up to $n$ comparisons. Every pair is seen from both sides, so divide the sum by 2. An empty name sees itself as a partner, so subtract those self pairs first. This method is still quadratic in the worst case, but it handles many names per machine step. Its weak point is memory. With 200,000 names, each different character costs about 52 KB at the peak, because its byte buffer and the integer built from it exist at the same time. So 26 letters need about 1.4 MB, but 20,000 different characters would need about 1 GB. In that case I would build the integers for one block of positions at a time and add up the counts.
 3. **Small alphabet:** The partners of a name are the names whose letters all lie inside the complement of its mask. Build a table over all $2^k$ letter sets that says how many names lie inside each set. Start with the count of each exact mask. Then process one letter at a time, and add the entry without that letter to the entry with it. This is called the sum over subsets method. Each different mask then needs one lookup. Subtract the self pairs of empty names and divide by 2.
 
 **Follow-ups:**

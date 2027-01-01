@@ -84,7 +84,7 @@ The first follow-up comes from the source. The others were written for this bank
 - **Repeated dependencies:** The source does not exclude them. A repeated line has no extra effect.
 - **Zero tasks:** The functions accept `n = 0`, and its only order is the empty list. `solve` raises `ValueError` for it, because the source starts at 1.
 - **No order:** `task_order`, `smallest_order` and `parallel_rounds` return `None`. `several_orders` returns `[]`, `iter_orders` gives nothing, and `count_orders` returns 0.
-- **Bad graph input:** A negative or non-integer `n`, a label outside 0 to `n - 1`, a boolean label, or an edge that is not a list or tuple of two labels raises `ValueError`.
+- **Bad graph input:** A negative or non-integer `n` or `limit`, an edge label that is not an integer from 0 to `n - 1`, or an edge that is not a list or tuple of two labels raises `ValueError`. A boolean does not count as an integer here.
 - **Bad text input:** Tokens may be separated by any whitespace. Each token must use only the ten ASCII digits. A wrong number of pairs raises `ValueError`.
 - **Upper limits:** `solve` raises `ValueError` when `n` or `m` is above $2 \times 10^5$. The other functions accept larger inputs.
 - **Cycle output:** `find_cycle` may return any cycle and may start at any task on it. Each task has an edge to the next one, and the last has an edge to the first. The result is `[]` when there is no cycle.

@@ -93,7 +93,7 @@ The source says that the interviewer picks one of the first two.
 - **Full table:** `P + T` may equal `block_size`. One more token raises `ValueError`.
 - **Generation length:** The last chosen token is never fed back. The call is valid when `T + new_tokens - 1 <= block_size`, and `new_tokens = 0` returns the prompt, which must also fit.
 - **Ties:** The smallest token id or class id wins.
-- **Bad input:** Ids outside the range, non-integer ids, Booleans, empty input and wrong shapes raise `ValueError`. A call that fails these checks leaves the cache unchanged.
+- **Bad input:** Ids outside the range, non-integer ids, Booleans, empty input and wrong shapes raise `ValueError`. The same error is raised for a negative or non-integer `new_tokens`, `past_length`, `number` or `width`, and for a number with more than `width` digits. It is also raised for an `n_layer` below 1, a layer number outside `0 .. n_layer - 1`, a cache built for another number of layers, `n_classes` below 2 and an unknown `pool`. A call that fails these checks leaves the cache unchanged.
 - **Cache and dropout:** A cached call in training mode with nonzero dropout raises `ValueError`. No gradient flows through the cache, because it serves decoding only.
 - **Pooling:** The classifier supports both the mean and the last token, because the source does not fix one. A length must lie in `1 .. T`.
 - **Classifier loss:** Two classes use two scores and the same cross-entropy.

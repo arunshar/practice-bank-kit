@@ -82,7 +82,7 @@ dW = [[[7, 10], [7, 10]],
 - **In place:** `P` may be a separate array or exactly the same array as `W`. Any other overlap, such as a shifted view of one buffer, raises `ValueError`. Two views that share no cell are fine.
 - **Data types:** Float input keeps its type. Integer input gives `float64`. Complex input raises `ValueError`. `P` must be a floating NumPy array that can hold the values of `W` without loss.
 - **Gradient type:** `dW` uses the wider type of `W` and `dP`. For `N <= 1` there are no `levels`, so the scan backward knows only `dP` and keeps its type.
-- **Product inside an operand:** `matmul_into_right` rounds the result to the type of `B`.
+- **Product inside an operand:** `matmul_into_right` rounds the result to the type of `B`. It raises `ValueError` when the shapes differ or are not square, when `B` is not a floating NumPy array, or when `A` and `B` share memory.
 - **Small `N`:** For `N = 0` every function returns an empty stack. For `N = 1` the scan has no rounds, `P[0]` equals `W[0]`, and `dW[0]` equals `dP[0]`.
 - **Rounds:** The scan runs exactly the smallest `k` with $2^k \ge N$ rounds for $N \ge 1$, and it runs none for `N = 0`. The steps are `1, 2, 4, ...`.
 - **Side effects:** Only `prefix_products_out` and `matmul_into_right` change an argument. Later changes to `W` or `P` do not reach `levels`.

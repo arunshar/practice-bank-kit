@@ -99,7 +99,7 @@ The source names only the themes: databases, security, networking and scaling. T
 - **Answers:** The summary says "question system" and does not list answers separately. I include them, because the named products have them.
 - **Ids:** An id is a positive integer, and a later post of the same kind has a larger id. The path form has no sign and no leading zero. Any other form, and any unknown id, returns 404.
 - **User identity:** The header is trusted, and no user table exists. A write with a missing, blank or overlong user id returns 401. Reads are open.
-- **Order of checks:** The service checks the path (404), then the method (405 with an `Allow` header), then the user (401), then the body (400), then the post (404), then permission (403).
+- **Order of checks:** The service checks the path (404), then the method (405 with an `Allow` header), then the user (401), then the body (400), then the post (404), then permission (403). The accepted-answer request has one more check at the end. It returns 400 when a non-null `answer_id` names no answer to this question.
 - **Own posts:** A vote on your own post returns 403, and this includes the value 0.
 - **Vote values:** Only the integers -1, 0 and 1 are valid. The values `true`, `1.0` and `"1"` return 400.
 - **Text:** A blank title or body returns 400. The title is trimmed before its length is checked, and the body is stored as sent. Text that has no UTF-8 form returns 400.

@@ -2,7 +2,7 @@
 
 Read this file only after you finish the review. The line numbers refer to the original `ai_candidate.py`.
 
-The original candidate passes 17 of the 22 existing tests. The five failures come from Bug 1 and Bug 2.
+The original candidate passes 19 of the 24 existing tests. The five failures come from Bug 1 and Bug 2.
 
 **Bug 1:** `_edge_surplus`, lines 32 and 33. The running surplus is stored one position too late.
 
@@ -45,7 +45,7 @@ The original candidate passes 17 of the 22 existing tests. The five failures com
 - **Minimal input:** `edge_transfers([20_000] + [0] * 19_999)`.
 - **Wrong output:** The values are not at fault here (Bug 1 turns them by one place), but the call took about 3 seconds when this card was built. The time grows by a factor of about 25 at 100,000 warehouses.
 - **Right output:** The list `[19_999, 19_998, ..., 0]`, in about 2 milliseconds on the same machine.
-- **Caught by:** silent: no existing test catches it. The two large tests call only `min_cost_one_way`, which computes the minimum once.
+- **Caught by:** silent: no existing test catches it. The two large tests with an even total call only `min_cost_one_way`, which computes the minimum once. The large test with an uneven total does call `edge_transfers`, but that call returns `None` before it reaches the slow line.
 - **Fix:** Compute the minimum once, before the loop.
 
 ```diff

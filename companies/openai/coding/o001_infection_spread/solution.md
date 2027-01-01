@@ -11,7 +11,7 @@
 
 Listen to the whole description before you write code. One reported candidate started early and missed that the round began with recovery and 8 directions.
 
-**Brute force:** Keep two copies of the grid. On each day, read all counts from the old copy and write all changes to the new copy. Stop when the goal is reached or nothing changes. The time is $O(MN \cdot T)$ for $T$ days, and the space is $O(MN)$. On a single row with one infected end, $T = N - 1$, so this can reach $O((MN)^2)$. It is simple and correct, and it is an acceptable first version.
+**Brute force:** Keep two copies of the grid. On each day, read all counts from the old copy and write all changes to the new copy. In parts 1, 2 and 4A, stop when the goal is reached or nothing changes. When cells recover or die, stop only when no infected cell remains, because quiet days can pass before the next timer ends. The time is $O(MN \cdot T)$ for $T$ days, and the space is $O(MN)$. On a single row with one infected end, $T = N - 1$, so this can reach $O((MN)^2)$. It is simple and correct, and it is an acceptable first version.
 
 **Optimal approach:** Use a breadth-first search that starts from all infected cells at once.
 

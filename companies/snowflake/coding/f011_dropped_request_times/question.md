@@ -75,7 +75,7 @@ The source leaves these points open, and every choice is mine unless the line sa
 - **Equal times:** They are handled in list order, and each one counts. The output repeats a time once for each dropped request.
 - **Decimal times:** A float means the decimal number that it prints. So 4.1 is exactly 1 second after 3.1. The output holds the original input values. The online limiter uses plain arithmetic on its clock values.
 - **Rules:** The number of rules and their values are parameters. A limit of 0 drops every request, and an empty rule list drops none. `OnlineLimiter` needs limits of at least 1, because other work would wait without end.
-- **Invalid input:** A time that decreases, a wrong type (booleans and strings included), NaN, infinity, a negative limit, or a window of 0 or less raises `ValueError`. A negative time is valid.
+- **Invalid input:** A time that decreases, a wrong type (booleans and strings included), NaN, infinity, a negative limit, or a window of 0 or less raises `ValueError`. So does an `OnlineLimiter` limit of 0, a token bucket capacity below 1, a refill rate of 0 or less, a negative `max_delay`, or a handler that cannot be called. A negative time is valid.
 - **Online time:** The time that counts is the moment when the handler takes its quota. If the clock goes back, the limiter keeps using the latest time that it has seen.
 - **Online order:** Requests take quota in submission order, so a new request waits behind older ones. `submit` runs the handler on the calling thread when it can. A call may also run older waiting handlers.
 - **Online failure:** A running handler holds its quota. The quota comes back when the handler raises, and waiting work is checked again at once. The `Future` holds the exception.

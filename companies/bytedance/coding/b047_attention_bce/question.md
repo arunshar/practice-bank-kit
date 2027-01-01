@@ -75,7 +75,7 @@ Follow-ups 1, 2, 3 and 5 come from the reports. I worded number 4 from the sourc
 - **Hidden score:** Hidden scores are set to minus infinity, so their weights are exactly 0.
 - **Ties:** Keys with equal scores get equal weights.
 - **Return value:** `self_attention` returns only the output. A separate function, `attention_weights`, returns the weights.
-- **Shapes:** Q, K and V may have different lengths and V may have its own width d_v. This is a choice of this entry. Their batch axes must be equal, and no batch axis is broadcast.
+- **Shapes:** Q may have a different length from K and V, and V may have its own width d_v. This is a choice of this entry. K and V must have the same length, because each key needs one value. The batch axes of Q, K and V must be equal, and no batch axis is broadcast. A mismatch in either rule raises `ValueError`.
 - **Empty inputs:** Every axis has size at least 1. An empty tensor or an empty batch raises `ValueError`, because the mean of zero losses is not defined.
 - **Values:** Inputs must be finite real numbers. The code does not guard against inputs near the largest float, where a dot product or the sum of the batch losses can overflow.
 - **Binary labels:** A label must equal 0 or 1. Boolean labels are accepted, and soft labels such as 0.5 raise `ValueError`.

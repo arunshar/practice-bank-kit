@@ -4,7 +4,7 @@ This is the answer key. Finish the review in `ai_review.md` before you read it. 
 
 **Bug 1:** `best_run_start_date`, line 74, `totals[day] = total`.
 
-- **What is wrong:** A date can appear in more than one row, and assumption 7 says that rows with the same date are added together. This line overwrites the earlier total, so only the last row for each date counts.
+- **What is wrong:** A date can appear in more than one row, and assumption 8 says that rows with the same date are added together. This line overwrites the earlier total, so only the last row for each date counts.
 - **Minimal input:** `best_run_start_date([(date(2024, 1, 1), 2), (date(2024, 1, 2), 3), (date(2024, 1, 1), 2)], 1)`
 - **Wrong output:** `date(2024, 1, 2)`, because the code sees 2 on January 1 and 3 on January 2.
 - **Right output:** `date(2024, 1, 1)`, because January 1 has a total of 4.

@@ -69,7 +69,7 @@ For the source example `[1, 11, 1, 1, 1]`, the average is 3 and $P = [-2, 6, 4, 
 - Do not start at warehouse 0 and assume that nothing crosses the closing edge. In the forward plan for `[1, 0, 5]` three products cross it.
 - Do not add only the positive deviations. That counts products and ignores how far they travel.
 - Do not use the median in the one-way problem. The median would make some edges negative, which means moving backward.
-- Do not get the backward formula by reversing the list and reusing the forward one without care. The edges are renumbered, so test it on `[1, 0, 5]`.
+- Reversing the list and reusing the forward function gives the correct backward cost in the base problem, because every edge costs 1. Take care when the edges have different costs or when you return the plan, because reversing the list renumbers the edges. Edge $i$ of the reversed ring is edge $(n - 2 - i) \bmod n$ of the original ring.
 - Check that the total divides evenly before you use integer division.
 
 **How to say it in the interview:**

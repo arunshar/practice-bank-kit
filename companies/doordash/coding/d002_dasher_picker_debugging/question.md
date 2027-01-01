@@ -83,7 +83,7 @@ The version that is built from nothing and driven by commands is d014.
 - **Pick and removal:** `pick()` keeps the dasher in the pool. Only `take()`, `pick_dasher()` and `assign_delivery()` remove one.
 - **Empty pool:** Every pick, route and lookup returns `None` when nothing is available.
 - **Failed ring change:** If the hash function raises during `add_node`, the ring stays unchanged.
-- **Errors:** A repeated or empty name raises `ValueError`. Removing an unknown name raises `KeyError`. A slot outside `0 .. n-1` raises `ValueError`, and so does a negative slot or a boolean.
+- **Errors:** A repeated or empty name raises `ValueError`. Removing an unknown name raises `KeyError`. A slot outside `0 .. n-1` raises `ValueError`, and so does a negative slot or a boolean. `HashRing` raises `ValueError` for a `virtual_nodes` value that is not a positive integer and for a key that is not a string. `assign_bounded` raises it for a slack that is not an integer of at least 0.
 - **Cursor after a removal:** The cursor keeps its slot number. It returns to 0 only when that slot no longer exists.
 - **Fair rotation:** `FairDasherPicker` returns the dasher that has waited longest, and a newcomer joins at the back.
 - **Random source:** The generator is a constructor argument. If it is absent, the object creates one generator and keeps it.

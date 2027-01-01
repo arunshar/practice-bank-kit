@@ -18,7 +18,7 @@
 2. `slot_of[d] == s` holds exactly when `dashers[s] == d`.
 3. The cursor is a valid slot, or it is 0 when the pool is empty.
 
-The key insight is that removal needs only one move. The last entry fills the gap, so the slots stay contiguous. That move changes two maps and may leave the cursor past the end, and most planted bugs forget one of these three updates.
+The key insight is that removal needs only one move. The last entry fills the gap, so the slots stay contiguous. That move changes two maps and may leave the cursor past the end. Check all three updates, because `adjust_key` in the starter file leaves out two of them.
 
 The source names these typical planted bugs. The third column says how `buggy_starter.py` shows each one.
 

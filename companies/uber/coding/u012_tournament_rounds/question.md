@@ -80,4 +80,5 @@ Example 4 is mine. With `higher_wins=False`, `[4, 2, 1, 3]` gives `[4, 2, 1, 3]`
 - **Balanced order with odd `m`:** Rank 1 has the bye, and every other rank `r` meets rank `m + 2 - r`.
 - **Groups:** Survivors keep their list order, and an earlier player wins a tie. The last group may be short, and a group of at most two players advances whole. The rounds stop when at most two players remain. The source does not say how one champion is then chosen.
 - **Bad values:** A rank that is not an integer raises `ValueError`, and `True` or `False` does not count as an integer. Negative ranks are legal in the list functions, but the text form rejects them.
+- **Bad settings:** `seeding_order` and `balanced_seeding_order` raise `ValueError` unless `n` is a positive integer, and `True` does not count as one. `group_rounds` raises `ValueError` unless `1 <= advance < group_size`.
 - **Text form:** Any whitespace separates numbers, and only the ten ASCII digits are legal. A wrong count, a value outside the limits or empty input raises `ValueError`.

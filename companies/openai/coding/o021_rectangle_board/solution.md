@@ -42,6 +42,8 @@ The warm-up needs less. `PlaneBoard` keeps the active rectangles in a list, olde
 | `remove_at` | $O(n)$ for the scan, plus the areas of the $k$ removed rectangles |
 | `undo` | the areas of the rectangles in the change that it takes back |
 
+From Part 3 on, a change should cost time in proportion to area. The scan in `remove_at` breaks that rule, because it also reads rectangles that do not cover the cell. Follow-up 2 removes the scan and uses more memory.
+
 The memory is $O(RC + m)$ for an $R \times C$ grid and $m$ successful changes in the history. A batch may hold many edits, but the bound still holds. Each removal edit in the history matches one earlier add edit for the same id, so the removals never outnumber the adds.
 
 In the warm-up, `add` and `undo` take amortized $O(1)$ time and `count` takes $O(r)$ with $r$ active rectangles. A run of $q$ commands takes $O(q^2)$ time at worst and $O(q)$ memory.

@@ -34,7 +34,7 @@ After step 2, the window is the longest valid substring that ends at `right`. Th
 
 1. **Why is it linear with a nested loop?** The inner loop moves `left` forward, and `left` never moves back. It can move at most $n$ times in the whole run, so the two loops together do at most $2n$ moves.
 2. **Can the left edge jump?** Yes, the ordered map from variant 4 does this. One character must leave the window completely, and the one with the oldest latest use lets us keep the longest window. The total time is still linear, but no single step has a long inner loop.
-3. **Why does the plain window fail for counting exactly K?** For one right edge, the valid starts form a range that can begin and end in the middle of the window. One left pointer marks only one end of that range. Subtracting the two "at most" counts supplies the other end.
+3. **Why does the plain window fail for counting exactly K?** For one right edge, the starts that give exactly `K` different characters form one range, if there are any. That range begins at the left edge of the window, but it can end in the middle of the window. One left pointer marks only the beginning of the range. Subtracting the two "at most" counts supplies the other end.
 4. **What if the alphabet is small?** Replace the map with a fixed array of counts, plus an integer that tracks how many counts are above zero. The array removes hashing, so the linear time bound no longer depends on expected-time hashing. I would validate each index before I use it.
 5. **How would you split a long string across machines?** Each machine returns a summary of its chunk. The summary holds the chunk length, the best length inside the chunk, and two short lists. Each list gives the first $K + 1$ different characters met when reading from one end, with their positions. The characters themselves are needed, because the same character can appear on both sides of a border. Two neighboring summaries merge with two pointers over those short lists, which finds the best window that crosses the border. Summaries hold $O(K)$ items, so the final merge does not reread the string.
 
@@ -42,7 +42,7 @@ After step 2, the window is the longest valid substring that ends at `right`. Th
 
 - A character with count 0 must be deleted from the map. Otherwise, the map size no longer equals the number of different characters.
 - The length must be recorded after the window shrinks, because the window may be invalid before that.
-- `K = 0` must work without a special case. Here the window shrinks to empty at each step.
+- `K = 0` must work. The window shrinks to empty at each step, so the window loop needs no special case. The count for exactly `K` does need one, because $\text{atMost}(K - 1)$ would get a limit of $-1$, which the code rejects.
 - The total count can reach $n(n + 1)/2$. That exceeds a signed 32-bit integer when $n$ is 100,000, so use a 64-bit type in C++ or Java.
 - In the streaming version, a repeated character must move to the newest position. Without that step, the wrong character is evicted.
 

@@ -27,7 +27,7 @@ The dictionary holds only the masks that some order can reach. This helps when t
 
 The exponential term has a reason. If every price is 1, the task is the minimum set cover problem, which is NP-hard. A polynomial algorithm would therefore prove P = NP. The Set Cover Conjecture goes further and says that the base 2 in $2^k$ cannot be improved in general. That statement is a conjecture and has no proof.
 
-**Complexity:** Let $F$ be the number of food names on the whole menu. Let $u \le \min(m, 2^k - 1)$ be the number of bundles left after step 2. The time is $O(F + u \log u + u \cdot 2^k \cdot k)$. The factor $k$ covers copying the positions, because a stored order never holds more than $k$ bundles. The space is $O(2^k \cdot k)$. With 12 foods and 300 bundles, this is at most about 1.2 million transitions.
+**Complexity:** Let $F$ be the number of bundles on the menu plus the number of food names on the menu and in the wish list, with repeats counted. Let $u \le \min(m, 2^k - 1)$ be the number of bundles left after step 2. The time is $O(F + u \log u + u \cdot 2^k \cdot k)$. The factor $k$ covers copying the positions, because a stored order never holds more than $k$ bundles. The space is $O(2^k \cdot k)$. With 12 foods and 300 bundles, this is at most about 1.2 million transitions.
 
 **Variants:**
 

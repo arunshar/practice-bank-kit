@@ -29,7 +29,7 @@ These examples come from the source.
 | `"databricks"` | `"tad"`, `"atd"` or `"dat"` | 0 | The text starts with `dat`. |
 | `"databricks"` | `"ribkc"` | 4 | `brick` covers indices 4 to 8. |
 | `"databricks"` | `"sk"` | 8 | The text ends with `ks`. |
-| `"databricks"` | `"abc"` | -1 | These letters are never neighbors. |
+| `"databricks"` | `"abc"` | -1 | No three neighboring characters hold all three letters. |
 | `"databricks"` | `"xyz"` | -1 | The text has none of these letters. |
 | `"data"` | `"databricks"` | -1 | The query is too long. |
 | `"databricks"` | `""` | 0 | An empty query matches at the start. |

@@ -75,4 +75,4 @@ The question page also mentions a separate helper that prints a tree. The May 20
 8. **Largest island:** The answer is a size, so ties do not matter. It is 0 while the map has no land.
 9. **Text format:** Any whitespace may separate the numbers, so both layouts work. Numbers use the ASCII digits 0 to 9. A wrong amount of numbers raises `ValueError`.
 10. **Finished grid:** The input is not modified. A grid with no rows has 0 islands. An empty row, rows of different lengths, one bare string, or any other cell value raises `ValueError`.
-11. **Virus spread:** The answer is 0 when no cell is healthy at the start. It is `-1` when healthy cells exist and no infected cell can reach all of them.
+11. **Virus spread:** The answer is 0 when no cell is healthy at the start. It is `-1` when at least one healthy cell can never be infected. Rows of different lengths raise `ValueError`, and so does any value that is not the integer 0, 1 or 2.

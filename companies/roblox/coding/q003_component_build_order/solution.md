@@ -61,7 +61,7 @@ The two release rules part ways on the fourth source example, `[["hair","head"],
 - The edge for `["hair", "head"]` runs from `head` to `hair`. Reversed edges still pass a test with independent components.
 - The missing-name check must come before any order is returned. Do not add undeclared names silently.
 - The error is the list `["Error"]`. The string `"Error"` fails the tests.
-- A dependency listed twice must not be counted twice and removed once. This code removes duplicates first.
+- A dependency listed twice must not be counted twice and removed once. The versions that use names remove duplicates first. `course_order` counts a repeated pair twice and also removes it twice, which is equally correct.
 - The source advises you to practice both release rules, until you can change one into the other in less than five minutes.
 - A recursive depth-first search hits Python's default recursion limit of 1000 on a long chain. All the code here is iterative.
 

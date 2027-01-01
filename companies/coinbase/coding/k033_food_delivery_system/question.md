@@ -74,7 +74,7 @@ The source only names these in its summary and candidate notes. It gives no exac
 2. **Average price of a dish:** `record_price(item_name, price, timestamp)` stores one observation. `get_average_price(item_name, start, end)` returns the mean of the observations in $[start, end]$, or `None` when there are none. The candidate notes spell it `getAveragePrice`.
 3. **Delivery route:** `shortest_route(item_names, courier=None)` returns `(length, restaurant_ids)`. The courier starts at `courier` (the user's point by default), collects every wanted item and ends at the user. It returns `None` when some item is not sold.
 4. **Budget basket, exact:** `best_basket(budget, values)` receives an integer value for each wanted item name. It returns `(total_value, total_cost, item_names)` with the highest total value within the budget. Each item is bought at most once, at its lowest price.
-5. **Budget basket, quick rule:** `ratio_basket(budget, values)` has the same output. It buys in order of value per unit of price and skips what no longer fits.
+5. **Budget basket, quick rule:** `ratio_basket(budget, values)` has the same output. It buys in order of value per unit of price and skips what no longer fits. Items with price 0 come first. Among equal ratios, the lower price comes first, and then the smaller name.
 
 ## Follow-ups
 

@@ -52,7 +52,7 @@ The source shows no examples. All six examples below were written for this bank.
 
 ## Variants
 
-1. **Phone version, uniform tickers (from the source):** A portfolio holds ticker symbols. Add a ticker, remove a ticker, and pick a random ticker so that each one has the same chance. All three calls must run in constant time. Build `TickerPortfolio(rng)` with `add(ticker)`, `remove(ticker)`, `random_ticker()`, `len`, `in` and `owner_of_number(number)`. The numbers run from 0 to `len - 1`, and each ticker owns exactly one of them. The bank also keeps this problem on its own as c049.
+1. **Phone version, uniform tickers (from the source):** A portfolio holds ticker symbols. Add a ticker, remove a ticker, and pick a random ticker so that each one has the same chance. All three calls must run in constant time. Build `TickerPortfolio(rng)` with `add(ticker)`, `remove(ticker)`, `random_ticker()`, `len`, `in` and `owner_of_number(number)`. The numbers run from 0 to `len - 1`, and each ticker owns exactly one of them. Make the random choice with one call to `rng.randrange`, so that it can be checked exactly. The bank also keeps this problem on its own as c049.
 2. **Stream of symbols (from the source):** The symbols now arrive one at a time. The source gives only this heading, so the rest is a choice of this bank. Build `TickerStreamSampler(rng)` with `add(symbol, weight=1)`, `current()` and `total_weight()`. At any moment, `current()` must answer with each arrival so far with chance equal to its weight over the total weight. You may not store every arrival. Take all randomness from `rng.randrange`, so that the chances can be checked exactly. The bank treats streams in more depth in c048.
 3. **Fixed weights (from a title only):** The listing also has a problem title about a weighted random pick of a ticker. It shows no further detail. This bank reads it as the version in which the weights are given once and never change. Build `FixedWeightPicker(pairs, rng)` with `pick()`, `owner_of_ticket(ticket)` and `total_weight()`.
 
@@ -80,14 +80,14 @@ The source shows no examples. All six examples below were written for this bank.
 - **Repeated insert:** Inserting an item that is already present raises `ValueError`. Use `update_weight` to change its weight.
 - **Method names:** `remove` behaves exactly as `delete`, and `sample` behaves exactly as `pick`.
 - **Absent item:** `delete`, `remove`, `weight_of` and `update_weight` raise `ValueError` when the item is absent.
-- **Empty set:** `pick()` and `sample()` raise `ValueError`, and `total_weight()` returns 0. `FixedWeightPicker` needs at least one item.
+- **Empty set:** `pick()` and `sample()` raise `ValueError`, and `total_weight()` returns 0. `FixedWeightPicker` needs at least one item and no repeated items, and it raises `ValueError` otherwise.
 - **Ticket limits:** Ticket 0 and ticket `total_weight() - 1` are valid. Ticket -1, ticket `total_weight()` and any value that is not an `int` raise `ValueError`.
 - **Failed calls:** A call that raises `ValueError` leaves the set unchanged.
-- **Distinct picks:** `pick_distinct(0)` returns an empty list, even for an empty set. A count below 0 or above the number of items raises `ValueError`.
+- **Distinct picks:** `pick_distinct(0)` returns an empty list, even for an empty set. A count raises `ValueError` when it is below 0, above the number of items, a boolean or any other value that is not an `int`.
 - **Repeatable runs:** Two pickers with equal seeds and the same calls return the same picks.
 - **Threads:** One thread uses the class at a time. Follow-up 7 covers the other case.
 - **Portfolio tickers:** A ticker is a nonempty string. Any other value raises `ValueError` in `add` and `remove`, and `in` returns `False` for it.
 - **Portfolio results:** Adding a present ticker or removing an absent one changes nothing and returns `False`. This matches c049 and differs from the weighted set, which raises.
-- **Empty portfolio:** `random_ticker()` raises `ValueError`, and `owner_of_number` raises it for every number.
+- **Empty portfolio:** `random_ticker()` raises `ValueError`, and `owner_of_number` raises it for every number. In any portfolio, `owner_of_number` also raises `ValueError` for a number outside 0 to `len - 1`, for a boolean and for any other value that is not an `int`.
 - **Stream weights:** The source does not say whether stream symbols have weights. This bank gives each arrival a positive integer weight that defaults to 1. A repeated symbol adds up the chances of its arrivals.
 - **Stream answers:** `current()` makes no new choice, so two calls with no `add` between them agree. It raises `ValueError` before the first arrival.

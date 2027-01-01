@@ -55,5 +55,5 @@ For the time bound, take a full refund over one method with different dates. The
 2. "I subtract the earlier refunds from each payment, so I know what is still refundable."
 3. "If the new refund is larger than that total, I reject it before I allocate anything."
 4. "Then I sort the payments in refund order and take the minimum of what is left on the payment and what is left to refund."
-5. "The sort dominates, so the time is $O(n \log n)$ and the space is $O(n)$."
+5. "Sorting the $n$ payments takes $O(n \log n)$ time. I also read each of the $r$ earlier refunds once and rank the $m$ methods once, so the time is $O(n \log n + r + m)$ and the space is $O(n + m)$."
 6. "I will test a refund that ends exactly at a payment boundary, a payment that was already refunded, a tie on the date, and a refund that is one cent too large."

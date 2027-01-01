@@ -45,7 +45,7 @@ private:
 
 The Python tests use the same design with the names `Stream`, `ListStream` and `MergedStream`, and the methods `has_next()`, `peek()` and `next()`. The function `merge_sorted(lists)` returns the merged list directly.
 
-**Version B, algorithm with a timestamp rule:** You merge k sorted lists and choose the interface yourself. Each element carries a timestamp, and the lists are sorted by it. When several lists have the same timestamp at the front, those elements must be combined into one output, for example by adding them or by grouping them. In Python this is `merge_by_timestamp(feeds, combine=sum)`. Each feed is a list of `(timestamp, value)` pairs. The result has one `(timestamp, combined value)` pair for each distinct timestamp.
+**Version B, algorithm with a timestamp rule:** You merge k sorted lists and choose the interface yourself. Each element carries a timestamp, and the lists are sorted by it. When several lists have the same timestamp at the front, those elements must be combined into one output, for example by adding them or by grouping them. In Python this is `merge_by_timestamp(feeds, combine=sum)`. Each feed holds `(timestamp, value)` pairs. A feed can be a list or an iterator that allows only one pass, and so can the collection `feeds` itself. The same holds for `absolute_prices` in Variant 1. The result has one `(timestamp, combined value)` pair for each distinct timestamp.
 
 ## Examples
 
@@ -114,5 +114,5 @@ The next four are mine, for extra practice.
 - **Reading past the end:** `peek()` and `next()` raise `IndexError` in Python and `std::out_of_range` in C++.
 - **Same stream object twice:** The container rejects it with `ValueError`, or `std::invalid_argument` in C++. Two separate stream objects may share one array.
 - **Null pointers in C++:** A null array or a null stream raises `std::invalid_argument`.
-- **Sole reader:** After a stream is wrapped, only the container advances it. The arrays do not change during the merge.
+- **Sole reader:** After a stream is wrapped, only the container advances it. Building the container advances no input, and each successful call to its `next()` advances exactly one input by one value. The arrays do not change during the merge.
 - **Numbers:** Timestamps and price changes are integers, so prices are in ticks. A timestamp may be zero or negative.

@@ -72,7 +72,7 @@ The first follow-up comes from the source. The others were added for this bank.
 4. **Ties:** Both limits are inclusive. A pair that sits exactly on both limits counts.
 5. **Short inputs:** An input with zero or one item gives `False`, or `None` for the pair version.
 6. **Large limits:** `index_diff` may be larger than the array. Then every pair of positions is allowed.
-7. **Invalid limits:** A negative limit raises `ValueError`. A limit that is not an integer also raises it, except that `value_diff` may be a finite real number in `has_nearby_similar_reals`.
+7. **Invalid limits:** A negative limit or a boolean limit raises `ValueError`. A limit that is not an integer also raises it, except that `value_diff` may be a finite real number in `has_nearby_similar_reals`.
 8. **Integer versions:** `has_nearby_similar_pair`, `find_nearby_similar_pair` and `has_similar_pair` raise `ValueError` for any value that is not an `int`. Booleans are rejected too.
 9. **Real inputs:** In `has_nearby_similar_reals`, the array holds only `int` values or only finite `float` values. A mixed array, a NaN or an infinity raises `ValueError`. The difference is the ordinary Python subtraction, so float results follow normal rounding.
 10. **Text input:** `N` uses only the ASCII digits 0 to 9. One or more spaces separate the names, and a name holds no spaces. The second line may be missing when `N` is 0. Windows line endings and blank lines at the end are accepted.

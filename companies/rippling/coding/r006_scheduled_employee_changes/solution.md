@@ -36,18 +36,18 @@ The write path validates the input and inserts rows in one transaction. It never
 **Why it is optimal:**
 
 - **Correctness:** Replaying all rows in the order (date, submission) leaves each field with the last row that touched it. That row is exactly the maximum pair that the query selects. The two methods therefore agree for every field and date.
-- **Lookup bound:** Suppose the index compares keys. The answer for one field can be any of its $n$ rows or the baseline, so there are $n + 1$ possible results. A comparison has a constant number of outcomes, so $\Omega(\log n)$ comparisons are needed in the worst case. The index lookup matches that bound.
+- **Lookup bound:** Suppose the index compares keys. The answer for one field can be any of its $n$ rows or the baseline, so there are $n + 1$ possible results. A comparison has a constant number of outcomes, so $\Omega(\log n)$ comparisons are needed in the worst case. The index holds the history rows of all employees, so its lookup takes $O(\log N)$ comparisons, with $N$ as defined below. The cost above $\log n$ pays for finding the employee and the field.
 - **Write bound:** A submission with $k$ fields has $k$ values to store, so it needs at least $\Omega(k)$ work.
 
-**Complexity:** Let $n$ be the history rows of one employee, $N$ all history rows, and $k \le 4$ the fields in a change.
+**Complexity:** Let $n$ be the history rows of one employee, $N$ all rows in the employee and history tables together, and $k \le 4$ the fields in a change.
 
 | Operation | Time | Notes |
 |---|---|---|
 | `schedule_change` | $O(k \log N)$ | $k$ inserts into the table and its indexes |
 | `state_as_of` | $O(\log N)$ | four index lookups |
 | `state_as_of` with a small `known_through` | $O(\log N + n)$ worst case | the lookup steps over newer submissions |
-| `history` | $O(\log N + n \log n)$ | sorts the rows of one employee |
-| `due_changes` | $O(\log N + r \log r)$ | $r$ rows fall in the date range |
+| `history` | $O((n + 1) \log N)$ | looks up each row of one employee and sorts the rows |
+| `due_changes` | $O((r + 1) \log N)$ | looks up each of the $r$ rows in the date range and sorts them |
 | `retroactive_effect` | $O(\log N + n)$ worst case | it also reads earlier versions |
 
 The table takes $O(N)$ space.
@@ -83,7 +83,7 @@ The table takes $O(N)$ space.
 - **Extra columns:** A production row also holds the tenant id, a reason code, a note, and who created or edited it and when. The audit row adds the values before and after, the request id and the time. The Python model keeps only the action, the actor and the version.
 - **Access:** Roles decide who may read or write pay, and the tenant id comes from the login. Salaries are encrypted at rest and stay out of the logs. Saved idempotency responses get an expiry time.
 - **Events:** The change and its event row commit in one transaction. A publisher then sends the events to payroll. It can send one twice after a crash, so consumers drop repeated event ids.
-- **Scale:** Partition by tenant and employee, because every hot query names one employee. With 10,000 changes, an index lookup touches only a few pages.
+- **Scale:** Partition by tenant and employee, because every hot query names one employee. With 10,000 changes, an index lookup touches only a few pages. In `SalarySchedule`, the index by employee and date covers only active changes, and only `salary_on` reads through it. The `timeline` and `events` methods scan the whole table of changes or audit rows. A real system also needs an index on `(employee_id, effective_date)` for all changes and an index on `change_id` for the audit rows.
 
 **Frontend part:** The Edit tab needs an effective date and must send only the fields that the user changed. This React sketch was not run.
 

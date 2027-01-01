@@ -51,7 +51,7 @@ The source quotes $O(n + T + \text{matches})$ for Aho-Corasick. That is the cost
 4. **Edge cases to test:** I test a token next to punctuation and one that contains punctuation. I also test a token that is the whole review, repeated and touching tokens, and a token inside another token. The last group holds a partial token at the end of the review, an empty review and an empty map.
 5. **Every match, including overlaps:** Build Aho-Corasick over the normal tokens and give each state a link to its next shorter token. At each position, follow those links and report each token. The cost is $O(n + T + \text{matches})$. The wrapped string cannot show crossing matches clearly, so I would return a list of start, end and label.
 6. **One map, many reviews:** Put the build step in a constructor and the scan in a method. The finished automaton is read-only, so workers can share it. When the map changes, build a new object and swap it in.
-7. **Brackets in the review:** A reader cannot tell a real tag from the same text typed by a guest. I would either escape the four bracket characters or return spans and leave the display to the caller.
+7. **Brackets in the review:** A reader cannot tell a real tag from the same text typed by a guest. I would either escape the four bracket characters and the escape character itself, or return spans and leave the display to the caller.
 
 **Pitfalls:**
 

@@ -92,5 +92,5 @@ The first two come from the source. The others are likely next questions that I 
 - **Direct database writes:** A write that skips the service is not seen until the TTL ends or someone calls `invalidate_product`.
 - **Wait limit:** A `wait_timeout` that is not positive, not finite or longer than Python can wait (`threading.TIMEOUT_MAX`) raises `ValueError`.
 - **Shared errors:** In Variant 2, callers that waited for a failed load receive the same error. The next lookup tries again.
-- **Scope of Variant 2:** The one-call promise covers one service object in one process, with a working cache.
+- **Scope of Variant 2:** The one-call promise covers one service object in one process, with a working cache and no update during the load. A missing product is not stored, so a caller that comes too late to share a load reads the repository again.
 - **Timeouts:** The cache client and the repository client enforce their own time limits and raise an error when a limit is passed.

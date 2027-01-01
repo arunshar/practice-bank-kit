@@ -23,7 +23,7 @@ The key insight is that the trie alone does not remove the exponential waste. Th
 Next, run a depth-first search from position 0 through the stored cuts and carry the path along. When the path reaches the end of the word, output its parts. Two details complete the method:
 
 - The cut from 0 to the end of the word is skipped, because a word alone is not a combination. This also means that the word can stay in the trie while it is checked, since every other part is shorter than the word.
-- With a limit on the number of parts, follow a cut only when the parts chosen so far plus `fewest[end]` fit in the limit. The search still never enters a dead branch.
+- With a limit on the number of parts, follow a cut only when the parts chosen so far, plus one for the part that ends at this cut, plus `fewest[end]` fit in the limit. The search still never enters a dead branch.
 
 **Trace of one split:** Take `snowballfight` (length 13) with the list from Example 1.
 

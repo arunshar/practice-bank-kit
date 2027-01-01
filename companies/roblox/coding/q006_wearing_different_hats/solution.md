@@ -72,7 +72,7 @@ The source also shows a person-by-person search that stores results for `(person
 3. **The count at that size:** No fast exact method is known, because the problem is #P-complete. For a real product I would ask whether a yes or no answer or an estimate is enough.
 4. **How many assignments reach the best score:** Add a third array, `ways_at_best`. A strictly larger total replaces the stored count. An equal total adds to it. The final mask holds the answer.
 5. **The value depends on the person and the hat:** The mask method still works, because the added value may depend on both. The greedy method in answer 2 stops being valid. At large sizes this is the assignment problem, and the Hungarian algorithm or min-cost flow solves it in polynomial time.
-6. **A person may go without a hat:** Every mask is now a legal end state. The count is the sum of `ways[mask]` over all masks, and the best score is the largest `best[mask]` over masks with `ways[mask] > 0`.
+6. **A person may go without a hat:** Every mask is now a legal end state. The count is the sum of `ways[mask]` over all masks, and the best score is the largest `best[mask]` over masks with `ways[mask] > 0`. Both `return 0, 0` lines in `assignments_and_best` must also go, because leaving everyone without a hat is now valid. For example, two people who both accept only hat 1 now have 3 assignments.
 
 **Pitfalls:**
 

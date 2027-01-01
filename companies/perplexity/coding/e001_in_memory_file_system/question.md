@@ -121,7 +121,7 @@ The source gives no size limits. These are mine:
 ## Variants
 
 1. **Non-recursive `mkdir` (from the source):** A Sep 2026 report and an Oct 2026 phone screen used this rule. `mkdir` makes only the last directory, and everything before it must exist. In this entry, `InMemoryUnixFileSystem(mkdir_parents=False)` selects it. A missing directory on the way raises `FileNotFoundError`, and an existing target raises `FileExistsError`.
-2. **Command lines (from the source):** The input is raw command text, such as `mkdir /tmp`. The code must parse each line and run it on the same file system. The source tells the candidate to ask about the current directory, relative paths, splitting rules and invalid commands. In this entry the class is `CommandShell(file_system=None)`, with `execute(line) -> str` and `run(lines) -> list[str]`. All of its output rules are mine:
+2. **Command lines (from the source):** The input is raw command text, such as `mkdir /tmp`. The code must parse each line and run it on the same file system. The source tells the candidate to ask about the current directory, relative paths, splitting rules and invalid commands. In this entry the class is `CommandShell(file_system=None)`, with `execute(line) -> str` and `run(lines) -> list[str]`. It keeps its file system in the attribute `file_system`, and it makes a new one when none is given. All of its output rules are mine:
 
    | Line | Output |
    |---|---|
@@ -159,7 +159,7 @@ The first two come from the source. The others are mine.
 - **Existing file in `touch`:** The call does nothing, and the text of the file stays.
 - **Relative paths before Part 3:** The current directory of a new object is `/`, so a relative path begins there. The class does not reject it.
 - **`..` at the root:** The root is its own parent, so `/..` is `/`.
-- **Dots need a real directory:** `.` and `..` can only follow a directory that exists. So `/no/..` raises `FileNotFoundError`, and `/f/..` and `/f/.` raise `NotADirectoryError` when `/f` is a file. A trailing slash after a file is accepted, because the source removes it.
+- **Dots need a real directory:** `.` and `..` can only follow a directory that exists. So `/no/..` raises `FileNotFoundError`, and `/f/..` and `/f/.` raise `NotADirectoryError` when `/f` is a file. A trailing slash after a file is accepted, because the source removes it. The rule about dots has one exception. In a recursive `mkdir`, a `.` may follow a directory that the same call makes, so `mkdir("/new/./x")` makes `/new` and `/new/x`.
 - **`..` in a recursive `mkdir`:** `mkdir("/new/../x")` raises `FileNotFoundError` when `/new` is missing. Some real versions of `mkdir -p` would make `/new` first.
 - **Names with dots:** Only the exact components `.` and `..` are special. `...` and `.hidden` are ordinary names.
 - **Removing the current directory:** `rmdir` returns `False`. A directory above the current one has an entry, so `rmdir` returns `False` for it too.

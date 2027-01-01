@@ -69,12 +69,12 @@ response  = 200 with {"dasherId": "d1", "amount": "18.00"}
 The source states no size limits. This bank uses the following limits and formats.
 
 - Times are whole minutes, stored as integers that are at least 0. Orders can arrive in any order.
-- An order has `start <= end`. Bad data raises `ValueError`.
+- An order has `start <= end`. Bad data raises `ValueError`. A boolean is bad data, both as a time and as a rate.
 - A rate is a `Decimal` or an `int`, and it is finite and at least 0. A `float` raises `ValueError`.
-- The calculation functions return exact `Decimal` values. `getPay` and the endpoint return amounts in cents.
+- The calculation functions return exact `Decimal` values. `getPay` and the endpoint return dollar amounts that are rounded to two decimals.
 - An activity is `(minute, order_id, kind)`, where `kind` is `"started"` or `"ended"` and `minute` runs from 0 to 1440.
 - Aim to handle 100,000 orders within about one second.
-- The endpoint answers 404 for a wrong path, 405 for a wrong method, 400 for a bad body, 404 for an unknown dasher and 502 when the upstream fails or sends bad data. Every error response is `{"error": <message>}`.
+- The endpoint answers 404 for a wrong path, 405 for a wrong method, 400 for a bad body, 404 for an unknown dasher and 502 when the upstream fails or sends bad data. It checks the path first, then the method, and then the body. Every error response is `{"error": <message>}`.
 
 ## Variants
 

@@ -73,7 +73,7 @@ The tests run this query in SQLite. I did not run it in PostgreSQL, where three 
 
 `ROWS` counts rows, so the query needs one row per day. With missing dates, first join to `generate_series` in PostgreSQL. A `RANGE` frame with an interval also respects the calendar, but then the row count can no longer identify a full run.
 
-5. **Run length not fixed:** Walk from the last day to the first. The best sum of a run that starts on a day is that day's total, plus the best sum from the next day when that sum is positive. Keep the starts that reach the largest of these sums, and reverse them at the end. The time is $O(n)$. The extra space is $O(1)$ beyond the returned list, which can hold $n$ days. The code is `best_run_start_days_any_length`.
+5. **Run length not fixed:** Walk from the last day to the first. The best sum of a run that starts on a day is that day's total, plus the best sum from the next day when that sum is positive. Keep the starts that reach the largest of these sums, and reverse them at the end. The time is $O(n)$. The returned list can hold $n$ days. The extra space is also $O(n)$ in the worst case, because the code keeps every start that ties for the best sum so far, and a larger sum can still replace up to $n - 1$ of them. For `[1, 0, 0]` it first keeps days 3 and 2, and then it returns only day 1. The code is `best_run_start_days_any_length`.
 
 The top five and bucket variants on the source page are SQL tasks, and follow-up 7 and the SQL notes below cover them.
 

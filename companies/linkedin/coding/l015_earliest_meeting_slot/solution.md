@@ -2,7 +2,7 @@
 
 The source gives a `Scheduler` with `add_booking` and `find_earliest_slot`. `solution.py` offers it three ways: `Scheduler`, `ThreadSafeScheduler` and `LargeScheduler`. The function `earliest_start` is the one-off form of the same question, and most of the explanation below starts there.
 
-**A bug in the approach the source describes:** It keeps bookings sorted by start and searches for the first start that is at or after `after`. It then walks forward from that booking. This skips a booking that starts before `after` and is still running. With bookings `(10, 20)` and `(30, 40)`, the call `(15, 5)` then returns 15, but the source's own example says 20. The fix is to look at the booking just before that position too. This code keeps disjoint blocks and searches their ends, which handles the case directly.
+**A bug in the approach the source describes:** It keeps bookings sorted by start and searches for the first start that is at or after `after`. It then walks forward from that booking. This skips a booking that starts before `after` and is still running. With bookings `(10, 20)` and `(30, 40)`, the call `(15, 5)` then returns 15, but the source's own example says 20. If stored bookings never overlap, the fix is to look at the booking just before that position too. That is not enough here, because `add_booking` accepts overlaps and a longer booking further back can still be running. With bookings `(0, 100)` and `(10, 20)`, the call `(30, 5)` must return 100, but the booking just before that position ended at 20. This code keeps disjoint blocks and searches their ends, which handles the case directly.
 
 **Clarifying questions:**
 

@@ -17,13 +17,13 @@ A scan of the whole board for any line of four is a worse start. It costs $O(mn)
 
 1. Check the input, and return false when the target is occupied.
 2. For each axis, start a count at 1 for the new piece.
-3. Walk from the target in one direction while the cells are on the board and belong to the player. Add 1 for each cell.
+3. Walk from the target in one direction while the count is below 4, the next cell is on the board, and that cell belongs to the player. Add 1 for each cell.
 4. Walk in the opposite direction in the same way, and add to the same count.
 5. Return true when the count reaches 4. Return false after all four axes fail.
 
 The key insight is that the two opposite walks share one count. The new piece may be in the middle of the line, as in `bb.b`, so neither side alone needs three pieces. The code treats the target as filled and never reads or writes it during the walk. No copy and no undo step are needed.
 
-**Why it is optimal:** The check is correct because the pieces of the player that touch the target without a gap on one axis form one run. The two walks measure exactly that run, and a line of four through the target exists on this axis exactly when the run has at least 4 cells. The four axes cover every direction in the rules. Each of the 8 walks reads at most 3 cells, so the check reads at most 24 neighbor cells for any board size. That is $O(1)$, and no algorithm has a better asymptotic bound than constant time.
+**Why it is optimal:** The check is correct because the pieces of the player that touch the target without a gap on one axis form one run. A line of four through the target exists on this axis exactly when the run has at least 4 cells. The two walks count the cells of that run and stop when the count reaches 4. The four axes cover every direction in the rules. Each of the 8 walks reads at most 3 cells, so the check reads at most 24 neighbor cells for any board size. That is $O(1)$, and no algorithm has a better asymptotic bound than constant time.
 
 **Complexity:** The time is $O(1)$ and the extra memory is $O(1)$. For a general line length $k$, the time is $O(k)$, because each of the 8 walks takes at most $k - 1$ steps. The code checks the player, the position and the target cell, but it does not scan the board for bad rows or cells. That scan would cost $O(mn)$ and would hide the constant-time check.
 

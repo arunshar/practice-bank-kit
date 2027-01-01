@@ -82,6 +82,6 @@ The version with distinct values came late in a software engineer loop, after a 
 - **Rotation amount:** A rotation by zero or by a multiple of $n$ leaves the list sorted, and this is a legal input.
 - **Rotation point rule:** `find_rotation_start` returns the one index `i` with `nums[i - 1] > nums[i]`. When no such index exists, it returns `0`. This includes an empty list, a list with one element, and a list whose values are all equal.
 - **Order:** The original order is ascending. A descending list needs the comparisons reversed, and it is out of scope.
-- **Tie rule:** A target equal to an end value of the sorted half is inside that half. A target equal to the middle value is returned at once.
+- **Target at either end:** The target can be the first or the last element of `nums`, and the function must find it there too.
 - **Input checks:** The code trusts the caller that `nums` is a rotated ascending list. Checking this reads all $n$ values, and that would break the $O(\log n)$ bound. The result is not defined for other input. The functions take no index or label from the caller, so there is no index to validate.
 - **Mutation:** The functions do not change `nums`.

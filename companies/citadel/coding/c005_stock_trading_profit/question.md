@@ -84,5 +84,5 @@ The source states no limits. These limits are my choice for practice.
 7. `k` must be an integer that is at least 0. A negative `k`, a boolean or a non-integer raises `ValueError`. `k = 0` returns 0.
 8. The fee is a nonnegative integer, and it is charged once per completed trade. A trade whose gain equals the fee adds exactly 0. A negative fee raises `ValueError`.
 9. With the cooldown, a sale on day `i` blocks a purchase on day `i` and on day `i + 1`, and it allows one on day `i + 2`. There is no cooldown before the first purchase.
-10. In `max_profit_with_rules`, `max_trades = None` means that there is no limit.
+10. In `max_profit_with_rules`, `max_trades = None` means that there is no limit. Any other value of `max_trades` follows the rules for `k` in assumption 7. A `fee` that is a boolean or not an integer raises `ValueError`.
 11. The functions return only the profit. They do not return the days, and they do not change the input list.

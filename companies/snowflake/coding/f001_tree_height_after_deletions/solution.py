@@ -173,7 +173,7 @@ def remaining_height(
     return in_nodes if unit == NODES else in_nodes - 1
 
 
-# ---------------------------------------------------------------- follow-up 1
+# --------------------------------------------------------- follow-ups 1 and 2
 
 
 def min_deletions(
@@ -209,7 +209,7 @@ def min_deletion_set(
     return {node for node in tree.order[1:] if tree.levels[node] > budget - 1}
 
 
-# ---------------------------------------------------------------- follow-up 2
+# --------------------------------------------------------- follow-ups 3 and 5
 
 
 def _deletion_costs(tree: _Tree) -> Tuple[Dict[Label, int], int]:

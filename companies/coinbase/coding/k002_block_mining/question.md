@@ -114,4 +114,4 @@ The first two come from the reported notes, and the other four were written for 
 - **Unknown parent:** Every parent must be in the pool. A parent that is already confirmed in an older block should be given as no parent. Any other unknown parent raises ValueError, and so does a parent id that is not a string.
 - **Bad input:** Repeated ids, empty ids, parent cycles, negative numbers, booleans and non-integers raise ValueError.
 - **Input order:** The order of the pool never changes the result.
-- **Text format:** Fields are separated by spaces or tabs, a line ends with a line feed that may follow a carriage return, and blank lines are ignored. Numbers use only the ASCII digits 0 to 9.
+- **Text format:** Fields are separated by spaces or tabs, a line ends with a line feed that may follow a carriage return, and blank lines are ignored. Numbers use only the ASCII digits 0 to 9. A line that is not blank raises `ValueError` when it has fewer than three fields, more than four fields or a bad number. `parse_transactions` checks only the format of each line. The functions that receive the pool check the rest, such as a size of 0, a repeated id or an unknown parent.

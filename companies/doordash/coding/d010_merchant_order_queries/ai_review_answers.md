@@ -2,7 +2,7 @@
 
 The candidate has three planted bugs. The existing tests catch two of them, and one is silent. The line numbers refer to the original `ai_candidate.py`. All outputs below come from runs with SQLite 3.53.2.
 
-**Bug 1:** `dasher_delivery_counts`, line 166, includes the end of the period.
+**Bug 1:** `dasher_delivery_counts`, line 167, includes the end of the period.
 
 - **What is wrong:** `BETWEEN :start AND :end` includes both ends. The statement counts orders from `start` up to but not including `end`. An order delivered exactly at `end` is counted here, and it is counted again in the next period.
 - **Minimal input:** There is one dasher, `(1, 'Ana')`, with one order delivered at `2026-01-02 00:00:00`. The call is `dasher_delivery_counts(conn, "2026-01-01 00:00:00", "2026-01-02 00:00:00")`.
@@ -19,7 +19,7 @@ The candidate has three planted bugs. The existing tests catch two of them, and 
 
 - **Why an LLM makes this mistake:** `BETWEEN` is the most common way to write a date range in SQL examples, and it reads like the English request. The model does not connect the words "not including" with the closed upper end.
 
-**Bug 2:** `rolling_deliveries`, lines 265 and 266, counts table rows and ignores the calendar.
+**Bug 2:** `rolling_deliveries`, lines 266 and 267, counts table rows and ignores the calendar.
 
 - **What is wrong:** `ROWS BETWEEN :reach PRECEDING` reaches back over `days - 1` earlier rows of `daily`. That table has a row only for a day with a delivery. When a dasher skips a day, the window reaches too far back in time. The statement asks for the `days - 1` calendar days before the current day.
 - **Minimal input:** Dasher 1 has one delivery on `2026-01-01 12:00:00` and one on `2026-01-05 12:00:00`. The call is `rolling_deliveries(conn, 2)`.

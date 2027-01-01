@@ -38,7 +38,7 @@ A time plan for 60 minutes is 3 minutes of setup, 12 for PR 1, 18 for PR 2, 22 f
 | 20 | blocker | Exactly 20 listings give 2 pages, and 0 listings give 1 page (confirmed). Round up with `(total + page_size - 1) // page_size`. |
 | 26-27 | blocker | `except Exception: pass` turns bad data, such as ratings stored as text, into "no rating". Check for the empty list and let the other errors surface. |
 | 32-35 | blocker | `rated` is a generator. `list(rated)` consumes it, so `max` sees nothing and the top listing is `None` every time (confirmed). The `default` hides the mistake. Make one loop, or keep a list. |
-| 4 | non-blocking | Nothing validates `page` or `page_size`. After the fix, page 0 would give a negative start and return the wrong rows. Raise an error, and set a maximum size at the API edge. |
+| 4 | non-blocking | Nothing validates `page` or `page_size`. After the fixes for lines 13 and 14, page 0 would return an empty page without an error, and page -1 would count back from the end of the list and could return the wrong rows. Raise an error, and set a maximum size at the API edge. |
 | 7 | non-blocking | The function filters the full list for each page. This is fine for one host. If the list can be large, move the filter and the limit into the query. |
 | 4 | question | Does the caller guarantee a fixed order? Without one, a listing can move between pages while the user clicks. |
 | 10 | nit | `in` on a list is a linear scan. The local set from the first comment solves this too. |

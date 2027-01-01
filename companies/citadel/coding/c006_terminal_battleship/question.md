@@ -124,6 +124,8 @@ The source shows no follow-ups from the interviewer. These were written for this
 - **Stuck placement:** Early ships can block later ones, so a player who is not ready may clear the board and start again.
 - **Sunk ships in the view:** The view lists the names of sunk ships. It does not mark which hits belong to which ship.
 - **Error order:** Every broken rule raises the same error type, so the order of the checks shows only in the message.
+- **Malformed arguments:** `GameError` is also raised for a cell that is not a `Position` with two `int` fields, for a direction that is not an `Orientation`, and for an unknown player or ship name. Booleans and floats do not count as whole numbers, so the constructor raises `ValueError` when a board size or a ship length is one of them.
+- **Repeated setup calls:** The game rejects a ship that the player has already placed, and it rejects a second `mark_ready` by the same player.
 - **After the game:** `current_player` is `None` before the start and after the win. Views still work in every phase.
 - **Typed numbers:** Leading zeros are allowed, so `03` means 3. A number with more than 18 digits after its leading zeros is rejected. Signs, commas, underscores and decimal points are rejected.
 - **Coordinates:** Two numbers are used for a cell, because a letter for the row runs out on a large board. Confirm this with the interviewer, since many people expect `B7`.

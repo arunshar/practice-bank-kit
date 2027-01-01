@@ -39,7 +39,7 @@ The sort key for a value is the pair `(value is not None, value)`. `False` sorts
 | `select`, no index | $O(nc + s\,m\log m + mp)$ | $O(mp)$ |
 | `select` with sort and limit | $O(nc + s\,m\log k + kp)$ for $2 \le k < m$ | $O(ks + kp)$ |
 | `create_index` | $O(n \log n)$ | $O(n)$ |
-| `select` with an index, $r$ rows in the range | $O(\log n + r\log r + rc)$ before the sort | $O(r)$ |
+| `select` with an index, $r$ rows in the range | $O(c\log n + r\log r + rc)$ before the sort | $O(r)$ |
 | Index change for one written row | $O(n)$ worst case, as a fast memory move | $O(1)$ |
 | `aggregate` | $O(nc)$ | $O(m)$ |
 | `aggregate_by`, $g$ groups | $O(nc + g\log g)$ | $O(m)$ |
@@ -51,7 +51,7 @@ The sort key for a value is the pair `(value is not None, value)`. `False` sorts
 2. **Index:** An index is a sorted list of `(value, row id)` pairs. Two binary searches give the range for `=`, `<`, `<=`, `>` or `>=`. When several conditions have an index, I take the shortest range. I still test every condition on each row in the range. I then sort the row ids of the range, because ids grow with insertion and this restores the promised order. `!=` does not use the index, since it usually accepts most rows. A plain dictionary would be faster for `=`, but it cannot answer ranges. A real system uses a B-tree, which avoids the $O(n)$ move on each write.
 3. **Aggregates:** They reuse the filter stage. The code collects the values of each group and then combines them. Running totals would cut the extra memory to $O(g)$, and I would offer that as an improvement.
 4. **Update and delete:** I collect the matching rows first and write afterwards. Otherwise an update could change the rows that the same scan is still reading. Each write also fixes every index on a changed column. Deletion from the row dictionary leaves the other rows alone, so their order stays the same.
-5. **SQL text:** One regular expression splits the text into tokens. A small class then reads the tokens from left to right, with one method for each piece of grammar. It ends by calling the same public methods, so all checks live in one place. The grammar has no nesting, so no recursion is needed. Quoted text is a single token, so a semicolon or a keyword inside quotes causes no trouble.
+5. **SQL text:** One regular expression splits the text into tokens. A small class then reads the tokens from left to right, with one method for each piece of grammar. It ends by calling the same public methods, so those methods check names, value types and limits. The reader checks the grammar, and it also checks that an `INSERT` gives exactly one value for each column. The grammar has no nesting, so no recursion is needed. Quoted text is a single token, so a semicolon or a keyword inside quotes causes no trouble.
 
 **What differs in SQLite and PostgreSQL:** The tests compare the class with SQLite through `sqlite3`. SQLite puts `NULL` first in ascending order, as I do. PostgreSQL puts `NULL` last by default in ascending order, and `NULLS FIRST` changes that. PostgreSQL orders text by the collation of the database, which may differ from code point order. SQL promises no order for ties, so the SQLite queries in the tests add the row id as the last sort column. PostgreSQL returns a `numeric` for `avg` over integers, and my code returns a `float`.
 

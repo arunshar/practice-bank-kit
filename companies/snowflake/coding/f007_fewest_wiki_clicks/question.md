@@ -79,7 +79,7 @@ The first four come from the source. The last three are mine.
 6. What if the wiki is too large to explore fully?
 7. How would you test this code?
 
-For practice, `solution.py` has four small helpers for follow-ups 1 and 2: `with_retries`, `with_cache`, `with_rate_limit` and `shortest_clicks_batched`.
+For practice, write four small helpers for follow-ups 1 and 2: `with_retries`, `with_cache`, `with_rate_limit` and `shortest_clicks_batched`. Their signatures are in `exercise.py`. `with_cache` remembers only successful answers and returns a new list for each request. `shortest_clicks_batched` takes a helper that accepts a list of at most `batch_size` URIs and returns a mapping from each URI to its links.
 
 ## Assumptions
 
@@ -88,9 +88,9 @@ For practice, `solution.py` has four small helpers for follow-ups 1 and 2: `with
 3. **Ties:** When several shortest routes exist, any one of them is accepted.
 4. **Direction:** A link works only from the page that holds it to the page that it names.
 5. **URI identity:** Two URIs are the same page only when the strings are equal. Case, fragments and redirects are not normalized.
-6. **Bad input:** A start or target URI that is not a string, or that is empty, raises `ValueError`. A worker count, batch size or attempt count that is not an integer of at least 1 raises `ValueError`. The helper itself is trusted to return a list of non-empty strings.
+6. **Bad input:** A start or target URI that is not a string, or that is empty, raises `ValueError`. A worker count, batch size or attempt count that is not an integer of at least 1 raises `ValueError`, and `True` does not count as 1. A `first_wait` or `min_gap` that is negative or not finite raises `ValueError`. `shortest_clicks_batched` raises `ValueError` when it needs the links of a page and the answer to the batch leaves that page out. The helper itself is trusted to return a list of non-empty strings.
 7. **Cost rule:** The functions call the helper at most once per page. The count and route functions call it only for pages that are fewer clicks from the start than the target is.
-8. **Errors:** An exception from the helper stops the work and reaches the caller. No partial answer is returned.
+8. **Errors:** An exception from the helper stops the work and reaches the caller. No partial answer is returned. One case differs. `shortest_clicks_parallel` may ask for a page that `shortest_clicks` does not ask for. It may ignore an error from such a page and return the correct count.
 9. **Threads:** The source does not say whether the helper is safe to call from several threads. I assume that it is.
 10. **Pages without an entry:** The toy helper returns an empty list for a page that its dictionary does not contain.
 11. **Crawl result:** The start page is part of the result. The order does not matter, so the crawl functions return a set.

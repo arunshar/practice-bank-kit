@@ -540,6 +540,27 @@ class ConcurrentProductServiceTests(ServiceRules, unittest.TestCase):
         self.finish(*boxes)
         self.assertEqual(service.get_product("p1"), NEW)
 
+    def test_two_updates_wait_for_a_store_that_has_begun(self):
+        service = self.make(OLD)
+        last, release, boxes = Product("p1", "last"), threading.Event(), []
+        self.addCleanup(release.set)
+
+        def before_set(key):
+            self.cache.before_set = None
+            for product in (NEW, last):
+                boxes.append(self.start(lambda product=product: service.update_product(product)))
+                time.sleep(0.1)  # let each update finish or reach its wait
+            if not boxes[1]["thread"].is_alive():
+                # The second update has returned too early, so hold the delete of the first one.
+                self.cache.before_delete = lambda key: release.wait(WAIT)
+
+        self.cache.before_set = before_set
+        service.get_product("p1")
+        self.finish(boxes[1])
+        self.assertEqual(service.get_product("p1"), last)
+        release.set()
+        self.finish(boxes[0])
+
     def test_lookup_that_picks_up_the_old_copy_during_an_update(self):
         service = self.make(OLD)
         service.get_product("p1")

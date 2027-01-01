@@ -105,4 +105,4 @@ The source leaves these points open, and every choice here is mine.
 - **Clock:** When the clock goes back, no permits are earned and none are lost.
 - **Number type:** Results are exact when times and rates are integers or short binary fractions. Other floats follow normal float rounding.
 - **Sliding window edge:** At time $t$ the accepted requests in $(t - window, t]$ count, so a request at time $s$ stops counting at exactly $s + window$. Rejected requests do not count.
-- **Sliding window input:** Timestamps are integers of at least 0 that never decrease across all keys. An earlier one raises `ValueError`. So does a negative limit, a window below 1 or an empty key. A limit of 0 rejects everything. This class serves one thread.
+- **Sliding window input:** Timestamps are integers of at least 0 that never decrease across all keys. An earlier one raises `ValueError`. So does a negative limit, a window below 1 or an empty key. A limit, window or timestamp that is not an integer (booleans included) and a key that is not a string also raise `ValueError`. A limit of 0 rejects everything. This class serves one thread.

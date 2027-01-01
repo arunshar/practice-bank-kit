@@ -35,7 +35,7 @@ On example 3, `import` has positions $[1, 2]$ and `failed` has $[0, 2]$. The mer
 | Operation | Time | Extra space |
 |---|---|---|
 | Remove, truncate or capitalize | $O(L)$ for a short fixed target | $O(L)$ |
-| `WordStore.append` | $O(L)$ | one position per distinct word |
+| `WordStore.append` | $O(L)$ | $O(L)$ while the message is split, and one position per distinct word stays in the index |
 | `WordStore.search` | $O(P \log k)$ plus reading the keywords | $O(k)$ plus the output |
 | `search_with_repeats` | $O(P)$ plus reading the keywords | $O(k)$, results are streamed |
 | `SubstringStore.append` | $O(1)$ amortized | one reference |

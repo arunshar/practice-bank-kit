@@ -20,7 +20,7 @@ The source gives only a summary, so this answer solves the four parts that quest
 3. **Resolving:** Use backtracking with a jump. Keep a list of packages in the order they were asked for. Give each one its newest candidate that agrees with the choices so far. Undo choices when a package has no candidate left.
 4. **Install order:** Run a topological sort on the selection, with a heap for the alphabetical tie rule.
 
-The key insight in Part 3 is to remember who caused each failure. When a candidate is rejected, one earlier choice is at fault, and that package goes into the blame set. The package that asked for this one is in the set too. When all candidates fail, plain backtracking would change the most recent choice, even an unrelated one. The jump goes straight back to the most recent package in the blame set. The rest of the blame moves to that package, because those choices also share the fault if it runs out of candidates.
+The key insight in Part 3 is to remember who caused each failure. When a candidate is rejected, the code finds the first rule that it breaks. If that rule came from an earlier choice, or rejects an earlier choice, that package goes into the blame set. A request, or a rule that the candidate places on its own package, adds no blame. The package that asked for this one is in the set too. When all candidates fail, plain backtracking would change the most recent choice, even an unrelated one. The jump goes straight back to the most recent package in the blame set. The rest of the blame moves to that package, because those choices also share the fault if it runs out of candidates.
 
 The jump is safe. As long as the blamed choices stay the same, the failed package is still required and each of its versions is still ruled out. Changing any other package cannot help, so the skipped combinations contain no valid result. The search therefore still finds the first valid result in preference order.
 
@@ -34,7 +34,7 @@ The method here is therefore a search with good pruning. It has an exponential w
 **Complexity:** Let $L$ be the input length, $N$ the number of releases, $P$ the reachable packages, $V$ the most versions of one package, and $R$ the reachable rules.
 
 - **Parsing:** The time is $O(L + N \log N)$ version comparisons plus the sort of the package names. The space is $O(L)$.
-- **Resolving:** The worst case is $O(V^P \cdot R)$ for $V \ge 2$, plus the work on blame sets. The extra space is $O(P^2 + R)$, because each open package holds a blame set. When nothing conflicts, each package is settled at its first candidate, and the search is fast.
+- **Resolving:** The worst case is $O(V^P \cdot R)$ for $V \ge 2$, plus the work on blame sets. The extra space is $O(P^2 + PV + R)$, because each open package holds a blame set and a copy of its candidate list. When nothing conflicts, each package is settled at its first candidate, and the search is fast.
 - **Install order:** The time is $O(P \log P + R)$, and the space is $O(P + R)$ for the selected packages.
 
 **Variants:**
